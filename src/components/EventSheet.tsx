@@ -171,7 +171,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 {broadcasts.map((b) => (
                   <div key={`${b.channel}-${b.start}`} className="sh-w">
                     <span className="sh-w-logo">
-                      <TvLogo channel={b.channel} onDark={dark} full />
+                      <TvLogo channel={b.channel} onDark={dark} />
                     </span>
                     <span className="sh-w-b">
                       <span className="sh-w-t">{b.programTitle || b.channel}</span>
