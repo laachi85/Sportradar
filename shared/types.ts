@@ -25,6 +25,8 @@ export type SportId =
   | 'snooker'
   | 'pentathlon'
   | 'fencing'
+  | 'gymnastics'
+  | 'climbing'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -41,6 +43,8 @@ export type SourceId =
   | 'uci'
   | 'uipm'
   | 'fie'
+  | 'fig'
+  | 'worldclimbing'
   | 'fis'
   | 'isu'
   | 'ibu'
