@@ -477,3 +477,9 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-comp:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .a-list + .a-list,.a-past + .a-list{margin-top:6px}
 .b-past.a-past{margin-top:0;margin-bottom:6px}
+/* 21:43 Laachi: nincs sötétítés a TV-logó körül; helyszín a sávban (közvetítésnél jobbra) */
+.tvchip .tvq,.b-blk-bar .tvq{background:none!important}
+.bb-place{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:500;opacity:.92}
+.bb-place.end{margin-left:auto;max-width:50%}
+.bb-place .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-place .i.pin{width:14px;height:14px;flex:none}

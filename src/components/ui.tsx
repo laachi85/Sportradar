@@ -41,16 +41,26 @@ export function tvShort(c: string): string {
 }
 
 /** A kártya alsó közvetítés-sávja; ha nincs ismert közvetítés, nem jelenik meg (a részletes lap jelzi). */
-function BroadcastBar({ chs, stream, className }: { chs: string[]; stream: string | undefined; className: string }) {
-  if (!chs.length && !stream) return null;
+/**
+ * Kártya alsó sávja. 21:43 Laachi: a helyszín is ide kerül — közvetítésnél jobbra, közvetítés nélkül balra.
+ */
+function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; stream: string | undefined; place?: string; className: string }) {
+  if (!chs.length && !stream && !pl) return null;
+  const tv = chs.length > 0 || !!stream;
   return (
     <span className={className}>
       {chs.length ? (
         chs.slice(0, 2).map((c) => <TvChip key={c} channel={c} />)
-      ) : (
+      ) : stream ? (
         <span className="b-blk-none">
           <Icon name="play" className="i" />
           {stream}
+        </span>
+      ) : null}
+      {pl && (
+        <span className={`bb-place${tv ? ' end' : ''}`}>
+          <Icon name="pin" className="i pin" />
+          <span className="ell">{pl}</span>
         </span>
       )}
     </span>
@@ -189,13 +199,7 @@ export function Hero({ e }: { e: SportEvent }) {
       </span>
       <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
-      {place(e) && (
-        <span className="a-hero-f">
-          <Icon name="pin" className="i pin" />
-          <span className="a-hero-p">{place(e)}</span>
-        </span>
-      )}
-      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} className="b-blk-bar a-hero-bar" />
+<BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
   );
 }
@@ -356,13 +360,7 @@ function Block({ e }: { e: SportEvent }) {
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
       <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
-      {p && !e.name.includes(p) && (
-        <span className="b-blk-f">
-          <Icon name="pin" className="i pin" />
-          <span className="b-blk-p">{p}</span>
-        </span>
-      )}
-      <BroadcastBar chs={chs} stream={stream} className="b-blk-bar" />
+<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
     </button>
   );
 }
