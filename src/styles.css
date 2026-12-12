@@ -353,3 +353,20 @@ h1,h2,h3,p{margin:0}
 /* 20:45 Laachi: nyitott lap alatt ne görögjön az oldal */
 html:has(dialog.sheet[open]){overflow:hidden}
 .sh-body{overscroll-behavior:contain}
+/* 21:05 Laachi: izgalmasabb részletlap, csapatlogókkal */
+.sh-head{padding-bottom:22px}
+.sh-head .art{opacity:.4}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sh-duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin:18px 0 14px}
+.sh-team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.sh-team b{font:700 18px/1.1 'Barlow Condensed',sans-serif;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-team .crest{width:64px!important;height:64px!important;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.sh-mid{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px}
+.sh-mid b{font:900 40px/1 'Big Shoulders Display',sans-serif}
+.sh-mid small{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.sheet[open] .sh-team.t0{animation:inl .36s cubic-bezier(.2,.8,.2,1)}.sheet[open] .sh-team.t1{animation:inr .36s cubic-bezier(.2,.8,.2,1)}}
+@keyframes inl{from{transform:translateX(-16px);opacity:0}}
+@keyframes inr{from{transform:translateX(16px);opacity:0}}
+.sh-team.t0{grid-column:1;grid-row:1}.sh-mid{grid-column:2;grid-row:1}.sh-team.t1{grid-column:3;grid-row:1}
+.sh-mid small{white-space:normal;text-align:center;max-width:104px}
+.sheet{overflow-x:hidden}
