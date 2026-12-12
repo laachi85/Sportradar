@@ -51,6 +51,9 @@ export const SPORTS: SportDef[] = [
   { id: 'gymnastics', name: 'Torna', short: 'Torna', color: { light: '#7e22ce', dark: '#d8b4fe' }, order: 24 },
   { id: 'climbing', name: 'Sportmászás', short: 'Mászás', color: { light: '#9a3412', dark: '#fdba74' }, order: 25 },
   { id: 'surfing', name: 'Szörf', short: 'Szörf', color: { light: '#0e7490', dark: '#67e8f9' }, order: 26 },
+  { id: 'canoe', name: 'Kajak-kenu', short: 'Kajak-kenu', color: { light: '#1d4ed8', dark: '#93c5fd' }, order: 27 },
+  { id: 'tabletennis', name: 'Asztalitenisz', short: 'Asztalitenisz', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 28 },
+  { id: 'rowing', name: 'Evezés', short: 'Evezés', color: { light: '#0f766e', dark: '#5eead4' }, order: 29 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -154,6 +157,9 @@ export const SERIES: SeriesDef[] = [
   { id: 'rugby-tv', sport: 'rugby', name: 'Rögbi (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'fencing-tv', sport: 'fencing', name: 'Vívás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'pentathlon-tv', sport: 'pentathlon', name: 'Öttusa (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'canoe-tv', sport: 'canoe', name: 'Kajak-kenu (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'tabletennis-tv', sport: 'tabletennis', name: 'Asztalitenisz (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'rowing-tv', sport: 'rowing', name: 'Evezés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
