@@ -497,3 +497,9 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-comp-tt{display:grid;gap:3px;min-height:44px}
 .a-comp-tt .a-comp-t{min-height:0}
 .a-comp-sub{font-size:13px;font-weight:600;color:var(--muted)}
+/* 21:53 Laachi: csapatlogók egységes dobozban, optikai méretezéssel; a sorban nem érnek össze */
+.crest:not(.fl) img{max-width:100%;max-height:100%;width:84%;height:84%}
+.a-row{grid-template-columns:52px 52px minmax(0,1fr) auto}
+.a-row-ic.crests{width:52px;gap:4px;justify-content:center}
+.a-row-ic.crests .crest+.crest{margin-left:0}
+.a-row-ic.crests .crest{width:24px!important;height:24px!important}

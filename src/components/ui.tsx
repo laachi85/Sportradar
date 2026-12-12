@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactElement } from 'react';
+import { useState, type CSSProperties, type ReactElement, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
@@ -132,12 +132,28 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
         alt=""
         loading="lazy"
         decoding="async"
+        onLoad={p.logo ? opticalSize : undefined}
         onError={(ev) => {
           if (ev.currentTarget.src !== new URL(orig, location.href).href) ev.currentTarget.src = orig;
         }}
       />
     </span>
   );
+}
+
+/**
+ * 21:53 Laachi: a csapatlogók ne lógjanak ki és ne érjenek össze, de a méretek egyensúlya maradjon.
+ * Optikai méretezés: minden logó ugyanakkora felületet kap a fix dobozban (négyzetes 84 %,
+ * a széles hosszabb, de soha nem lóg ki a dobozból). A doboz mérete nem változik, így nincs ugrás.
+ */
+function opticalSize(ev: SyntheticEvent<HTMLImageElement>) {
+  const img = ev.currentTarget;
+  const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+  const base = 0.84;
+  const w = r >= 1 ? Math.min(1, base * Math.sqrt(r)) : Math.min(1, base / Math.sqrt(r)) * r;
+  const h = r >= 1 ? w / r : Math.min(1, base / Math.sqrt(r));
+  img.style.width = `${w * 100}%`;
+  img.style.height = `${h * 100}%`;
 }
 
 const hasCrests = (e: SportEvent) => e.participants.length === 2 && e.participants.every((p) => p.logo || flagUrl(p.country ?? null));
