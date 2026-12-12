@@ -4,6 +4,8 @@ import { parseSbkCalendar, worldSbk } from '../shared/adapters/worldsbk';
 import { fiaWec, parseWecRace, parseWecSeason } from '../shared/adapters/wec';
 import { uefa, uefaSeasonYear } from '../shared/adapters/uefa';
 import { parseUwwEvents, uww, uwwKind } from '../shared/adapters/uww';
+import { pdc, pdcNameHu, wst, wstNameHu } from '../shared/adapters/darts-snooker';
+import { formulaE, parseFormulaE } from '../shared/adapters/formulae';
 import { ADAPTER_GROUPS } from '../shared/pipeline';
 import { fixture, fixtureCtx } from './helpers';
 
@@ -114,6 +116,41 @@ describe('Birkózás (UWW)', () => {
 describe('Futtatási csoportok', () => {
   it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
     expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww']);
+    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae']);
+  });
+});
+
+describe('Darts (PDC) és snooker (WST)', () => {
+  it('nevek szponzor és évszám nélkül', () => {
+    expect(pdcNameHu('2026/27 World Championship')).toBe('Darts-világbajnokság');
+    expect(pdcNameHu('2027 Premier League Night 3')).toBe('Darts Premier League, 3. este');
+    expect(wstNameHu('Leasing Options UK Championship 2026')).toBe('Snooker: UK Championship');
+    expect(wstNameHu("Johnstone's Paint Masters 2027")).toBe('Snooker: Masters');
+    expect(wstNameHu('World Championship 2027')).toBe('Snooker-világbajnokság');
+  });
+  it('PDC: decemberben a futó vb és a következő idény tévés versenyei', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [
+      [/seasonID=2026/, 'pdc_2026.json'],
+      [/seasonID=2027/, 'pdc_2027.json'],
+    ]);
+    const ev = await pdc.run(ctx);
+    expect(ctx.calls).toHaveLength(2);
+    expect(ev.find((e) => e.name === 'Darts-világbajnokság' && e.startDate === '2026-12-11')).toMatchObject({ endDate: '2027-01-03', status: 'live', featured: true, country: 'England' });
+    expect(ev.filter((e) => e.name.startsWith('Darts Premier League,'))).toHaveLength(17);
+    expect(ev.some((e) => /Qualifying School/.test(e.name))).toBe(false);
+  });
+  it('WST: selejtező és Championship League nélkül', async () => {
+    const ev = await wst.run(fixtureCtx('2026-12-12T12:00:00Z', [[/wstservices/, 'wst_tournaments.json']]));
+    expect(ev.map((e) => e.name).slice(0, 4)).toEqual(['Snooker: UK Championship', 'Snooker: Shoot Out', 'Snooker: Scottish Open', 'Snooker: Masters']);
+    expect(ev.find((e) => e.name === 'Snooker-világbajnokság')).toMatchObject({ startDate: '2027-04-17', endDate: '2027-05-03', venue: 'Sheffield', featured: true });
+  });
+});
+
+describe('Formula E', () => {
+  it('21 forduló, duplázott hétvégék külön', async () => {
+    expect(parseFormulaE(fixture('formulae_calendar.html'))).toHaveLength(21);
+    const ev = await formulaE.run(fixtureCtx('2026-12-12T12:00:00Z', [[/fiaformulae/, 'formulae_calendar.html']]));
+    expect(ev[0]).toMatchObject({ id: 'formulae:2027-r1', name: 'Formula E: Mexico City E-Prix (1. forduló)', startDate: '2027-01-15', endDate: '2027-01-16', country: 'MX' });
+    expect(ev.filter((e) => e.name.includes('Monaco'))).toHaveLength(2);
   });
 });

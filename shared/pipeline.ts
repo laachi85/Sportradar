@@ -15,6 +15,8 @@ import { worldSbk } from './adapters/worldsbk';
 import { fiaWec } from './adapters/wec';
 import { uefa } from './adapters/uefa';
 import { uww } from './adapters/uww';
+import { pdc, wst } from './adapters/darts-snooker';
+import { formulaE } from './adapters/formulae';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
@@ -64,6 +66,9 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fiawec', adapter: fiaWec },
   { key: 'uefa', adapter: uefa },
   { key: 'uww', adapter: uww },
+  { key: 'pdc', adapter: pdc },
+  { key: 'wst', adapter: wst },
+  { key: 'formulae', adapter: formulaE },
 ];
 
 /**
@@ -73,7 +78,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
  */
 const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
 const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww'];
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae'];
 const isD = (k: string) => GROUP_D.includes(k);
 export const ADAPTER_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key)).map((a) => a.key),
@@ -83,7 +88,7 @@ export const ADAPTER_GROUPS: string[][] = [
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
