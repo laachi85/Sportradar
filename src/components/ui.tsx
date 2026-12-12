@@ -3,7 +3,7 @@ import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { flagUrl } from '../lib/flags';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
 import { fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -96,7 +96,7 @@ export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }
 export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
   const l = orgLogo(e.series);
   if (!l) return <SportGlyph e={e} />;
-  return <img className={`org${onColor ? ' on-color' : ''}`} src={l.light} alt="" height={16} />;
+  return <img className={`org${onColor ? ' on-color' : ''}`} src={onColor ? l.dark : l.light} alt="" height={16} />;
 }
 
 export const sc = (e: Pick<SportEvent, 'sport'>) => ({ '--sc': FILL[e.sport] }) as CSSProperties;
@@ -109,12 +109,21 @@ function channels(bmap: Map<string, { channel: string }[]>, id: string): string[
 const logoSrc = (u: string) => (import.meta.env.VITE_LOGO_DIRECT ? u : `/api/logo?u=${encodeURIComponent(u)}`);
 
 /** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
-export function Crest({ p, size = 28 }: { p: SportEvent['participants'][number]; size?: number }) {
-  const src = p.logo ? logoSrc(p.logo) : flagUrl(p.country ?? null);
-  if (!src) return null;
+export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['participants'][number]; size?: number; onDark?: boolean }) {
+  const orig = p.logo ? logoSrc(p.logo) : flagUrl(p.country ?? null);
+  if (!orig) return null;
+  const src = p.logo && onDark ? logoSrc(darkLogo(p.logo)) : orig;
   return (
     <span className={p.logo ? 'crest' : 'crest fl'} style={{ width: size, height: size }} aria-hidden="true">
-      <img src={src} alt="" loading="lazy" decoding="async" />
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={(ev) => {
+          if (ev.currentTarget.src !== new URL(orig, location.href).href) ev.currentTarget.src = orig;
+        }}
+      />
     </span>
   );
 }
@@ -158,10 +167,12 @@ export function Hero({ e }: { e: SportEvent }) {
       </span>
       <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
-      <span className="a-hero-f">
-        <Flag country={e.country} />
-        <span className="a-hero-p">{place(e)}</span>
-      </span>
+      {place(e) && (
+        <span className="a-hero-f">
+          <Icon name="pin" className="i pin" />
+          <span className="a-hero-p">{place(e)}</span>
+        </span>
+      )}
       <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} className="b-blk-bar a-hero-bar" />
     </button>
   );
@@ -182,8 +193,8 @@ export function Row({ e }: { e: SportEvent }) {
       </span>
       {hasCrests(e) ? (
         <span className="a-row-ic crests">
-          <Crest p={e.participants[0]!} size={24} />
-          <Crest p={e.participants[1]!} size={24} />
+          <Crest p={e.participants[0]!} size={24} onDark={app.dark} />
+          <Crest p={e.participants[1]!} size={24} onDark={app.dark} />
         </span>
       ) : (
         <span className="a-row-ic">
@@ -196,7 +207,6 @@ export function Row({ e }: { e: SportEvent }) {
           {shortName(e)}
         </b>
         <small>
-          <Flag country={e.country} small />
           <span className="ell">
             {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
             {sub}
@@ -302,10 +312,10 @@ function Block({ e }: { e: SportEvent }) {
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
       <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={20} />
-      {(flagUrl(e.country) || (p && !e.name.includes(p))) && (
+      {p && !e.name.includes(p) && (
         <span className="b-blk-f">
-          <Flag country={e.country} />
-          <span className="b-blk-p">{p && !e.name.includes(p) ? p : ''}</span>
+          <Icon name="pin" className="i pin" />
+          <span className="b-blk-p">{p}</span>
         </span>
       )}
       <BroadcastBar chs={chs} stream={stream} className="b-blk-bar" />

@@ -320,3 +320,15 @@ h1,h2,h3,p{margin:0}
 .a-row-tv .tvl{height:18px}
 .b-blk:not(:has(.b-blk-bar)){padding-bottom:12px}
 .a-hero:not(:has(.a-hero-bar)){padding-bottom:16px}
+/* 12-12 20:29: kevesebb fehér csempe; helyszín pinnel (zászló csak a részletlapon); a szervező sor elválik a csapatoktól */
+.org.on-color{background:none;padding:0;border-radius:0}
+.b-blk-org{background:none;border-radius:0;width:auto;max-width:44px}
+.b-blk-org .org.on-color{height:20px;max-width:44px}
+.b-blk-org svg{fill:#fff}
+.b-blk-h{padding-bottom:8px;margin-bottom:3px;border-bottom:1px solid rgba(255,255,255,.18)}
+.crest{background:none;box-shadow:none}
+.crest img{width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}
+.crest.fl{box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.crest.fl img{filter:none}
+.i.pin{width:16px;height:16px;flex:none;opacity:.85}
+.b-blk-f .i.pin{margin-left:2px}

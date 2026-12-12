@@ -117,3 +117,13 @@ describe('logó-proxy', () => {
     expect(isLogoUrl('nem url')).toBe(false);
   });
 });
+
+describe('darkLogo', () => {
+  it('az ESPN csapatlogónál a sötét háttérre szánt változatot kéri', async () => {
+    const { darkLogo } = await import('../src/lib/ui');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/nhl/500/wsh.png')).toBe('https://a.espncdn.com/i/teamlogos/nhl/500-dark/wsh.png');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/rugby/teams/500/25898.png')).toBe('https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25898.png');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/countries/500/hun.png')).toBe('https://a.espncdn.com/i/teamlogos/countries/500/hun.png');
+    expect(darkLogo('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png')).toBe('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png');
+  });
+});
