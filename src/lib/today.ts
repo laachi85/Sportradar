@@ -1,0 +1,20 @@
+import type { SportEvent } from '../../shared/types';
+import { addDays } from '../../shared/time';
+import { liveState } from './ui';
+
+/**
+ * A Ma oldal tartalma. A nagy kártyákon csak élő vagy MA kezdődő esemény lehet;
+ * a holnapi esemény csak lent, a „Következő napok” alatt, dátummal (Laachi, 2026-12-12).
+ */
+export function pickToday(events: SportEvent[], now: number, today: string) {
+  const st = (e: SportEvent) => liveState(e, now, today);
+  const timed = events.filter((e) => !e.allDay);
+  const live = timed.filter((e) => st(e) === 'live');
+  const next = timed.filter((e) => e.startDate === today && st(e) === 'upcoming').slice(0, 4);
+  const heroes = [...live, ...next].slice(0, 5);
+  const rest = timed.filter((e) => e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e)) && !heroes.includes(e));
+  const done = timed.filter((e) => e.startDate === today && st(e) === 'finished').length;
+  const multi = events.filter((e) => e.allDay && st(e) === 'live');
+  const days = [1, 2, 3].map((i) => addDays(today, i)).map((d) => ({ d, list: timed.filter((e) => e.startDate === d) })).filter((x) => x.list.length);
+  return { heroes, rest, done, multi, days };
+}

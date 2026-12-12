@@ -77,9 +77,13 @@ export function useSettings() {
 }
 
 /** A téma a <html data-theme> attribútumon és a theme-color metán keresztül érvényesül. */
+export function isDark(pref: ThemePref): boolean {
+  return pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
 export function applyTheme(pref: ThemePref) {
-  const dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = isDark(pref);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', dark ? '#0b0f17' : '#f5f6f8');
+  meta?.setAttribute('content', dark ? '#0A0B0D' : '#F4F4F1');
 }

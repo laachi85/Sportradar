@@ -1,0 +1,198 @@
+import { useCallback, useEffect, useState } from 'react';
+import { SERIES } from '../../shared/catalog';
+import type { SportEvent, SportId } from '../../shared/types';
+
+/**
+ * Követhető tételek. Egy tétel egy sportág (vagy a motorsporton belül egy sorozat).
+ * Az „org” sor mindenhol ugyanazt jelenti: a szervező szövetség vagy liga, nem az adatforrás.
+ * A „lg” versenyek csak ott vannak, ahol az adat tényleg szétválasztható; a TV-műsorból jövő
+ * események a sportág követésével mindig látszanak.
+ */
+export interface League {
+  label: string;
+  series: string[];
+}
+export interface FollowItem {
+  id: string;
+  name: string;
+  sport: SportId;
+  /** Ha meg van adva, csak ezek a sorozatok tartoznak a tételhez (pl. F1 és MotoGP külön). */
+  only?: string[];
+  org: string;
+  lg: League[];
+}
+export interface FollowGroup {
+  g: string;
+  items: FollowItem[];
+}
+
+const L = (label: string, ...series: string[]): League => ({ label, series });
+
+export const CATALOG: FollowGroup[] = [
+  {
+    g: 'Labdajátékok',
+    items: [
+      {
+        id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · UEFA · FIFA · Premier League · LaLiga · DFL · Serie A · LFP',
+        lg: [L('NB I', 'hun-nb1'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Nemzetek Ligája', 'unl'), L('Világbajnokság', 'wc'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
+      },
+      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'EHF · MKSZ', lg: [] },
+      { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'Euroleague · NBA', lg: [L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
+      { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'CEV · MRSZ', lg: [] },
+      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'NHL', lg: [] },
+      { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [] },
+      { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [] },
+      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [L('ATP', 'atp'), L('WTA', 'wta'), L('Grand Slam', 'grand-slam')] },
+    ],
+  },
+  {
+    g: 'Motorsport',
+    items: [
+      { id: 'f1', name: 'Forma–1', sport: 'motorsport', only: ['f1'], org: 'FIA', lg: [] },
+      { id: 'motogp', name: 'MotoGP', sport: 'motorsport', only: ['motogp'], org: 'FIM', lg: [] },
+    ],
+  },
+  {
+    g: 'Vizes sportok',
+    items: [
+      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · LEN', lg: [L('Világkupa és egyéb versenyek', 'wa-swimming'), L('Világbajnokság', 'wa-championships')] },
+      { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'World Aquatics · LEN · MVLSZ', lg: [] },
+    ],
+  },
+  {
+    g: 'Téli sportok',
+    items: [
+      { id: 'winter', name: 'Sí és síugrás', sport: 'winter', org: 'FIS', lg: [L('Alpesi sí', 'fis-al'), L('Sífutás', 'fis-cc'), L('Síugrás', 'fis-jp'), L('Északi összetett', 'fis-nk'), L('Szánkó és snowboard', 'winter-tv')] },
+      { id: 'biathlon', name: 'Biatlon', sport: 'biathlon', org: 'IBU', lg: [L('Világkupa', 'ibu-wc'), L('Világbajnokság', 'ibu-ch')] },
+      { id: 'figureskating', name: 'Műkorcsolya', sport: 'figureskating', org: 'ISU', lg: [] },
+      { id: 'speedskating', name: 'Rövidpálya és gyorskorcsolya', sport: 'speedskating', org: 'ISU', lg: [L('Rövidpálya', 'isu-st'), L('Gyorskorcsolya', 'isu-ss')] },
+    ],
+  },
+  {
+    g: 'Atlétika',
+    items: [
+      { id: 'athletics', name: 'Atlétika', sport: 'athletics', org: 'World Athletics', lg: [L('Világ- és Európa-bajnokság, olimpia', 'athletics-champs'), L('Gyémánt Liga', 'diamond-league'), L('Országúti futás', 'athletics-road'), L('Egyéb versenyek', 'athletics-other')] },
+    ],
+  },
+  {
+    g: 'Egyéni sportok',
+    items: [
+      { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [L('PGA Tour', 'pga'), L('DP World Tour', 'dpwt')] },
+      { id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI', lg: [] },
+      { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [] },
+      { id: 'snooker', name: 'Snooker', sport: 'snooker', org: 'WST', lg: [] },
+      { id: 'combat', name: 'Küzdősport', sport: 'combat', org: 'UFC', lg: [] },
+    ],
+  },
+];
+
+export const ITEMS: FollowItem[] = CATALOG.flatMap((g) => g.items);
+const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
+
+export interface FollowState {
+  /** null: még nem választott (első indulás). */
+  items: string[] | null;
+  /** Tételenként a kiválasztott versenyek címkéi; ha hiányzik, mind. */
+  leagues: Record<string, string[]>;
+}
+
+/** Az esemény látszik-e a követés alapján. */
+export function makeVisible(f: FollowState): (e: SportEvent) => boolean {
+  const allowed = new Map<SportId, { only: Set<string> | null; series: Set<string> | null }[]>();
+  for (const id of f.items ?? []) {
+    const it = BY_ID.get(id);
+    if (!it) continue;
+    let series: Set<string> | null = null;
+    const chosen = f.leagues[id];
+    if (it.lg.length > 1 && chosen && chosen.length) {
+      const mapped = new Set(it.lg.flatMap((l) => l.series));
+      series = new Set(it.lg.filter((l) => chosen.includes(l.label)).flatMap((l) => l.series));
+      // A TV-műsorból jövő sorozat, ha nem önálló verseny, mindig marad.
+      for (const s of SERIES) if (s.sport === it.sport && s.tvOnly && !mapped.has(s.id)) series.add(s.id);
+    }
+    const arr = allowed.get(it.sport) ?? [];
+    arr.push({ only: it.only ? new Set(it.only) : null, series });
+    allowed.set(it.sport, arr);
+  }
+  return (e) => {
+    const rules = allowed.get(e.sport);
+    if (!rules) return false;
+    return rules.some((r) => (!r.only || r.only.has(e.series)) && (!r.series || r.series.has(e.series)));
+  };
+}
+
+const KEY = 'sr.follow.v2';
+
+function read(): FollowState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const v = JSON.parse(raw) as Partial<FollowState>;
+      return { items: Array.isArray(v.items) ? v.items.filter((x) => BY_ID.has(x)) : null, leagues: v.leagues ?? {} };
+    }
+  } catch {
+    /* sérült tároló: kezdjük elölről */
+  }
+  return { items: null, leagues: {} };
+}
+
+const listeners = new Set<() => void>();
+
+export function useFollow() {
+  const [state, setState] = useState<FollowState>(read);
+  useEffect(() => {
+    const l = () => setState(read());
+    listeners.add(l);
+    const onStorage = (e: StorageEvent) => e.key === KEY && l();
+    window.addEventListener('storage', onStorage);
+    return () => {
+      listeners.delete(l);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+  const save = useCallback((next: FollowState) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {
+      /* a változás a munkamenetben így is él */
+    }
+    setState(next);
+    for (const l of listeners) l();
+  }, []);
+  return [state, save] as const;
+}
+
+export function toggleItem(f: FollowState, id: string): FollowState {
+  const cur = new Set(f.items ?? []);
+  if (cur.has(id)) cur.delete(id);
+  else cur.add(id);
+  return { ...f, items: ITEMS.filter((i) => cur.has(i.id)).map((i) => i.id) };
+}
+
+/** Versenyválasztás: legalább egy verseny mindig marad. */
+export function toggleLeague(f: FollowState, id: string, label: string): FollowState {
+  const it = BY_ID.get(id);
+  if (!it) return f;
+  const cur = new Set(f.leagues[id] ?? it.lg.map((l) => l.label));
+  if (cur.has(label)) cur.delete(label);
+  else cur.add(label);
+  if (!cur.size) return f;
+  return { ...f, leagues: { ...f.leagues, [id]: it.lg.filter((l) => cur.has(l.label)).map((l) => l.label) } };
+}
+
+/** A követett sportágak listája (az iCal-hivatkozáshoz). */
+export function followedSports(f: FollowState): SportId[] {
+  return [...new Set((f.items ?? []).map((id) => BY_ID.get(id)?.sport).filter((x): x is SportId => !!x))];
+}
+
+/** A követett sorozatok listája, ha a követés sorozatra szűkít (iCal). */
+export function followedSeries(f: FollowState): string[] {
+  const out = new Set<string>();
+  for (const id of f.items ?? []) {
+    const it = BY_ID.get(id);
+    if (!it) continue;
+    const vis = makeVisible({ items: [id], leagues: f.leagues });
+    for (const s of SERIES) if (s.sport === it.sport && vis({ sport: s.sport, series: s.id } as SportEvent)) out.add(s.id);
+  }
+  return [...out];
+}

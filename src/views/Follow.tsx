@@ -1,0 +1,132 @@
+import { useState } from 'react';
+import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
+import { FILL } from '../lib/ui';
+import { Icon } from '../components/ui';
+import type { IconName } from '../lib/icons';
+
+const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+interface Props {
+  first: boolean;
+  follow: FollowState;
+  save: (f: FollowState) => void;
+  onDone?: () => void;
+  onSettings?: () => void;
+}
+
+/** Követés: csoportok, kereső, versenyenkénti választás. Első induláskor teljes képernyő „Kezdjük” gombbal. */
+export function Follow({ first, follow, save, onDone, onSettings }: Props) {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const on = new Set(follow.items ?? []);
+  const nq = norm(q.trim());
+  const groups = CATALOG.map((g) => ({ g: g.g, items: g.items.filter((s) => !nq || norm(`${s.name} ${s.org} ${s.lg.map((l) => l.label).join(' ')}`).includes(nq)) })).filter((g) => g.items.length);
+  const n = on.size;
+
+  const row = (s: FollowItem) => {
+    const isOn = on.has(s.id);
+    const sel = follow.leagues[s.id] ?? s.lg.map((l) => l.label);
+    const exp = open === s.id && s.lg.length > 1;
+    return (
+      <div key={s.id} className={`f2-it${isOn ? ' on' : ''}`} style={{ ['--sc' as string]: FILL[s.sport] }}>
+        <button
+          type="button"
+          className="f2-row"
+          aria-pressed={isOn}
+          onClick={() => {
+            save(toggleItem(follow, s.id));
+            if (isOn && open === s.id) setOpen(null);
+          }}
+        >
+          <span className="f2-ic">
+            <Icon name={(s.id === 'motogp' ? 'motogp' : s.sport) as IconName} />
+          </span>
+          <span className="f2-m">
+            <b>{s.name}</b>
+            <small>{s.org}</small>
+          </span>
+          <span className="f2-sw" aria-hidden="true">
+            <i />
+          </span>
+        </button>
+        {isOn && s.lg.length > 1 && (
+          <button type="button" className="f2-more" aria-expanded={exp} onClick={() => setOpen(exp ? null : s.id)}>
+            {exp ? 'Kész' : sel.length < s.lg.length ? `Versenyek: ${sel.length} / ${s.lg.length}` : 'Versenyek kiválasztása'}
+            <Icon name="caret" />
+          </button>
+        )}
+        {exp && (
+          <div className="f2-lg">
+            {s.lg.map((l) => {
+              const lon = sel.includes(l.label);
+              return (
+                <button key={l.label} type="button" className={`f2-l${lon ? ' on' : ''}`} aria-pressed={lon} onClick={() => save(toggleLeague(follow, s.id, l.label))}>
+                  <Icon name="check" />
+                  {l.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className={`f2${first ? ' first' : ''}`}>
+      <header className="a-top f2-top">
+        <div>
+          <h1>{first ? 'Mit követsz?' : 'Követés'}</h1>
+        </div>
+        {!first && onSettings && (
+          <button type="button" className="icon-btn" aria-label="Beállítások" onClick={onSettings}>
+            <Icon name="gear" />
+          </button>
+        )}
+      </header>
+      <p className="fw-sub">Csak ezek jelennek meg a naptárban és az értesítésekben.</p>
+      <label className="f2-q">
+        <Icon name="search" />
+        <span className="sr-only">Keresés</span>
+        <input type="search" placeholder="Sportág vagy liga, pl. NB I" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+      </label>
+      {!nq && (
+        <nav className="f2-jump" aria-label="Ugrás csoportra">
+          {CATALOG.map((g) => (
+            <a
+              key={g.g}
+              href={`#g-${encodeURIComponent(g.g)}`}
+              onClick={(ev) => {
+                ev.preventDefault();
+                document.getElementById(`g-${g.g}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+              }}
+            >
+              {g.g}
+            </a>
+          ))}
+        </nav>
+      )}
+      {groups.length ? (
+        groups.map((g) => (
+          <section key={g.g} className="f2-g" id={`g-${g.g}`}>
+            <h2>{g.g}</h2>
+            {g.items.map(row)}
+          </section>
+        ))
+      ) : (
+        <p className="a-empty">Nincs ilyen sportág. Próbáld rövidebben, pl. „foci”.</p>
+      )}
+      {first ? (
+        <div className="f2-foot">
+          <button type="button" className="fw-go" disabled={!n} onClick={onDone}>
+            {n ? `Kezdjük · ${n} sportág` : 'Válassz legalább egyet'}
+          </button>
+        </div>
+      ) : (
+        <p className="f2-saved" role="status">
+          {n ? `${n} sportágat követsz. A változás azonnal mentődik.` : 'Válassz legalább egy sportágat.'}
+        </p>
+      )}
+    </div>
+  );
+}

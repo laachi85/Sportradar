@@ -1,17 +1,18 @@
 import { createContext, useContext } from 'react';
 import type { Broadcast, SourceRun, SportEvent } from '../../shared/types';
-import type { Favorites } from './store';
 
 export interface AppData {
+  /** A követés szerint látható események, időrendben. */
   events: SportEvent[];
   bmap: Map<string, Broadcast[]>;
   sources: SourceRun[];
+  generatedAt: string;
   now: Date;
   today: string;
-  fav: Favorites;
-  toggleFav: (kind: keyof Favorites, id: string) => void;
+  dark: boolean;
+  favs: Set<string>;
+  toggleFav: (id: string) => void;
   openEvent: (ev: SportEvent) => void;
-  goCalendar: () => void;
 }
 
 export const AppCtx = createContext<AppData | null>(null);

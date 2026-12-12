@@ -1,0 +1,92 @@
+import { SERIES, sportById } from '../../shared/catalog';
+import type { SportEvent, SportId } from '../../shared/types';
+import { TZ } from '../../shared/time';
+
+/** Kártyaszín sportáganként: mindegyiken a fehér szöveg legalább 4,5:1. Motorsport grafit (a piros nem jelent mást). */
+export const FILL: Record<SportId, string> = {
+  motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
+  winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
+  handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12',
+  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46',
+  multisport: '#3F3F46',
+};
+
+const SHORT: Record<string, string> = {
+  'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk',
+  f1: 'Formula–1', 'ibu-wc': 'Biatlon Vk', 'ibu-ch': 'Biatlon-vb', 'isu-fs': 'Műkorcsolya', 'isu-st': 'Rövidpálya',
+  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-championships': 'Vizes vb',
+  'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
+  'winter-tv': 'Szánkó, snowboard',
+};
+
+/** A sorozat rövid neve a kártyákon. TV-műsorból jövő sorozatnál a sportág neve (forrás nem kerül a felületre). */
+export function seriesLabel(e: Pick<SportEvent, 'series' | 'sport'>): string {
+  const short = SHORT[e.series];
+  if (short) return short;
+  const s = SERIES.find((x) => x.id === e.series);
+  if (!s || s.tvOnly) return sportById(e.sport).name;
+  return s.name;
+}
+
+/** Hivatalos szervezői logó sorozatonként (public/logos/org). Ahol nincs hivatalos, friss logó, ott nincs logó. */
+const o = (f: string, dark = f) => ({ light: `/logos/org/${f}`, dark: `/logos/org/${dark}` });
+const FIS = o('fis.svg', 'fis-dark.svg');
+const IBU = o('ibu.svg', 'ibu-dark.svg');
+const ORG_LOGO: Record<string, { light: string; dark: string }> = {
+  'fis-al': FIS, 'fis-cc': FIS, 'fis-jp': FIS, 'fis-nk': FIS,
+  'ibu-wc': IBU, 'ibu-ch': IBU,
+  ehf: o('ehf.svg', 'ehf-dark.svg'),
+  epl: o('premierleague.png', 'premierleague-dark.png'), laliga: o('laliga.png'), bundesliga: o('bundesliga.png'),
+  nba: o('nba.png'), nhl: o('nhl.png', 'nhl-dark.png'), nfl: o('nfl.png'), mlb: o('mlb.png'), pga: o('pgatour.png'), ufc: o('ufc.png'),
+};
+export function orgLogo(series: string): { light: string; dark: string } | null {
+  return ORG_LOGO[series] ?? null;
+}
+
+export const TV_LOGO: Record<string, string> = {
+  'M4 Sport': 'm4-sport', 'M4 Sport+': 'm4-sport-plus', Sport1: 'sport1', Sport2: 'sport2', 'Eurosport 1': 'eurosport-1',
+  'Eurosport 2': 'eurosport-2', Arena4: 'arena4', Match4: 'match4', 'Spíler1 TV': 'spiler-1', 'Spíler2 TV': 'spiler-2',
+};
+export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4']);
+
+/** Ellenőrzött streamlehetőség csatornánként (2026-12): M4 → m4sport.hu ingyen; Arena4, Match4 → NET4+ előfizetéssel. */
+export const STREAM: Record<string, { name: string; note: string; url: string | null }> = {
+  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
+  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
+  Arena4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+  Match4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+};
+
+export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
+
+const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, baseball: 190, hockey: 160, golf: 600 };
+
+/** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
+export function liveState(e: SportEvent, now: number, today: string): LiveState {
+  if (e.status === 'postponed' || e.status === 'cancelled') return e.status;
+  if (e.allDay) return today < e.startDate ? 'upcoming' : today > e.endDate ? 'finished' : 'live';
+  if (e.status === 'finished') return 'finished';
+  const s = Date.parse(e.start);
+  const end = e.end ? Date.parse(e.end) : s + (DEFAULT_MIN[e.sport] ?? 120) * 60000;
+  return now < s ? 'upcoming' : now <= end ? 'live' : 'finished';
+}
+
+export function until(iso: string, now: number): string {
+  const m = Math.round((Date.parse(iso) - now) / 60000);
+  if (m < 1) return 'most';
+  if (m < 60) return `${m} perc múlva`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} óra ${m % 60 ? `${m % 60} perc ` : ''}múlva`;
+  return `${Math.round(h / 24)} nap múlva`;
+}
+
+/** A kártyán a név: a sorozat már a fejlécben áll, ezért az előtagot levágjuk. */
+export function shortName(e: SportEvent): string {
+  return e.name.replace(/^Biatlon: Világkupa /, '').replace(/^Műkorcsolya és Jégtánc /, '');
+}
+
+export function place(e: SportEvent): string {
+  return e.venue ? (e.venue.split(',')[0] ?? '') : '';
+}
+
+export const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('hu-HU', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));

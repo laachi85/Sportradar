@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from 'react';
+import { addDays } from '../../shared/time';
+import { useApp } from '../lib/appContext';
+import { FILL, liveState } from '../lib/ui';
+import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
+import { Chip, Rail } from '../components/ui';
+
+/** Naptár: 21 napos sáv (tegnaptól), egész napos versenyek chipként, alatta a nap idősínje. */
+export function Day() {
+  const app = useApp();
+  const t = app.today;
+  const [sel, setSel] = useState(t);
+  const [showPast, setShowPast] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const days = Array.from({ length: 21 }, (_, i) => addDays(t, i - 1));
+  useEffect(() => {
+    strip.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [sel]);
+
+  const now = app.now.getTime();
+  const allday = app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel);
+  const all = app.events.filter((e) => !e.allDay && e.startDate === sel);
+  const past = sel === t ? all.filter((e) => liveState(e, now, t) === 'finished') : [];
+  const list = showPast ? all : all.filter((e) => !past.includes(e));
+
+  return (
+    <>
+      <header className="a-top">
+        <div>
+          <p className="a-date">Naptár</p>
+          <h1>{sel === t ? 'Ma' : sel === addDays(t, 1) ? 'Holnap' : fmtDayShort(sel)}</h1>
+        </div>
+      </header>
+      <div className="a-days" ref={strip} role="group" aria-label="Nap kiválasztása">
+        {days.map((d) => {
+          const sp = [...new Set(app.events.filter((e) => e.startDate <= d && e.endDate >= d).map((e) => e.sport))].slice(0, 4);
+          return (
+            <button key={d} type="button" className={`a-day${d === sel ? ' on' : ''}`} aria-pressed={d === sel} aria-label={`${fmtDayShort(d)}, ${fmtWeekdayShort(d)}`} onClick={() => { setSel(d); setShowPast(false); }}>
+              <small>{fmtWeekdayShort(d)}</small>
+              <b className="tnum">{fmtDayNumber(d)}</b>
+              <span aria-hidden="true">
+                {sp.map((s) => (
+                  <i key={s} style={{ background: FILL[s] }} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {allday.length > 0 && (
+        <div className="a-chips a-cal-chips">
+          {allday.map((e) => (
+            <Chip key={e.id} e={e} />
+          ))}
+        </div>
+      )}
+      {past.length > 0 && (
+        <button type="button" className="a-past" onClick={() => setShowPast(!showPast)}>
+          {showPast ? 'Lezajlottak elrejtése' : `Ma már lezajlott ${past.length} esemény, mutasd`}
+        </button>
+      )}
+      {list.length > 0 ? <Rail list={list} withNow={sel === t} /> : allday.length ? null : <p className="a-empty">Ezen a napon nincs esemény a követett sportágakban.</p>}
+    </>
+  );
+}

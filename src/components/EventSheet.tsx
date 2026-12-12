@@ -1,31 +1,28 @@
 import { useEffect, useRef } from 'react';
 import type { Broadcast, SportEvent } from '../../shared/types';
-import { SOURCE_LABEL, seriesById, sportById } from '../../shared/catalog';
-import { fmtAgo, fmtDayHeading, fmtDayShort, fmtTime } from '../lib/format';
-import { budapestDate } from '../../shared/time';
-import { STATUS_LABEL } from './EventCard';
-import { SportIcon, UiIcon } from './Icons';
+import { addDays, budapestDate } from '../../shared/time';
+import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
+import { STREAM, liveState, seriesLabel, until } from '../lib/ui';
+import { Art, Flag, Icon, OrgMark, TvLogo, sc } from './ui';
 
 interface Props {
   ev: SportEvent | null;
   broadcasts: Broadcast[];
   favorite: boolean;
   now: Date;
+  dark: boolean;
   onClose: () => void;
   onToggleFavorite: (ev: SportEvent) => void;
 }
 
-function whenText(ev: SportEvent, today: string): string {
-  if (ev.allDay) {
-    if (ev.startDate === ev.endDate) return `${fmtDayHeading(ev.startDate, today)}, egész nap`;
-    return `${fmtDayShort(ev.startDate)} – ${fmtDayShort(ev.endDate)}`;
-  }
-  const day = fmtDayHeading(budapestDate(ev.start), today);
-  return `${day}, ${fmtTime(ev.start)}${ev.end ? `–${fmtTime(ev.end)}` : ''}`;
+function dayWord(d: string, today: string): string {
+  if (d === today) return 'Ma, ';
+  if (d === addDays(today, 1)) return 'Holnap, ';
+  return '';
 }
 
-/** Eseményrészlet alsó lapon: fejléc látszik, a közepe görget, egy fő művelet a láblécben. */
-export function EventSheet({ ev, broadcasts, favorite, now, onClose, onToggleFavorite }: Props) {
+/** Esemény alsó lapon: a fejléc a sportág színében, a közepe görget, egy művelet a láblécben. */
+export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -35,7 +32,9 @@ export function EventSheet({ ev, broadcasts, favorite, now, onClose, onToggleFav
   }, [ev]);
 
   const today = budapestDate(now);
-  const series = ev ? seriesById(ev.series) : undefined;
+  const st = ev ? liveState(ev, now.getTime(), today) : 'upcoming';
+  const streams = [...new Map(broadcasts.flatMap((b) => (STREAM[b.channel] ? [STREAM[b.channel]!] : [])).map((s) => [s.name, s])).values()];
+
   return (
     <dialog
       ref={ref}
@@ -47,101 +46,85 @@ export function EventSheet({ ev, broadcasts, favorite, now, onClose, onToggleFav
       }}
     >
       {ev && (
-        <div className={`sheet__inner sport-${ev.sport}`}>
-          <header className="sheet__head">
-            <span className="sheet__sport">
-              <SportIcon sport={ev.sport} size={18} />
-              {sportById(ev.sport).name} · {series?.name ?? ev.series}
-            </span>
-            <button type="button" className="icon-btn" aria-label="Bezárás" onClick={onClose}>
-              <UiIcon name="close" />
+        <div className="sheet-in" style={sc(ev)}>
+          <header className="sh-head">
+            <Art sport={ev.sport} />
+            <div className="grab" aria-hidden="true" />
+            <button type="button" className="sh-x" aria-label="Bezárás" onClick={onClose}>
+              <Icon name="x" />
             </button>
-          </header>
-          <div className="sheet__body">
-            <h2 id="sheet-title" className={ev.status === 'cancelled' ? 'strike' : undefined}>
+            <div className="sh-org">
+              <OrgMark e={ev} onColor />
+              <span>{seriesLabel(ev)}</span>
+            </div>
+            <h2 id="sheet-title" className={st === 'cancelled' ? 'strike' : undefined}>
               {ev.name}
             </h2>
-            <p className="sheet__status">
-              <span className={`badge ${ev.status === 'live' ? 'badge--live' : ev.status === 'postponed' || ev.status === 'cancelled' ? 'badge--warn' : 'badge--plain'}`}>
-                {ev.status === 'live' && <span className="dot" aria-hidden="true" />}
-                {STATUS_LABEL[ev.status]}
-              </span>
-              {ev.featured && <span className="badge badge--featured">Kiemelt</span>}
-            </p>
-
-            <dl className="facts">
-              <div>
-                <dt>Időpont</dt>
-                <dd className="tnum">
-                  {whenText(ev, today)}
-                  <span className="facts__hint">magyar idő szerint</span>
-                </dd>
+            <div className="sh-when">
+              <b className="tnum">
+                {ev.allDay ? `${fmtDayShort(ev.startDate)}${ev.endDate !== ev.startDate ? ` – ${fmtDayShort(ev.endDate)}` : ''}` : fmtTime(ev.start)}
+              </b>
+              {st === 'live' && <span className="livetag">Élő</span>}
+              {st === 'upcoming' && !ev.allDay && <span className="soon">{until(ev.start, now.getTime())}</span>}
+              {st === 'cancelled' && <span className="soon">Elmarad</span>}
+              {st === 'postponed' && <span className="soon">Elhalasztva</span>}
+            </div>
+            {(ev.venue || ev.country) && (
+              <div className="sh-place">
+                <Flag country={ev.country} />
+                {ev.venue ?? ''}
               </div>
-              {(ev.venue || ev.country) && (
-                <div>
-                  <dt>Helyszín</dt>
-                  <dd>{[ev.venue, ev.country].filter(Boolean).join(', ')}</dd>
-                </div>
-              )}
-              {ev.participants.length > 0 && (
-                <div>
-                  <dt>Résztvevők</dt>
-                  <dd>{ev.participants.map((p) => p.name).join(', ')}</dd>
-                </div>
-              )}
-            </dl>
-
-            <h3>Közvetítés Magyarországon</h3>
-            {broadcasts.length === 0 ? (
-              <p className="muted">
-                Közvetítés még nem ismert. A magyar TV-műsor 1–2 héttel előre jelenik meg; ha addig
-                megerősített adás kerül bele, itt látszik.
-              </p>
-            ) : (
-              <ul className="bc-list">
-                {broadcasts.map((b) => (
-                  <li key={`${b.channel}-${b.start}`}>
-                    <UiIcon name="tv" size={18} />
-                    <span className="bc-list__main">
-                      <strong>{b.channel}</strong>
-                      <span className="tnum">
-                        {fmtDayHeading(budapestDate(b.start), today)}, {fmtTime(b.start)} · {b.live ? 'élő' : 'felvételről'}
-                      </span>
-                      <span className="muted small">{b.programTitle}</span>
-                    </span>
-                    {b.link && (
-                      <a className="icon-btn" href={b.link} target="_blank" rel="noreferrer" aria-label={`${b.channel} műsor a port.hu-n`}>
-                        <UiIcon name="external" size={18} />
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
             )}
-            {broadcasts.length > 0 && <p className="muted small">Megerősítve a port.hu TV-műsora alapján.</p>}
-
-            <p className="sheet__source small muted">
-              Forrás:{' '}
-              {ev.sourceUrl ? (
-                <a href={ev.sourceUrl} target="_blank" rel="noreferrer">
-                  {SOURCE_LABEL[ev.source]}
-                </a>
-              ) : (
-                SOURCE_LABEL[ev.source]
-              )}{' '}
-              · frissítve {fmtAgo(ev.fetchedAt, now)}
-              {series?.tvOnly && (
-                <>
-                  <br />
-                  Ehhez a sportághoz nincs nyilvános versenynaptár, ezért csak a magyar TV-ben élőben
-                  közvetített futamok látszanak.
-                </>
-              )}
-            </p>
+          </header>
+          <div className="sh-body">
+            {!ev.allDay && (
+              <p className="sh-line">
+                <Icon name="clock" />
+                {dayWord(budapestDate(ev.start), today)}
+                {fmtDayLong(budapestDate(ev.start))}, magyar idő szerint
+              </p>
+            )}
+            <h3>Hol nézhető?</h3>
+            {broadcasts.length ? (
+              broadcasts.map((b) => (
+                <div key={`${b.channel}-${b.start}`} className="sh-bc">
+                  <span className="sh-tv">
+                    <TvLogo channel={b.channel} onDark={dark} />
+                  </span>
+                  <span className="sh-pt">
+                    {b.programTitle || b.channel}
+                    {!b.live && <small> · felvételről</small>}
+                  </span>
+                  <b className="tnum">
+                    {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
+                    {fmtTime(b.start)}
+                  </b>
+                </div>
+              ))
+            ) : (
+              <p className="sh-none">Közvetítés még nem ismert</p>
+            )}
+            {streams.length > 0 && (
+              <div className="sh-stream">
+                {streams.map((s) =>
+                  s.url ? (
+                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer">
+                      <Icon name="play" />
+                      {s.name} <small>{s.note}</small>
+                    </a>
+                  ) : (
+                    <span key={s.name}>
+                      <Icon name="play" />
+                      {s.name} <small>{s.note}</small>
+                    </span>
+                  ),
+                )}
+              </div>
+            )}
           </div>
-          <footer className="sheet__foot">
-            <button type="button" className={`btn btn--primary${favorite ? ' btn--on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>
-              <UiIcon name="star" size={18} filled={favorite} />
+          <footer className="sh-foot">
+            <button type="button" className={`sh-btn${favorite ? ' on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>
+              <Icon name={favorite ? 'starF' : 'star'} />
               {favorite ? 'Kedvencekben' : 'Kedvencekhez'}
             </button>
           </footer>
