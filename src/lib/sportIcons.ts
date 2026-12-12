@@ -1,9 +1,12 @@
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
-export const OWN_DRAWN = ["alpine", "badminton", "combat", "crosscountry", "diving", "hockey", "pentathlon", "rowing", "sled", "speedskating"] as const;
+export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
  "motorsport": [
-  "M12 4a9 9 0 0 1 5.656 16h-11.312a9 9 0 0 1 5.656 -16",
-  "M20 9h-8.8a1 1 0 0 0 -.968 1.246c.507 2 1.596 3.418 3.268 4.254c2 1 4.333 1.5 7 1.5"
+  "M3 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
+  "M15.5 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
+  "M8 15h7.5",
+  "M20.5 15h1.5v-1.5l-7 -1.5l-1.5 -2h-3l-1.5 2h-3",
+  "M3 12.5v-3h3.5"
  ],
  "motogp": [
   "M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
@@ -50,9 +53,14 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M10.007 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
  ],
  "biathlon": [
-  "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-  "M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
-  "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"
+  "M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "M15 19v-2l-4 -3l1 -6",
+  "M7 12v-3l5 -1l3 3l3 1",
+  "M9 19l.75 -2.5",
+  "M3 19h15a2 2 0 0 0 2 -2",
+  "M7 12l-2 7",
+  "M17 4a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
+  "M19.5 4h.01"
  ],
  "figureskating": [
   "M5.905 5h3.418a1 1 0 0 1 .928 .629l1.143 2.856a3 3 0 0 0 2.207 1.83l4.717 .926a2.084 2.084 0 0 1 1.682 2.045v.714a1 1 0 0 1 -1 1h-13.895a1 1 0 0 1 -1 -1.1l.8 -8a1 1 0 0 1 1 -.9",
@@ -97,10 +105,11 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M16 3a5 5 0 0 0 5 5"
  ],
  "rugby": [
-  "M14 15h-4v6h4v-6",
-  "M12 15v-4",
-  "M8 21h8",
-  "M19 3v8h-14v-8"
+  "M15.5 3.5c3 0 5 2 5 5c0 6 -6 12 -12 12c-3 0 -5 -2 -5 -5c0 -6 6 -12 12 -12z",
+  "M9 15l6 -6",
+  "M10.5 10.5l3 3",
+  "M5.5 18.5l2 -2",
+  "M16.5 7.5l2 -2"
  ],
  "baseball": [
   "M5.636 18.364a9 9 0 1 0 12.728 -12.728a9 9 0 0 0 -12.728 12.728",
@@ -202,9 +211,14 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M18 13l0 .01"
  ],
  "climbing": [
-  "M14 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-  "M5 20l5 -.5l1 -2",
-  "M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2"
+  "M13 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "M9 3l2 4l3 1l3 -2",
+  "M12.5 8l-1.5 5l3 3v5",
+  "M11 13l-4 2v3",
+  "M20 9h.01",
+  "M5 7h.01",
+  "M19 15h.01",
+  "M4 13h.01"
  ],
  "multisport": [
   "M8 21l8 0",
@@ -254,10 +268,11 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M9.5 16a2.5 2.5 0 0 0 5 0"
  ],
  "diving": [
-  "M2 5h5",
-  "M14 13a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-  "M7 5l3 1.5l4.5 5",
-  "M17.5 14.5l1.5 2.5",
+  "M3 4h6",
+  "M14 3v8",
+  "M12 5l2 2l2 -2",
+  "M12.5 13.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0",
+  "M14 16v1.5",
   "M3 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1"
  ],
  "speedskating": [
@@ -269,17 +284,15 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M17 7h3"
  ],
  "pentathlon": [
-  "M4 20l9 -9",
-  "M11 9l4 4",
-  "M3 17l4 4",
-  "M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
-  "M18 6h.01"
+  "M3 21l9 -9",
+  "M9 10l5 5",
+  "M2 18l4 4",
+  "M13 4h8v3.5h-3l-1 3.5h-2.5l1 -3.5h-2.5z"
  ],
  "rowing": [
-  "M9 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-  "M11 7l-1.5 6h5",
-  "M10.5 9.5l4.5 1.5",
-  "M4 7l16 8",
-  "M2 17h16a4 4 0 0 0 4 -3"
+  "M9 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "M11 9l-2 5h5",
+  "M4 8l15 10",
+  "M3 16h18l-2 3h-14z"
  ]
 };

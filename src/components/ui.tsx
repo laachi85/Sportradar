@@ -33,7 +33,45 @@ export function Flag({ country, small = false }: { country: string | null; small
 /** TV-logó; ahol nincs logónk, a csatorna neve. `onDark`: sötét vagy színes háttérre. */
 /** Rövid csatornanév a jel alá. */
 export function tvShort(c: string): string {
-  return c.replace(/^M2 \/ Petőfi TV$/, 'M2').replace(/^Spíler(\d) TV$/, 'Spíler$1').replace(/^Auto Motor Sport TV$/, 'AMS TV');
+  return c
+    .replace(/^M2 \/ Petőfi TV$/, 'M2')
+    .replace(/^Spíler(\d) TV$/, 'Spíler$1')
+    .replace(/^Auto Motor Sport TV$/, 'AMS TV');
+}
+
+/** A kártya alsó közvetítés-sávja; ha nincs ismert közvetítés, nem jelenik meg (a részletes lap jelzi). */
+function BroadcastBar({ chs, stream, className }: { chs: string[]; stream: string | undefined; className: string }) {
+  if (!chs.length && !stream) return null;
+  return (
+    <span className={className}>
+      {chs.length ? (
+        chs.slice(0, 2).map((c) => <TvChip key={c} channel={c} />)
+      ) : (
+        <span className="b-blk-none">
+          <Icon name="play" className="i" />
+          {stream}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** TV-jel a kártya alsó sávjában: jel és csatornanév egy sorban. */
+export function TvChip({ channel }: { channel: string }) {
+  const sq = tvSquare(channel, true);
+  const k = TV_LOGO[channel];
+  return (
+    <span className="tvchip">
+      {sq ? (
+        <span className="tvq">
+          <img src={sq} alt="" />
+        </span>
+      ) : k ? (
+        <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-dark.png`} alt="" height={16} />
+      ) : null}
+      <span>{tvShort(channel)}</span>
+    </span>
+  );
 }
 
 export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }) {
@@ -42,7 +80,7 @@ export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }
   if (!sq && !k) return <span className="tvt">{channel}</span>;
   // A jel alatt apró betűvel a csatorna neve, hogy egyértelmű legyen (Laachi, 2026-12-12).
   return (
-    <span className="tvc">
+    <span className="tvc" aria-label={channel}>
       {sq ? (
         <span className="tvq">
           <img src={sq} alt="" />
@@ -50,7 +88,6 @@ export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }
       ) : (
         <img className={`tvl${TV_SQUARE.has(k!) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt="" height={16} />
       )}
-      <small>{tvShort(channel)}</small>
     </span>
   );
 }
@@ -124,10 +161,8 @@ export function Hero({ e }: { e: SportEvent }) {
       <span className="a-hero-f">
         <Flag country={e.country} />
         <span className="a-hero-p">{place(e)}</span>
-        <span className="a-hero-tv">
-          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>{streamsFor(e.series, [])[0]?.name ?? 'Közvetítés még nem ismert'}</small>}
-        </span>
       </span>
+      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} className="b-blk-bar a-hero-bar" />
     </button>
   );
 }
@@ -219,14 +254,23 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
   const out: ReactElement[] = [];
   let lastH: number | null = null;
   let nowDone = !withNow;
-  const nowLine = <div key="now" className="b-now" role="presentation"><span className="tnum">Most · {fmtTime(app.now.toISOString())}</span></div>;
+  const nowLine = (
+    <div key="now" className="b-now" role="presentation">
+      <span className="tnum">Most · {fmtTime(app.now.toISOString())}</span>
+    </div>
+  );
   for (const e of list) {
     if (!nowDone && Date.parse(e.start) > now) {
       out.push(nowLine);
       nowDone = true;
     }
     const h = hourOf(e.start);
-    if (lastH !== null && h - lastH >= 3) out.push(<div key={`gap-${e.id}`} className="b-gap">{h - lastH} óra szünet</div>);
+    if (lastH !== null && h - lastH >= 3)
+      out.push(
+        <div key={`gap-${e.id}`} className="b-gap">
+          {h - lastH} óra szünet
+        </div>,
+      );
     lastH = h;
     out.push(
       <div key={e.id} className="b-item">
@@ -244,24 +288,27 @@ function Block({ e }: { e: SportEvent }) {
   const st = liveState(e, app.now.getTime(), app.today);
   const chs = channels(app.bmap, e.id);
   const p = place(e);
+  const stream = streamsFor(e.series, [])[0]?.name;
   return (
     <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <Art sport={e.sport} />
       <span className="b-blk-h">
-        <OrgMark e={e} onColor />
+        <span className="b-blk-org">
+          <OrgMark e={e} onColor />
+        </span>
         <span>{seriesLabel(e)}</span>
         {st === 'live' && <span className="b-live">Élő</span>}
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
-      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={26} />
-      <span className="b-blk-f">
-        <Flag country={e.country} />
-        <span className="b-blk-p">{p && !e.name.includes(p) ? p : ''}</span>
-        <span className="b-blk-tv">
-          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>{streamsFor(e.series, [])[0]?.name ?? 'Közvetítés még nem ismert'}</small>}
+      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={20} />
+      {(flagUrl(e.country) || (p && !e.name.includes(p))) && (
+        <span className="b-blk-f">
+          <Flag country={e.country} />
+          <span className="b-blk-p">{p && !e.name.includes(p) ? p : ''}</span>
         </span>
-      </span>
+      )}
+      <BroadcastBar chs={chs} stream={stream} className="b-blk-bar" />
     </button>
   );
 }
