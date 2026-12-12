@@ -332,3 +332,8 @@ h1,h2,h3,p{margin:0}
 .crest.fl img{filter:none}
 .i.pin{width:16px;height:16px;flex:none;opacity:.85}
 .b-blk-f .i.pin{margin-left:2px}
+/* 20:37 Laachi: a csapatok nagyobbak lehetnek a kártyán */
+.b-blk .crest{width:28px!important;height:28px!important}
+.b-blk-n.teams{font-size:19px;gap:8px}
+.b-blk .team{gap:12px}
+.b-blk-f .i.pin{margin-left:6px;margin-right:4px}

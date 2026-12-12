@@ -311,7 +311,7 @@ function Block({ e }: { e: SportEvent }) {
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
-      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={20} />
+      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
       {p && !e.name.includes(p) && (
         <span className="b-blk-f">
           <Icon name="pin" className="i pin" />
