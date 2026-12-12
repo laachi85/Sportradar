@@ -1,0 +1,103 @@
+import type { Broadcast, SourceId, SourceRun, SportEvent } from './types';
+import type { Adapter, FetchContext } from './adapters/common';
+import { espnF1, jolpicaF1 } from './adapters/f1';
+import { motoGp } from './adapters/motogp';
+import { espnAtp, espnWta } from './adapters/tennis';
+import { worldAquatics } from './adapters/worldAquatics';
+import { worldAthletics } from './adapters/worldAthletics';
+import { makeFisAdapter } from './adapters/fis';
+import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
+
+export interface RegisteredAdapter {
+  /** Egyedi futtatási kulcs (egy forrásnak több adaptere is lehet, pl. FIS szakáganként). */
+  key: string;
+  adapter: Adapter;
+}
+
+export const ADAPTERS: RegisteredAdapter[] = [
+  { key: 'jolpica', adapter: jolpicaF1 },
+  { key: 'espn-f1', adapter: espnF1 },
+  { key: 'motogp', adapter: motoGp },
+  { key: 'espn-atp', adapter: espnAtp },
+  { key: 'espn-wta', adapter: espnWta },
+  { key: 'worldaquatics', adapter: worldAquatics },
+  { key: 'worldathletics', adapter: worldAthletics },
+  { key: 'fis-al', adapter: makeFisAdapter('AL') },
+  { key: 'fis-cc', adapter: makeFisAdapter('CC') },
+  { key: 'fis-jp', adapter: makeFisAdapter('JP') },
+  { key: 'fis-nk', adapter: makeFisAdapter('NK') },
+];
+
+/** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'porthu'];
+
+export interface RunResult {
+  key: string;
+  run: SourceRun;
+  events: SportEvent[];
+}
+
+export interface PipelineResult {
+  runs: RunResult[];
+  /** Sikeres futásból származó, duplikátummentes események. */
+  events: SportEvent[];
+  /** Esemény-azonosító → futáskulcs. */
+  runKeyOf: Map<string, string>;
+  /** Minden adapter által visszaadott azonosító, duplikátumszűrés előtt. */
+  rawIds: Set<string>;
+  broadcasts: Broadcast[];
+  tvOk: boolean;
+}
+
+async function runOne(key: string, adapter: Adapter, ctx: FetchContext): Promise<RunResult> {
+  const startedAt = new Date().toISOString();
+  try {
+    const events = await adapter.run(ctx);
+    return { key, events, run: { source: adapter.source, startedAt, ok: true, error: null, items: events.length } };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return { key, events: [], run: { source: adapter.source, startedAt, ok: false, error: msg.slice(0, 500), items: 0 } };
+  }
+}
+
+export function dedupe(events: SportEvent[]): SportEvent[] {
+  const best = new Map<string, SportEvent>();
+  const rank = (e: SportEvent) => SOURCE_PRIORITY.indexOf(e.source);
+  for (const e of events) {
+    const cur = best.get(e.dedupeKey);
+    if (!cur || rank(e) < rank(cur)) best.set(e.dedupeKey, e);
+  }
+  let list = [...best.values()];
+  // F1: ha egy hétvégéhez már vannak pontos szakaszidők, a napra pontos hétvége-esemény felesleges.
+  const raceDays = new Set(list.filter((e) => e.dedupeKey.startsWith('f1|race|')).map((e) => e.startDate));
+  list = list.filter((e) => !(e.dedupeKey.startsWith('f1|weekend|') && raceDays.has(e.endDate)));
+  return list.sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+}
+
+/**
+ * Minden adapter lefut, egymástól függetlenül: egy forrás hibája nem akasztja meg a többit.
+ * A TV-műsorból készül a biatlon/műkorcsolya/atlétika esemény és minden közvetítés-párosítás.
+ */
+export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<PipelineResult> {
+  const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
+  const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
+
+  let programs: TvProgram[] = [];
+  const tvStarted = new Date().toISOString();
+  let tvRun: RunResult;
+  try {
+    programs = await fetchTvPrograms(ctx);
+    const evs = tvEvents(programs, ctx.now);
+    tvRun = { key: 'porthu', events: evs, run: { source: 'porthu', startedAt: tvStarted, ok: true, error: null, items: programs.length } };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    tvRun = { key: 'porthu', events: [], run: { source: 'porthu', startedAt: tvStarted, ok: false, error: msg.slice(0, 500), items: 0 } };
+  }
+  runs.push(tvRun);
+
+  const runKeyOf = new Map<string, string>();
+  for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
+  const events = dedupe(runs.flatMap((r) => r.events));
+  const broadcasts = tvRun.run.ok ? matchBroadcasts(events, programs, ctx.now) : [];
+  return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
+}

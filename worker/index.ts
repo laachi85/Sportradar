@@ -1,0 +1,226 @@
+import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
+import { runPipeline } from '../shared/pipeline';
+import { reconcile, type StoredEvent } from '../shared/reconcile';
+import { addDays, budapestDate } from '../shared/time';
+
+export interface Env {
+  DB: D1Database;
+  ASSETS: Fetcher;
+  /** Kézi frissítéshez (POST /api/refresh). Titokként tárold: `wrangler secret put ADMIN_TOKEN`. */
+  ADMIN_TOKEN?: string;
+}
+
+const UA = 'SportRadar/0.1 (personal sports calendar)';
+
+function makeCtx(now: Date) {
+  return {
+    now,
+    async fetchText(url: string): Promise<string> {
+      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20_000) });
+      if (!r.ok) {
+        const snippet = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
+        throw new Error(`HTTP ${r.status}: ${new URL(url).host} ${snippet}`);
+      }
+      return r.text();
+    },
+  };
+}
+
+interface EventRow {
+  id: string;
+  sport: string;
+  series: string;
+  name: string;
+  start: string;
+  end: string | null;
+  all_day: number;
+  start_date: string;
+  end_date: string;
+  venue: string | null;
+  country: string | null;
+  participants: string;
+  status: string;
+  featured: number;
+  source: string;
+  source_url: string | null;
+  run_key: string;
+  dedupe_key: string;
+  fetched_at: string;
+  first_seen: string;
+  updated_at: string;
+  miss_count: number;
+}
+
+function rowToEvent(r: EventRow): StoredEvent {
+  return {
+    id: r.id,
+    sport: r.sport as SportEvent['sport'],
+    series: r.series,
+    name: r.name,
+    start: r.start,
+    end: r.end,
+    allDay: r.all_day === 1,
+    startDate: r.start_date,
+    endDate: r.end_date,
+    venue: r.venue,
+    country: r.country,
+    participants: JSON.parse(r.participants) as SportEvent['participants'],
+    status: r.status as SportEvent['status'],
+    featured: r.featured === 1,
+    source: r.source as SportEvent['source'],
+    sourceUrl: r.source_url,
+    fetchedAt: r.fetched_at,
+    dedupeKey: r.dedupe_key,
+    runKey: r.run_key,
+    firstSeen: r.first_seen,
+    updatedAt: r.updated_at,
+    missCount: r.miss_count,
+  };
+}
+
+function publicEvent(e: StoredEvent): SportEvent {
+  const { runKey: _r, firstSeen: _f, updatedAt: _u, missCount: _m, ...rest } = e;
+  return rest;
+}
+
+/** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
+export async function refresh(env: Env, now = new Date()): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
+  const result = await runPipeline(makeCtx(now));
+  const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
+  const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
+  const existing = existingRows.results.map(rowToEvent);
+  const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
+  const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
+
+  const stmts: D1PreparedStatement[] = [];
+  const up = env.DB.prepare(
+    `INSERT INTO events (id, sport, series, name, start, end, all_day, start_date, end_date, venue, country, participants, status, featured, source, source_url, run_key, dedupe_key, fetched_at, first_seen, updated_at, miss_count)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
+     ON CONFLICT(id) DO UPDATE SET sport=excluded.sport, series=excluded.series, name=excluded.name, start=excluded.start, end=excluded.end,
+       all_day=excluded.all_day, start_date=excluded.start_date, end_date=excluded.end_date, venue=excluded.venue, country=excluded.country,
+       participants=excluded.participants, status=excluded.status, featured=excluded.featured, source=excluded.source, source_url=excluded.source_url,
+       run_key=excluded.run_key, dedupe_key=excluded.dedupe_key, fetched_at=excluded.fetched_at, updated_at=excluded.updated_at, miss_count=excluded.miss_count`,
+  );
+  for (const e of upserts) {
+    stmts.push(
+      up.bind(e.id, e.sport, e.series, e.name, e.start, e.end, e.allDay ? 1 : 0, e.startDate, e.endDate, e.venue, e.country,
+        JSON.stringify(e.participants), e.status, e.featured ? 1 : 0, e.source, e.sourceUrl, e.runKey, e.dedupeKey, e.fetchedAt,
+        e.firstSeen, e.updatedAt, e.missCount),
+    );
+  }
+  const del = env.DB.prepare('DELETE FROM events WHERE id = ?1');
+  const delB = env.DB.prepare('DELETE FROM broadcasts WHERE event_id = ?1');
+  for (const id of deletes) stmts.push(del.bind(id), delB.bind(id));
+  const ch = env.DB.prepare('INSERT INTO event_changes (event_id, field, old_value, new_value, at) VALUES (?1, ?2, ?3, ?4, ?5)');
+  const nowIso = now.toISOString();
+  for (const c of changes) stmts.push(ch.bind(c.eventId, c.field, c.oldValue, c.newValue, nowIso));
+
+  if (result.tvOk) {
+    // A TV-műsor ablakán belül a közvetítéseket teljesen újraírjuk; a régebbiek maradnak.
+    stmts.push(env.DB.prepare('DELETE FROM broadcasts WHERE start >= ?1').bind(new Date(now.getTime() - 6 * 3600_000).toISOString()));
+    const bi = env.DB.prepare(
+      `INSERT OR REPLACE INTO broadcasts (event_id, channel, kind, start, end, live, link, program_title, source, checked_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+    );
+    for (const b of result.broadcasts) {
+      if (Date.parse(b.start) < now.getTime() - 6 * 3600_000) continue;
+      stmts.push(bi.bind(b.eventId, b.channel, b.kind, b.start, b.end, b.live ? 1 : 0, b.link, b.programTitle, b.source, b.checkedAt));
+    }
+  }
+  const rr = env.DB.prepare('INSERT INTO source_runs (run_key, source, started_at, ok, error, items) VALUES (?1, ?2, ?3, ?4, ?5, ?6)');
+  for (const r of result.runs) stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
+  stmts.push(env.DB.prepare('DELETE FROM source_runs WHERE started_at < ?1').bind(new Date(now.getTime() - 14 * 86400_000).toISOString()));
+
+  // A D1 egy kötegben legfeljebb néhány ezer utasítást enged; szeleteljük.
+  for (let i = 0; i < stmts.length; i += 400) await env.DB.batch(stmts.slice(i, i + 400));
+  return { runs: result.runs.map((r) => r.run), upserts: upserts.length, changes: changes.length };
+}
+
+interface BroadcastRow {
+  event_id: string;
+  channel: string;
+  kind: string;
+  start: string;
+  end: string | null;
+  live: number;
+  link: string | null;
+  program_title: string;
+  source: string;
+  checked_at: string;
+}
+
+async function latestRuns(env: Env): Promise<SourceRun[]> {
+  const rows = await env.DB.prepare(
+    `SELECT r.run_key, r.source, r.started_at, r.ok, r.error, r.items FROM source_runs r
+     JOIN (SELECT run_key, MAX(started_at) m FROM source_runs GROUP BY run_key) x ON x.run_key = r.run_key AND x.m = r.started_at`,
+  ).all<{ run_key: string; source: string; started_at: string; ok: number; error: string | null; items: number }>();
+  // Az utolsó sikeres futás idejét is visszaadjuk, hogy a felület „utolsó frissítés”-t mutathasson hiba esetén is.
+  const okRows = await env.DB.prepare('SELECT run_key, MAX(started_at) m FROM source_runs WHERE ok = 1 GROUP BY run_key').all<{ run_key: string; m: string }>();
+  const lastOk = new Map(okRows.results.map((r) => [r.run_key, r.m]));
+  return rows.results.map((r) => ({
+    source: r.source as SourceRun['source'],
+    key: r.run_key,
+    startedAt: r.started_at,
+    ok: r.ok === 1,
+    error: r.error,
+    items: r.items,
+    lastOkAt: lastOk.get(r.run_key) ?? null,
+  }));
+}
+
+async function apiEvents(env: Env, url: URL): Promise<Response> {
+  const today = budapestDate(new Date());
+  const from = url.searchParams.get('from') ?? addDays(today, -14);
+  const to = url.searchParams.get('to') ?? addDays(today, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+    return Response.json({ error: 'A from és to paraméter formátuma YYYY-MM-DD.' }, { status: 400 });
+  }
+  const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(from, to).all<EventRow>();
+  const bc = await env.DB.prepare(
+    `SELECT b.* FROM broadcasts b JOIN events e ON e.id = b.event_id WHERE e.end_date >= ?1 AND e.start_date <= ?2 ORDER BY b.start`,
+  ).bind(from, to).all<BroadcastRow>();
+  const body: ApiEventsResponse = {
+    generatedAt: new Date().toISOString(),
+    events: ev.results.map((r) => publicEvent(rowToEvent(r))),
+    broadcasts: bc.results.map(
+      (b): Broadcast => ({
+        eventId: b.event_id,
+        channel: b.channel,
+        kind: b.kind as Broadcast['kind'],
+        start: b.start,
+        end: b.end,
+        live: b.live === 1,
+        link: b.link,
+        programTitle: b.program_title,
+        source: 'porthu',
+        checkedAt: b.checked_at,
+      }),
+    ),
+    sources: await latestRuns(env),
+  };
+  return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    try {
+      if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
+      if (url.pathname === '/api/status' && req.method === 'GET') return Response.json({ sources: await latestRuns(env) });
+      if (url.pathname === '/api/refresh' && req.method === 'POST') {
+        const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+        if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return Response.json({ error: 'Nincs jogosultság.' }, { status: 401 });
+        return Response.json(await refresh(env));
+      }
+      if (url.pathname.startsWith('/api/')) return Response.json({ error: 'Nincs ilyen végpont.' }, { status: 404 });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return Response.json({ error: msg }, { status: 500 });
+    }
+    return env.ASSETS.fetch(req);
+  },
+
+  async scheduled(_ctrl: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(refresh(env).then(() => undefined));
+  },
+} satisfies ExportedHandler<Env>;

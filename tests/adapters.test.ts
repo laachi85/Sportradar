@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import { espnF1, gpNameHu, jolpicaF1 } from '../shared/adapters/f1';
+import { motoGp, motoGpName } from '../shared/adapters/motogp';
+import { espnAtp, espnWta } from '../shared/adapters/tennis';
+import { worldAquatics } from '../shared/adapters/worldAquatics';
+import { worldAthletics, splitVenue } from '../shared/adapters/worldAthletics';
+import { makeFisAdapter, parseFisCalendarHtml, parseIcs, disciplineHu } from '../shared/adapters/fis';
+import { fixture, fixtureCtx } from './helpers';
+
+describe('Forma–1', () => {
+  it('magyar nagydíjnév, szponzor nélkül; ismeretlen név változatlan', () => {
+    expect(gpNameHu('Gulf Air Bahrain Grand Prix')).toBe('Bahreini Nagydíj');
+    expect(gpNameHu('Etihad Airways Abu Dhabi Grand Prix')).toBe('Abu-dzabi Nagydíj');
+    expect(gpNameHu('Heineken São Paulo Grand Prix')).toBe('São Pauló-i Nagydíj');
+    expect(gpNameHu('Saudi Arabian Grand Prix')).toBe('Szaúd-arábiai Nagydíj');
+    expect(gpNameHu('Mars Grand Prix')).toBe('Mars Grand Prix');
+  });
+
+  it('ESPN: a hiányzó következő évi naptár nem hiba, az aktuális évé igen', async () => {
+    const ok = fixtureCtx('2027-02-20T10:00:00Z', [
+      [/scoreboard\?dates=2027/, 'espn_f1_2027.json'],
+      [/events\/600063500/, 'espn_f1_event_600063500.json'],
+    ]);
+    expect((await espnF1.run(ok)).length).toBeGreaterThan(20);
+    const bad = fixtureCtx('2027-02-20T10:00:00Z', [[/scoreboard\?dates=2028/, 'espn_f1_2027.json']]);
+    await expect(espnF1.run(bad)).rejects.toThrow(/503/);
+  });
+
+  it('ESPN: szakaszok és hétvégék a 2027-es naptárból', async () => {
+    const ctx = fixtureCtx('2027-02-20T10:00:00Z', [
+      [/scoreboard\?dates=202[78]/, 'espn_f1_2027.json'],
+      [/events\/600063500/, 'espn_f1_event_600063500.json'],
+    ]);
+    const evs = await espnF1.run(ctx);
+    const bahrain = evs.filter((e) => e.name.startsWith('Bahreini Nagydíj'));
+    expect(bahrain.map((e) => e.name)).toEqual([
+      'Bahreini Nagydíj – Sprint-időmérő',
+      'Bahreini Nagydíj – Sprintfutam',
+      'Bahreini Nagydíj – Időmérő',
+      'Bahreini Nagydíj – Futam',
+    ]);
+    const race = bahrain.find((e) => e.name.endsWith('Futam') && !e.name.includes('Sprint'))!;
+    expect(race.start).toBe('2027-03-14T15:00:00.000Z');
+    expect(race.end).toBeNull(); // végidőt nem találunk ki
+    expect(race.featured).toBe(true);
+    expect(race.dedupeKey).toBe('f1|race|2027-03-14');
+    // A körpálya lekérése nem sikerült (nincs mintaválasz): a helyszín üres, de az esemény megvan.
+    expect(race.venue).toBeNull();
+    const saudi = evs.find((e) => e.name === 'Szaúd-arábiai Nagydíj')!;
+    expect(saudi.allDay).toBe(true);
+    expect(evs.filter((e) => e.allDay && e.series === 'f1').length).toBe(23);
+  });
+
+  it('Jolpica: szakaszok Budapest-időben, az üres következő év nem hiba', async () => {
+    const ctx = fixtureCtx('2026-11-20T10:00:00Z', [
+      [/f1\/2026\.json/, 'jolpica_2026.json'],
+      [/f1\/2027\.json/, 'jolpica_2027_empty.json'],
+    ]);
+    const evs = await jolpicaF1.run(ctx);
+    const abuRace = evs.find((e) => e.id.endsWith(':race') && e.name.startsWith('Abu-dzabi'))!;
+    expect(abuRace.start).toBe('2026-12-06T13:00:00.000Z');
+    expect(abuRace.venue).toBe('Yas Marina Circuit');
+    expect(abuRace.status).toBe('upcoming');
+    expect(abuRace.dedupeKey).toBe('f1|race|2026-12-06');
+  });
+});
+
+describe('MotoGP', () => {
+  it('olvasható név', () => {
+    expect(motoGpName({ name: 'GRAND PRIX OF THE NETHERLANDS ', kind: 'GP' })).toBe('Grand Prix of the Netherlands');
+    expect(motoGpName({ name: 'SEPANG TEST', kind: 'TEST' })).toBe('Teszt: Sepang');
+  });
+  it('2026 és 2027 naptára, helyszínnel', async () => {
+    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [
+      [/seasonYear=2026/, 'motogp_events_2026.json'],
+      [/seasonYear=2027/, 'motogp_events_2027.json'],
+    ]);
+    const evs = await motoGp.run(ctx);
+    const thai = evs.find((e) => e.name === 'Grand Prix of Thailand' && e.startDate.startsWith('2027'))!;
+    expect(thai).toMatchObject({ allDay: true, startDate: '2027-03-05', endDate: '2027-03-07', venue: 'Chang International Circuit', status: 'upcoming' });
+  });
+});
+
+describe('Tenisz', () => {
+  it('Grand Slam kiemelt, saját sorozatban, közös duplikátumkulccsal', async () => {
+    const atp = await espnAtp.run(fixtureCtx('2026-12-20T10:00:00Z', [[/tennis\/atp/, 'espn_atp_2027_01.json']]));
+    const wta = await espnWta.run(fixtureCtx('2026-12-20T10:00:00Z', [[/tennis\/wta/, 'espn_wta_range.json']]));
+    const ao = atp.find((e) => e.name === 'Australian Open')!;
+    const aoW = wta.find((e) => e.name === 'Australian Open')!;
+    expect(ao).toMatchObject({ series: 'grand-slam', featured: true, startDate: '2027-01-10', endDate: '2027-01-31' });
+    expect(ao.dedupeKey).toBe(aoW.dedupeKey);
+    const brisbane = atp.find((e) => e.name.startsWith('Brisbane'))!;
+    expect(brisbane.series).toBe('atp');
+    expect(brisbane.startDate).toBe('2027-01-02');
+  });
+});
+
+describe('World Aquatics', () => {
+  it('úszás és vízilabda szétválasztva, a masters kimarad, a vb kiemelt', async () => {
+    const evs = await worldAquatics.run(fixtureCtx('2026-12-12T10:00:00Z', [[/worldaquatics/, 'worldaquatics.json']]));
+    expect(evs.some((e) => /masters/i.test(e.name))).toBe(false);
+    const vb = evs.filter((e) => e.name.startsWith('World Aquatics Championships - Budapest 2027'));
+    expect(vb.map((e) => e.sport).sort()).toEqual(['swimming', 'waterpolo']);
+    expect(vb.every((e) => e.featured)).toBe(true);
+    const sc = evs.find((e) => e.name === 'World Aquatics Swimming Championships (25m) 2026')!;
+    expect(sc).toMatchObject({ startDate: '2026-12-01', endDate: '2026-12-05', venue: 'Beijing', status: 'finished' });
+    // Műugrás/szinkronúszás önálló versenyei nem a követett sportágak közé tartoznak.
+    expect(evs.some((e) => /Diving/.test(e.name))).toBe(false);
+  });
+});
+
+describe('FIS', () => {
+  it('naptár-HTML: állomások dátummal, országgal, törlésjelzővel', () => {
+    const rows = parseFisCalendarHtml(fixture('fis_AL.html'));
+    expect(rows.length).toBeGreaterThan(30);
+    expect(rows[0]).toMatchObject({ place: 'Soelden', country: 'AUT', startDate: '2026-10-24', endDate: '2026-10-25', cancelled: false });
+    expect(rows.find((r) => r.eventId === '62939')).toMatchObject({ place: 'Beaver Creek', startDate: '2026-12-01', endDate: '2026-12-06' });
+  });
+
+  it('iCal: futamonkénti UTC-időpont, nem, versenyszám', () => {
+    const races = parseIcs(fixture('fis_AL_62939.ics'));
+    expect(races[0]).toMatchObject({ uid: 'AL131700', start: '2026-12-01T19:00:00.000Z', gender: 'Men', event: 'Downhill Training Training' });
+    expect(disciplineHu('Giant Slalom')).toBe('óriás-műlesiklás');
+    expect(disciplineHu('Super G')).toBe('szuper-G');
+    expect(disciplineHu('Ismeretlen szám')).toBe('Ismeretlen szám');
+  });
+
+  it('közeli állomás futamonként (edzések nélkül), a többi napra pontosan', async () => {
+    const ctx = fixtureCtx('2026-11-28T10:00:00Z', [
+      [/calendar-results\.html\?sectorcode=AL/, 'fis_AL.html'],
+      [/icalendar-feed.*eventid=62939/, 'fis_AL_62939.ics'],
+    ]);
+    const evs = await makeFisAdapter('AL').run(ctx);
+    const bc = evs.filter((e) => e.venue === 'Beaver Creek' && e.startDate <= '2026-12-07');
+    expect(bc.length).toBeGreaterThan(0);
+    expect(bc.every((e) => !e.allDay)).toBe(true);
+    expect(bc.some((e) => /training/i.test(e.name))).toBe(false);
+    expect(bc[0]!.name).toMatch(/^Beaver Creek: férfi /);
+    // Más közeli állomás iCal-je nem elérhető a tesztben: napra pontosan megmarad.
+    const later = evs.find((e) => e.venue === 'Val Gardena-Groeden Südtirol' || e.venue?.startsWith('Val Gardena'));
+    expect(later?.allDay).toBe(true);
+  });
+});
+
+describe('World Athletics', () => {
+  it('helyszín szétbontása', () => {
+    expect(splitVenue('Valencia (ESP)')).toEqual({ venue: 'Valencia', country: 'ESP' });
+    expect(splitVenue('TBC (EUR)')).toEqual({ venue: null, country: 'EUR' });
+  });
+  it('a beágyazott naptáradatból valódi versenyek, kategóriánként; a hiányzó kategória hibát ad', async () => {
+    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [[/worldathletics\.org\/competition\/calendar-results/, 'worldathletics_GW.html']]);
+    const evs = await worldAthletics.run(ctx);
+    const valencia = evs.find((e) => e.name.startsWith('Marathon Valencia'))!;
+    expect(valencia).toMatchObject({ sport: 'athletics', series: 'athletics-road', startDate: '2027-12-05', venue: 'Valencia', country: 'ESP' });
+    expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length); // ugyanaz a mintaválasz négyszer: nincs duplikátum
+    const bad = fixtureCtx('2026-12-12T10:00:00Z', []);
+    await expect(worldAthletics.run(bad)).rejects.toThrow(/503/);
+  });
+});

@@ -1,0 +1,63 @@
+-- SportRadar D1 séma. Minden időpont UTC ISO-szöveg.
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  sport TEXT NOT NULL,
+  series TEXT NOT NULL,
+  name TEXT NOT NULL,
+  start TEXT NOT NULL,
+  end TEXT,
+  all_day INTEGER NOT NULL DEFAULT 0,
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,
+  venue TEXT,
+  country TEXT,
+  participants TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL,
+  featured INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL,
+  source_url TEXT,
+  run_key TEXT NOT NULL,
+  dedupe_key TEXT NOT NULL,
+  fetched_at TEXT NOT NULL,
+  first_seen TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  miss_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_events_dates ON events (start_date, end_date);
+CREATE INDEX IF NOT EXISTS idx_events_run ON events (run_key);
+
+CREATE TABLE IF NOT EXISTS broadcasts (
+  event_id TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  start TEXT NOT NULL,
+  end TEXT,
+  live INTEGER NOT NULL DEFAULT 0,
+  link TEXT,
+  program_title TEXT NOT NULL,
+  source TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY (event_id, channel, start)
+);
+CREATE INDEX IF NOT EXISTS idx_broadcasts_start ON broadcasts (start);
+
+CREATE TABLE IF NOT EXISTS event_changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id TEXT NOT NULL,
+  field TEXT NOT NULL,
+  old_value TEXT,
+  new_value TEXT,
+  at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_changes_event ON event_changes (event_id, at);
+
+CREATE TABLE IF NOT EXISTS source_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_key TEXT NOT NULL,
+  source TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  ok INTEGER NOT NULL,
+  error TEXT,
+  items INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_runs_key ON source_runs (run_key, started_at);

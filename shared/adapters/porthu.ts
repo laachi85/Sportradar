@@ -1,0 +1,247 @@
+import type { Broadcast, SportEvent, SportId } from '../types';
+import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEvent } from './common';
+import { addDays, budapestDate } from '../time';
+
+/** A magyar sportcsatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12). */
+export const TV_CHANNELS: { id: string; name: string }[] = [
+  { id: 'tvchannel-290', name: 'M4 Sport' },
+  { id: 'tvchannel-320', name: 'M4 Sport+' },
+  { id: 'tvchannel-90', name: 'Sport1' },
+  { id: 'tvchannel-44', name: 'Sport2' },
+  { id: 'tvchannel-94', name: 'Eurosport 1' },
+  { id: 'tvchannel-37', name: 'Eurosport 2' },
+  { id: 'tvchannel-370', name: 'Arena4' },
+  { id: 'tvchannel-375', name: 'Match4' },
+  { id: 'tvchannel-305', name: 'Spíler1 TV' },
+  { id: 'tvchannel-362', name: 'Spíler2 TV' },
+];
+
+export interface TvProgram {
+  id: string;
+  channelId: string;
+  channel: string;
+  title: string;
+  episode: string | null;
+  start: string;
+  end: string | null;
+  live: boolean;
+  repeat: boolean;
+  url: string | null;
+}
+
+interface PortProgram {
+  id: string;
+  start_datetime: string;
+  end_datetime?: string | null;
+  title: string;
+  episode_title?: string | null;
+  is_live_mp?: boolean;
+  is_repeat?: boolean;
+  film_url?: string | null;
+}
+type PortResponse = Record<string, { channels?: { id: string; programs?: PortProgram[] }[] }>;
+
+export function parsePortHu(data: PortResponse): TvProgram[] {
+  const seen = new Set<string>();
+  const out: TvProgram[] = [];
+  for (const day of Object.values(data)) {
+    if (!day || !Array.isArray(day.channels)) throw new SourceFormatError('porthu', 'nincs channels');
+    for (const ch of day.channels) {
+      const meta = TV_CHANNELS.find((c) => c.id === ch.id);
+      if (!meta) continue;
+      for (const p of ch.programs ?? []) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        out.push({
+          id: p.id,
+          channelId: ch.id,
+          channel: meta.name,
+          title: p.title.trim(),
+          episode: p.episode_title?.trim() || null,
+          start: new Date(p.start_datetime).toISOString(),
+          end: p.end_datetime ? new Date(p.end_datetime).toISOString() : null,
+          live: p.is_live_mp === true,
+          repeat: p.is_repeat === true,
+          url: p.film_url ? `https://port.hu${p.film_url}` : null,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export async function fetchTvPrograms(ctx: FetchContext, days = 8): Promise<TvProgram[]> {
+  const from = budapestDate(ctx.now);
+  const to = addDays(from, days);
+  const q = TV_CHANNELS.map((c) => `channel_id%5B%5D=${c.id}`).join('&');
+  const data = await fetchJson<PortResponse>(
+    ctx,
+    `https://port.hu/tvapi?${q}&i_datetime_from=${from}&i_datetime_to=${to}`,
+  );
+  return parsePortHu(data);
+}
+
+export interface TvClass {
+  sport: SportId;
+  /** Csak a motorsportnál: melyik sorozat. */
+  series?: 'f1' | 'motogp';
+}
+
+/** A műsor címéből sportág. Csak egyértelmű kulcsszóra adunk találatot. */
+export function classifyProgram(title: string): TvClass | null {
+  const t = title.trim();
+  if (/^Biatlon(?=[:\s,]|$)/i.test(t)) return { sport: 'biathlon' };
+  if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
+  if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
+  if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
+  if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
+  if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
+  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
+  if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
+  if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
+  return null;
+}
+
+const TV_ONLY: Partial<Record<SportId, string>> = {
+  biathlon: 'biathlon-tv',
+  figureskating: 'figureskating-tv',
+  athletics: 'athletics-tv',
+  waterpolo: 'waterpolo-tv',
+};
+
+function hash(s: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Azoknál a sportágaknál, ahol nincs használható API, az élő TV-közvetítésekből készül esemény.
+ * Csak élő, nem ismételt adás számít; ugyanaz a cím + kezdés több csatornán egy eseményt ad.
+ */
+export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
+  const fetchedAt = now.toISOString();
+  const byKey = new Map<string, SportEvent>();
+  for (const p of programs) {
+    if (!p.live || p.repeat) continue;
+    const cls = classifyProgram(p.title);
+    if (!cls) continue;
+    const series = TV_ONLY[cls.sport];
+    if (!series) continue;
+    const name = p.episode ? `${p.title} – ${p.episode}` : p.title;
+    const key = `${cls.sport}|${p.start}|${normalizeName(name)}`;
+    if (byKey.has(key)) continue;
+    const id = `porthu:${hash(key)}`;
+    byKey.set(
+      key,
+      timedEvent(
+        {
+          id,
+          sport: cls.sport,
+          series,
+          name,
+          start: p.start,
+          end: p.end,
+          source: 'porthu',
+          sourceUrl: p.url,
+          fetchedAt,
+          dedupeKey: id,
+        },
+        now,
+      ),
+    );
+  }
+  return [...byKey.values()];
+}
+
+const GENDER_WORDS: { re: RegExp; g: 'f' | 'n' }[] = [
+  { re: /\b(férfi|férfiak)\b/i, g: 'f' },
+  { re: /\b(női|nők)\b/i, g: 'n' },
+];
+
+function genderOf(s: string): 'f' | 'n' | null {
+  const hits = new Set(GENDER_WORDS.filter((w) => w.re.test(s)).map((w) => w.g));
+  return hits.size === 1 ? [...hits][0]! : null;
+}
+
+/** Olyan szavak az esemény nevéből, amelyek a TV-címben is felbukkanhatnak (helyszín, tornanév). */
+function distinctiveTokens(ev: SportEvent): string[] {
+  const tokens: string[] = [];
+  if (ev.venue) tokens.push(normalizeName(ev.venue));
+  const stop = new Set(['open', 'grand', 'prix', 'world', 'cup', 'vk', 'nagydij', 'the', 'of', 'international', 'presented', 'by']);
+  const words = normalizeName(ev.name.split(/[–:]/)[0] ?? ev.name)
+    .split(' ')
+    .filter((w) => w.length >= 4 && !stop.has(w));
+  tokens.push(...words);
+  return tokens.filter((t) => t.length >= 3);
+}
+
+/**
+ * Közvetítések párosítása eseményekhez. Szigorú: sportág + idő + (többnapos eseménynél) helyszín vagy tornanév.
+ * Kétes esetben nincs találat, a felület ilyenkor „Közvetítés még nem ismert”-et mutat.
+ */
+export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now: Date): Broadcast[] {
+  const checkedAt = now.toISOString();
+  const out: Broadcast[] = [];
+  const classified = programs
+    .filter((p) => !p.repeat)
+    .map((p) => ({ p, cls: classifyProgram(p.title) }))
+    .filter((x): x is { p: TvProgram; cls: TvClass } => x.cls !== null);
+
+  for (const ev of events) {
+    if (ev.status === 'cancelled' || ev.status === 'postponed') continue;
+    const evGender = genderOf(ev.name);
+    const tokens = distinctiveTokens(ev);
+    for (const { p, cls } of classified) {
+      if (cls.sport !== ev.sport) continue;
+      if (cls.series && cls.series !== ev.series) continue;
+      const text = normalizeName(`${p.title} ${p.episode ?? ''}`);
+      const pg = genderOf(`${p.title} ${p.episode ?? ''}`);
+      if (evGender && pg && evGender !== pg) continue;
+      const pStart = Date.parse(p.start);
+      const pEnd = p.end ? Date.parse(p.end) : pStart + 2 * 3600_000;
+      let ok: boolean;
+      if (ev.source === 'porthu') {
+        // A TV-ből készült esemény saját adásai: azonos cím és kezdés.
+        const name = p.episode ? `${p.title} – ${p.episode}` : p.title;
+        ok = p.start === ev.start && normalizeName(name) === normalizeName(ev.name);
+      } else if (ev.allDay) {
+        const d = budapestDate(p.start);
+        ok = d >= ev.startDate && d <= ev.endDate && tokens.some((t) => text.includes(t));
+      } else {
+        const s = Date.parse(ev.start);
+        // Ismert végidőnél átfedés kell; ismeretlennél az adásnak legkésőbb 1 órával a kezdés után el kell indulnia,
+        // különben egy későbbi szám (pl. selejtező után a döntő) adását tévesen ide kötnénk.
+        const overlaps = ev.end
+          ? pStart <= Date.parse(ev.end) && pEnd >= s - 30 * 60_000
+          : pStart <= s + 60 * 60_000 && pEnd >= s;
+        // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
+        const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
+        ok = overlaps && (!needsToken || tokens.some((t) => text.includes(t)));
+      }
+      if (!ok) continue;
+      out.push({
+        eventId: ev.id,
+        channel: p.channel,
+        kind: 'tv',
+        start: p.start,
+        end: p.end,
+        live: p.live,
+        link: p.url,
+        programTitle: p.episode ? `${p.title} – ${p.episode}` : p.title,
+        source: 'porthu',
+        checkedAt,
+      });
+    }
+  }
+  return dedupeBroadcasts(out);
+}
+
+function dedupeBroadcasts(list: Broadcast[]): Broadcast[] {
+  const m = new Map<string, Broadcast>();
+  for (const b of list) m.set(`${b.eventId}|${b.channel}|${b.start}`, b);
+  return [...m.values()].sort((a, b) => a.start.localeCompare(b.start));
+}

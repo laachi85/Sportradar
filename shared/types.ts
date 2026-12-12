@@ -1,0 +1,95 @@
+/** Közös adattípusok a Worker és a kliens között. Minden időpont UTC ISO-szövegként utazik. */
+
+export type SportId =
+  | 'motorsport'
+  | 'tennis'
+  | 'athletics'
+  | 'swimming'
+  | 'waterpolo'
+  | 'winter'
+  | 'biathlon'
+  | 'figureskating'
+  | 'multisport';
+
+export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
+
+export type SourceId =
+  | 'espn-f1'
+  | 'jolpica'
+  | 'motogp'
+  | 'espn-atp'
+  | 'espn-wta'
+  | 'worldaquatics'
+  | 'worldathletics'
+  | 'fis'
+  | 'porthu';
+
+export interface Participant {
+  name: string;
+  country?: string;
+}
+
+export interface SportEvent {
+  /** Stabil azonosító: forrás + forrásbeli azonosító. */
+  id: string;
+  sport: SportId;
+  /** A catalog.ts sorozat-azonosítója, pl. „f1”, „atp”, „fis-al”. */
+  series: string;
+  name: string;
+  /** UTC ISO. Egész napos eseménynél a budapesti nap kezdete. */
+  start: string;
+  /** UTC ISO, ha ismert. */
+  end: string | null;
+  /** Egész napos (csak napra pontos) esemény. Ilyenkor a startDate/endDate a mérvadó. */
+  allDay: boolean;
+  /** Budapesti naptári nap (YYYY-MM-DD), egész napos eseményeknél a forrás szerinti nap. */
+  startDate: string;
+  endDate: string;
+  venue: string | null;
+  country: string | null;
+  participants: Participant[];
+  status: EventStatus;
+  featured: boolean;
+  source: SourceId;
+  sourceUrl: string | null;
+  /** Az utolsó sikeres forráslekérés ideje (UTC ISO). */
+  fetchedAt: string;
+  /** Duplikátumszűrő kulcs: ugyanaz az esemény két forrásból ugyanazt a kulcsot kapja. */
+  dedupeKey: string;
+}
+
+export type BroadcastKind = 'tv' | 'stream';
+
+export interface Broadcast {
+  eventId: string;
+  channel: string;
+  kind: BroadcastKind;
+  /** UTC ISO. */
+  start: string;
+  end: string | null;
+  live: boolean;
+  link: string | null;
+  /** A TV-műsor címe, ahogy a forrásban szerepel. */
+  programTitle: string;
+  source: 'porthu';
+  checkedAt: string;
+}
+
+export interface SourceRun {
+  source: SourceId;
+  /** Futáskulcs (egy forrásnak több is lehet, pl. fis-al, fis-cc). */
+  key?: string;
+  /** Az utolsó sikeres futás ideje. */
+  lastOkAt?: string | null;
+  startedAt: string;
+  ok: boolean;
+  error: string | null;
+  items: number;
+}
+
+export interface ApiEventsResponse {
+  generatedAt: string;
+  events: SportEvent[];
+  broadcasts: Broadcast[];
+  sources: SourceRun[];
+}

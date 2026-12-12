@@ -1,0 +1,76 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { ApiEventsResponse, Broadcast } from '../../shared/types';
+
+const CACHE_KEY = 'sr.events.cache.v1';
+
+export type LoadState =
+  | { kind: 'loading' }
+  | { kind: 'ready'; data: ApiEventsResponse; offline: boolean; refreshing: boolean }
+  | { kind: 'error'; message: string };
+
+function readCache(): ApiEventsResponse | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? (JSON.parse(raw) as ApiEventsResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Az eseménylista betöltése. Először a helyi másolat látszik (azonnal, offline is),
+ * utána a friss adat cseréli. Hálózati hibánál a régi adat marad, „offline” jelzéssel.
+ */
+export function useEvents() {
+  const [state, setState] = useState<LoadState>(() => {
+    const cached = readCache();
+    return cached ? { kind: 'ready', data: cached, offline: false, refreshing: true } : { kind: 'loading' };
+  });
+
+  const load = useCallback(async () => {
+    setState((s) => (s.kind === 'ready' ? { ...s, refreshing: true } : s));
+    try {
+      const r = await fetch('/api/events', { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(`A szerver hibát adott (${r.status}).`);
+      const data = (await r.json()) as ApiEventsResponse;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      } catch {
+        /* tele a tároló: a friss adat így is látszik */
+      }
+      setState({ kind: 'ready', data, offline: false, refreshing: false });
+    } catch (e) {
+      const cached = readCache();
+      if (cached) setState({ kind: 'ready', data: cached, offline: true, refreshing: false });
+      else setState({ kind: 'error', message: e instanceof Error ? e.message : 'Ismeretlen hiba.' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const onOnline = () => void load();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+    const t = window.setInterval(() => void load(), 15 * 60_000);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(t);
+    };
+  }, [load]);
+
+  return { state, reload: load };
+}
+
+export function broadcastsByEvent(list: Broadcast[]): Map<string, Broadcast[]> {
+  const m = new Map<string, Broadcast[]>();
+  for (const b of list) {
+    const arr = m.get(b.eventId);
+    if (arr) arr.push(b);
+    else m.set(b.eventId, [b]);
+  }
+  return m;
+}
