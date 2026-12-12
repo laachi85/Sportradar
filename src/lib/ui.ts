@@ -48,11 +48,11 @@ export const TV_LOGO: Record<string, string> = {
   'Eurosport 2': 'eurosport-2', Arena4: 'arena4', Match4: 'match4', 'Spíler1 TV': 'spiler-1', 'Spíler2 TV': 'spiler-2',
 };
 export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4']);
-/** Négyzetbe illő jel. A Eurosport 1 és 2 jelét a csatorna hivatalos 2015-ös logójának elemeiből (E jel + számdoboz) raktuk össze, Laachi kérésére. */
+/** Négyzetbe illő jel. A Eurosport, Spíler és Sport csatornák jelét a hivatalos logó elemeiből (első betű + szám) raktuk össze, Laachi kérésére. */
 export function tvSquare(channel: string, onDark: boolean): string | null {
   const k = TV_LOGO[channel];
   if (!k) return null;
-  if (k === 'eurosport-1' || k === 'eurosport-2') return `/logos/tv-sq/${k}-${onDark ? 'dark' : 'light'}.svg`;
+  if (['eurosport-1', 'eurosport-2', 'spiler-1', 'spiler-2', 'sport1', 'sport2'].includes(k)) return `/logos/tv-sq/${k}-${onDark ? 'dark' : 'light'}.svg`;
   if (TV_SQUARE.has(k)) return `/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`;
   return null;
 }
