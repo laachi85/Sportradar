@@ -236,3 +236,25 @@ describe('23:39 egységes szervezői logóméret', () => {
     expect(orgSize(500, 60).width).toBe(40); // nagyon széles: a doboz szélessége a korlát
   });
 });
+
+import { parseMlszTeams, parseHunbasketTeams } from '../shared/teamlogos';
+import { fixture } from './helpers';
+describe('magyar klublogók (23:45)', () => {
+  it('NB II: egy forduló oldalából mind a 16 klub, MLSZ-logóval', () => {
+    const t = parseMlszTeams(fixture('mlsz_nb2_r1.html'), 'now');
+    expect(t).toHaveLength(16);
+    expect(t.every((x) => x.logo.startsWith('https://adatbank.mlsz.hu/img/'))).toBe(true);
+    expect(t.map((x) => x.name)).toContain('DVTK');
+  });
+  it('NB II TV-meccs mindkét klubja logót kap', () => {
+    const cat = parseMlszTeams(fixture('mlsz_nb2_r1.html'), 'now');
+    const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Merkantil Bank Liga – Nagykanizsa - DVTK', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    expect(enrichSides([tv], cat)[0]!.participants.every((p) => !!p.logo)).toBe(true);
+  });
+  it('kosár NB I: csapatlista névvel és hunbasket-logóval', () => {
+    const t = parseHunbasketTeams(fixture('hunbasket_csapatok.html'), 'now');
+    expect(t.length).toBeGreaterThan(20);
+    expect(t.map((x) => x.name)).toContain('BKG-PRIMA Szigetszentmiklós');
+    expect(t.every((x) => x.sport === 'basketball')).toBe(true);
+  });
+});

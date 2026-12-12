@@ -1,4 +1,5 @@
 import { isLogoUrl } from './catalog';
+import { parseMlszRound } from './adapters/handball-basket-hun';
 import type { SportEvent, SportId, TeamLogo } from './types';
 
 /**
@@ -6,7 +7,10 @@ import type { SportEvent, SportId, TeamLogo } from './types';
  * site.api.espn.com) azokat a ligákat is lefedik, amelyek meccseit nem töltjük le, de a magyar TV közvetíti.
  * Futásonként 2 ligát kérünk le (a Cloudflare 50 lekérés/futás korlátja miatt), óránként váltva.
  */
-export const TEAM_LEAGUES: { sport: SportId; path: string }[] = [
+export const TEAM_LEAGUES: { sport: SportId; path: string; kind?: 'mlsz' | 'hunbasket' }[] = [
+  // 23:45 Laachi „Oké”: NB II (MLSZ adatbank, egy forduló oldala mind a 16 klub logóját adja) és a kosaras NB I-ek (hunbasket.hu csapatlista).
+  { sport: 'soccer', path: 'https://adatbank.mlsz.hu/league/67/0/33587/1.html', kind: 'mlsz' },
+  { sport: 'basketball', path: 'https://hunbasket.hu/csapatok', kind: 'hunbasket' },
   ...['ger.2', 'esp.2', 'ita.2', 'fra.2', 'eng.2', 'eng.3', 'eng.4', 'ksa.1', 'por.1', 'ned.1', 'tur.1', 'sco.1', 'bel.1', 'aut.1', 'sui.1', 'gre.1', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'eng.league_cup', 'eng.fa', 'fra.coupe_de_france'].map(
     (l) => ({ sport: 'soccer' as SportId, path: `soccer/${l}` }),
   ),
@@ -29,6 +33,28 @@ export function parseEspnTeams(sport: SportId, raw: EspnTeams, seenAt: string): 
   return out;
 }
 
+const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s–-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()).replace(/\b(Fc|Se|Sc|Ac|Tc|Lc|Te|Kc|Dvtk|Bvsc|Mtk|Zte|Eto|Kte|Vasas|Hr)\b/g, (w) => (w === 'Vasas' ? w : w.toUpperCase()));
+
+/** NB II: egy forduló oldalán minden klub hazai vagy vendég, logóval (adatbank.mlsz.hu). */
+export function parseMlszTeams(html: string, seenAt: string): TeamLogo[] {
+  const out = new Map<string, TeamLogo>();
+  for (const m of parseMlszRound(html)) {
+    for (const [n, l] of [[m.home, m.homeLogo], [m.away, m.awayLogo]] as const) if (l && isLogoUrl(l)) out.set(n, { sport: 'soccer', name: titleCase(n), logo: l, seenAt });
+  }
+  return [...out.values()];
+}
+
+/** hunbasket.hu/csapatok: férfi és női NB I csoportok, csapatonként link + logó + név. */
+export function parseHunbasketTeams(html: string, seenAt: string): TeamLogo[] {
+  const out = new Map<string, TeamLogo>();
+  for (const m of html.matchAll(/<img[^>]*src="(https:\/\/hunbasketimg\.webpont\.com\/art\/logo\/[^"]+)"[^>]*alt="([^"]+)"/g)) {
+    const logo = m[1]!;
+    const name = m[2]!.replace(/&amp;/g, '&').trim();
+    if (isLogoUrl(logo) && name) out.set(name, { sport: 'basketball', name, logo, seenAt });
+  }
+  return [...out.values()];
+}
+
 /** A futás eseményeinek résztvevői, amelyeknél a forrás hivatalos logót adott (pl. az EHF klubok, ha épp játszanak). */
 export function logosFromEvents(events: SportEvent[], seenAt: string): TeamLogo[] {
   const out: TeamLogo[] = [];
@@ -43,6 +69,8 @@ export async function fetchTeamLogos(ctx: { now: Date; fetchText(url: string): P
   const res = await Promise.all(
     pick.map(async (l) => {
       try {
+        if (l.kind === 'mlsz') return parseMlszTeams(await ctx.fetchText(l.path), seenAt);
+        if (l.kind === 'hunbasket') return parseHunbasketTeams(await ctx.fetchText(l.path), seenAt);
         return parseEspnTeams(l.sport, JSON.parse(await ctx.fetchText(`https://site.api.espn.com/apis/site/v2/sports/${l.path}/teams`)) as EspnTeams, seenAt);
       } catch {
         return [];
