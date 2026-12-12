@@ -121,7 +121,33 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
 export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
   const l = orgLogo(e.series);
   if (!l) return <SportGlyph e={e} />;
-  return <img className={`org${onColor ? ' on-color' : ''}`} src={onColor ? l.dark : l.light} alt="" height={16} />;
+  return (
+    <span className="orgbox" aria-hidden="true">
+      <img className={`org${onColor ? ' on-color' : ''}`} src={onColor ? l.dark : l.light} alt="" onLoad={sizeOrg} />
+    </span>
+  );
+}
+
+/**
+ * 23:39 Laachi: a szervezői logók egységes méretűek legyenek. Optikai méretezés: minden logó azonos területet kap
+ * (20×20 px-nek megfelelőt) a képaránya szerint, legfeljebb 40×22 px-es fix dobozban — a doboz mérete nem változik, nincs ugrás.
+ */
+export const ORG_AREA = 400;
+export function orgSize(w: number, h: number): { width: number; height: number } {
+  const r = w / h;
+  let height = Math.sqrt(ORG_AREA / r);
+  let width = height * r;
+  if (width > 40) { width = 40; height = width / r; }
+  if (height > 22) { height = 22; width = height * r; }
+  return { width: Math.round(width), height: Math.round(height) };
+}
+function sizeOrg(ev: SyntheticEvent<HTMLImageElement>) {
+  const img = ev.currentTarget;
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  const { width, height } = orgSize(img.naturalWidth, img.naturalHeight);
+  img.style.width = `${width}px`;
+  img.style.height = `${height}px`;
+  img.style.opacity = '1';
 }
 
 export const sc = (e: Pick<SportEvent, 'sport'>) => ({ '--sc': FILL[e.sport] }) as CSSProperties;

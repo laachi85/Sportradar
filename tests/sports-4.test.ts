@@ -137,7 +137,7 @@ describe('Darts (PDC) és snooker (WST)', () => {
       [/seasonID=2027/, 'pdc_2027.json'],
     ]);
     const ev = await pdc.run(ctx);
-    expect(ctx.calls).toHaveLength(2);
+    expect(ctx.calls).toHaveLength(3); // + a futó vb részletes adata (meccsidők)
     expect(ev.find((e) => e.name === 'Darts-világbajnokság' && e.startDate === '2026-12-11')).toMatchObject({ endDate: '2027-01-03', status: 'live', featured: true, country: 'England' });
     expect(ev.filter((e) => e.name.startsWith('Darts Premier League,'))).toHaveLength(17);
     expect(ev.some((e) => /Qualifying School/.test(e.name))).toBe(false);

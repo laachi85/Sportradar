@@ -275,3 +275,26 @@ describe('23:28 vízilabda-menetrend (World Aquatics)', () => {
     expect(['Group C', 'Quarterfinals', 'Semifinals', 'Finals', 'Classification'].map(phaseHu)).toEqual(['C csoport', 'negyeddöntő', 'elődöntő', 'döntő', 'helyosztó']);
   });
 });
+
+import { pdcMatches, wstMatches } from '../shared/adapters/darts-snooker';
+describe('23:30 darts és snooker meccsidők', () => {
+  const now = new Date('2026-12-13T00:00:00Z');
+  it('PDC: londoni idő → UTC, magyar játékos az idősínre, üres pár kimarad', () => {
+    const ms = pdcMatches('10873', 'Darts-világbajnokság', { stages: [
+      { stage: { name: 'Last 128' }, fixtures: [
+        { fixtureID: '1', status: 'Fixture', startDate: '2026-12-15', startTime: '13:45:00.000000', participant1: { firstName: 'Daryl', lastName: 'Gurney', countryCode: 'GB-NIR' }, participant2: { firstName: 'Andras', lastName: 'Borbely', countryCode: 'HU' } },
+        { fixtureID: '2', status: 'Fixture', startDate: '2026-12-15', startTime: '14:45:00.000000', participant1: { firstName: 'Alan', lastName: 'Soutar', countryCode: 'GB-SCT' }, participant2: { firstName: 'Alexander', lastName: 'Merkx', countryCode: 'NL' } },
+      ] },
+      { stage: { name: 'Final' }, fixtures: [{ fixtureID: '3', status: 'Fixture', startDate: '2027-01-03', startTime: '20:00:00', participant1: null, participant2: null }] },
+    ] }, 'Alexandra Palace, London', 'England', now, 'x');
+    expect(ms).toHaveLength(2);
+    expect(ms[0]).toMatchObject({ id: 'pdc:10873:m:1', start: '2026-12-15T13:45:00.000Z', featured: true, name: 'Darts-világbajnokság · legjobb 128: Daryl Gurney – Andras Borbely' });
+    expect(ms[1]!.featured).toBe(false);
+  });
+  it('WST: nyári időben a londoni 19:00 = 18:00 UTC; negyeddöntőtől az idősínre', () => {
+    const ms = wstMatches('t', 'Snooker: Scottish Open', [
+      { matchID: 'a', startDateTime: '2027-06-10 19:00:00', round: 'Quarter-Finals', status: 'Scheduled', homePlayer: { firstName: 'A', surname: 'B', countryCode: 'gb-eng' }, awayPlayer: { firstName: 'C', surname: 'D', countryCode: 'cn' } },
+    ], 'Venue', 'Scotland', now, 'x');
+    expect(ms[0]).toMatchObject({ start: '2027-06-10T18:00:00.000Z', featured: true });
+  });
+});

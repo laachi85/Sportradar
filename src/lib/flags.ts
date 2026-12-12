@@ -44,6 +44,7 @@ export function flagCode(country: string | null | undefined): string | null {
   if (/^[A-Z]{3}$/.test(c)) return IOC[c] ?? null;
   const low = c.toLowerCase();
   if (/^[a-z]{2}$/.test(low) && ISO2.has(low)) return low;
+  if (/^gb-(eng|sct|wls|nir)$/.test(low)) return low;
   return NAMES[low] ?? englishNames().get(low) ?? null;
 }
 

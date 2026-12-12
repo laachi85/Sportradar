@@ -106,3 +106,11 @@ export function parseFisDateRange(text: string): { start: string; end: string } 
   }
   return null;
 }
+
+/**
+ * Londoni (brit) helyi időpont UTC ISO-ja. Az EU-s és a brit óraátállítás ugyanabban a pillanatban történik,
+ * és London mindig egy órával jár Budapest mögött, ezért a budapesti átváltásra építünk.
+ */
+export function londonLocalToUtc(date: string, time = '00:00'): string {
+  return new Date(Date.parse(budapestLocalToUtc(date, time)) + 3600_000).toISOString();
+}

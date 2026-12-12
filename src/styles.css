@@ -587,3 +587,7 @@ a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 .a-comp-top .a-comp-g.has-org .org{height:22px;max-width:56px;width:auto;padding:0;background:none;border-radius:0}
 .a-comp-top .sport-tail{color:var(--muted)}
 .sh-org{padding-right:120px}
+/* 23:39 Laachi: egységes szervezői logó — fix 40×22 doboz, a kép optikai méretét a sizeOrg adja */
+.orgbox{width:40px;height:22px;flex:none;display:flex;align-items:center;justify-content:flex-start}
+.orgbox .org,.orgbox .org.on-color,.b-blk-org .orgbox .org.on-color,.a-comp-top .a-comp-g.has-org .orgbox .org{height:auto;width:auto;max-width:none;max-height:none;padding:0;background:none;border-radius:0;opacity:0;transition:opacity .15s}
+.b-blk-org:has(.orgbox),.a-comp-top .a-comp-g.has-org{width:40px;max-width:40px;height:22px;min-width:0}

@@ -225,3 +225,14 @@ describe('23:09–23:10 helyszín nem cím', () => {
     expect(t.sub).toBe('Next Gen ATP Finals · elődöntő');
   });
 });
+
+import { orgSize } from '../src/components/ui';
+describe('23:39 egységes szervezői logóméret', () => {
+  it('négyzetes 20×20, széles azonos területű és a dobozon belül', () => {
+    expect(orgSize(96, 96)).toEqual({ width: 20, height: 20 });
+    const w = orgSize(254, 96); // ISU
+    expect(w.width).toBeLessThanOrEqual(40); expect(w.height).toBeLessThanOrEqual(22);
+    expect(Math.abs(w.width * w.height - 400)).toBeLessThan(40);
+    expect(orgSize(500, 60).width).toBe(40); // nagyon széles: a doboz szélessége a korlát
+  });
+});
