@@ -133,4 +133,4 @@ export function place(e: SportEvent): string {
 export const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('hu-HU', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));
 
 /** Az ESPN saját sötét háttérre szánt változata (…/500-dark/…), hogy sötét kártyán is látsszon. */
-export const darkLogo = (u: string) => (/^https:\/\/a\.espncdn\.com\/i\/teamlogos\/(?!countries)/.test(u) ? u.replace('/500/', '/500-dark/') : u);
+export const darkLogo = (u: string) => (/teamlogos\/(?!countries)/.test(u) ? u.replace('/500/', '/500-dark/') : u);
