@@ -567,3 +567,15 @@ a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 /* 22:30 Laachi: két fél a címből — kép nélkül is egymás alatt, mint a csapatoknál; az alcím alattuk */
 .teams>.ttl-sub{margin-top:2px}
 .teams.plain .team{min-height:28px}
+/* 22:52 Laachi: egységes üres állapot — rajz, cím, szöveg, egy lépés, középre igazítva */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 24px;text-align:center}
+.empty.full{min-height:calc(100dvh - 260px)}
+.empty-art{width:148px;color:var(--muted);opacity:.7;margin-bottom:4px}
+.empty-art svg{display:block;width:100%;height:auto}
+.empty h2{margin:0;font:800 26px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.empty p{margin:0;max-width:30ch;color:var(--muted);font-size:14px;line-height:1.4;text-wrap:pretty}
+.empty .a-over-btn{align-self:center;margin-top:8px}
+/* 22:52 Laachi: a napválasztón egy jelzés, ha aznap van esemény a követett sportágakban */
+.a-day i.has{box-shadow:none;display:block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0}
+.a-day i.has.on{opacity:.8}
+.a-day.on i.has.on{opacity:1}

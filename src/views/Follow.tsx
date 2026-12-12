@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Empty } from '../components/Empty';
 import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
 import { FILL } from '../lib/ui';
 import { Icon } from '../components/ui';
@@ -147,7 +148,7 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
           </section>
         ))
       ) : (
-        <p className="a-empty">Nincs ilyen sportág. Próbáld rövidebben, pl. „foci”.</p>
+        <Empty art="search" title="Nincs találat" text={`A(z) „${q.trim()}” keresésre nincs sportág vagy liga. Próbáld rövidebben, pl. „foci”.`} action={{ label: 'Keresés törlése', onClick: () => setQ('') }} />
       )}
       {first ? (
         <div className="f2-foot">
