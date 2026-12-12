@@ -338,3 +338,18 @@ h1,h2,h3,p{margin:0}
 .b-blk-n.teams{gap:8px}
 .b-blk .team{gap:12px}
 .b-blk-f .i.pin{margin-left:6px;margin-right:4px}
+/* 20:42 Laachi: az X nehezen zárt (a szervező sor rálógott: elementFromPoint = .sh-org); háttér elmosva */
+.sh-x{z-index:3!important}
+.sh-org{padding-right:48px}
+.sheet::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* 20:43 Laachi: a sportrajzok látszódjanak jobban */
+.art-w{-webkit-mask-image:radial-gradient(95% 120% at 100% 100%,#000 20%,transparent 85%);mask-image:radial-gradient(95% 120% at 100% 100%,#000 20%,transparent 85%)}
+.a-hero .art,.b-blk .art{opacity:.34}
+.b-past{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:58px;padding:0 12px;border-radius:14px;background:var(--card);color:var(--muted);font-size:14px;font-weight:600;width:calc(100% - 58px);margin-bottom:6px}
+.b-past .i{width:16px;height:16px;transition:transform .2s}
+.b-past .i.up{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.b-past .i{transition:none}}
+.b-past{scroll-margin-top:96px}
+/* 20:45 Laachi: nyitott lap alatt ne görögjön az oldal */
+html:has(dialog.sheet[open]){overflow:hidden}
+.sh-body{overscroll-behavior:contain}

@@ -261,7 +261,18 @@ export function Comps({ list }: { list: SportEvent[]; day?: string }) {
 export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }) {
   const app = useApp();
   const now = app.now.getTime();
+  const [showPast, setShowPast] = useState(false);
+  // 20:44 Laachi: a lezajlott események alapból becsukva, egy sorral nyithatók ki helyben.
+  const past = list.filter((e) => liveState(e, now, app.today) === 'finished');
+  if (!showPast && past.length) list = list.filter((e) => !past.includes(e));
   const out: ReactElement[] = [];
+  if (past.length)
+    out.push(
+      <button key="past" type="button" className="b-past" aria-expanded={showPast} onClick={() => setShowPast(!showPast)}>
+        <Icon name="caret" className={`i${showPast ? ' up' : ''}`} />
+        {showPast ? 'Lezajlottak elrejtése' : `${past.length} lezajlott esemény`}
+      </button>,
+    );
   let lastH: number | null = null;
   let nowDone = !withNow;
   const nowLine = (

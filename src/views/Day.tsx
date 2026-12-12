@@ -29,7 +29,8 @@ export function Day() {
   // Mai napon a „most” vonalhoz görgetünk: a lezajlottak fölötte kiszürkítve maradnak.
   useEffect(() => {
     if (sel !== t) return;
-    const n = rail.current?.querySelector('.b-now');
+    // Az időpontnál kezdünk: a becsukott „lezajlott” sor, alatta az élő és a következő események.
+    const n = rail.current?.querySelector('.b-past') ?? rail.current?.querySelector('.b-now');
     if (n) n.scrollIntoView({ block: 'start' });
   }, [sel, t]);
 
