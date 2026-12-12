@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import { cev, cevEvent, parseCevRange } from '../shared/adapters/cev';
+import { parseSbkCalendar, worldSbk } from '../shared/adapters/worldsbk';
+import { fiaWec, parseWecRace, parseWecSeason } from '../shared/adapters/wec';
+import { uefa, uefaSeasonYear } from '../shared/adapters/uefa';
+import { parseUwwEvents, uww, uwwKind } from '../shared/adapters/uww';
+import { ADAPTER_GROUPS } from '../shared/pipeline';
+import { fixture, fixtureCtx } from './helpers';
+
+describe('Röplabda (CEV)', () => {
+  it('dátumtartomány', () => {
+    expect(parseCevRange('06/10/2026 - 08/10/2026')).toEqual(['2026-10-06', '2026-10-08']);
+  });
+  it('a hónapokig tartó csoportkör és a selejtező kimarad, a Final Four marad', () => {
+    expect(cevEvent({ DateRange: '24/11/2026 - 03/02/2027', CompetitionName: 'CEV Champions League Volley 2027 | Women - 4th Round' })).toBeNull();
+    expect(cevEvent({ DateRange: '06/10/2026 - 08/10/2026', CompetitionName: 'CEV Volleyball Challenge Cup 2027 | Women - Zonal Prequalification Round' })).toBeNull();
+    expect(cevEvent({ DateRange: '01/07/2027 - 31/07/2027', CompetitionName: 'CEV U22 Volleyball European Championship 2028 | Women - Final Phase' })).toBeNull();
+    expect(cevEvent({ DateRange: '15/05/2027 - 16/05/2027', CompetitionName: 'CEV XTB Champions League Volley 2027 | Men - Final Four', Venue: 'Various' })).toMatchObject({
+      name: 'Röplabda Bajnokok Ligája (férfi, Final Four)', series: 'cev-cl', start: '2027-05-15', end: '2027-05-16', city: null,
+    });
+  });
+  it('strandröpi: város és ország a névből', () => {
+    expect(cevEvent({ DateRange: '05/11/2026 - 09/11/2026', CompetitionName: 'CEV Beach Volley European Cup Final|Women - Alanya (TUR) - Main Draw', Venue: 'Alanya' })).toMatchObject({
+      name: 'Strandröplabda Európa-kupa döntő (női, főtábla) · Alanya', country: 'TUR', series: 'cev-beach',
+    });
+  });
+  it('klub-, válogatott- és strandnaptár, idényhez igazított évvel', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [
+      [/seasonTypeId=2&selectedYear=2026/, 'cev_2_2026.json'],
+      [/seasonTypeId=3&selectedYear=2026/, 'cev_3_2026.json'],
+      [/seasonTypeId=3&selectedYear=2027/, 'cev_3_2027.json'],
+      [/seasonTypeId=5&selectedYear=2026/, 'cev_5_2026.json'],
+      [/selectedYear=\d+/, 'uci_empty.json'],
+    ]);
+    const ev = await cev.run(ctx);
+    expect(ctx.calls).toHaveLength(6);
+    expect(ev.find((e) => e.name === 'Röplabda Bajnokok Ligája (női, Final Four)')?.startDate).toBe('2027-05-01');
+    expect(ev.some((e) => e.name.startsWith('Röplabda Európa-liga (férfi, ligaszakasz)'))).toBe(true);
+    expect(ev.every((e) => e.sport === 'volleyball' && e.allDay)).toBe(true);
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+  });
+});
+
+describe('Superbike (WorldSBK)', () => {
+  it('12 forduló a 2027-es naptárból, magyar névvel', async () => {
+    expect(parseSbkCalendar(fixture('worldsbk_calendar.html'))).toHaveLength(12);
+    const ev = await worldSbk.run(fixtureCtx('2026-12-12T12:00:00Z', [[/worldsbk/, 'worldsbk_calendar.html']]));
+    const ned = ev.find((e) => e.id === 'worldsbk:2027-NED');
+    expect(ned).toMatchObject({ name: 'Superbike: Holland forduló', startDate: '2027-04-16', endDate: '2027-04-18', venue: 'TT Circuit Assen', country: 'NED', series: 'worldsbk' });
+  });
+});
+
+describe('Hosszútávú-vb (WEC)', () => {
+  it('idényoldal: 9 futam, futamnap', () => {
+    const r = parseWecSeason(fixture('wec_season_2027.html'), 2027);
+    expect(r).toHaveLength(9);
+    expect(r[4]).toEqual({ path: '/en/race/24-hours-of-le-mans-2027', country: 'FRA', raceDay: '2027-06-12' });
+  });
+  it('futamoldal: hétvége és rajtidő', () => {
+    expect(parseWecRace(fixture('wec_race_qatar.html'))).toEqual({ name: 'Qatar 1812km', start: '2027-03-25', end: '2027-03-27', raceStart: '2027-03-27T10:00:00.000Z' });
+  });
+  it('a közeli futamnál pontos rajt, a többinél futamnap; hiányzó következő idény nem hiba', async () => {
+    const ctx = fixtureCtx('2027-03-01T12:00:00Z', [
+      [/season\/2027$/, 'wec_season_2027.html'],
+      [/race\/qatar-1812km-2027$/, 'wec_race_qatar.html'],
+    ]);
+    const ev = await fiaWec.run(ctx);
+    expect(ev.find((e) => e.id.endsWith(':race'))).toMatchObject({ name: 'WEC: Qatar 1812km, futam', start: '2027-03-27T10:00:00.000Z', allDay: false });
+    expect(ev.find((e) => e.id === 'fiawec:qatar-1812km-2027')).toMatchObject({ startDate: '2027-03-25', endDate: '2027-03-27' });
+    expect(ev.find((e) => e.id === 'fiawec:24-hours-of-le-mans-2027')).toMatchObject({ name: 'WEC: 24 Hours of Le Mans', startDate: '2027-06-12', featured: true });
+  });
+});
+
+describe('UEFA (Női BL, Futsal BL)', () => {
+  it('idényév', () => {
+    expect(uefaSeasonYear(new Date('2026-12-12T00:00:00Z'))).toBe(2027);
+    expect(uefaSeasonYear(new Date('2027-03-01T00:00:00Z'))).toBe(2027);
+  });
+  it('meccsek csapatlogóval, stadionnal, a forrás státuszával', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [
+      [/competitionId=28/, 'uefa_uwcl.json'],
+      [/competitionId=27/, 'uefa_futsal.json'],
+    ]);
+    const ev = await uefa.run(ctx);
+    expect(ctx.calls[0]).toContain('seasonYear=2027');
+    const m = ev.find((e) => e.name === 'Bayern – Barcelona');
+    expect(m).toMatchObject({ series: 'uwcl', start: '2026-12-16T20:00:00.000Z', status: 'upcoming', venue: 'Stadion Am Sportpark, Unterhaching' });
+    expect(m?.participants[0]?.logo).toMatch(/^https:\/\/img\.uefa\.com\//);
+    expect(ev.filter((e) => e.series === 'futsal-cl').every((e) => e.status === 'finished')).toBe(true);
+  });
+});
+
+describe('Birkózás (UWW)', () => {
+  it('19 verseny a beágyazott listából', () => {
+    const l = parseUwwEvents(fixture('uww_events.html'));
+    expect(l).toHaveLength(19);
+    expect(l.find((e) => e.name === 'Senior European Championships')).toMatchObject({ start: '2027-04-05', city: 'Budapest', country: 'Hungary' });
+  });
+  it('csak felnőtt: Ranking Series, vb, Eb', async () => {
+    expect(uwwKind('U23 European Championships')).toBeNull();
+    expect(uwwKind('Veteran World Championships')).toBeNull();
+    const ev = await uww.run(fixtureCtx('2026-12-12T12:00:00Z', [[/uww\.org\/events/, 'uww_events.html']]));
+    expect(ev.map((e) => e.name)).toEqual([
+      'Birkózó Ranking Series, 1. forduló · Zagreb',
+      'Birkózó Európa-bajnokság · Budapest',
+      'Birkózó Ranking Series, 2. forduló · Coralville',
+      'Birkózó Ranking Series, 3. forduló · Ulaanbaatar',
+      'Birkózó-világbajnokság · Las Vegas',
+    ]);
+    expect(ev[1]?.featured).toBe(true);
+  });
+});
+
+describe('Futtatási csoportok', () => {
+  it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
+    expect(ADAPTER_GROUPS).toHaveLength(4);
+    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww']);
+  });
+});

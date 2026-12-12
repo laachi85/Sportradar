@@ -10,6 +10,11 @@ import { uipm } from './adapters/uipm';
 import { fie } from './adapters/fie';
 import { figAdapter } from './adapters/fig';
 import { worldClimbing } from './adapters/climbing';
+import { cev } from './adapters/cev';
+import { worldSbk } from './adapters/worldsbk';
+import { fiaWec } from './adapters/wec';
+import { uefa } from './adapters/uefa';
+import { uww } from './adapters/uww';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
@@ -54,22 +59,31 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fie', adapter: fie },
   { key: 'fig', adapter: figAdapter },
   { key: 'worldclimbing', adapter: worldClimbing },
+  { key: 'cev', adapter: cev },
+  { key: 'worldsbk', adapter: worldSbk },
+  { key: 'fiawec', adapter: fiaWec },
+  { key: 'uefa', adapter: uefa },
+  { key: 'uww', adapter: uww },
 ];
 
 /**
  * A Cloudflare ingyenes csomagjában egy futás legfeljebb 50 külső lekérést indíthat. Ezért az adaptereket
- * három csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 38, B ≈ 30 lekérés, C ≈ 30, plusz a TV-műsor).
+ * négy csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 38, B ≈ 30 lekérés, C ≈ 30, D ≈ 20, plusz a TV-műsor).
+ * D: a 3. körben bekötött szövetségi források (torna, mászás, röpi, Superbike, WEC, UEFA, birkózás).
  */
 const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
-const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie' || k === 'fig' || k === 'worldclimbing';
+const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww'];
+const isD = (k: string) => GROUP_D.includes(k);
 export const ADAPTER_GROUPS: string[][] = [
-  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;

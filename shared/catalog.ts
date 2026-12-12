@@ -56,6 +56,8 @@ export const SPORTS: SportDef[] = [
 export const SERIES: SeriesDef[] = [
   { id: 'f1', sport: 'motorsport', name: 'Formula–1', featured: true, sources: ['espn-f1', 'jolpica'] },
   { id: 'motogp', sport: 'motorsport', name: 'MotoGP', featured: false, sources: ['motogp'] },
+  { id: 'worldsbk', sport: 'motorsport', name: 'Superbike-világbajnokság', featured: false, sources: ['worldsbk'] },
+  { id: 'wec', sport: 'motorsport', name: 'Hosszútávú-világbajnokság (WEC)', featured: false, sources: ['fiawec'] },
   { id: 'indycar', sport: 'motorsport', name: 'IndyCar', featured: false, sources: ['espn'] },
   { id: 'nascar', sport: 'motorsport', name: 'NASCAR Cup Series', featured: false, sources: ['espn'] },
   { id: 'grand-slam', sport: 'tennis', name: 'Grand Slam', featured: true, sources: ['espn-atp', 'espn-wta'] },
@@ -98,6 +100,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'bundesliga', sport: 'soccer', name: 'Bundesliga', featured: false, sources: ['espn'] },
   { id: 'seriea', sport: 'soccer', name: 'Serie A', featured: false, sources: ['espn'] },
   { id: 'ligue1', sport: 'soccer', name: 'Ligue 1', featured: false, sources: ['espn'] },
+  { id: 'uwcl', sport: 'soccer', name: 'Női Bajnokok Ligája', featured: false, sources: ['uefa'] },
+  { id: 'futsal-cl', sport: 'soccer', name: 'Futsal Bajnokok Ligája', featured: false, sources: ['uefa'] },
   { id: 'soccer-tv', sport: 'soccer', name: 'Labdarúgás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ehf', sport: 'handball', name: 'EHF (Eb, vb, BL)', featured: true, sources: ['ehf'] },
   { id: 'handball-tv', sport: 'handball', name: 'Kézilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -111,6 +115,10 @@ export const SERIES: SeriesDef[] = [
   { id: 'rugby-chc', sport: 'rugby', name: 'Rögbi Challenge Kupa', featured: false, sources: ['espn'] },
   { id: 'nba', sport: 'basketball', name: 'NBA', featured: false, sources: ['espn'] },
   { id: 'basketball-tv', sport: 'basketball', name: 'Kosárlabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'cev-cl', sport: 'volleyball', name: 'Röplabda Bajnokok Ligája (rájátszás, Final Four)', featured: false, sources: ['cev'] },
+  { id: 'cev-cups', sport: 'volleyball', name: 'CEV Kupa, Challenge Kupa (döntők)', featured: false, sources: ['cev'] },
+  { id: 'cev-nt', sport: 'volleyball', name: 'Röplabda Eb, Európa-liga', featured: true, sources: ['cev'] },
+  { id: 'cev-beach', sport: 'volleyball', name: 'Strandröplabda (CEV)', featured: false, sources: ['cev'] },
   { id: 'volleyball-tv', sport: 'volleyball', name: 'Röplabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'nhl', sport: 'hockey', name: 'NHL', featured: false, sources: ['espn'] },
   { id: 'hockey-tv', sport: 'hockey', name: 'Jégkorong (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -136,6 +144,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'climbing-champs', sport: 'climbing', name: 'Sportmászó vb, Eb, olimpia', featured: true, sources: ['worldclimbing'] },
   { id: 'uipm', sport: 'pentathlon', name: 'Öttusa (UIPM világkupa, vb, Eb)', featured: false, sources: ['uipm'] },
   { id: 'ijf', sport: 'combat', name: 'Cselgáncs (IJF World Judo Tour, vb, Eb)', featured: false, sources: ['ijf'] },
+  { id: 'uww', sport: 'combat', name: 'Birkózás (UWW Ranking Series, vb, Eb)', featured: false, sources: ['uww'] },
   { id: 'ufc', sport: 'combat', name: 'UFC', featured: false, sources: ['espn'] },
   { id: 'combat-tv', sport: 'combat', name: 'Küzdősport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'darts-tv', sport: 'darts', name: 'Darts (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -159,6 +168,11 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   fie: 'FIE',
   fig: 'FIG (gymnastics.sport)',
   worldclimbing: 'World Climbing',
+  cev: 'CEV',
+  worldsbk: 'WorldSBK',
+  fiawec: 'FIA WEC',
+  uefa: 'UEFA',
+  uww: 'UWW',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
@@ -202,7 +216,7 @@ export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
 
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
-export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io'];
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com'];
 export const isLogoUrl = (u: string): boolean => {
   try {
     const x = new URL(u);
