@@ -167,7 +167,9 @@ export function Comp({ e }: { e: SportEvent }) {
   const flag = flagUrl(e.country);
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Art sport={e.sport} />
+      <span className="a-comp-end" aria-hidden="true">
+        <Art sport={e.sport} />
+      </span>
       {flag ? (
         <img className="a-comp-f" src={flag} alt="" width={28} height={28} loading="lazy" decoding="async" />
       ) : (

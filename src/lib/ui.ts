@@ -12,11 +12,11 @@ export const FILL: Record<SportId, string> = {
 };
 
 const SHORT: Record<string, string> = {
-  'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk',
+  'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk', 'fis-fs': 'Freestyle sí Vk', 'fis-sb': 'Snowboard Vk',
   f1: 'Formula–1', 'ibu-wc': 'Biatlon Vk', 'ibu-ch': 'Biatlon-vb', 'isu-fs': 'Műkorcsolya', 'isu-st': 'Rövidpálya',
   'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-championships': 'Vizes vb',
   'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
-  'winter-tv': 'Szánkó, snowboard',
+  'winter-tv': 'Szánkó, bob, szkeleton',
 };
 
 /** A sorozat rövid neve a kártyákon. TV-műsorból jövő sorozatnál a sportág neve (forrás nem kerül a felületre). */
@@ -33,7 +33,7 @@ const o = (f: string, dark = f) => ({ light: `/logos/org/${f}`, dark: `/logos/or
 const FIS = o('fis.svg', 'fis-dark.svg');
 const IBU = o('ibu.svg', 'ibu-dark.svg');
 const ORG_LOGO: Record<string, { light: string; dark: string }> = {
-  'fis-al': FIS, 'fis-cc': FIS, 'fis-jp': FIS, 'fis-nk': FIS,
+  'fis-al': FIS, 'fis-cc': FIS, 'fis-jp': FIS, 'fis-nk': FIS, 'fis-fs': FIS, 'fis-sb': FIS,
   'ibu-wc': IBU, 'ibu-ch': IBU,
   ehf: o('ehf.svg', 'ehf-dark.svg'),
   epl: o('premierleague.png', 'premierleague-dark.png'), laliga: o('laliga.png'), bundesliga: o('bundesliga.png'),

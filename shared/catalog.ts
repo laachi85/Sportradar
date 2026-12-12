@@ -67,6 +67,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'fis-cc', sport: 'winter', name: 'Sífutás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-jp', sport: 'winter', name: 'Síugrás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-nk', sport: 'winter', name: 'Északi összetett Világkupa', featured: false, sources: ['fis'] },
+  { id: 'fis-fs', sport: 'winter', name: 'Freestyle sí Világkupa', featured: false, sources: ['fis'] },
+  { id: 'fis-sb', sport: 'winter', name: 'Snowboard Világkupa', featured: false, sources: ['fis'] },
   { id: 'ibu-wc', sport: 'biathlon', name: 'Biatlon Világkupa', featured: false, sources: ['ibu'] },
   { id: 'ibu-ch', sport: 'biathlon', name: 'Biatlon-világbajnokság', featured: true, sources: ['ibu'] },
   { id: 'biathlon-tv', sport: 'biathlon', name: 'Biatlon (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -106,7 +108,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'combat-tv', sport: 'combat', name: 'Küzdősport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'darts-tv', sport: 'darts', name: 'Darts (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
-  { id: 'winter-tv', sport: 'winter', name: 'Szánkó, snowboard (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
 
 export const SOURCE_LABEL: Record<SourceId, string> = {

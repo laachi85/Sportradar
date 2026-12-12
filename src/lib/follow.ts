@@ -62,7 +62,7 @@ export const CATALOG: FollowGroup[] = [
   {
     g: 'Téli sportok',
     items: [
-      { id: 'winter', name: 'Sí és síugrás', sport: 'winter', org: 'FIS', lg: [L('Alpesi sí', 'fis-al'), L('Sífutás', 'fis-cc'), L('Síugrás', 'fis-jp'), L('Északi összetett', 'fis-nk'), L('Szánkó és snowboard', 'winter-tv')] },
+      { id: 'winter', name: 'Sí, síugrás, snowboard', sport: 'winter', org: 'FIS', lg: [L('Alpesi sí', 'fis-al'), L('Sífutás', 'fis-cc'), L('Síugrás', 'fis-jp'), L('Északi összetett', 'fis-nk'), L('Freestyle sí', 'fis-fs'), L('Snowboard', 'fis-sb'), L('Szánkó, bob, szkeleton', 'winter-tv')] },
       { id: 'biathlon', name: 'Biatlon', sport: 'biathlon', org: 'IBU', lg: [L('Világkupa', 'ibu-wc'), L('Világbajnokság', 'ibu-ch')] },
       { id: 'figureskating', name: 'Műkorcsolya', sport: 'figureskating', org: 'ISU', lg: [] },
       { id: 'speedskating', name: 'Rövidpálya és gyorskorcsolya', sport: 'speedskating', org: 'ISU', lg: [L('Rövidpálya', 'isu-st'), L('Gyorskorcsolya', 'isu-ss')] },

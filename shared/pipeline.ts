@@ -30,6 +30,8 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fis-cc', adapter: makeFisAdapter('CC') },
   { key: 'fis-jp', adapter: makeFisAdapter('JP') },
   { key: 'fis-nk', adapter: makeFisAdapter('NK') },
+  { key: 'fis-fs', adapter: makeFisAdapter('FS') },
+  { key: 'fis-sb', adapter: makeFisAdapter('SB') },
   { key: 'ibu', adapter: ibu },
   { key: 'isu', adapter: isu },
   { key: 'mlsz', adapter: mlszNb1 },
