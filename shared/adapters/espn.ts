@@ -28,6 +28,14 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
   { key: 'espn-mlb', path: 'baseball/mlb', sport: 'baseball', series: 'mlb', minutes: 190 },
   { key: 'espn-ufc', path: 'mma/ufc', sport: 'combat', series: 'ufc', minutes: 300 },
+  // Rögbi: az ESPN a ligát számmal azonosítja (élő próba 2026-12-12; a Hat Nemzet 2027 még üres).
+  { key: 'espn-rugby-6n', path: 'rugby/180659', sport: 'rugby', series: 'six-nations', minutes: 100 },
+  { key: 'espn-rugby-rwc', path: 'rugby/164205', sport: 'rugby', series: 'rugby-wc', minutes: 100 },
+  { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100 },
+  { key: 'espn-rugby-top14', path: 'rugby/270559', sport: 'rugby', series: 'top14', minutes: 100 },
+  { key: 'espn-rugby-urc', path: 'rugby/270557', sport: 'rugby', series: 'urc', minutes: 100 },
+  { key: 'espn-rugby-cc', path: 'rugby/271937', sport: 'rugby', series: 'rugby-cc', minutes: 100 },
+  { key: 'espn-rugby-chc', path: 'rugby/272073', sport: 'rugby', series: 'rugby-chc', minutes: 100 },
 ];
 
 interface Competitor {
@@ -41,7 +49,7 @@ interface EspnEvent {
   date: string;
   endDate?: string;
   status?: { type?: { name?: string; state?: string } };
-  competitions?: { venue?: { fullName?: string; address?: { city?: string; country?: string } }; competitors?: Competitor[] }[];
+  competitions?: { venue?: { fullName?: string; address?: { city?: string; state?: string; country?: string } }; competitors?: Competitor[] }[];
 }
 interface Scoreboard {
   events?: EspnEvent[];
@@ -102,7 +110,8 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
                 start: e.date,
                 end: null,
                 venue: [comp?.venue?.fullName, comp?.venue?.address?.city].filter(Boolean).join(', ') || null,
-                country: comp?.venue?.address?.country ?? null,
+                // A rögbinél az ESPN az országot (Wales, Skócia…) a state mezőben adja.
+                country: comp?.venue?.address?.country ?? (l.sport === 'rugby' ? (comp?.venue?.address?.state ?? null) : null),
                 participants: l.sport === 'combat' ? [] : parts,
                 status: statusOf(e),
                 source: 'espn',
@@ -157,6 +166,89 @@ export function makeEspnGolf(tour: 'pga' | 'eur'): Adapter {
           ctx.now,
         );
       });
+    },
+  };
+}
+
+/** Amerikai autóverseny-sorozatok (IndyCar, NASCAR): az ESPN éves naptára, a közeli futamoknál helyszínnel. */
+interface RacingScoreboard {
+  leagues?: { calendar?: { label: string; startDate: string; endDate?: string; event?: { $ref?: string } }[] }[];
+}
+interface CoreRacingEvent {
+  venues?: { $ref?: string }[];
+  circuit?: { $ref?: string };
+}
+interface CoreVenue {
+  fullName?: string;
+  address?: { city?: string; state?: string; country?: string };
+}
+
+export function makeEspnRacing(league: 'irl' | 'nascar-premier', series: string): Adapter {
+  return {
+    source: 'espn',
+    label: `${series} (ESPN)`,
+    async run(ctx: FetchContext): Promise<SportEvent[]> {
+      const fetchedAt = ctx.now.toISOString();
+      const year = ctx.now.getUTCFullYear();
+      const seen = new Map<string, { label: string; startDate: string }>();
+      for (const y of [year, year + 1]) {
+        try {
+          const sb = await fetchJson<RacingScoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/racing/${league}/scoreboard?dates=${y}`);
+          const cal = sb.leagues?.[0]?.calendar;
+          if (!Array.isArray(cal)) throw new SourceFormatError('espn', `${league}: nincs calendar`);
+          // A még nem közölt évre az ESPN az előző év naptárát adja: az esemény-azonosítóval szűrünk ki ismétlést.
+          for (const c of cal) {
+            const id = c.event?.$ref?.match(/events\/(\d+)/)?.[1];
+            if (id && !seen.has(id)) seen.set(id, c);
+          }
+        } catch (e) {
+          if (y === year) throw e;
+        }
+      }
+      const from = ctx.now.getTime() - 14 * 86400_000;
+      const near = ctx.now.getTime() + 21 * 86400_000;
+      let budget = 3;
+      const out: SportEvent[] = [];
+      for (const [id, c] of seen) {
+        const ts = Date.parse(c.startDate);
+        if (!(ts >= from)) continue;
+        let venue: string | null = null;
+        let country: string | null = null;
+        if (ts <= near && budget > 0) {
+          budget--;
+          try {
+            const ev = await fetchJson<CoreRacingEvent>(ctx, `https://sports.core.api.espn.com/v2/sports/racing/leagues/${league}/events/${id}?lang=en&region=us`);
+            const ref = ev.venues?.[0]?.$ref ?? ev.circuit?.$ref;
+            if (ref) {
+              const v = await fetchJson<CoreVenue>(ctx, ref.replace(/^http:/, 'https:'));
+              venue = [v.fullName, v.address?.city].filter(Boolean).join(', ') || null;
+              country = v.address?.country ?? (v.address?.state ? 'USA' : null);
+            }
+          } catch {
+            /* a helyszín nem kötelező */
+          }
+        }
+        out.push(
+          timedEvent(
+            {
+              id: `espn:racing/${league}:${id}`,
+              sport: 'motorsport',
+              series,
+              name: c.label,
+              start: c.startDate,
+              end: null,
+              venue,
+              country,
+              source: 'espn',
+              sourceUrl: null,
+              fetchedAt,
+              assumeMinutes: 180,
+            },
+            ctx.now,
+          ),
+        );
+      }
+      return out;
     },
   };
 }

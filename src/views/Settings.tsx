@@ -21,6 +21,7 @@ const GROUPS: { title: string; items: { name: string; covers: string; sources: S
       { name: 'World Aquatics', covers: 'Úszás, vízilabda', sources: ['worldaquatics'] },
       { name: 'World Athletics', covers: 'Atlétika', sources: ['worldathletics'] },
       { name: 'IJF', covers: 'Cselgáncs', sources: ['ijf'] },
+      { name: 'UCI', covers: 'Kerékpár', sources: ['uci'] },
       { name: 'MLSZ', covers: 'NB I', sources: ['mlsz'] },
       { name: 'EHF', covers: 'Kézilabda', sources: ['ehf'] },
       { name: 'EuroLeague', covers: 'Euroliga', sources: ['euroleague'] },
@@ -30,7 +31,7 @@ const GROUPS: { title: string; items: { name: string; covers: string; sources: S
   {
     title: 'Sportmédia',
     items: [
-      { name: 'ESPN', covers: 'Foci, NBA, NHL, NFL, MLB, golf, tenisz, Forma–1, UFC', sources: ['espn', 'espn-atp', 'espn-wta', 'espn-f1'] },
+      { name: 'ESPN', covers: 'Foci, NBA, NHL, NFL, MLB, rögbi, golf, tenisz, Forma–1, IndyCar, NASCAR, UFC', sources: ['espn', 'espn-atp', 'espn-wta', 'espn-f1'] },
       { name: 'Jolpica', covers: 'Forma–1', sources: ['jolpica'] },
     ],
   },

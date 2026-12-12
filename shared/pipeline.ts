@@ -5,11 +5,12 @@ import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { worldAquatics } from './adapters/worldAquatics';
 import { ijf } from './adapters/ijf';
+import { uci } from './adapters/uci';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
 import { makeFisAdapter } from './adapters/fis';
-import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague } from './adapters/espn';
+import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
 import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
 import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
 
@@ -42,19 +43,25 @@ export const ADAPTERS: RegisteredAdapter[] = [
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
   { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
   { key: 'espn-golf-eur', adapter: makeEspnGolf('eur') },
+  { key: 'espn-indycar', adapter: makeEspnRacing('irl', 'indycar') },
+  { key: 'espn-nascar', adapter: makeEspnRacing('nascar-premier', 'nascar') },
+  { key: 'uci', adapter: uci },
 ];
 
 /**
  * A Cloudflare ingyenes csomagjában egy futás legfeljebb 50 külső lekérést indíthat. Ezért az adaptereket
- * két csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 36, B ≈ 30 lekérés, plusz a TV-műsor).
+ * három csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 38, B ≈ 30 lekérés, C ≈ 30, plusz a TV-műsor).
  */
+const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
+const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci';
 export const ADAPTER_GROUPS: string[][] = [
-  ADAPTERS.filter((a) => !a.key.startsWith('espn-') || ['espn-f1', 'espn-atp', 'espn-wta'].includes(a.key)).map((a) => a.key),
-  ADAPTERS.filter((a) => a.key.startsWith('espn-') && !['espn-f1', 'espn-atp', 'espn-wta'].includes(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => isC(a.key)).map((a) => a.key),
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;

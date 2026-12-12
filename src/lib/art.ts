@@ -20,6 +20,7 @@ const ART: Partial<Record<SportId, string>> = {
   volleyball: `<rect x="20" y="15" width="160" height="90" ${L}/><path d="M100 15v90" ${L} stroke-width="3"/><path d="M70 15v90M130 15v90" ${L}/>`,
   hockey: `<rect x="10" y="10" width="180" height="100" rx="30" ${L}/><path d="M100 10v100M70 10v100M130 10v100" ${L}/><circle cx="100" cy="60" r="14" ${L}/><circle cx="40" cy="35" r="10" ${L}/><circle cx="40" cy="85" r="10" ${L}/><circle cx="160" cy="35" r="10" ${L}/><circle cx="160" cy="85" r="10" ${L}/>`,
   americanfootball: `<rect x="10" y="15" width="180" height="90" ${L}/>` + rep(9, (i) => `<path d="M${28 + i * 18} 15v90" ${L}/>`),
+  rugby: `<rect x="10" y="15" width="180" height="90" ${L}/><path d="M28 15v90M172 15v90M100 15v90M64 15v90M136 15v90" ${L} stroke-dasharray="4 5"/>`,
   baseball: `<path d="M100 110 30 40a99 99 0 0 1 140 0Z" ${L}/><path d="M100 95l-25-25 25-25 25 25Z" ${L}/>`,
   golf: rep(5, (i) => `<ellipse cx="130" cy="60" rx="${14 + i * 16}" ry="${9 + i * 10}" ${L}/>`) + `<path d="M130 60V22l16 7-16 7" ${L}/>`,
   cycling: rep(5, (i) => `<path d="M-10 ${100 - i * 10}C60 ${40 - i * 10} 140 ${40 - i * 10} 210 ${100 - i * 10}" ${L}/>`),

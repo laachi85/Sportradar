@@ -41,6 +41,7 @@ export const CATALOG: FollowGroup[] = [
       { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'CEV · MRSZ', lg: [] },
       { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'NHL', lg: [] },
       { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [] },
+      { id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'Six Nations · World Rugby · EPCR · Premiership · LNR · URC', lg: [L('Hat Nemzet', 'six-nations'), L('Világbajnokság', 'rugby-wc'), L('Bajnokok Kupája', 'rugby-cc'), L('Challenge Kupa', 'rugby-chc'), L('Premiership', 'rugby-prem'), L('Top 14', 'top14'), L('URC', 'urc')] },
       { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [] },
       { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [L('ATP', 'atp'), L('WTA', 'wta'), L('Grand Slam', 'grand-slam')] },
     ],
@@ -50,6 +51,8 @@ export const CATALOG: FollowGroup[] = [
     items: [
       { id: 'f1', name: 'Forma–1', sport: 'motorsport', only: ['f1'], org: 'FIA', lg: [] },
       { id: 'motogp', name: 'MotoGP', sport: 'motorsport', only: ['motogp'], org: 'FIM', lg: [] },
+      { id: 'indycar', name: 'IndyCar', sport: 'motorsport', only: ['indycar'], org: 'IndyCar', lg: [] },
+      { id: 'nascar', name: 'NASCAR', sport: 'motorsport', only: ['nascar'], org: 'NASCAR', lg: [] },
     ],
   },
   {
@@ -78,7 +81,7 @@ export const CATALOG: FollowGroup[] = [
     g: 'Egyéni sportok',
     items: [
       { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [L('PGA Tour', 'pga'), L('DP World Tour', 'dpwt')] },
-      { id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI', lg: [] },
+      { id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI', lg: [L('Országúti', 'uci-road'), L('Ciklokrossz', 'uci-cx'), L('Pálya', 'uci-track'), L('Hegyikerékpár', 'uci-mtb'), L('BMX', 'uci-bmx'), L('Gravel', 'uci-gravel')] },
       { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [] },
       { id: 'snooker', name: 'Snooker', sport: 'snooker', org: 'WST', lg: [] },
       { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', lg: [], only: ['ijf'] },

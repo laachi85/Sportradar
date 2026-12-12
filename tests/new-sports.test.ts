@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { parseUciDates, uci } from '../shared/adapters/uci';
+import { ESPN_LEAGUES, makeEspnLeague, makeEspnRacing } from '../shared/adapters/espn';
 import { ijf } from '../shared/adapters/ijf';
-import { ESPN_LEAGUES, makeEspnLeague } from '../shared/adapters/espn';
 import { ehf, ehfCompetitionHu, euroleague, mlszNb1, mlszRoundDates, parseMlszRound } from '../shared/adapters/handball-basket-hun';
 import { classifyProgram } from '../shared/adapters/porthu';
 import { fixture, fixtureCtx } from './helpers';
@@ -123,5 +124,50 @@ describe('Cselgáncs (IJF)', () => {
     expect(names).toContain('Tokyo Grand Slam');
     const only = fixtureCtx('2026-12-12T10:00:00Z', [[/params\[year\]=2026/, 'ijf_2026.json']]);
     expect((await ijf.run(only)).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Rögbi és amerikai autóversenyek (ESPN)', () => {
+  it('rögbi: hazai elöl, csapatlogó, ország a state mezőből (Wales)', async () => {
+    const l = ESPN_LEAGUES.find((x) => x.key === 'espn-rugby-urc')!;
+    const ctx = fixtureCtx('2026-12-03T10:00:00Z', [[/rugby\/270557\/scoreboard\?dates=202612/, 'espn_rugby_urc_202612.json'], [/rugby\/270557\/scoreboard\?dates=202701/, 'espn_rugby_urc_202612.json']]);
+    const ev = await makeEspnLeague(l).run(ctx);
+    const os = ev.find((e) => e.name === 'Ospreys – Leinster')!;
+    expect(os).toMatchObject({ sport: 'rugby', series: 'urc', country: 'Wales', start: '2026-12-04T19:45:00.000Z' });
+    expect(os.participants[0]).toMatchObject({ name: 'Ospreys', logo: expect.stringMatching(/^https:\/\/a\.espncdn\.com\//) });
+  });
+  it('IndyCar: az éves naptárból futamok, a jövő évi hiány nem hiba; a helyszín nélküli futam is bekerül', async () => {
+    const ctx = fixtureCtx('2026-02-20T10:00:00Z', [[/racing\/irl\/scoreboard\?dates=2026/, 'espn_irl_2026.json']]);
+    const ev = await makeEspnRacing('irl', 'indycar').run(ctx);
+    expect(ev.length).toBeGreaterThan(10);
+    expect(ev[0]).toMatchObject({ sport: 'motorsport', series: 'indycar', name: 'Grand Prix of St. Petersburg', allDay: false });
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+  });
+});
+
+describe('Kerékpár (UCI)', () => {
+  it('dátumformák: napon belüli, hónapokon át, évváltás', () => {
+    expect(parseUciDates('11 Dec - 20 Dec 2026')).toEqual(['2026-12-11', '2026-12-20']);
+    expect(parseUciDates('31 Jan 2027')).toEqual(['2027-01-31', '2027-01-31']);
+    expect(parseUciDates('08 May - 30 May 2027')).toEqual(['2027-05-08', '2027-05-30']);
+    expect(parseUciDates('28 Dec - 03 Jan 2027')).toEqual(['2026-12-28', '2027-01-03']);
+    expect(parseUciDates('28 Dec 2026 - 03 Jan 2027')).toEqual(['2026-12-28', '2027-01-03']);
+    expect(parseUciDates('TBC')).toBeNull();
+  });
+  it('World Tour, női verseny jelölve, ciklokrossz-vk; egy hibás lekérés nem dönti el az egészet', async () => {
+    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [
+      [/ROA&raceClass=2\.UWT/, 'uci_ROA_2UWT.json'],
+      [/ROA&raceClass=1\.WWT/, 'uci_ROA_1WWT.json'],
+      [/CRO&raceClass=CDM/, 'uci_CRO_CDM.json'],
+      [/raceClass=CM|MTB|BMX|GRA/, 'uci_empty.json'],
+    ]);
+    const ev = await uci.run(ctx);
+    const giro = ev.find((e) => e.name === "Giro d'Italia")!;
+    expect(giro).toMatchObject({ sport: 'cycling', series: 'uci-road', startDate: '2027-05-08', endDate: '2027-05-30', country: 'ITA', featured: true });
+    expect(ev.some((e) => e.name === 'Omloop Nieuwsblad (női)')).toBe(true);
+    const cx = ev.find((e) => e.series === 'uci-cx' && /Antwerpen/.test(e.name))!;
+    expect(cx.name).toBe('Cyclo-cross World Cup #4, Antwerpen');
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+    await expect(uci.run(fixtureCtx('2026-12-12T10:00:00Z', []))).rejects.toThrow();
   });
 });

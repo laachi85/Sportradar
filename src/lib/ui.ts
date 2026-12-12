@@ -6,7 +6,7 @@ import { TZ } from '../../shared/time';
 export const FILL: Record<SportId, string> = {
   motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
   winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
-  handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12',
+  handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12', rugby: '#3F6212',
   baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46',
   multisport: '#3F3F46',
 };
@@ -14,7 +14,7 @@ export const FILL: Record<SportId, string> = {
 const SHORT: Record<string, string> = {
   'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk', 'fis-fs': 'Freestyle sí Vk', 'fis-sb': 'Snowboard Vk',
   f1: 'Formula–1', 'ibu-wc': 'Biatlon Vk', 'ibu-ch': 'Biatlon-vb', 'isu-fs': 'Műkorcsolya', 'isu-st': 'Rövidpálya',
-  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-openwater': 'Nyílt vízi úszás', 'wa-diving': 'Műugrás', 'wa-artistic': 'Szinkronúszás', 'wa-championships': 'Vizes vb', ijf: 'IJF',
+  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-openwater': 'Nyílt vízi úszás', 'wa-diving': 'Műugrás', 'wa-artistic': 'Szinkronúszás', 'wa-championships': 'Vizes vb', ijf: 'IJF', 'uci-road': 'Országúti', 'uci-cx': 'Ciklokrossz', 'uci-track': 'Pálya', 'uci-mtb': 'Hegyi', 'uci-bmx': 'BMX', 'uci-gravel': 'Gravel', indycar: 'IndyCar', nascar: 'NASCAR', 'six-nations': 'Hat Nemzet', 'rugby-wc': 'Rögbi-vb', 'rugby-prem': 'Premiership', top14: 'Top 14', urc: 'URC', 'rugby-cc': 'Bajnokok Kupája', 'rugby-chc': 'Challenge Kupa',
   'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
   'winter-tv': 'Szánkó, bob, szkeleton',
 };
@@ -100,7 +100,7 @@ export function streamsFor(series: string, channels: string[]): StreamOpt[] {
 
 export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
 
-const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, baseball: 190, hockey: 160, golf: 600 };
+const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600 };
 
 /** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
 export function liveState(e: SportEvent, now: number, today: string): LiveState {
