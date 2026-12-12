@@ -18,6 +18,8 @@ interface Props {
 export function Follow({ first, follow, save, onDone, onSettings }: Props) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  // 21:11 Laachi: egy gomb, ami minden kapcsolót kikapcsol; visszavonható, amíg nem változtatsz mást.
+  const [undo, setUndo] = useState<FollowState | null>(null);
   const on = new Set(follow.items ?? []);
   const nq = norm(q.trim());
   const groups = CATALOG.map((g) => ({ g: g.g, items: g.items.filter((s) => !nq || norm(`${s.name} ${s.org} ${s.lg.map((l) => l.label).join(' ')}`).includes(nq)) })).filter((g) => g.items.length);
@@ -34,6 +36,7 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
           className="f2-row"
           aria-pressed={isOn}
           onClick={() => {
+            setUndo(null);
             save(toggleItem(follow, s.id));
             if (isOn && open === s.id) setOpen(null);
           }}
@@ -84,7 +87,37 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
           </button>
         )}
       </header>
-      <p className="fw-sub">Csak ezek jelennek meg a naptárban és az értesítésekben.</p>
+      <div className="f2-sub">
+        <p className="fw-sub">Csak ezek jelennek meg a naptárban és az értesítésekben.</p>
+        {undo ? (
+          <button
+            type="button"
+            className="f2-clear"
+            onClick={() => {
+              save(undo);
+              setUndo(null);
+            }}
+          >
+            <Icon name="undo" />
+            Visszavonás
+          </button>
+        ) : (
+          n > 0 && (
+            <button
+              type="button"
+              className="f2-clear"
+              onClick={() => {
+                setUndo(follow);
+                setOpen(null);
+                save({ ...follow, items: [] });
+              }}
+            >
+              <Icon name="x" />
+              Mind ki
+            </button>
+          )
+        )}
+      </div>
       <label className="f2-q">
         <Icon name="search" />
         <span className="sr-only">Keresés</span>

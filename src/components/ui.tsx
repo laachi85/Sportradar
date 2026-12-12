@@ -74,8 +74,9 @@ export function TvChip({ channel }: { channel: string }) {
   );
 }
 
-export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }) {
-  const sq = tvSquare(channel, onDark);
+export function TvLogo({ channel, onDark, full = false }: { channel: string; onDark: boolean; full?: boolean }) {
+  // 21:16 Laachi: a részletlapon a teljes (széles) hivatalos logó, nagyobban.
+  const sq = full && TV_LOGO[channel] && !TV_SQUARE.has(TV_LOGO[channel]) ? null : tvSquare(channel, onDark);
   const k = TV_LOGO[channel];
   if (!sq && !k) return <span className="tvt">{channel}</span>;
   // A jel alatt apró betűvel a csatorna neve, hogy egyértelmű legyen (Laachi, 2026-12-12).

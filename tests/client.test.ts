@@ -127,3 +127,13 @@ describe('darkLogo', () => {
     expect(darkLogo('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png')).toBe('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png');
   });
 });
+
+describe('countryName', () => {
+  it('magyar országnév kódból, angol névből és alrégióból', async () => {
+    const { countryName } = await import('../src/lib/flags');
+    expect(countryName('Canada')).toBe('Kanada');
+    expect(countryName('NOR')).toBe('Norvégia');
+    expect(countryName('England')).toBe('Anglia');
+    expect(countryName(null)).toBeNull();
+  });
+});

@@ -65,3 +65,16 @@ export function flagUrl(country: string | null | undefined): string | null {
   const code = flagCode(country);
   return code ? `/flags/${code}.svg` : null;
 }
+
+const SUB: Record<string, string> = { 'gb-eng': 'Anglia', 'gb-sct': 'Skócia', 'gb-wls': 'Wales', 'gb-nir': 'Észak-Írország' };
+/** Az ország magyar neve (pl. „Kanada”), ha felismerjük. */
+export function countryName(country: string | null | undefined): string | null {
+  const code = flagCode(country);
+  if (!code) return null;
+  if (SUB[code]) return SUB[code];
+  try {
+    return new Intl.DisplayNames(['hu'], { type: 'region' }).of(code.toUpperCase()) ?? null;
+  } catch {
+    return null;
+  }
+}
