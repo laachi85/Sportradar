@@ -30,7 +30,7 @@ export function useEvents() {
   const load = useCallback(async () => {
     setState((s) => (s.kind === 'ready' ? { ...s, refreshing: true } : s));
     try {
-      const r = await fetch('/api/events', { headers: { accept: 'application/json' } });
+      const r = await fetch(import.meta.env.VITE_EVENTS_URL ?? '/api/events', { headers: { accept: 'application/json' } });
       if (!r.ok) throw new Error(`A szerver hibát adott (${r.status}).`);
       const data = (await r.json()) as ApiEventsResponse;
       try {
