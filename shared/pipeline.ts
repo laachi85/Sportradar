@@ -18,6 +18,8 @@ import { uww } from './adapters/uww';
 import { pdc, wst } from './adapters/darts-snooker';
 import { formulaE } from './adapters/formulae';
 import { ibsf } from './adapters/ibsf';
+import { worldCurling } from './adapters/curling';
+import { filLuge, wslSurf } from './adapters/luge-surf';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
@@ -71,6 +73,9 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'wst', adapter: wst },
   { key: 'formulae', adapter: formulaE },
   { key: 'ibsf', adapter: ibsf },
+  { key: 'worldcurling', adapter: worldCurling },
+  { key: 'fil', adapter: filLuge },
+  { key: 'wsl', adapter: wslSurf },
 ];
 
 /**
@@ -83,7 +88,7 @@ const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 const TO_B = new Set(['fis-fs', 'fis-sb']);
 const TO_C = new Set<string>();
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf'];
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl'];
 const isD = (k: string) => GROUP_D.includes(k);
 export const ADAPTER_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
@@ -93,7 +98,7 @@ export const ADAPTER_GROUPS: string[][] = [
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
