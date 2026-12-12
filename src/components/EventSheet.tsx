@@ -103,7 +103,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
             </h2>
-            {tp.sub && (!duel || tp.sides || ev.source === 'porthu') && <p className="sh-sub">{tp.sub}</p>}
+            {tp.sub && <p className="sh-sub">{tp.sub}</p>}
             {duel && (
               // 21:05 Laachi: izgalmasabb fejléc, csapatlogókkal: a két csapat egymással szemben, középen az idő.
               <div className="sh-duel" aria-hidden="true">
@@ -161,7 +161,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                                   <span>{p.name}</span>
                                 </span>
                               ))}
-                              {m.venue?.includes(' · ') && <small>{m.venue.slice(m.venue.indexOf(' · ') + 3)}</small>}
+                              {(() => {
+                                const stg = /^(.+?):\s/.exec(m.name)?.[1]?.split(' · ').slice(1).join(' · ');
+                                return stg ? <small>{stg}</small> : null;
+                              })()}
                             </span>
                             {st === 'live' ? <span className="livetag">Élő</span> : <Icon name="caret" className="i sh-mc" />}
                           </button>

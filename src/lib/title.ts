@@ -176,13 +176,21 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
   let sport = kk ? kk[1] : (SPORT_WORD[e.series] ?? sportName);
   // Verseny (egész napos / többnapos, nem párosítás): egységes név
   if (!tv && e.participants.length !== 2 && (e.allDay || (e.startDate && e.endDate && e.startDate !== e.endDate) || DEFAULT_TYPE[e.series])) {
-    const isRace = /:\s+\p{Ll}/u.test(e.name) && !e.allDay; // FIS-futam: „Alta Badia: férfi műlesiklás”
+    // FIS-futam: „Alta Badia: férfi műlesiklás”; ISU: „Stavanger: Női 500 m” (23:09 Laachi: a város helyszín, nem cím)
+    const pre0 = /^([^:–\d]{2,32}):\s+/.exec(e.name)?.[1];
+    const vPlace = (e.venue?.split(',')[0] ?? '').trim();
+    const isRace = !e.allDay && (/:\s+\p{Ll}/u.test(e.name) || (!!pre0 && !!vPlace && fold(pre0) === fold(vPlace)));
     if (!isRace) {
       const c = compName({ name: e.name, series: e.series, venue: e.venue, country: e.country ?? null });
       return { league, sport, title: c.title, sub: c.sub };
     }
   }
   let name = e.name.trim();
+  // Teniszmeccs: „Torna · kör: A – B” → cím a párosítás, alcím a torna és a kör.
+  if (!tv && e.participants.length === 2) {
+    const st = /^(.+?):\s+(\S.* – .+)$/.exec(name);
+    if (st) return { league, sport, title: st[2]!.trim(), sub: cap(st[1]!.trim()) };
+  }
   const place = e.venue ? (e.venue.split(',')[0] ?? '').trim() : '';
 
   // „Előtag: maradék” — TV-műsornál a szakág (Darts, Ciklokrossz), máshol a sorozat vagy a helyszín ismétlése.

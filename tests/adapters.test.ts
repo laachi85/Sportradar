@@ -223,16 +223,18 @@ describe('Tenisz meccsek', () => {
     expect(matches.every((e) => !e.allDay && e.name.includes(' – '))).toBe(true);
     const hu = matches.find((e) => e.id.endsWith(`:m:${first.id}`))!;
     expect(hu).toMatchObject({ featured: true, start: '2026-12-13T09:30:00.000Z' });
-    expect(hu.venue).toBe('Open BLS de Limoges · selejtező');
+    // 23:10 Laachi: a torna és a kör a név előtagja, a helyszín a valódi helyszín.
+    expect(hu.name.startsWith('Open BLS de Limoges · selejtező: ')).toBe(true);
+    expect(hu.venue).toBe('Limoges');
     expect(matches.filter((e) => e.featured)).toHaveLength(1);
-    const angersFinal = evs.find((e) => e.venue === 'Open Angers Loire Trélazé · döntő')!;
+    const angersFinal = evs.find((e) => e.name.startsWith('Open Angers Loire Trélazé · döntő: '))!;
     expect(angersFinal.featured).toBe(true);
     // 22:36 Laachi: egyes negyeddöntőtől minden meccs a sávba kerül, páros és korai kör nem (ha nincs magyar).
     for (const e of evs.filter((x) => x.id.includes(':m:') && !x.id.endsWith(`:m:${first.id}`))) {
-      const r = e.venue?.split(' · ').pop() ?? '';
-      expect(e.featured, `${e.venue}`).toBe(['negyeddöntő', 'elődöntő', 'döntő'].includes(r));
+      const r = e.name.slice(0, e.name.indexOf(': ')).split(' · ').pop() ?? '';
+      expect(e.featured, e.name).toBe(['negyeddöntő', 'elődöntő', 'döntő'].includes(r));
     }
-    expect(evs.some((x) => x.featured && /· (negyeddöntő|elődöntő)$/.test(x.venue ?? ''))).toBe(true);
+    expect(evs.some((x) => x.featured && /· (negyeddöntő|elődöntő): /.test(x.name))).toBe(true);
     expect(evs.find((e) => e.id === 'espn-wta:504-2026')!.allDay).toBe(true);
   });
 });

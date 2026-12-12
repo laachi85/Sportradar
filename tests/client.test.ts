@@ -1,3 +1,4 @@
+import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
@@ -195,5 +196,17 @@ describe('csapatlogó-katalógus (22:47)', () => {
     const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Bundesliga 2 – Hertha - Darmstadt', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
     const out = enrichSides([tv], parseEspnTeams('soccer', raw, 'now'))[0]!;
     expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/i/teamlogos/soccer/500/129.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png']);
+  });
+});
+
+describe('23:09–23:10 helyszín nem cím', () => {
+  it('ISU: a város a helyszínsávba kerül, nem a címbe', () => {
+    const t = titleParts({ name: 'Stavanger: Női 500 m (2. futam)', series: 'isu-ss', sport: 'speedskating', venue: 'Stavanger', country: 'NOR', participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13' } as never);
+    expect(t.title).toBe('Női 500 m (2. futam)');
+  });
+  it('tenisz: a torna és a kör alcím, a cím a párosítás', () => {
+    const t = titleParts({ name: 'Next Gen ATP Finals · elődöntő: Darwin Blanch – Jan Kumstat', series: 'atp', sport: 'tennis', venue: 'Centre Court, Reggio Calabria, Italy', participants: [{ name: 'Darwin Blanch' }, { name: 'Jan Kumstat' }], allDay: false } as never);
+    expect(t.title).toBe('Darwin Blanch – Jan Kumstat');
+    expect(t.sub).toBe('Next Gen ATP Finals · elődöntő');
   });
 });

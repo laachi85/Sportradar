@@ -54,6 +54,10 @@ export function roundHu(r: string | undefined): string | null {
 
 /** Meccs-azonosító: a torna azonosítója + „:m:” + meccs. A felület ebből tudja, melyik tornához tartozik. */
 export const MATCH_SEP = ':m:';
+/** „Centre Court, Reggio Calabria, Italy” → város és ország; a pálya neve nem helyszín. */
+const vParts = (v: string | undefined) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+const matchCity = (v: string | undefined): string | null => { const p = vParts(v); return (p.length >= 3 ? p[p.length - 2] : p[0]) ?? null; };
+const matchCountry = (v: string | undefined): string | null => { const p = vParts(v); return p.length >= 3 ? p[p.length - 1]! : null; };
 /** Az idősínre kerülő egyes körök. */
 const LATE = new Set(['negyeddöntő', 'elődöntő', 'döntő']);
 
@@ -97,11 +101,13 @@ function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
                   id: `${source}:${e.id}${MATCH_SEP}${c.id}`,
                   sport: 'tennis',
                   series: major ? 'grand-slam' : tour,
-                  name: `${sides[0]!.name} – ${sides[1]!.name}`,
+                  // 23:10 Laachi: a torna és a kör nem helyszín → a név előtagja („Torna · kör: A – B”), a cím alatt jelenik meg.
+                  name: `${[e.name, round ? (doubles ? `páros ${round}` : round) : doubles ? 'páros' : null].filter(Boolean).join(' · ')}: ${sides[0]!.name} – ${sides[1]!.name}`,
                   start: c.date,
                   end: null,
-                  venue: [e.name, round ? (doubles ? `páros ${round}` : round) : doubles ? 'páros' : null].filter(Boolean).join(' · '),
-                  country: null,
+                  // Meccsnél a város a beszédes hely (a „Centre Court” nem az).
+                  venue: e.venue?.address?.city ?? matchCity(e.venue?.displayName),
+                  country: e.venue?.address?.country ?? matchCountry(e.venue?.displayName),
                   participants: sides.map((x) => ({ name: x.name, country: x.countries[0] })),
                   status: st === 'in' ? 'live' : st === 'post' ? 'finished' : null,
                   // 22:36 Laachi: az idősínen az egyes negyeddöntőtől minden meccs, előtte csak a magyar játékosé.
