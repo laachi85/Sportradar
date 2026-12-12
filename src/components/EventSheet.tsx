@@ -156,6 +156,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                           <button key={m.id} type="button" className={`sh-m${st === 'finished' ? ' done' : ''}`} onClick={() => onOpen(m)}>
                             <b className="tnum sh-mt">{fmtTime(m.start)}</b>
                             <span className="sh-mn">
+                              {!m.participants.length && <span className="sh-mp">{titleParts(m).title}</span>}
                               {m.participants.map((p, i) => (
                                 <span key={i} className="sh-mp">
                                   <Flag country={p.country ?? null} />

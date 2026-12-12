@@ -1,5 +1,67 @@
 import type { SportEvent } from '../types';
-import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson } from './common';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
+import { budapestDate } from '../time';
+
+/** Egy mérkőzés a sorsolás után (contest.find); date_start_ts ezredmásodperc, UTC. */
+export interface IjfContest {
+  weight?: string;
+  round_name?: string;
+  date_start_ts?: string | number;
+  country_short_white?: string;
+  country_short_blue?: string;
+}
+
+/** 23:30 Laachi: valós menetrend. A sorsolás után napi két blokk: a selejtezők kezdete és a döntőblokk (bronz + döntő). */
+export const IJF_SCHEDULE_DAYS = 10;
+const WOMEN = new Set(['-48', '-52', '-57', '-63', '-70', '-78', '+78']);
+const catHu = (w: string) => `${WOMEN.has(w) ? 'női' : 'férfi'} ${w} kg`;
+const listHu = (ws: string[]) => {
+  const order = (w: string) => (WOMEN.has(w) ? 0 : 1) * 1000 + Math.abs(Number(w)) + (w.startsWith('+') ? 500 : 0);
+  return [...new Set(ws)].sort((a, b) => order(a) - order(b)).map(catHu).join(', ');
+};
+
+export function ijfBlocks(compId: string, _compName: string, contests: IjfContest[], venue: string | null, country: string | null, now: Date, fetchedAt: string): SportEvent[] {
+  const days = new Map<string, { pre: number[]; fin: number[]; w: string[]; hun: boolean }>();
+  for (const c of contests) {
+    const ts = Number(c.date_start_ts ?? 0);
+    if (!ts || !c.weight) continue;
+    const d = budapestDate(new Date(ts));
+    const slot = days.get(d) ?? { pre: [], fin: [], w: [], hun: false };
+    if (/^(final|bronze)$/i.test(c.round_name ?? '')) slot.fin.push(ts);
+    else slot.pre.push(ts);
+    slot.w.push(c.weight);
+    if (c.country_short_white === 'HUN' || c.country_short_blue === 'HUN') slot.hun = true;
+    days.set(d, slot);
+  }
+  const out: SportEvent[] = [];
+  for (const [d, s] of [...days].sort()) {
+    const cats = listHu(s.w);
+    const mk = (kind: 'pre' | 'fin', ts: number) =>
+      timedEvent(
+        {
+          id: `ijf:${compId}:m:${d}-${kind}`,
+          sport: 'combat',
+          series: 'ijf',
+          // A verseny neve a fejlécben és a helyszínsávban már ott van: a cím a blokk és a súlycsoportok.
+          name: `${kind === 'pre' ? 'Selejtezők' : 'Döntők'}: ${cats}`,
+          start: new Date(ts).toISOString(),
+          end: null,
+          venue,
+          country,
+          // A döntőblokk az idősínre kerül (ezt közvetítik); a selejtezők a verseny lapján.
+          featured: kind === 'fin' || s.hun,
+          source: 'ijf',
+          sourceUrl: `https://www.ijf.org/competition/${compId}`,
+          fetchedAt,
+          assumeMinutes: kind === 'fin' ? 120 : 300,
+        },
+        now,
+      );
+    if (s.pre.length) out.push(mk('pre', Math.min(...s.pre)));
+    if (s.fin.length) out.push(mk('fin', Math.min(...s.fin)));
+  }
+  return out;
+}
 
 interface IjfCompetition {
   id_competition: string;
@@ -61,6 +123,7 @@ export const ijf: Adapter = {
     const next = await year(ctx, y + 1).catch(() => [] as IjfCompetition[]);
     const from = new Date(ctx.now.getTime() - 14 * 86400_000).toISOString().slice(0, 10);
     const out: SportEvent[] = [];
+    let details = 0;
     for (const c of [...list, ...next]) {
       const kind = ijfKind(c);
       if (!kind) continue;
@@ -68,6 +131,16 @@ export const ijf: Adapter = {
       const endDate = day(c.date_to) < startDate ? startDate : day(c.date_to);
       if (endDate < from) continue;
       const hun = c.country_short === 'HUN';
+      const lim = new Date(ctx.now.getTime() + IJF_SCHEDULE_DAYS * 86400_000).toISOString().slice(0, 10);
+      if (endDate >= ctx.now.toISOString().slice(0, 10) && startDate <= lim && details < 2) {
+        details++;
+        try {
+          const r = await fetchJson<{ contests?: IjfContest[] }>(ctx, `https://data.ijf.org/api/get_json?params[action]=contest.find&params[id_competition]=${c.id_competition}&params[limit]=1500`);
+          if (Array.isArray(r.contests)) out.push(...ijfBlocks(c.id_competition, ijfNameHu(c), r.contests, c.city?.trim() || null, c.country ?? c.country_short ?? null, ctx.now, fetchedAt));
+        } catch {
+          // A sorsolás előtt üres; a hiány nem hiba.
+        }
+      }
       out.push(
         dayEvent(
           {

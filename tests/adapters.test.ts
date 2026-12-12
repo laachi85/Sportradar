@@ -298,3 +298,18 @@ describe('23:30 darts és snooker meccsidők', () => {
     expect(ms[0]).toMatchObject({ start: '2027-06-10T18:00:00.000Z', featured: true });
   });
 });
+
+import { ijfBlocks } from '../shared/adapters/ijf';
+describe('23:30 cselgáncs napi blokkok (sorsolás után)', () => {
+  it('selejtezők kezdete és döntőblokk; súlycsoportok sorrendben', () => {
+    const ts = (s: string) => String(Date.parse(s));
+    const ev = ijfBlocks('1', 'World Judo Masters · Dushanbe', [
+      { weight: '-57', round_name: 'Round of 32', date_start_ts: ts('2026-12-18T05:00:00Z') },
+      { weight: '-48', round_name: 'Round of 32', date_start_ts: ts('2026-12-18T05:10:00Z'), country_short_white: 'HUN' },
+      { weight: '-60', round_name: 'Final', date_start_ts: ts('2026-12-18T12:30:00Z') },
+      { weight: '-48', round_name: 'Bronze', date_start_ts: ts('2026-12-18T12:00:00Z') },
+    ], 'Dushanbe', 'Tajikistan', new Date('2026-12-13T00:00:00Z'), 'x');
+    expect(ev.map((e) => [e.start, e.featured])).toEqual([['2026-12-18T05:00:00.000Z', true], ['2026-12-18T12:00:00.000Z', true]]);
+    expect(ev[0]!.name).toBe('Selejtezők: női -48 kg, női -57 kg, férfi -60 kg');
+  });
+});

@@ -50,6 +50,10 @@ const ORG_LOGO: Record<string, { light: string; dark: string }> = {
   ...Object.fromEntries(['climbing-wc', 'climbing-champs'].map((k) => [k, o('worldclimbing.png')])),
   fie: o('fie.png', 'fie-dark.png'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png'),
 };
+/** A logófájlok képaránya (szélesség/magasság, levágott szélekkel) — a méret így betöltés előtt is ismert, nincs ugrás. */
+export const ORG_RATIO: Record<string, number> = {'bundesliga.png': 1.0, 'ehf-dark.svg': 1.51, 'ehf.svg': 1.0, 'f1-dark.png': 3.89, 'f1.png': 3.98, 'fie-dark.png': 1.01, 'fie.png': 1.01, 'fig.png': 1.01, 'fis-dark.svg': 0.9, 'fis.svg': 0.91, 'ibsf.png': 1.82, 'ibu-dark.svg': 1.17, 'ibu.svg': 1.0, 'indycar.png': 1.39, 'isu-dark.png': 2.66, 'isu.png': 2.66, 'laliga.png': 1.07, 'mlb.png': 1.89, 'mlsz.png': 1.0, 'nba.png': 0.44, 'nfl.png': 0.73, 'nhl-dark.png': 0.88, 'nhl.png': 0.88, 'pgatour.png': 0.73, 'premierleague-dark.png': 0.83, 'premierleague.png': 0.59, 'six-dark.png': 0.59, 'six.png': 0.59, 'uci.png': 2.73, 'ucl-dark.png': 1.03, 'ucl.png': 1.03, 'uecl-dark.png': 0.66, 'uecl.png': 0.66, 'uel-dark.png': 0.71, 'uel.png': 0.7, 'ufc.png': 2.88, 'uipm-dark.png': 3.27, 'uipm.png': 3.27, 'unl-dark.png': 0.64, 'unl.png': 0.64, 'uww.png': 1.0, 'wec-dark.png': 4.33, 'wec.png': 4.33, 'worldaquatics-dark.png': 1.15, 'worldaquatics.png': 1.15, 'worldclimbing.png': 0.98};
+export const orgRatio = (src: string): number => ORG_RATIO[src.split('/').pop() ?? ''] ?? 1;
+
 export function orgLogo(series: string): { light: string; dark: string } | null {
   return ORG_LOGO[series] ?? null;
 }

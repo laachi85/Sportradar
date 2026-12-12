@@ -4,7 +4,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, place, until } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -121,16 +121,19 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
 export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
   const l = orgLogo(e.series);
   if (!l) return <SportGlyph e={e} />;
+  const src = onColor ? l.dark : l.light;
+  const { width, height } = orgSize(orgRatio(src), 1);
   return (
     <span className="orgbox" aria-hidden="true">
-      <img className={`org${onColor ? ' on-color' : ''}`} src={onColor ? l.dark : l.light} alt="" onLoad={sizeOrg} />
+      <img className={`org${onColor ? ' on-color' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
     </span>
   );
 }
 
 /**
- * 23:39 Laachi: a szervezői logók egységes méretűek legyenek. Optikai méretezés: minden logó azonos területet kap
- * (20×20 px-nek megfelelőt) a képaránya szerint, legfeljebb 40×22 px-es fix dobozban — a doboz mérete nem változik, nincs ugrás.
+ * 23:39 Laachi: a szervezői logók egységes méretűek legyenek; 23:42: a keskeny logók mellett ne maradjon üres hely.
+ * Optikai méretezés: minden logó azonos területet kap (20×20 px-nek megfelelőt) a képaránya szerint, legfeljebb 40×22 px.
+ * A doboz a logó szélességét veszi fel; a méret az előre tárolt képarányból jön, ezért betöltéskor semmi nem mozdul.
  */
 export const ORG_AREA = 400;
 export function orgSize(w: number, h: number): { width: number; height: number } {
@@ -140,14 +143,6 @@ export function orgSize(w: number, h: number): { width: number; height: number }
   if (width > 40) { width = 40; height = width / r; }
   if (height > 22) { height = 22; width = height * r; }
   return { width: Math.round(width), height: Math.round(height) };
-}
-function sizeOrg(ev: SyntheticEvent<HTMLImageElement>) {
-  const img = ev.currentTarget;
-  if (!img.naturalWidth || !img.naturalHeight) return;
-  const { width, height } = orgSize(img.naturalWidth, img.naturalHeight);
-  img.style.width = `${width}px`;
-  img.style.height = `${height}px`;
-  img.style.opacity = '1';
 }
 
 export const sc = (e: Pick<SportEvent, 'sport'>) => ({ '--sc': FILL[e.sport] }) as CSSProperties;
