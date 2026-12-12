@@ -1,0 +1,154 @@
+import type { EventStatus, SportEvent, SportId } from '../types';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
+import { budapestDate } from '../time';
+
+/** ESPN ligák. A csapatsportoknál csak hónap (dates=YYYYMM) vagy egy nap kérhető, tartomány nem (élő próba 2026-12-12). */
+export interface EspnLeague {
+  key: string;
+  path: string;
+  sport: SportId;
+  series: string;
+  /** Mérkőzés hossza a „most élő” becsléshez, ha nincs végidő. */
+  minutes: number;
+}
+
+export const ESPN_LEAGUES: EspnLeague[] = [
+  { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115 },
+  { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115 },
+  { key: 'espn-unl', path: 'soccer/uefa.nations', sport: 'soccer', series: 'unl', minutes: 115 },
+  { key: 'espn-wc', path: 'soccer/fifa.world', sport: 'soccer', series: 'wc', minutes: 115 },
+  { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115 },
+  { key: 'espn-laliga', path: 'soccer/esp.1', sport: 'soccer', series: 'laliga', minutes: 115 },
+  { key: 'espn-bundesliga', path: 'soccer/ger.1', sport: 'soccer', series: 'bundesliga', minutes: 115 },
+  { key: 'espn-seriea', path: 'soccer/ita.1', sport: 'soccer', series: 'seriea', minutes: 115 },
+  { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115 },
+  { key: 'espn-nba', path: 'basketball/nba', sport: 'basketball', series: 'nba', minutes: 150 },
+  { key: 'espn-nhl', path: 'hockey/nhl', sport: 'hockey', series: 'nhl', minutes: 160 },
+  { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
+  { key: 'espn-mlb', path: 'baseball/mlb', sport: 'baseball', series: 'mlb', minutes: 190 },
+  { key: 'espn-ufc', path: 'mma/ufc', sport: 'combat', series: 'ufc', minutes: 300 },
+];
+
+interface Competitor {
+  homeAway?: string;
+  team?: { displayName?: string; shortDisplayName?: string };
+  athlete?: { displayName?: string };
+}
+interface EspnEvent {
+  id: string;
+  name: string;
+  date: string;
+  endDate?: string;
+  status?: { type?: { name?: string; state?: string } };
+  competitions?: { venue?: { fullName?: string; address?: { city?: string; country?: string } }; competitors?: Competitor[] }[];
+}
+interface Scoreboard {
+  events?: EspnEvent[];
+}
+
+function monthKey(d: Date): string {
+  return budapestDate(d).slice(0, 7).replace('-', '');
+}
+
+function statusOf(e: EspnEvent): EventStatus | null {
+  const n = e.status?.type?.name ?? '';
+  if (/POSTPONED/.test(n)) return 'postponed';
+  if (/CANCEL/.test(n)) return 'cancelled';
+  const st = e.status?.type?.state;
+  if (st === 'post') return 'finished';
+  if (st === 'in') return 'live';
+  return null;
+}
+
+/** Hazai – vendég, a magyar szokás szerint. Ha nincs csapat, az ESPN neve marad. */
+export function matchName(e: EspnEvent): string {
+  const cs = e.competitions?.[0]?.competitors ?? [];
+  const home = cs.find((c) => c.homeAway === 'home');
+  const away = cs.find((c) => c.homeAway === 'away');
+  const n = (c?: Competitor) => c?.team?.displayName ?? c?.athlete?.displayName;
+  if (home && away && n(home) && n(away)) return `${n(home)} – ${n(away)}`;
+  return e.name;
+}
+
+export function makeEspnLeague(l: EspnLeague): Adapter {
+  return {
+    source: 'espn',
+    label: `${l.path} (ESPN)`,
+    async run(ctx: FetchContext): Promise<SportEvent[]> {
+      const fetchedAt = ctx.now.toISOString();
+      const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
+      const out: SportEvent[] = [];
+      for (const m of months) {
+        const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
+        if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
+        for (const e of sb.events) {
+          const comp = e.competitions?.[0];
+          const parts = (comp?.competitors ?? []).map((c) => ({ name: c.team?.displayName ?? c.athlete?.displayName ?? '' })).filter((p) => p.name);
+          out.push(
+            timedEvent(
+              {
+                id: `espn:${l.path}:${e.id}`,
+                sport: l.sport,
+                series: l.series,
+                name: l.sport === 'combat' ? e.name : matchName(e),
+                start: e.date,
+                end: null,
+                venue: [comp?.venue?.fullName, comp?.venue?.address?.city].filter(Boolean).join(', ') || null,
+                country: comp?.venue?.address?.country ?? null,
+                participants: l.sport === 'combat' ? [] : parts,
+                status: statusOf(e),
+                source: 'espn',
+                sourceUrl: null,
+                fetchedAt,
+                assumeMinutes: l.minutes,
+              },
+              ctx.now,
+            ),
+          );
+        }
+      }
+      return out;
+    },
+  };
+}
+
+/** Golf: többnapos tornák, a tenisszel azonos módon napra pontosan (a tartomány itt működik). */
+const etDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '');
+
+export function makeEspnGolf(tour: 'pga' | 'eur'): Adapter {
+  const series = tour === 'pga' ? 'pga' : 'dpwt';
+  return {
+    source: 'espn',
+    label: `${series} golf (ESPN)`,
+    async run(ctx: FetchContext): Promise<SportEvent[]> {
+      const fetchedAt = ctx.now.toISOString();
+      const from = new Date(ctx.now.getTime() - 7 * 86400_000);
+      const to = new Date(ctx.now.getTime() + 120 * 86400_000);
+      const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/golf/${tour}/scoreboard?dates=${ymd(from)}-${ymd(to)}`);
+      if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `golf ${tour}: nincs events`);
+      return sb.events.map((e) => {
+        const startDate = etDate.format(new Date(e.date));
+        const endDate = e.endDate ? etDate.format(new Date(e.endDate)) : startDate;
+        const v = e.competitions?.[0]?.venue;
+        return dayEvent(
+          {
+            id: `espn:golf/${tour}:${e.id}`,
+            sport: 'golf',
+            series,
+            name: e.name,
+            startDate,
+            endDate,
+            venue: v?.fullName ?? v?.address?.city ?? null,
+            country: v?.address?.country ?? null,
+            status: statusOf(e) === 'finished' ? 'finished' : null,
+            source: 'espn',
+            sourceUrl: null,
+            fetchedAt,
+          },
+          ctx.now,
+        );
+      });
+    },
+  };
+}

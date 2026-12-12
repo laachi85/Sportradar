@@ -85,11 +85,15 @@ export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
   series?: 'f1' | 'motogp';
+  /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
+  tvSeries?: string;
 }
 
 /** A műsor címéből sportág. Csak egyértelmű kulcsszóra adunk találatot. */
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
+  // Magazin, összefoglaló, felvezető: nem verseny, nem jelenítjük meg.
+  if (/összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó/i.test(t)) return null;
   if (/^Biatlon(?=[:\s,]|$)/i.test(t)) return { sport: 'biathlon' };
   if (/Gyorskorcsolya|Short track/i.test(t)) return { sport: 'speedskating' };
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
@@ -100,6 +104,18 @@ export function classifyProgram(title: string): TvClass | null {
   if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
+  if (/^(Szánkó|Snowboard|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
+  if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
+  if (/Kézilabda/i.test(t)) return { sport: 'handball' };
+  if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
+  if (/Jégkorong/i.test(t)) return { sport: 'hockey' };
+  if (/Amerikai futball|^NFL\b/i.test(t)) return { sport: 'americanfootball' };
+  if (/^Labdarúgás|^OTP Bank Liga|Labdarúgó|^Futsal/i.test(t)) return { sport: 'soccer' };
+  if (/^Golf(?=[:\s,]|$)/i.test(t)) return { sport: 'golf' };
+  if (/Kerékpár|Ciklokrossz|Tour de France|Giro d'Italia|Vuelta/i.test(t)) return { sport: 'cycling' };
+  if (/^(Küzdősport|Ökölvívás|Box|UFC|MMA|Cselgáncs)(?=[:\s,]|$)/i.test(t)) return { sport: 'combat' };
+  if (/^Darts(?=[:\s,]|$)/i.test(t)) return { sport: 'darts' };
+  if (/^Snooker(?=[:\s,]|$)/i.test(t)) return { sport: 'snooker' };
   return null;
 }
 
@@ -109,6 +125,17 @@ const TV_ONLY: Partial<Record<SportId, string>> = {
   speedskating: 'speedskating-tv',
   athletics: 'athletics-tv',
   waterpolo: 'waterpolo-tv',
+  soccer: 'soccer-tv',
+  handball: 'handball-tv',
+  basketball: 'basketball-tv',
+  volleyball: 'volleyball-tv',
+  hockey: 'hockey-tv',
+  americanfootball: 'americanfootball-tv',
+  golf: 'golf-tv',
+  cycling: 'cycling-tv',
+  combat: 'combat-tv',
+  darts: 'darts-tv',
+  snooker: 'snooker-tv',
 };
 
 function hash(s: string): string {
@@ -131,7 +158,7 @@ export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
     if (!p.live || p.repeat) continue;
     const cls = classifyProgram(p.title);
     if (!cls) continue;
-    const series = TV_ONLY[cls.sport];
+    const series = cls.tvSeries ?? TV_ONLY[cls.sport];
     if (!series) continue;
     const name = p.episode ? `${p.title} – ${p.episode}` : p.title;
     const key = `${cls.sport}|${p.start}|${normalizeName(name)}`;

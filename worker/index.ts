@@ -1,5 +1,5 @@
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
-import { runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
 
@@ -89,11 +89,13 @@ function publicEvent(e: StoredEvent): SportEvent {
 }
 
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
-export async function refresh(env: Env, now = new Date()): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
-  const result = await runPipeline(makeCtx(now));
-  const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
+export async function refresh(env: Env, now = new Date(), group = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
+  const only = ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
+  const notRun = existing.filter((e) => !only?.includes(e.runKey)).map(publicEvent);
+  const result = await runPipeline(makeCtx(now), only, notRun);
+  const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
 

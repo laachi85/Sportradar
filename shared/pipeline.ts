@@ -8,6 +8,8 @@ import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
 import { makeFisAdapter } from './adapters/fis';
+import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague } from './adapters/espn';
+import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
 import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
 
 export interface RegisteredAdapter {
@@ -30,10 +32,25 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fis-nk', adapter: makeFisAdapter('NK') },
   { key: 'ibu', adapter: ibu },
   { key: 'isu', adapter: isu },
+  { key: 'mlsz', adapter: mlszNb1 },
+  { key: 'ehf', adapter: ehf },
+  { key: 'euroleague', adapter: euroleague },
+  ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
+  { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
+  { key: 'espn-golf-eur', adapter: makeEspnGolf('eur') },
+];
+
+/**
+ * A Cloudflare ingyenes csomagjában egy futás legfeljebb 50 külső lekérést indíthat. Ezért az adaptereket
+ * két csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 36, B ≈ 30 lekérés, plusz a TV-műsor).
+ */
+export const ADAPTER_GROUPS: string[][] = [
+  ADAPTERS.filter((a) => !a.key.startsWith('espn-') || ['espn-f1', 'espn-atp', 'espn-wta'].includes(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => a.key.startsWith('espn-') && !['espn-f1', 'espn-atp', 'espn-wta'].includes(a.key)).map((a) => a.key),
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'ibu', 'isu', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -82,7 +99,11 @@ export function dedupe(events: SportEvent[]): SportEvent[] {
  * Minden adapter lefut, egymástól függetlenül: egy forrás hibája nem akasztja meg a többit.
  * A TV-műsorból készül a biatlon/műkorcsolya/atlétika esemény és minden közvetítés-párosítás.
  */
-export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<PipelineResult> {
+/**
+ * @param context a most nem futó adapterek korábban mentett eseményei: a TV-műsor ezekhez is párosít,
+ *   és ezek mellett sem készül külön TV-esemény. A visszaadott eseménylistába nem kerülnek bele.
+ */
+export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = []): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
   const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
@@ -103,12 +124,13 @@ export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<P
   for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
   const merged = dedupe(runs.flatMap((r) => r.events));
   // A TV-műsorból készült esemény felesleges, ha hivatalos forrás ugyanarra az időre percre pontos versenyt ad.
-  const official = merged.filter((e) => e.source !== 'porthu' && !e.allDay);
+  const ctxEvents = context.filter((e) => e.source !== 'porthu' && !runKeyOf.has(e.id));
+  const official = [...merged, ...ctxEvents].filter((e) => e.source !== 'porthu' && !e.allDay);
   const events = merged.filter(
     (e) =>
       e.source !== 'porthu' ||
       !official.some((o) => o.sport === e.sport && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= 45 * 60_000),
   );
-  const broadcasts = tvRun.run.ok ? matchBroadcasts(events, programs, ctx.now) : [];
+  const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }

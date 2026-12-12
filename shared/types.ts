@@ -10,6 +10,18 @@ export type SportId =
   | 'biathlon'
   | 'figureskating'
   | 'speedskating'
+  | 'soccer'
+  | 'handball'
+  | 'basketball'
+  | 'volleyball'
+  | 'hockey'
+  | 'americanfootball'
+  | 'baseball'
+  | 'golf'
+  | 'cycling'
+  | 'combat'
+  | 'darts'
+  | 'snooker'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -25,6 +37,10 @@ export type SourceId =
   | 'fis'
   | 'isu'
   | 'ibu'
+  | 'espn'
+  | 'mlsz'
+  | 'ehf'
+  | 'euroleague'
   | 'porthu';
 
 export interface Participant {
