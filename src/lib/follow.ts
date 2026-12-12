@@ -55,7 +55,7 @@ export const CATALOG: FollowGroup[] = [
   {
     g: 'Vizes sportok',
     items: [
-      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · LEN', lg: [L('Világkupa és egyéb versenyek', 'wa-swimming'), L('Világbajnokság', 'wa-championships')] },
+      { id: 'swimming', name: 'Úszás, műugrás, szinkronúszás', sport: 'swimming', org: 'World Aquatics · LEN', lg: [L('Úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic'), L('Vizes vb', 'wa-championships')] },
       { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'World Aquatics · LEN · MVLSZ', lg: [] },
     ],
   },

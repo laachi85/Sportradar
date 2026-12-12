@@ -22,7 +22,7 @@ function isoDay(d: Date): string {
 /** World Aquatics versenynaptár: úszás (medence, nyílt víz) és vízilabda. */
 export const worldAquatics: Adapter = {
   source: 'worldaquatics',
-  label: 'Úszás és vízilabda (World Aquatics)',
+  label: 'Vizes sportok (World Aquatics)',
   async run(ctx: FetchContext): Promise<SportEvent[]> {
     const fetchedAt = ctx.now.toISOString();
     const from = isoDay(new Date(ctx.now.getTime() - 14 * 86400_000));
@@ -53,14 +53,26 @@ export const worldAquatics: Adapter = {
         fetchedAt,
       };
       const isChampionships = /World Aquatics Championships/i.test(c.name) && !/junior|u\d\d|youth/i.test(c.name);
-      if (d.has('SW') || d.has('OW')) {
+      // A vb egy esemény (minden szakág); a többi versenyt szakáganként soroljuk.
+      const swimSeries = isChampionships
+        ? 'wa-championships'
+        : d.has('SW')
+          ? 'wa-swimming'
+          : d.has('OW')
+            ? 'wa-openwater'
+            : d.has('DV') || d.has('HD')
+              ? 'wa-diving'
+              : d.has('SY')
+                ? 'wa-artistic'
+                : null;
+      if (swimSeries) {
         out.push(
           dayEvent(
             {
               ...base,
               id: `worldaquatics:${c.id}:sw`,
               sport: 'swimming',
-              series: isChampionships ? 'wa-championships' : 'wa-swimming',
+              series: swimSeries,
               name: c.name,
               featured: isChampionships || /World Aquatics Swimming Championships/i.test(c.name),
             },

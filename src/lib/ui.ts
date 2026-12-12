@@ -14,7 +14,7 @@ export const FILL: Record<SportId, string> = {
 const SHORT: Record<string, string> = {
   'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk', 'fis-fs': 'Freestyle sí Vk', 'fis-sb': 'Snowboard Vk',
   f1: 'Formula–1', 'ibu-wc': 'Biatlon Vk', 'ibu-ch': 'Biatlon-vb', 'isu-fs': 'Műkorcsolya', 'isu-st': 'Rövidpálya',
-  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-championships': 'Vizes vb',
+  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-openwater': 'Nyílt vízi úszás', 'wa-diving': 'Műugrás', 'wa-artistic': 'Szinkronúszás', 'wa-championships': 'Vizes vb',
   'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
   'winter-tv': 'Szánkó, bob, szkeleton',
 };

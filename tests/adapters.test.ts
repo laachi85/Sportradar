@@ -106,8 +106,10 @@ describe('World Aquatics', () => {
     expect(vb.every((e) => e.featured)).toBe(true);
     const sc = evs.find((e) => e.name === 'World Aquatics Swimming Championships (25m) 2026')!;
     expect(sc).toMatchObject({ startDate: '2026-12-01', endDate: '2026-12-05', venue: 'Beijing', status: 'finished' });
-    // Műugrás/szinkronúszás önálló versenyei nem a követett sportágak közé tartoznak.
-    expect(evs.some((e) => /Diving/.test(e.name))).toBe(false);
+    // Műugrás és szinkronúszás saját sorozatban (Laachi, 2026-12-12: minden vizes sport kell).
+    const dv = evs.filter((e) => /Diving/.test(e.name) && !/Championships - Budapest/.test(e.name));
+    expect(dv.length).toBeGreaterThan(0);
+    expect(dv.every((e) => e.series === 'wa-diving')).toBe(true);
   });
 });
 
