@@ -4,6 +4,7 @@ import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { worldAquatics } from './adapters/worldAquatics';
+import { ijf } from './adapters/ijf';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
@@ -25,6 +26,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'espn-atp', adapter: espnAtp },
   { key: 'espn-wta', adapter: espnWta },
   { key: 'worldaquatics', adapter: worldAquatics },
+  { key: 'ijf', adapter: ijf },
   { key: 'worldathletics', adapter: worldAthletics },
   { key: 'fis-al', adapter: makeFisAdapter('AL') },
   { key: 'fis-cc', adapter: makeFisAdapter('CC') },
@@ -52,7 +54,7 @@ export const ADAPTER_GROUPS: string[][] = [
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;

@@ -34,6 +34,7 @@ export type SourceId =
   | 'espn-wta'
   | 'worldaquatics'
   | 'worldathletics'
+  | 'ijf'
   | 'fis'
   | 'isu'
   | 'ibu'

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ijf } from '../shared/adapters/ijf';
 import { ESPN_LEAGUES, makeEspnLeague } from '../shared/adapters/espn';
 import { ehf, ehfCompetitionHu, euroleague, mlszNb1, mlszRoundDates, parseMlszRound } from '../shared/adapters/handball-basket-hun';
 import { classifyProgram } from '../shared/adapters/porthu';
@@ -100,5 +101,27 @@ describe('TV-közvetítés csapatsportnál', () => {
   });
   it('epizód nélküli műsor csapatsportnál nem párosul', () => {
     expect(matchBroadcasts([mc], [prog('Labdarúgás: Premier League', '', '2026-12-12T17:30:00Z')], now)).toHaveLength(0);
+  });
+});
+
+describe('Cselgáncs (IJF)', () => {
+  it('csak World Judo Tour, vb, Eb; edzőtábor, kata, open nem; a jövő évi naptár hiánya nem hiba', async () => {
+    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [
+      [/params\[year\]=2026/, 'ijf_2026.json'],
+      [/params\[year\]=2027/, 'ijf_2027.json'],
+    ]);
+    const ev = await ijf.run(ctx);
+    const names = ev.map((e) => e.name);
+    expect(names).toContain('World Judo Masters · Dushanbe');
+    expect(names).toContain('Paris Grand Slam');
+    expect(names).toContain('Cselgáncs Európa-bajnokság · Apeldoorn');
+    expect(names.some((n) => /Training|ITC|Kata|Open|Cup/i.test(n))).toBe(false);
+    const masters = ev.find((e) => e.name.startsWith('World Judo Masters'))!;
+    expect(masters).toMatchObject({ sport: 'combat', series: 'ijf', allDay: true, startDate: '2026-12-18', endDate: '2026-12-20', featured: true, country: 'Tajikistan' });
+    expect(ev.find((e) => e.name === 'Paris Grand Slam')!.featured).toBe(false);
+    // A 2 héten belül lezárult verseny még látszik (szürkén).
+    expect(names).toContain('Tokyo Grand Slam');
+    const only = fixtureCtx('2026-12-12T10:00:00Z', [[/params\[year\]=2026/, 'ijf_2026.json']]);
+    expect((await ijf.run(only)).length).toBeGreaterThan(0);
   });
 });

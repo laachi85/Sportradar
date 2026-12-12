@@ -81,7 +81,8 @@ export const CATALOG: FollowGroup[] = [
       { id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI', lg: [] },
       { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [] },
       { id: 'snooker', name: 'Snooker', sport: 'snooker', org: 'WST', lg: [] },
-      { id: 'combat', name: 'Küzdősport', sport: 'combat', org: 'UFC', lg: [] },
+      { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', lg: [], only: ['ijf'] },
+      { id: 'combat', name: 'Küzdősport', sport: 'combat', org: 'UFC', lg: [], only: ['ufc', 'combat-tv'] },
     ],
   },
 ];

@@ -20,6 +20,7 @@ const GROUPS: { title: string; items: { name: string; covers: string; sources: S
       { name: 'ISU', covers: 'Műkorcsolya, gyorskorcsolya', sources: ['isu'] },
       { name: 'World Aquatics', covers: 'Úszás, vízilabda', sources: ['worldaquatics'] },
       { name: 'World Athletics', covers: 'Atlétika', sources: ['worldathletics'] },
+      { name: 'IJF', covers: 'Cselgáncs', sources: ['ijf'] },
       { name: 'MLSZ', covers: 'NB I', sources: ['mlsz'] },
       { name: 'EHF', covers: 'Kézilabda', sources: ['ehf'] },
       { name: 'EuroLeague', covers: 'Euroliga', sources: ['euroleague'] },
