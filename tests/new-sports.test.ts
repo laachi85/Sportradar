@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fie } from '../shared/adapters/fie';
 import { uipm } from '../shared/adapters/uipm';
 import { parseUciDates, uci } from '../shared/adapters/uci';
 import { ESPN_LEAGUES, makeEspnLeague, makeEspnRacing } from '../shared/adapters/espn';
@@ -186,5 +187,21 @@ describe('Öttusa (UIPM)', () => {
     expect(names).toContain('Öttusa-világbajnokság · Budapest');
     expect(names.some((n) => /U1\d|Junior|Open|Games|Memorial/i.test(n))).toBe(false);
     expect(ev.find((e) => e.name === 'Öttusa-világbajnokság · Budapest')).toMatchObject({ sport: 'pentathlon', series: 'uipm', startDate: '2027-08-17', endDate: '2027-08-23', country: 'Hungary', featured: true });
+  });
+});
+
+describe('Vívás (FIE)', () => {
+  it('csak felnőtt verseny, magyar név fegyvernemmel, a hazai kiemelt', async () => {
+    const ev = await fie.run(fixtureCtx('2026-12-12T10:00:00Z', [[/fie\.org\/events/, 'fie_events.html']]));
+    const names = ev.map((e) => e.name);
+    expect(names).toContain('Tőr világkupa · Shanghai');
+    expect(names).toContain('Kard Grand Prix · Tunis');
+    expect(names).toContain('Tőr világkupa, női · Singapore');
+    expect(names.some((n) => /Budapest/.test(n))).toBe(false); // a budapesti decemberi vk junior/kadet
+    expect(ev.find((e) => e.name === 'Kard Grand Prix · Tunis')).toMatchObject({ sport: 'fencing', series: 'fie', startDate: '2027-01-15', endDate: '2027-01-17', country: 'TUN' });
+  });
+  it('TV-műsor: vívás és öttusa felismerve', () => {
+    expect(classifyProgram('Vívás: Világkupa, Budapest')?.sport).toBe('fencing');
+    expect(classifyProgram('Öttusa: Világkupa')?.sport).toBe('pentathlon');
   });
 });

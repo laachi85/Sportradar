@@ -47,6 +47,7 @@ export const SPORTS: SportDef[] = [
   { id: 'combat', name: 'Küzdősport', short: 'Küzdő', color: { light: '#27272a', dark: '#d4d4d8' }, order: 19 },
   { id: 'darts', name: 'Darts', short: 'Darts', color: { light: '#9f1239', dark: '#fda4af' }, order: 20 },
   { id: 'snooker', name: 'Snooker', short: 'Snooker', color: { light: '#065f46', dark: '#6ee7b7' }, order: 21 },
+  { id: 'fencing', name: 'Vívás', short: 'Vívás', color: { light: '#475569', dark: '#cbd5e1' }, order: 23 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -124,12 +125,15 @@ export const SERIES: SeriesDef[] = [
   { id: 'uci-mtb', sport: 'cycling', name: 'Hegyikerékpár (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-bmx', sport: 'cycling', name: 'BMX (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-gravel', sport: 'cycling', name: 'Gravel (UCI)', featured: false, sources: ['uci'] },
+  { id: 'fie', sport: 'fencing', name: 'Vívás (FIE világkupa, Grand Prix, vb)', featured: false, sources: ['fie'] },
   { id: 'uipm', sport: 'pentathlon', name: 'Öttusa (UIPM világkupa, vb, Eb)', featured: false, sources: ['uipm'] },
   { id: 'ijf', sport: 'combat', name: 'Cselgáncs (IJF World Judo Tour, vb, Eb)', featured: false, sources: ['ijf'] },
   { id: 'ufc', sport: 'combat', name: 'UFC', featured: false, sources: ['espn'] },
   { id: 'combat-tv', sport: 'combat', name: 'Küzdősport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'darts-tv', sport: 'darts', name: 'Darts (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'rugby-tv', sport: 'rugby', name: 'Rögbi (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'fencing-tv', sport: 'fencing', name: 'Vívás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'pentathlon-tv', sport: 'pentathlon', name: 'Öttusa (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
@@ -144,6 +148,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   ijf: 'IJF',
   uci: 'UCI',
   uipm: 'UIPM',
+  fie: 'FIE',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
