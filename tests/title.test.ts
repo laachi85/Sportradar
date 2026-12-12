@@ -91,3 +91,22 @@ describe('versenynevek egységesítése (21:52)', () => {
     expect(c('athletics-champs', 'athletics', 'World Athletics Championships Beijing 2027', 'National Stadium, Beijing', 'CHN').title).toBe('Atlétikai világbajnokság');
   });
 });
+
+describe('22:30 két fél a címben', () => {
+  const base = { sport: 'handball', venue: null, participants: [] } as const;
+  it('TV-meccs: két fél és a sorozat alcímben', () => {
+    const t = titleParts({ ...base, series: 'handball-tv', name: 'Női kézilabda Európa-bajnokság – Horvátország - Lengyelország középdöntő mérkőzés' } as never);
+    expect(t.sides).toEqual(['Horvátország', 'Lengyelország']);
+  });
+  it('UFC: „vs” elválasztó, az esemény neve alcím', () => {
+    const t = titleParts({ sport: 'combat', series: 'ufc', venue: null, participants: [], name: 'UFC Fight Night: Adesanya vs Kopylov' } as never);
+    expect(t.sides).toEqual(['Adesanya', 'Kopylov']);
+    const g = titleParts({ sport: 'combat', series: 'ufc', venue: null, participants: [], name: 'UFC 335: Oliveira vs. Lopes' } as never);
+    expect(g.sides).toEqual(['Oliveira', 'Lopes']);
+    expect(g.sub).toBe('UFC 335');
+  });
+  it('nem párosítás: nincs két fél', () => {
+    const t = titleParts({ sport: 'cycling', series: 'cycling-tv', venue: null, participants: [], name: 'Terepkerékpár világkupa-sorozat – Női verseny - Glasgow' } as never);
+    expect(t.sides).toBeUndefined();
+  });
+});

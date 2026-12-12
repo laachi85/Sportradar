@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactElement, type SyntheticEvent } 
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
-import { countryName, flagUrl, placeInfo } from '../lib/flags';
+import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
@@ -172,8 +172,11 @@ export function Kicker({ e, className }: { e: SportEvent; className?: string }) 
 }
 
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
-  if (!hasCrests(e)) {
-    const t = titleParts(e);
+  const t = titleParts(e);
+  // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
+  // válogatottnál zászlóval, egyébként kép nélkül, a nevek egymás alatt.
+  const ps = hasCrests(e) ? e.participants : t.sides ? t.sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) : null;
+  if (!ps) {
     return (
       <span className={className}>
         {t.title}
@@ -181,14 +184,20 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
       </span>
     );
   }
+  const pics = ps.every((p) => ('logo' in p && p.logo) || flagUrl(p.country ?? null));
   return (
-    <span className={`${className} teams`} aria-label={e.name}>
-      {e.participants.map((p) => (
+    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={t.sides ? `${t.title}${t.sub ? `, ${t.sub}` : ''}` : e.name}>
+      {ps.map((p) => (
         <span key={p.name} className="team" aria-hidden="true">
-          <Crest p={p} size={size} />
+          {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
           <span>{p.name}</span>
         </span>
       ))}
+      {t.sides && t.sub && (
+        <small className="ttl-sub" aria-hidden="true">
+          {t.sub}
+        </small>
+      )}
     </span>
   );
 }

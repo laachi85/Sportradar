@@ -149,3 +149,14 @@ describe('placeInfo', () => {
     expect(placeInfo('Glasgow Scotland', null)).toEqual({ parts: ['Glasgow'], country: 'Scotland' });
   });
 });
+
+import { countryFromHu } from '../src/lib/flags';
+describe('countryFromHu', () => {
+  it('magyar országnév → kód, klubnév → null', () => {
+    expect(countryFromHu('Horvátország')).toBe('hr');
+    expect(countryFromHu('Magyarország')).toBe('hu');
+    expect(countryFromHu('Hollandia')).toBe('nl');
+    expect(countryFromHu('Anglia')).toBe('gb-eng');
+    expect(countryFromHu('Hertha')).toBeNull();
+  });
+});

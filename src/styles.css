@@ -564,3 +564,6 @@ a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-ra
 html,a,button,[role='button'],label{-webkit-tap-highlight-color:transparent}
 a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 @media (prefers-reduced-motion:no-preference){a,button,[role='button']{transition:opacity .12s ease-out}}
+/* 22:30 Laachi: két fél a címből — kép nélkül is egymás alatt, mint a csapatoknál; az alcím alattuk */
+.teams>.ttl-sub{margin-top:2px}
+.teams.plain .team{min-height:28px}

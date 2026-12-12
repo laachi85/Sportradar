@@ -1,9 +1,9 @@
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
-import type { Broadcast, SportEvent } from '../../shared/types';
+import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { streamsFor, liveState, until } from '../lib/ui';
-import { countryName, placeInfo } from '../lib/flags';
+import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, Icon, Kicker, OrgMark, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 
@@ -45,13 +45,15 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
         broadcasts.map((b) => b.channel),
       )
     : [];
-  const duel = !!ev && !ev.allDay && ev.participants.length === 2 && ev.participants.every((p) => p.logo || p.country);
   // 21:15 Laachi: a részletlapon a helyszín mellett a város és az ország neve is, ha tudjuk.
   // 21:15 / 21:52 Laachi: helyszín, város és ország; az ország a helyszínből is kitalálható.
   const pi = placeInfo(ev?.venue, ev?.country);
   const place = pi.parts[0] ?? '';
   const cityCountry = [...pi.parts.slice(1), countryName(pi.country)].filter(Boolean).join(', ');
   const tp = ev ? titleParts(ev) : null!;
+  // 22:30 Laachi: válogatott-meccsnél a címből vett két ország is csapatfejlécet kap, zászlóval.
+  const sides: Participant[] = !ev ? [] : ev.participants.length === 2 ? ev.participants : (tp.sides?.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) ?? []);
+  const duel = !!ev && !ev.allDay && sides.length === 2 && sides.every((p) => p.logo || flagUrl(p.country ?? null));
   // 22:13 Laachi: az állapot (Élő / „N óra múlva”) a fejléc jobb felső sarkában.
   const status = !ev
     ? ''
@@ -101,11 +103,11 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
             </h2>
-            {tp.sub && !duel && <p className="sh-sub">{tp.sub}</p>}
+            {tp.sub && (!duel || tp.sides) && <p className="sh-sub">{tp.sub}</p>}
             {duel && (
               // 21:05 Laachi: izgalmasabb fejléc, csapatlogókkal: a két csapat egymással szemben, középen az idő.
               <div className="sh-duel" aria-hidden="true">
-                {ev.participants.slice(0, 2).map((p, i) => (
+                {sides.map((p, i) => (
                   <span key={p.name} className={`sh-team t${i}`}>
                     <Crest p={p} size={64} />
                     <b>{p.name}</b>

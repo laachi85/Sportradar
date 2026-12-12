@@ -107,3 +107,22 @@ export function placeInfo(venue: string | null | undefined, country: string | nu
   }
   return { parts, country: c };
 }
+
+let hungarian: Map<string, string> | null = null;
+/** 22:30 Laachi: magyar országnév (pl. „Horvátország”) → zászlókód; csak pontos egyezés, különben null. */
+export function countryFromHu(name: string): string | null {
+  if (!hungarian) {
+    hungarian = new Map(Object.entries(SUB).map(([k, v]) => [v.toLowerCase(), k]));
+    try {
+      const dn = new Intl.DisplayNames(['hu'], { type: 'region' });
+      for (const code of ISO2) {
+        const n = dn.of(code.toUpperCase());
+        if (n) hungarian.set(n.toLowerCase(), code);
+      }
+    } catch {
+      /* régi böngésző */
+    }
+  }
+  const low = name.trim().toLowerCase();
+  return hungarian.get(low) ?? flagCode(name);
+}

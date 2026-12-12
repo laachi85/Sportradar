@@ -135,6 +135,8 @@ export interface TitleParts {
   sport: string;
   title: string;
   sub: string;
+  /** 22:30 Laachi: ha a cím két fél összecsapása (A – B, A vs B), a két fél neve. */
+  sides?: [string, string];
 }
 
 const STAGE = /\s+(nyolcaddöntő|negyeddöntő|elődöntő|középdöntő|bronzmérkőzés|döntő|csoportmérkőzés)$/i;
@@ -238,14 +240,23 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
       }
     }
   }
+  if (!two) {
+    const vs = /^(?:(.+?):\s+)?(.+?)\s+vs\.?\s+(.+)$/i.exec(name);
+    if (vs) {
+      title = `${vs[2]!.trim()} – ${vs[3]!.trim()}`;
+      sub = vs[1] ? vs[1].trim() : sub;
+    }
+  }
   title = cap(title.replace(/\s+mérkőzés$/i, ''));
   sub = cap(sub);
+  const sd = title.split(' – ');
+  const sides: [string, string] | undefined = !two && sd.length === 2 && sd.every((x) => x.trim()) ? [sd[0]!.trim(), sd[1]!.trim()] : undefined;
 
   // A fejléc két tagja ne mondja ugyanazt („Alpesi sí Vk · Téli sportok” helyett csak „Alpesi sí Vk”).
   if (!kk && (NAMES_SPORT.test(e.series) || fold(league) === fold(sport))) sport = league ? '' : sport;
   if (!league && !sport) sport = sportName;
   if (fold(sub) === fold(league) || fold(sub) === fold(sport)) sub = '';
-  return { league, sport, title, sub };
+  return sides ? { league, sport, title, sub, sides } : { league, sport, title, sub };
 }
 
 /** Egy sorban: „NBA · Kosárlabda”. */
