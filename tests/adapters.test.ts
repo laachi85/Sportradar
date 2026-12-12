@@ -211,7 +211,7 @@ describe('ISU korcsolya', () => {
 });
 
 describe('Tenisz meccsek', () => {
-  it('csak kiírt idejű meccs lesz esemény; a torna alá tartozik; a sávba csak a döntő és a magyar meccs kerül', async () => {
+  it('csak kiírt idejű meccs lesz esemény; a torna alá tartozik; a sávba a negyeddöntőtől minden egyes meccs és a magyar meccs kerül', async () => {
     const raw = JSON.parse(fixture('espn_wta_matches.json'));
     const lim = raw.events.find((e: { name: string }) => e.name === 'Open BLS de Limoges');
     const first = lim.groupings[0].competitions.find((c: { timeValid: boolean }) => c.timeValid);
@@ -227,6 +227,12 @@ describe('Tenisz meccsek', () => {
     expect(matches.filter((e) => e.featured)).toHaveLength(1);
     const angersFinal = evs.find((e) => e.venue === 'Open Angers Loire Trélazé · döntő')!;
     expect(angersFinal.featured).toBe(true);
+    // 22:36 Laachi: egyes negyeddöntőtől minden meccs a sávba kerül, páros és korai kör nem (ha nincs magyar).
+    for (const e of evs.filter((x) => x.id.includes(':m:') && !x.id.endsWith(`:m:${first.id}`))) {
+      const r = e.venue?.split(' · ').pop() ?? '';
+      expect(e.featured, `${e.venue}`).toBe(['negyeddöntő', 'elődöntő', 'döntő'].includes(r));
+    }
+    expect(evs.some((x) => x.featured && /· (negyeddöntő|elődöntő)$/.test(x.venue ?? ''))).toBe(true);
     expect(evs.find((e) => e.id === 'espn-wta:504-2026')!.allDay).toBe(true);
   });
 });

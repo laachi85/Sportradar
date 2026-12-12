@@ -54,6 +54,8 @@ export function roundHu(r: string | undefined): string | null {
 
 /** Meccs-azonosító: a torna azonosítója + „:m:” + meccs. A felület ebből tudja, melyik tornához tartozik. */
 export const MATCH_SEP = ':m:';
+/** Az idősínre kerülő egyes körök. */
+const LATE = new Set(['negyeddöntő', 'elődöntő', 'döntő']);
 
 function sideName(c: NonNullable<EspnTennisMatch['competitors']>[number]): { name: string; countries: string[] } {
   if (c.athlete?.displayName) return { name: c.athlete.displayName, countries: c.athlete.flag?.alt ? [c.athlete.flag.alt] : [] };
@@ -87,7 +89,6 @@ function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
             const sides = (c.competitors ?? []).map(sideName);
             if (sides.length !== 2 || sides.some((x) => !x.name)) continue;
             const round = roundHu(c.round?.displayName);
-            const final = round === 'döntő';
             const hun = sides.some((x) => x.countries.includes('Hungary'));
             const st = c.status?.type?.state;
             out.push(
@@ -103,8 +104,8 @@ function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
                   country: null,
                   participants: sides.map((x) => ({ name: x.name, country: x.countries[0] })),
                   status: st === 'in' ? 'live' : st === 'post' ? 'finished' : null,
-                  // A naptársávban csak a magyar játékos meccse és az egyes döntő jelenik meg.
-                  featured: hun || (final && !doubles),
+                  // 22:36 Laachi: az idősínen az egyes negyeddöntőtől minden meccs, előtte csak a magyar játékosé.
+                  featured: hun || (!doubles && LATE.has(round ?? '')),
                   source,
                   sourceUrl: `https://www.espn.com/tennis/schedule/_/type/${tour}`,
                   fetchedAt,
