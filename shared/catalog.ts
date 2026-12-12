@@ -155,6 +155,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'pentathlon-tv', sport: 'pentathlon', name: 'Öttusa (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
   { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
 
@@ -179,6 +180,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   pdc: 'PDC',
   wst: 'WST',
   formulae: 'Formula E',
+  ibsf: 'IBSF',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',

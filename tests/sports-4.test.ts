@@ -6,6 +6,7 @@ import { uefa, uefaSeasonYear } from '../shared/adapters/uefa';
 import { parseUwwEvents, uww, uwwKind } from '../shared/adapters/uww';
 import { pdc, pdcNameHu, wst, wstNameHu } from '../shared/adapters/darts-snooker';
 import { formulaE, parseFormulaE } from '../shared/adapters/formulae';
+import { ibsf, parseIbsf } from '../shared/adapters/ibsf';
 import { ADAPTER_GROUPS } from '../shared/pipeline';
 import { fixture, fixtureCtx } from './helpers';
 
@@ -116,7 +117,7 @@ describe('Birkózás (UWW)', () => {
 describe('Futtatási csoportok', () => {
   it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
     expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae']);
+    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf']);
   });
 });
 
@@ -152,5 +153,14 @@ describe('Formula E', () => {
     const ev = await formulaE.run(fixtureCtx('2026-12-12T12:00:00Z', [[/fiaformulae/, 'formulae_calendar.html']]));
     expect(ev[0]).toMatchObject({ id: 'formulae:2027-r1', name: 'Formula E: Mexico City E-Prix (1. forduló)', startDate: '2027-01-15', endDate: '2027-01-16', country: 'MX' });
     expect(ev.filter((e) => e.name.includes('Monaco'))).toHaveLength(2);
+  });
+});
+
+describe('Bob és szkeleton (IBSF)', () => {
+  it('eseményválasztó sorai, csak világkupa', async () => {
+    expect(parseIbsf(fixture('ibsf_races.html')).length).toBeGreaterThan(30);
+    const ev = await ibsf.run(fixtureCtx('2026-12-12T12:00:00Z', [[/ibsf/, 'ibsf_races.html']]));
+    expect(ev.every((e) => e.name.startsWith('Bob és szkeleton világkupa'))).toBe(true);
+    expect(ev.find((e) => e.id === 'ibsf:200911')).toMatchObject({ name: 'Bob és szkeleton világkupa · Altenberg', startDate: '2026-11-23', endDate: '2026-11-29', status: 'finished' });
   });
 });

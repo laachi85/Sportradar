@@ -53,6 +53,7 @@ export type SourceId =
   | 'pdc'
   | 'wst'
   | 'formulae'
+  | 'ibsf'
   | 'fis'
   | 'isu'
   | 'ibu'
