@@ -5,6 +5,8 @@ export interface AppData {
   /** A követés szerint látható események, időrendben. */
   events: SportEvent[];
   bmap: Map<string, Broadcast[]>;
+  /** Egész napos verseny id → azok a napok, amikor TV-közvetítésként időponttal is szerepel. */
+  covered: Map<string, Set<string>>;
   sources: SourceRun[];
   generatedAt: string;
   now: Date;

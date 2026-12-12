@@ -69,3 +69,22 @@ describe('stream', () => {
     expect(streamsFor('epl', [])).toEqual([]);
   });
 });
+
+import { mergeCompetitions } from '../src/lib/merge';
+describe('verseny + TV-közvetítés összevonása', () => {
+  const xc = ev({ id: 'wa', sport: 'athletics', series: 'athletics-other', name: '32nd SPAR European Cross Country Championships', allDay: true,
+    start: '2026-12-12T23:00:00Z', venue: 'Park of Friendship, Beograd', country: 'SRB', source: 'worldathletics' });
+  const tv = ev({ id: 'tv', sport: 'athletics', series: 'athletics-tv', name: 'Atlétikai Mezei futó Európa-bajnokság', start: '2026-12-13T09:50:00Z',
+    source: 'porthu', sourceUrl: 'https://port.hu/adatlap/film/tv/atletikai-mezei-futo-europa-bajnoksag-spar-european-cross-country-championships/event-tv-1-290/movie-265993' });
+  it('a mezei futó Eb kapszulája eltűnik azon a napon, a TV-kártya megkapja a helyszínt', () => {
+    const r = mergeCompetitions([xc, tv]);
+    expect(r.coveredDays.get('wa')).toEqual(new Set(['2026-12-13']));
+    expect(r.events.find((e) => e.id === 'tv')).toMatchObject({ venue: 'Park of Friendship, Beograd', country: 'SRB' });
+    const now = Date.parse('2026-12-13T08:00:00Z');
+    expect(pickToday(r.events, now, '2026-12-13', r.coveredDays).multi).toEqual([]);
+  });
+  it('másik verseny ugyanazon a napon nem vonódik össze', () => {
+    const other = { ...xc, id: 'o', name: 'Cross Internacional de Itálica' };
+    expect(mergeCompetitions([other, tv]).coveredDays.size).toBe(0);
+  });
+});

@@ -11,7 +11,7 @@ import { Chip, Hero, Row } from '../components/ui';
 export function Today() {
   const app = useApp();
   const t = app.today;
-  const { heroes, rest, done, multi, days } = pickToday(app.events, app.now.getTime(), t);
+  const { heroes, rest, done, multi, days } = pickToday(app.events, app.now.getTime(), t, app.covered);
 
   return (
     <>

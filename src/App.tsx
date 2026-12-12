@@ -1,3 +1,4 @@
+import { mergeCompetitions } from './lib/merge';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
@@ -68,8 +69,10 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
+    const merged = mergeCompetitions(data.events.filter(visible));
     return {
-      events: data.events.filter(visible).sort((a, b) => a.start.localeCompare(b.start)),
+      events: merged.events.sort((a, b) => a.start.localeCompare(b.start)),
+      covered: merged.coveredDays,
       bmap: broadcastsByEvent(data.broadcasts),
       sources: data.sources,
       generatedAt: data.generatedAt,

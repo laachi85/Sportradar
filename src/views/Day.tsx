@@ -18,7 +18,7 @@ export function Day() {
   }, [sel]);
 
   const now = app.now.getTime();
-  const allday = app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel);
+  const allday = app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel && !app.covered.get(e.id)?.has(sel));
   const all = app.events.filter((e) => !e.allDay && e.startDate === sel);
   const past = sel === t ? all.filter((e) => liveState(e, now, t) === 'finished') : [];
   const list = showPast ? all : all.filter((e) => !past.includes(e));
