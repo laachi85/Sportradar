@@ -211,3 +211,12 @@ describe('Váltott futtatás (Cloudflare lekérési korlát)', () => {
     expect(res.broadcasts.some((b) => ids.has(b.eventId))).toBe(true);
   });
 });
+
+describe('TV-esemény és hivatalos futam neme (23:58)', () => {
+  it('női futam mellett megmarad a férfi verseny TV-eseménye', async () => {
+    const { genderOf } = await import('../shared/adapters/porthu');
+    expect(genderOf('Női elit verseny')).not.toBeNull();
+    expect(genderOf('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow')).not.toBeNull();
+    expect(genderOf('Női elit verseny')).not.toBe(genderOf('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow'));
+  });
+});

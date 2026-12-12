@@ -26,7 +26,7 @@ import { isu } from './adapters/isu';
 import { makeFisAdapter } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
 import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
-import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
+import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, tvEvents } from './adapters/porthu';
 
 export interface RegisteredAdapter {
   /** Egyedi futtatási kulcs (egy forrásnak több adaptere is lehet, pl. FIS szakáganként). */
@@ -177,7 +177,13 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   const events = merged.filter(
     (e) =>
       e.source !== 'porthu' ||
-      !official.some((o) => o.sport === e.sport && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= 45 * 60_000),
+      !official.some((o) => {
+        if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
+        // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva).
+        const g1 = genderOf(o.name);
+        const g2 = genderOf(e.name);
+        return !(g1 && g2 && g1 !== g2);
+      }),
   );
   const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };

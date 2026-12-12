@@ -232,7 +232,7 @@ const GENDER_WORDS: { re: RegExp; g: 'f' | 'n' }[] = [
   { re: /\b(női|nők)\b/i, g: 'n' },
 ];
 
-function genderOf(s: string): 'f' | 'n' | null {
+export function genderOf(s: string): 'f' | 'n' | null {
   const hits = new Set(GENDER_WORDS.filter((w) => w.re.test(s)).map((w) => w.g));
   return hits.size === 1 ? [...hits][0]! : null;
 }
