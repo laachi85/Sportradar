@@ -553,3 +553,4 @@ a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-ra
 .sh-mn{padding:10px 8px 10px 14px}
 .sh-m>.livetag,.sh-m>.sh-mc{margin-right:14px}
 .sh-m:focus-visible{outline-offset:-2px}
+.a-comp-where{font-size:13px;color:var(--muted);margin-top:-4px}

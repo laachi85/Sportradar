@@ -293,6 +293,13 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
         <b className="a-comp-t">{t.title}</b>
         {t.sub && <small className="a-comp-sub">{t.sub}</small>}
       </span>
+      {/* 22:20 Laachi: a helyszín a cím alatt, a dátum elválasztója fölött. */}
+      {where && (
+        <span className="a-comp-ln a-comp-where">
+          {pi.country ? <Flag country={pi.country} /> : <Icon name="pin" className="i" />}
+          <span className="ell">{where}</span>
+        </span>
+      )}
       <span className="a-comp-info">
         <span className="a-comp-ln">
           <Icon name="cal" className="i" />
@@ -306,12 +313,6 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
         {showNth && (
           <span className="a-comp-prog" aria-hidden="true">
             <i style={{ width: `${(nth / total) * 100}%` }} />
-          </span>
-        )}
-        {where && (
-          <span className="a-comp-ln">
-            {pi.country ? <Flag country={pi.country} /> : <Icon name="pin" className="i" />}
-            <span className="ell">{where}</span>
           </span>
         )}
       </span>
