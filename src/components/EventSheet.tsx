@@ -165,23 +165,49 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
               </>
             )}
             <h3>Hol nézhető?</h3>
-            {broadcasts.length ? (
-              broadcasts.map((b) => (
-                <div key={`${b.channel}-${b.start}`} className="sh-bc">
-                  <span className="sh-tv">
-                    <TvLogo channel={b.channel} onDark={dark} full />
-                  </span>
-                  <span className="sh-pt">
-                    {b.programTitle || b.channel}
-                    {!b.live && <small> · felvételről</small>}
-                  </span>
-                  <b className="tnum">
-                    {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
-                    {fmtTime(b.start)}
-                  </b>
-                </div>
-              ))
-            ) : streams.length ? null : (
+            {/* 21:55 Laachi: logó fent, saját helyen; alatta a műsor címe és az időpont; az online lehetőségek ugyanebben a listában. */}
+            {broadcasts.length || streams.length ? (
+              <div className="sh-info sh-watch">
+                {broadcasts.map((b) => (
+                  <div key={`${b.channel}-${b.start}`} className="sh-w">
+                    <span className="sh-w-logo">
+                      <TvLogo channel={b.channel} onDark={dark} full />
+                    </span>
+                    <span className="sh-w-t">{b.programTitle || b.channel}</span>
+                    <span className="sh-w-m tnum">
+                      <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
+                      {b.channel} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
+                      {fmtTime(b.start)}
+                    </span>
+                  </div>
+                ))}
+                {streams.map((s) => {
+                  const body = (
+                    <>
+                      <span className="sh-w-logo sh-w-stream">
+                        <Icon name="play" />
+                        <b>{s.name}</b>
+                      </span>
+                      {s.note && <span className="sh-w-t">{s.note.charAt(0).toUpperCase() + s.note.slice(1)}</span>}
+                      <span className="sh-w-m">
+                        <span className="sh-w-tag">Online</span>
+                        {s.url ? 'Megnyitás' : 'Alkalmazásban'}
+                        {s.url && <Icon name="link" className="i sh-w-ext" />}
+                      </span>
+                    </>
+                  );
+                  return s.url ? (
+                    <a key={s.name} className="sh-w" href={s.url} target="_blank" rel="noopener noreferrer">
+                      {body}
+                    </a>
+                  ) : (
+                    <div key={s.name} className="sh-w">
+                      {body}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
               <div className="sh-info">
                 <div className="sh-row">
                   <span className="sh-ic">
@@ -189,23 +215,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                   </span>
                   <span className="muted">Közvetítés még nem ismert</span>
                 </div>
-              </div>
-            )}
-            {streams.length > 0 && (
-              <div className="sh-stream">
-                {streams.map((s) =>
-                  s.url ? (
-                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer">
-                      <Icon name="play" />
-                      {s.name} <small>{s.note}</small>
-                    </a>
-                  ) : (
-                    <span key={s.name}>
-                      <Icon name="play" />
-                      {s.name} <small>{s.note}</small>
-                    </span>
-                  ),
-                )}
               </div>
             )}
           </div>

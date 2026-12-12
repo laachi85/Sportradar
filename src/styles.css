@@ -503,3 +503,25 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-row-ic.crests{width:52px;gap:4px;justify-content:center}
 .a-row-ic.crests .crest+.crest{margin-left:0}
 .a-row-ic.crests .crest{width:24px!important;height:24px!important}
+/* 21:55 Laachi: Hol nézhető? — logó fent saját helyen, alatta cím és időpont; online lehetőségek ugyanitt */
+.sh-watch{gap:0}
+.sh-w{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.sh-w:last-child{border-bottom:0}
+.sh-w-logo{display:flex;align-items:center;height:36px}
+.sh-w-logo .tvl{height:30px;max-width:160px;width:auto;object-fit:contain}
+.sh-w-logo .tvq{width:36px;height:36px;background:none!important}
+.sh-w-logo .tvq img{max-width:36px;max-height:36px}
+.sh-w-stream{gap:8px;font-size:17px}
+.sh-w-stream .i{width:22px;height:22px;color:var(--lime)}
+[data-theme='light'] .sh-w-stream .i{color:var(--live)}
+.sh-w-t{font-size:15px;font-weight:600;line-height:1.3}
+.sh-w-m{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.sh-w-tag{padding:2px 8px;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
+.sh-w-tag.live{background:var(--lime);color:#0A0B0D}
+.sh-w-ext{width:14px;height:14px}
+a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-radius:20px}
+@media (hover:hover){a.sh-w:hover .sh-w-t{text-decoration:underline}}
+.sh-w-logo{height:44px}
+.sh-w-logo .tvq{width:44px;height:44px;border-radius:12px}
+.sh-w-logo .tvq img{width:44px;height:44px;max-width:44px;max-height:44px;object-fit:contain}
+.sh-w-logo .tvl{height:36px;max-width:180px}
