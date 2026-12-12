@@ -23,6 +23,7 @@ const SPORT_PATHS: Record<SportId, string> = {
   cycling: 'M5 18a3 3 0 1 0 0-.01M19 18a3 3 0 1 0 0-.01M5 18l4-7h6l4 7M9 11l3 7m3-11h3M14 4a1 1 0 1 0 0 .01',
   combat: 'M7 4h7a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H9l-2 4V4Zm0 6h6',
   darts: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 5 8-8m-3 0h3v3',
+  pentathlon: 'M4 20 20 4M15 4h5v5M4 4l6 6M14 14l6 6',
   snooker: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm-2 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z',
   multisport: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
 };

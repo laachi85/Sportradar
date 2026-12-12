@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { uipm } from '../shared/adapters/uipm';
 import { parseUciDates, uci } from '../shared/adapters/uci';
 import { ESPN_LEAGUES, makeEspnLeague, makeEspnRacing } from '../shared/adapters/espn';
 import { ijf } from '../shared/adapters/ijf';
@@ -169,5 +170,21 @@ describe('Kerékpár (UCI)', () => {
     expect(cx.name).toBe('Cyclo-cross World Cup #4, Antwerpen');
     expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
     await expect(uci.run(fixtureCtx('2026-12-12T10:00:00Z', []))).rejects.toThrow();
+  });
+});
+
+describe('Öttusa (UIPM)', () => {
+  it('csak felnőtt vk, vb, Eb, olimpia; a budapesti vb kiemelt; lapozás az üres oldalig', async () => {
+    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [
+      [/page=0/, 'uipm_p0.html'],
+      [/page=1/, 'uipm_p1.html'],
+      [/page=2/, 'uci_empty.json'],
+    ]);
+    const ev = await uipm.run(ctx);
+    const names = ev.map((e) => e.name);
+    expect(names).toContain('Öttusa világkupa · Cairo');
+    expect(names).toContain('Öttusa-világbajnokság · Budapest');
+    expect(names.some((n) => /U1\d|Junior|Open|Games|Memorial/i.test(n))).toBe(false);
+    expect(ev.find((e) => e.name === 'Öttusa-világbajnokság · Budapest')).toMatchObject({ sport: 'pentathlon', series: 'uipm', startDate: '2027-08-17', endDate: '2027-08-23', country: 'Hungary', featured: true });
   });
 });

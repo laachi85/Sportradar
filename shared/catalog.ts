@@ -47,6 +47,7 @@ export const SPORTS: SportDef[] = [
   { id: 'combat', name: 'Küzdősport', short: 'Küzdő', color: { light: '#27272a', dark: '#d4d4d8' }, order: 19 },
   { id: 'darts', name: 'Darts', short: 'Darts', color: { light: '#9f1239', dark: '#fda4af' }, order: 20 },
   { id: 'snooker', name: 'Snooker', short: 'Snooker', color: { light: '#065f46', dark: '#6ee7b7' }, order: 21 },
+  { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
 export const SERIES: SeriesDef[] = [
@@ -123,6 +124,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'uci-mtb', sport: 'cycling', name: 'Hegyikerékpár (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-bmx', sport: 'cycling', name: 'BMX (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-gravel', sport: 'cycling', name: 'Gravel (UCI)', featured: false, sources: ['uci'] },
+  { id: 'uipm', sport: 'pentathlon', name: 'Öttusa (UIPM világkupa, vb, Eb)', featured: false, sources: ['uipm'] },
   { id: 'ijf', sport: 'combat', name: 'Cselgáncs (IJF World Judo Tour, vb, Eb)', featured: false, sources: ['ijf'] },
   { id: 'ufc', sport: 'combat', name: 'UFC', featured: false, sources: ['espn'] },
   { id: 'combat-tv', sport: 'combat', name: 'Küzdősport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -141,6 +143,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   worldaquatics: 'World Aquatics',
   ijf: 'IJF',
   uci: 'UCI',
+  uipm: 'UIPM',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',

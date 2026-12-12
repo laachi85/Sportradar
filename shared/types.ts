@@ -23,6 +23,7 @@ export type SportId =
   | 'combat'
   | 'darts'
   | 'snooker'
+  | 'pentathlon'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -37,6 +38,7 @@ export type SourceId =
   | 'worldathletics'
   | 'ijf'
   | 'uci'
+  | 'uipm'
   | 'fis'
   | 'isu'
   | 'ibu'
