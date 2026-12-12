@@ -57,7 +57,7 @@ function DayOver({ next, done }: { next?: { d: string; list: SportEvent[] }; don
 function Finished({ list }: { list: SportEvent[] }) {
   const [open, setOpen] = useState(false);
   return (
-    <section>
+    <>
       <button type="button" className="b-past a-past" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="caret" className={`i${open ? ' up' : ''}`} />
         {open ? 'Lezajlottak elrejtése' : `${list.length} ma lezajlott esemény`}
@@ -69,7 +69,7 @@ function Finished({ list }: { list: SportEvent[] }) {
           ))}
         </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -140,9 +140,11 @@ export function Today() {
       ) : (
         <DayOver next={days[0]} done={finished.length} />
       )}
-      {rest.length > 0 && (
+      {(rest.length > 0 || finished.length > 0) && (
         <section>
-          <h2 className="a-h2">Ma még</h2>
+          <h2 className="a-h2">{rest.length ? 'Ma még' : 'Ma'}</h2>
+          {/* 21:35 Laachi: a becsukott „lezajlott” sor a mai események elején */}
+          {finished.length > 0 && <Finished list={finished} />}
           <div className="a-list">
             {rest.map((e) => (
               <Row key={e.id} e={e} />
@@ -156,7 +158,6 @@ export function Today() {
           <Comps list={multi} day={t} />
         </section>
       )}
-      {finished.length > 0 && <Finished list={finished} />}
       {days.length > 0 && <NextDays days={days} />}
     </>
   );

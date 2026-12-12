@@ -5,7 +5,7 @@ import { artSvg } from '../lib/art';
 import { flagUrl } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
-import { fmtTime } from '../lib/format';
+import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
 export function Icon({ name, className = 'i' }: { name: IconName; className?: string }) {
@@ -250,36 +250,42 @@ export function Row({ e }: { e: SportEvent }) {
  * Időpont nélküli (napra pontos) verseny sorként: elöl a zászló, a lekerekítés koncentrikus vele,
  * a kártya vége a sportág színébe vált, benne a sportág rajza.
  */
-export function Comp({ e }: { e: SportEvent }) {
+export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   const app = useApp();
-  const flag = flagUrl(e.country);
+  const t = titleParts(e);
+  const one = e.startDate === e.endDate;
+  const total = Math.round((Date.parse(e.endDate) - Date.parse(e.startDate)) / 864e5) + 1;
+  const nth = day ? Math.round((Date.parse(day) - Date.parse(e.startDate)) / 864e5) + 1 : 0;
+  const pl = place(e);
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <span className="a-comp-f a-comp-g" aria-hidden="true">
-        <SportGlyph e={e} />
+      <span className="a-comp-top">
+        <span className="a-comp-g" aria-hidden="true">
+          <SportGlyph e={e} />
+        </span>
+        <Kicker e={e} />
       </span>
-      <span className="a-comp-m">
-        <b>{titleParts(e).title}</b> <small>{kickerText(titleParts(e))}</small>
+      <b className="a-comp-t">{t.title}</b>
+      <span className="a-comp-d">
+        {e.country && <Flag country={e.country} />}
+        <span className="ell">
+          {one ? fmtDayShort(e.startDate) : `${fmtDayShort(e.startDate)} – ${fmtDayShort(e.endDate)}`}
+          {!one && nth > 0 && nth <= total ? ` · ${nth}. nap / ${total}` : pl && !t.title.includes(pl) ? ` · ${pl}` : ''}
+        </span>
       </span>
-      {flag && <img className="a-comp-flag" src={flag} alt="" width={24} height={24} loading="lazy" decoding="async" />}
     </button>
   );
 }
 
-/** Legfeljebb 3 verseny látszik; a többi egy koppintással nyílik ki helyben. */
-export function Comps({ list }: { list: SportEvent[]; day?: string }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? list : list.slice(0, 3);
+/** 21:35 Laachi: a zajló versenyek egy vízszintesen görgethető kártyasáv, nem egymás alatti lista. */
+export function Comps({ list, day }: { list: SportEvent[]; day?: string }) {
   return (
-    <div className="a-comps">
-      {shown.map((e) => (
-        <Comp key={e.id} e={e} />
+    <div className="a-comps" role="list">
+      {list.map((e) => (
+        <div key={e.id} role="listitem" className="a-comp-li">
+          <Comp e={e} day={day} />
+        </div>
       ))}
-      {list.length > 3 && (
-        <button type="button" className="a-comps-more" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'Kevesebb' : `+${list.length - 3} további verseny`}
-        </button>
-      )}
     </div>
   );
 }
