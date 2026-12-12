@@ -26,6 +26,9 @@ const SPORT_PATHS: Record<SportId, string> = {
   fencing: 'M4 20 20 4M4 4l16 16M6 14l4 4M14 18l4-4',
   pentathlon: 'M4 20 20 4M15 4h5v5M4 4l6 6M14 14l6 6',
   snooker: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm-2 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z',
+  // Torna, sportmászás: amíg saját ikon nincs bekötve, a multisport jel.
+  gymnastics: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
+  climbing: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
   multisport: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
 };
 
