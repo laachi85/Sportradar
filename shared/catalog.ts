@@ -162,3 +162,14 @@ export const SERIES_STREAM: Record<string, StreamOpt> = {
 /** Teniszmeccs (torna alá tartozó esemény): az azonosítója „<torna>:m:<meccs>”. */
 export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
+
+/** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io'];
+export const isLogoUrl = (u: string): boolean => {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && LOGO_HOSTS.includes(x.hostname);
+  } catch {
+    return false;
+  }
+};

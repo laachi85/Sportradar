@@ -9,8 +9,12 @@ import { Comps, Rail } from '../components/ui';
 export function Day() {
   const app = useApp();
   const t = app.today;
-  const [sel, setSel] = useState(t);
-  const [showPast, setShowPast] = useState(false);
+  const [sel, setSel] = useState(() => {
+    // A Ma oldal „Holnap …” gombja ide küld, a választott nappal.
+    const d = sessionStorage.getItem('sr.day');
+    sessionStorage.removeItem('sr.day');
+    return d && d >= addDays(t, -1) && d <= addDays(t, 19) ? d : t;
+  });
   const strip = useRef<HTMLDivElement>(null);
   const days = Array.from({ length: 21 }, (_, i) => addDays(t, i - 1));
   useEffect(() => {
@@ -20,8 +24,14 @@ export function Day() {
   const now = app.now.getTime();
   const allday = app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel && !app.covered.get(e.id)?.has(sel));
   const all = app.events.filter((e) => !e.allDay && e.startDate === sel);
-  const past = sel === t ? all.filter((e) => liveState(e, now, t) === 'finished') : [];
-  const list = showPast ? all : all.filter((e) => !past.includes(e));
+  const list = all;
+  const rail = useRef<HTMLDivElement>(null);
+  // Mai napon a „most” vonalhoz görgetünk: a lezajlottak fölötte kiszürkítve maradnak.
+  useEffect(() => {
+    if (sel !== t) return;
+    const n = rail.current?.querySelector('.b-now');
+    if (n) n.scrollIntoView({ block: 'start' });
+  }, [sel, t]);
 
   return (
     <>
@@ -35,7 +45,7 @@ export function Day() {
         {days.map((d) => {
           const sp = [...new Set(app.events.filter((e) => e.startDate <= d && e.endDate >= d).map((e) => e.sport))].slice(0, 4);
           return (
-            <button key={d} type="button" className={`a-day${d === sel ? ' on' : ''}`} aria-pressed={d === sel} aria-label={`${fmtDayShort(d)}, ${fmtWeekdayShort(d)}`} onClick={() => { setSel(d); setShowPast(false); }}>
+            <button key={d} type="button" className={`a-day${d === sel ? ' on' : ''}`} aria-pressed={d === sel} aria-label={`${fmtDayShort(d)}, ${fmtWeekdayShort(d)}`} onClick={() => setSel(d)}>
               <small>{fmtWeekdayShort(d)}</small>
               <b className="tnum">{fmtDayNumber(d)}</b>
               <span aria-hidden="true">
@@ -50,12 +60,7 @@ export function Day() {
       {allday.length > 0 && (
         <Comps key={sel} list={allday} day={sel} />
       )}
-      {past.length > 0 && (
-        <button type="button" className="a-past" onClick={() => setShowPast(!showPast)}>
-          {showPast ? 'Lezajlottak elrejtése' : `Ma már lezajlott ${past.length} esemény, mutasd`}
-        </button>
-      )}
-      {list.length > 0 ? <Rail list={list} withNow={sel === t} /> : allday.length ? null : <p className="a-empty">Ezen a napon nincs esemény a követett sportágakban.</p>}
+      {list.length > 0 ? <div ref={rail}><Rail list={list} withNow={sel === t} /></div> : allday.length ? null : <p className="a-empty">Ezen a napon nincs esemény a követett sportágakban.</p>}
     </>
   );
 }

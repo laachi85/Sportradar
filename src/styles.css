@@ -95,15 +95,11 @@ h1,h2,h3,p{margin:0}
 .a-row-m small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
 .a-row-tv .tvl{height:14px}
 .a-row-tv .tvl.sq{height:20px}
-.a-row.finished{opacity:.55}
+.a-row.finished,.b-blk.finished{filter:grayscale(1);opacity:.62}
 .a-done{color:var(--muted);font-size:13px;margin-top:12px}
 .a-comps{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
-/* Koncentrikus lekerekítés: sugár = zászló sugara (14) + belső margó (10). */
-.a-comp{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 24% 10px 10px;border-radius:24px;background:var(--card);text-align:left;color:inherit}
-/* A kártya vége: a sportszín átlátszóságban oldódik a kártyába (nem színkeverés), benne kicsinyített pályarajz. */
-.a-comp-end{position:absolute;top:0;right:0;bottom:0;width:38%;background:linear-gradient(90deg,color-mix(in oklab,var(--sc) var(--end-mix,60%),var(--card)),var(--sc) 75%);-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.04) 15%,rgba(0,0,0,.16) 32%,rgba(0,0,0,.38) 50%,rgba(0,0,0,.68) 68%,#000 88%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.04) 15%,rgba(0,0,0,.16) 32%,rgba(0,0,0,.38) 50%,rgba(0,0,0,.68) 68%,#000 88%)}
-.a-comp-end .art{opacity:.28;transform:scale(.62);transform-origin:85% 50%}
-.a-comp>:not(.a-comp-end){position:relative}
+/* Koncentrikus lekerekítés: sugár = ikon sugara (14) + belső margó (10). Elöl a sportág, a végén a helyszín zászlója. */
+.a-comp{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);text-align:left;color:inherit}
 .a-comp-f{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
 .a-comp-g{display:grid;place-items:center;background:var(--sc);color:#fff;box-shadow:none}
 .a-comp-g .i{width:16px;height:16px}
@@ -139,7 +135,6 @@ h1,h2,h3,p{margin:0}
 .b-blk-f{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:auto;min-width:0}
 .b-blk-tv{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
 .b-blk-tv small{opacity:.9}
-.b-blk.finished{opacity:.55}
 .b-now{position:relative;height:28px;display:flex;align-items:center;margin-left:58px}
 .b-now::before{content:"";position:absolute;left:-6px;right:0;top:50%;height:2px;background:var(--lime)}
 .b-now::after{content:"";position:absolute;left:-10px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--lime)}
@@ -273,3 +268,15 @@ h1,h2,h3,p{margin:0}
 .a-row-ic.crests{position:relative;background:none}
 .a-row-ic.crests .crest:first-child{position:absolute;left:0;top:0}
 .a-row-ic.crests .crest:last-child{position:absolute;right:0;bottom:0}
+.a-comp-flag{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
+.tvc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.tvc small{font-size:9.5px;line-height:1;font-weight:600;opacity:.8;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+.b-now{scroll-margin-top:96px}
+.a-over{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:132px;padding:16px 16px 16px 18px;border-radius:24px;background:var(--card)}
+.a-over-art{position:absolute;right:-4px;top:8px;width:min(130px,30%);color:var(--muted);opacity:.55;pointer-events:none}
+.a-over-art svg{display:block;width:100%;height:auto}
+.a-over-m{position:relative;display:flex;flex-direction:column;gap:6px;max-width:68%}
+.a-over-m h2{margin:0;font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.a-over-m p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.35}
+.a-over-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:4px;padding:0 14px;border-radius:999px;white-space:nowrap;background:var(--lime);color:#0A0B0D;font-size:14px;font-weight:700}
+.a-over-btn .i{width:14px;height:14px}

@@ -1,3 +1,4 @@
+import { isLogoUrl } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
 import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
@@ -225,12 +226,26 @@ async function apiFeed(env: Env, url: URL): Promise<Response> {
   return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportradar.ics"', 'cache-control': 'public, max-age=900' } });
 }
 
+/**
+ * Csapatlogó a saját címünkről: a böngésző így nem a liga képtárához fordul (adatvédelem, hotlink- és ORB-tiltás),
+ * és a Cloudflare egy hétig gyorsítótáraz. Csak a LOGO_HOSTS képtárai engedettek.
+ */
+async function apiLogo(url: URL): Promise<Response> {
+  const u = url.searchParams.get('u') ?? '';
+  if (!isLogoUrl(u)) return new Response('Nem engedett kép.', { status: 400 });
+  const r = await fetch(u, { cf: { cacheTtl: 604800, cacheEverything: true } });
+  const type = r.headers.get('content-type') ?? '';
+  if (!r.ok || !/^image\//.test(type)) return new Response('A kép nem érhető el.', { status: 502 });
+  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     try {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
       if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
+      if (url.pathname === '/api/logo' && req.method === 'GET') return await apiLogo(url);
       if (url.pathname === '/api/status' && req.method === 'GET') return Response.json({ sources: await latestRuns(env) });
       if (url.pathname === '/api/refresh' && req.method === 'POST') {
         const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');

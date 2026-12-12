@@ -32,7 +32,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/flags/') || url.pathname.startsWith('/logos/'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/flags/') || url.pathname.startsWith('/logos/') || url.pathname.startsWith('/api/logo'),
             handler: 'CacheFirst',
             options: { cacheName: 'images', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 86400 } },
           },

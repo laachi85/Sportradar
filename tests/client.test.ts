@@ -106,3 +106,14 @@ describe('kapszula csak időpont nélkül', () => {
     expect(mergeCompetitions([t, tv]).coveredDays.size).toBe(0);
   });
 });
+
+import { isLogoUrl } from '../shared/catalog';
+describe('logó-proxy', () => {
+  it('csak a ligák képtáraiból enged', () => {
+    expect(isLogoUrl('https://a.espncdn.com/i/teamlogos/soccer/500/359.png')).toBe(true);
+    expect(isLogoUrl('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png')).toBe(true);
+    expect(isLogoUrl('http://a.espncdn.com/x.png')).toBe(false);
+    expect(isLogoUrl('https://a.espncdn.com.evil.io/x.png')).toBe(false);
+    expect(isLogoUrl('nem url')).toBe(false);
+  });
+});

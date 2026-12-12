@@ -31,17 +31,28 @@ export function Flag({ country, small = false }: { country: string | null; small
 }
 
 /** TV-logó; ahol nincs logónk, a csatorna neve. `onDark`: sötét vagy színes háttérre. */
+/** Rövid csatornanév a jel alá. */
+export function tvShort(c: string): string {
+  return c.replace(/^M2 \/ Petőfi TV$/, 'M2').replace(/^Spíler(\d) TV$/, 'Spíler$1').replace(/^Auto Motor Sport TV$/, 'AMS TV');
+}
+
 export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }) {
   const sq = tvSquare(channel, onDark);
   const k = TV_LOGO[channel];
-  if (sq)
-    return (
-      <span className="tvq">
-        <img src={sq} alt={channel} />
-      </span>
-    );
-  if (!k) return <span className="tvt">{channel}</span>;
-  return <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt={channel} height={16} />;
+  if (!sq && !k) return <span className="tvt">{channel}</span>;
+  // A jel alatt apró betűvel a csatorna neve, hogy egyértelmű legyen (Laachi, 2026-12-12).
+  return (
+    <span className="tvc">
+      {sq ? (
+        <span className="tvq">
+          <img src={sq} alt="" />
+        </span>
+      ) : (
+        <img className={`tvl${TV_SQUARE.has(k!) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt="" height={16} />
+      )}
+      <small>{tvShort(channel)}</small>
+    </span>
+  );
 }
 
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
@@ -57,9 +68,12 @@ function channels(bmap: Map<string, { channel: string }[]>, id: string): string[
   return [...new Set((bmap.get(id) ?? []).map((b) => b.channel))];
 }
 
+/** A csapatlogót a saját Workerünkön át kérjük (gyorsítótár, adatvédelem); a statikus előnézet közvetlenül. */
+const logoSrc = (u: string) => (import.meta.env.VITE_LOGO_DIRECT ? u : `/api/logo?u=${encodeURIComponent(u)}`);
+
 /** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
 export function Crest({ p, size = 28 }: { p: SportEvent['participants'][number]; size?: number }) {
-  const src = p.logo ?? flagUrl(p.country ?? null);
+  const src = p.logo ? logoSrc(p.logo) : flagUrl(p.country ?? null);
   if (!src) return null;
   return (
     <span className={p.logo ? 'crest' : 'crest fl'} style={{ width: size, height: size }} aria-hidden="true">
@@ -167,19 +181,13 @@ export function Comp({ e }: { e: SportEvent }) {
   const flag = flagUrl(e.country);
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <span className="a-comp-end" aria-hidden="true">
-        <Art sport={e.sport} />
+      <span className="a-comp-f a-comp-g" aria-hidden="true">
+        <SportGlyph e={e} />
       </span>
-      {flag ? (
-        <img className="a-comp-f" src={flag} alt="" width={28} height={28} loading="lazy" decoding="async" />
-      ) : (
-        <span className="a-comp-f a-comp-g" aria-hidden="true">
-          <SportGlyph e={e} />
-        </span>
-      )}
       <span className="a-comp-m">
         <b>{e.name}</b> <small>{seriesLabel(e)}</small>
       </span>
+      {flag && <img className="a-comp-flag" src={flag} alt="" width={24} height={24} loading="lazy" decoding="async" />}
     </button>
   );
 }
