@@ -189,3 +189,16 @@ describe('Curling, szánkó, szörf', () => {
     expect(ev[0]).toMatchObject({ name: 'Szörf CT 1. verseny: Rip Curl Pro Bells Beach', startDate: '2027-03-25', endDate: '2027-04-04', country: 'Australia', sport: 'surfing' });
   });
 });
+
+import { cxSlugs, parseCxProgramme } from '../shared/adapters/uci';
+describe('Terepfutás-vk futamidők (ucicyclocrossworldcup.com)', () => {
+  it('naptár: város → állomásoldal', () => {
+    const s = cxSlugs(fixture('cx_calendar.html'));
+    expect(s.get('glasgow')).toBe('https://www.ucicyclocrossworldcup.com/en/calendar/2026-2027/glasgow');
+    expect(s.get('antwerpen')).toBe('https://www.ucicyclocrossworldcup.com/en/calendar/2026-2027/antwerpen-2');
+  });
+  it('állomás: dátum és csak az elit futamok helyi ideje', () => {
+    expect(parseCxProgramme(fixture('cx_glasgow.html'))).toEqual({ date: '2026-12-13', races: [{ women: true, time: '12:40' }, { women: false, time: '14:10' }] });
+    expect(parseCxProgramme(fixture('cx_antwerpen.html'))).toEqual({ date: '2026-12-19', races: [{ women: true, time: '13:40' }, { women: false, time: '15:10' }] });
+  });
+});

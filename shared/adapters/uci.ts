@@ -1,5 +1,6 @@
 import type { SportEvent } from '../types';
-import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson } from './common';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
+import { budapestLocalToUtc, londonLocalToUtc } from '../time';
 
 interface UciItem {
   name: string;
@@ -110,6 +111,87 @@ export const uci: Adapter = {
       }
     }
     if (ok === 0) throw lastErr ?? new SourceFormatError('uci', 'egy lekérés sem sikerült');
-    return [...seen.values()];
+    const out = [...seen.values()];
+    try {
+      out.push(...(await cxRaces(ctx, out)));
+    } catch {
+      /* a futamidők kiegészítők: hiba esetén a napos esemény marad */
+    }
+    return out;
   },
 };
+
+/* ---------- Terepfutás-vk futamidők (www.ucicyclocrossworldcup.com, 23:45 Laachi „Oké”) ---------- */
+
+const CX = 'https://www.ucicyclocrossworldcup.com';
+export const CX_DAYS = 18;
+export const CX_MAX = 2;
+const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** A naptároldal állomásai: város (a slug száma nélkül) → oldal. */
+export function cxSlugs(html: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of html.matchAll(/href="https:\/\/www\.ucicyclocrossworldcup\.com\/en\/calendar\/(\d{4}-\d{4})\/([a-z0-9-]+)"/g)) {
+    const city = m[2]!.replace(/-\d+$/, '');
+    if (!out.has(city)) out.set(city, `${CX}/en/calendar/${m[1]}/${m[2]}`);
+  }
+  return out;
+}
+
+/** Az állomás oldala: dátum + „Programme” (kategória, helyi idő). Csak a felnőtt elit futamok. */
+export function parseCxProgramme(html: string): { date: string; races: { women: boolean; time: string }[] } | null {
+  const t = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n').replace(/\s*\n\s*/g, '\n');
+  const d = /(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}) ([A-Z][a-z]+) (20\d\d)/.exec(t);
+  const mi = d ? MONTHS.indexOf(d[2]!.toLowerCase()) : -1;
+  const i = t.indexOf('\nProgramme\n');
+  if (!d || mi < 0 || i < 0) return null;
+  const lines = t.slice(i + 11).split('\n');
+  const races: { women: boolean; time: string }[] = [];
+  for (let k = 0; k + 1 < lines.length && !/^Buy tickets|^Calendar$/.test(lines[k]!); k++) {
+    const m = /^(Women|Men) Elite$/.exec(lines[k]!.trim());
+    const tm = /^(\d{1,2}):(\d{2})$/.exec(lines[k + 1]!.trim());
+    if (m && tm) races.push({ women: m[1] === 'Women', time: `${tm[1]!.padStart(2, '0')}:${tm[2]}` });
+  }
+  return { date: `${d[3]}-${String(mi + 1).padStart(2, '0')}-${d[1]!.padStart(2, '0')}`, races };
+}
+
+async function cxRaces(ctx: FetchContext, events: SportEvent[]): Promise<SportEvent[]> {
+  const today = ctx.now.toISOString().slice(0, 10);
+  const until = new Date(ctx.now.getTime() + CX_DAYS * 86400_000).toISOString().slice(0, 10);
+  const wc = events.filter((e) => e.series === 'uci-cx' && /World Cup/i.test(e.name) && e.endDate >= today && e.startDate <= until).slice(0, CX_MAX);
+  if (!wc.length) return [];
+  const slugs = cxSlugs(await ctx.fetchText(`${CX}/en/calendar`));
+  const out: SportEvent[] = [];
+  for (const e of wc) {
+    const city = fold(/,\s*([^,]+)$/.exec(e.name)?.[1] ?? e.venue ?? '').split(/\s+/)[0] ?? '';
+    const url = slugs.get(city);
+    if (!url) continue;
+    const pg = parseCxProgramme(await ctx.fetchText(url));
+    if (!pg || pg.date < e.startDate || pg.date > e.endDate) continue;
+    const uk = e.country === 'GBR' || e.country === 'IRL' || e.country === 'POR';
+    for (const r of pg.races) {
+      out.push(
+        timedEvent(
+          {
+            id: `${e.id}:m:${r.women ? 'we' : 'me'}`,
+            sport: 'cycling',
+            series: e.series,
+            name: `${r.women ? 'Női' : 'Férfi'} elit verseny`,
+            start: uk ? londonLocalToUtc(pg.date, r.time) : budapestLocalToUtc(pg.date, r.time),
+            end: null,
+            assumeMinutes: 60,
+            venue: e.venue,
+            country: e.country,
+            featured: true,
+            source: 'uci',
+            sourceUrl: url,
+            fetchedAt: ctx.now.toISOString(),
+          },
+          ctx.now,
+        ),
+      );
+    }
+  }
+  return out;
+}
