@@ -1,4 +1,4 @@
-import type { SportEvent } from '../../shared/types';
+import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
 import { countryFromHu } from './flags';
 
@@ -73,16 +73,16 @@ function clubKey(s: string): string {
  * Csak egyértelmű egyezés számít (azonos sportág; pontos név, vagy egyetlen csapat, amelynek a neve így kezdődik/végződik);
  * válogatottnál zászló. Ha nem mindkét félhez van kép, nem változtatunk.
  */
-export function enrichSides(events: SportEvent[]): SportEvent[] {
+export function enrichSides(events: SportEvent[], teams: TeamLogo[] = []): SportEvent[] {
   const idx = new Map<string, Map<string, string>>();
-  for (const e of events)
-    for (const p of e.participants)
-      if (p.logo) {
-        const m = idx.get(e.sport) ?? new Map<string, string>();
-        const k = clubKey(p.name);
-        if (k && !m.has(k)) m.set(k, p.logo);
-        idx.set(e.sport, m);
-      }
+  const add = (sport: string, name: string, logo: string) => {
+    const m = idx.get(sport) ?? new Map<string, string>();
+    const k = clubKey(name);
+    if (k && !m.has(k)) m.set(k, logo);
+    idx.set(sport, m);
+  };
+  for (const e of events) for (const p of e.participants) if (p.logo) add(e.sport, p.name, p.logo);
+  for (const t of teams) add(t.sport, t.name, t.logo);
   const find = (sport: string, name: string): string | null => {
     const m = idx.get(sport);
     const k = clubKey(name);

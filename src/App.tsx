@@ -70,7 +70,7 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(enrichSides(data.events).filter(visible));
+    const merged = mergeCompetitions(enrichSides(data.events, data.teams).filter(visible));
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {

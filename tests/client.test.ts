@@ -179,3 +179,21 @@ describe('enrichSides (22:44): TV-meccs klubjához a másik forrás hivatalos lo
     expect(enrichSides([tv])[0]!.participants.map((p) => p.country)).toEqual(['hu', 'dk']);
   });
 });
+
+import { parseEspnTeams } from '../shared/teamlogos';
+describe('csapatlogó-katalógus (22:47)', () => {
+  const raw = { sports: [{ leagues: [{ teams: [
+    { team: { displayName: 'Hertha Berlin', shortDisplayName: 'Hertha', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/129.png' }] } },
+    { team: { displayName: 'SV Darmstadt 98', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png' }] } },
+    { team: { displayName: 'Hamis FC', logos: [{ href: 'https://example.com/x.png' }] } },
+  ] }] }] };
+  it('csak engedélyezett logó-host; rövid név is', () => {
+    const t = parseEspnTeams('soccer', raw, 'now');
+    expect(t.map((x) => x.name)).toEqual(['Hertha Berlin', 'Hertha', 'SV Darmstadt 98']);
+  });
+  it('a katalógusból a TV-meccs mindkét klubja logót kap', () => {
+    const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Bundesliga 2 – Hertha - Darmstadt', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    const out = enrichSides([tv], parseEspnTeams('soccer', raw, 'now'))[0]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/i/teamlogos/soccer/500/129.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png']);
+  });
+});
