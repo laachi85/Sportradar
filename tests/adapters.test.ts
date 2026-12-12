@@ -196,7 +196,7 @@ describe('ISU korcsolya', () => {
       return orig(url, init);
     };
     const evs = await isu.run(ctx);
-    expect(calls).toEqual(['POST']);
+    expect(calls[0]).toBe('POST'); // utána a közeli versenyek menetrendje (GET getschedule), ha nincs, nem hiba
     expect(evs.some((e) => /junior/i.test(e.name))).toBe(false);
     expect(evs.some((e) => /szinkron|synchro/i.test(e.name))).toBe(false);
     const final = evs.find((e) => e.name === 'Grand Prix-döntő')!;
@@ -234,5 +234,23 @@ describe('Tenisz meccsek', () => {
     }
     expect(evs.some((x) => x.featured && /· (negyeddöntő|elődöntő)$/.test(x.venue ?? ''))).toBe(true);
     expect(evs.find((e) => e.id === 'espn-wta:504-2026')!.allDay).toBe(true);
+  });
+});
+
+import { isuItemHu } from '../shared/adapters/isu';
+describe('ISU menetrend magyarul (23:04)', () => {
+  it('gyorskorcsolya: táv, nem, sorszám; B divízió kimarad', () => {
+    const m = new Map<string, number>();
+    expect(isuItemHu('1st 500m Women', 'speedskating', m)).toBe('Női 500 m (1. futam)');
+    expect(isuItemHu('Mass Start Men', 'speedskating', m)).toBe('Férfi tömegrajtos verseny');
+    expect(isuItemHu('1500m Men Division B', 'speedskating', m)).toBeNull();
+  });
+  it('műkorcsolya: első alkalom rövid program / ritmustánc, második szabad / kűr; junior kimarad', () => {
+    const m = new Map<string, number>();
+    expect(isuItemHu('Men', 'figureskating', m)).toBe('Férfi rövid program');
+    expect(isuItemHu('Ice Dance', 'figureskating', m)).toBe('Jégtánc ritmustánc');
+    expect(isuItemHu('Junior Pairs', 'figureskating', m)).toBeNull();
+    expect(isuItemHu('Men', 'figureskating', m)).toBe('Férfi szabad program');
+    expect(isuItemHu('Ice Dance', 'figureskating', m)).toBe('Jégtánc kűr');
   });
 });
