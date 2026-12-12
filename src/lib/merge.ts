@@ -1,4 +1,6 @@
 import type { SportEvent } from '../../shared/types';
+import { titleParts } from './title';
+import { countryFromHu } from './flags';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -52,4 +54,54 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
     return { ...e, venue: e.venue ?? c.venue, country: e.country ?? c.country };
   });
   return { events: out, coveredDays };
+}
+
+const CLUB_WORDS = new Set(['fc', 'cf', 'sc', 'ac', 'afc', 'sk', 'fk', 'kc', 'hc', 'se', 'tc', 'club', 'de', 'the', 'kk', 'cd', 'ssc', 'vfb', 'vfl', 'tsg', 'sv', 'calcio', 'rc', 'ud', 'sd', 'ca', 'bc', 'csm']);
+function clubKey(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !CLUB_WORDS.has(w))
+    .join(' ');
+}
+
+/**
+ * 22:44 Laachi: a TV-műsorból jövő meccseknél a klub nevéhez a hivatalos logót rendeljük,
+ * ha ugyanaz a csapat egy másik forrás meccsén (ESPN, MLSZ, Euroliga) logóval szerepel.
+ * Csak egyértelmű egyezés számít (azonos sportág; pontos név, vagy egyetlen csapat, amelynek a neve így kezdődik/végződik);
+ * válogatottnál zászló. Ha nem mindkét félhez van kép, nem változtatunk.
+ */
+export function enrichSides(events: SportEvent[]): SportEvent[] {
+  const idx = new Map<string, Map<string, string>>();
+  for (const e of events)
+    for (const p of e.participants)
+      if (p.logo) {
+        const m = idx.get(e.sport) ?? new Map<string, string>();
+        const k = clubKey(p.name);
+        if (k && !m.has(k)) m.set(k, p.logo);
+        idx.set(e.sport, m);
+      }
+  const find = (sport: string, name: string): string | null => {
+    const m = idx.get(sport);
+    const k = clubKey(name);
+    if (!m || k.length < 3) return null;
+    if (m.has(k)) return m.get(k)!;
+    if (k.length < 4) return null;
+    const c = [...m].filter(([n]) => n.startsWith(`${k} `) || n.endsWith(` ${k}`) || k.startsWith(`${n} `) || k.endsWith(` ${n}`));
+    return new Set(c.map(([, v]) => v)).size === 1 ? c[0]![1] : null;
+  };
+  return events.map((e) => {
+    if (e.participants.length || e.allDay) return e;
+    const sides = titleParts(e).sides;
+    if (!sides) return e;
+    const ps = sides.map((name) => {
+      const country = countryFromHu(name);
+      if (country) return { name, country };
+      const logo = find(e.sport, name);
+      return logo ? { name, logo } : null;
+    });
+    return ps.every(Boolean) ? { ...e, participants: ps as SportEvent['participants'] } : e;
+  });
 }

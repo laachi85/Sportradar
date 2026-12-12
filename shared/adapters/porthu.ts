@@ -304,6 +304,12 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
           : pStart <= s + 60 * 60_000 && pEnd >= s;
         // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
         const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
+        // 22:44 Laachi: egy ökölvívó-gála adását a UFC-hez kötöttük. Küzdősportnál a műsorban szerepelnie kell
+        // a szervezőnek (UFC) vagy valamelyik küzdő nevének, különben az egyidejű másik gála adása ide kerülne.
+        if (ev.sport === 'combat') {
+          const words = normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc');
+          if (!words.some((w) => ` ${text} `.includes(` ${w} `))) continue;
+        }
         // Csapatsport: mindkét csapatnak szerepelnie kell a műsor szövegében, különben egy másik, egyidejű meccs adását kötnénk ide.
         const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
         const padded = ` ${text} `;

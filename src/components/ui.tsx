@@ -186,14 +186,14 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
   }
   const pics = ps.every((p) => ('logo' in p && p.logo) || flagUrl(p.country ?? null));
   return (
-    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={t.sides ? `${t.title}${t.sub ? `, ${t.sub}` : ''}` : e.name}>
+    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={t.sides || e.source === 'porthu' ? `${t.title}${t.sub ? `, ${t.sub}` : ''}` : e.name}>
       {ps.map((p) => (
         <span key={p.name} className="team" aria-hidden="true">
           {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
           <span>{p.name}</span>
         </span>
       ))}
-      {t.sides && t.sub && (
+      {(t.sides || e.source === 'porthu') && t.sub && (
         <small className="ttl-sub" aria-hidden="true">
           {t.sub}
         </small>

@@ -103,7 +103,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
             </h2>
-            {tp.sub && (!duel || tp.sides) && <p className="sh-sub">{tp.sub}</p>}
+            {tp.sub && (!duel || tp.sides || ev.source === 'porthu') && <p className="sh-sub">{tp.sub}</p>}
             {duel && (
               // 21:05 Laachi: izgalmasabb fejléc, csapatlogókkal: a két csapat egymással szemben, középen az idő.
               <div className="sh-duel" aria-hidden="true">

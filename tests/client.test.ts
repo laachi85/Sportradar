@@ -160,3 +160,22 @@ describe('countryFromHu', () => {
     expect(countryFromHu('Hertha')).toBeNull();
   });
 });
+
+import { enrichSides } from '../src/lib/merge';
+describe('enrichSides (22:44): TV-meccs klubjához a másik forrás hivatalos logója', () => {
+  const mk = (o: Partial<SportEvent>) => ({ id: 'x', sport: 'soccer', series: 'soccer-tv', name: '', venue: null, participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T19:00:00Z', source: 'porthu', ...o }) as unknown as SportEvent;
+  const espn = mk({ id: 'e', series: 'epl', source: 'espn', participants: [{ name: 'Liverpool', logo: 'https://a.espncdn.com/l.png' }, { name: 'AFC Bournemouth', logo: 'https://a.espncdn.com/b.png' }] });
+  it('mindkét félhez van logó → résztvevők logóval', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Liverpool - Bournemouth' });
+    const out = enrichSides([espn, tv])[1]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/l.png', 'https://a.espncdn.com/b.png']);
+  });
+  it('ha az egyik félhez nincs, nem változik', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Manchester City - Bradford' });
+    expect(enrichSides([espn, tv])[1]!.participants).toEqual([]);
+  });
+  it('válogatott → zászló', () => {
+    const tv = mk({ sport: 'handball', series: 'handball-tv', name: 'Női kézilabda Európa-bajnokság – Magyarország - Dánia középdöntő mérkőzés' });
+    expect(enrichSides([tv])[0]!.participants.map((p) => p.country)).toEqual(['hu', 'dk']);
+  });
+});

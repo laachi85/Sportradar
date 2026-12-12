@@ -1,4 +1,4 @@
-import { mergeCompetitions } from './lib/merge';
+import { enrichSides, mergeCompetitions } from './lib/merge';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
@@ -70,7 +70,7 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(data.events.filter(visible));
+    const merged = mergeCompetitions(enrichSides(data.events).filter(visible));
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {
