@@ -1,6 +1,6 @@
 import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
-import { countryFromHu } from './flags';
+import { countryFromHu, placeInfo } from './flags';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -29,9 +29,13 @@ export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
     const at = new Set(tokens(tv.venue ?? ''));
     return place.length > 0 && place.every((w) => at.has(w));
   }
+  const have = tvTokens(tv);
+  // 23:17 Laachi: a hivatalos név angol („Cyclo-cross World Cup #3, Glasgow Scotland”), a műsor magyar
+  // („Ciklokrossz: Világkupa Glasgow férfiak”) — ilyenkor a helyszín városa a kapocs (azonos sportág, azonos nap).
+  const city = tokens(placeInfo(allDay.venue, allDay.country).parts.at(-1) ?? '')[0];
+  if (city && city.length >= 4 && have.has(city)) return true;
   const need = tokens(allDay.name);
   if (need.length < 2) return false;
-  const have = tvTokens(tv);
   return need.every((w) => have.has(w));
 }
 

@@ -255,6 +255,16 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
       sub = vs[1] ? vs[1].trim() : sub;
     }
   }
+  // 23:17 Laachi: a város helyszín, nem cím — ha a TV-műsor a versenyhez kapcsolódott (van helyszíne), a város kikerül a címből.
+  if (tv && e.venue && !title.includes(' – ')) {
+    for (const pl of placeInfo(e.venue, e.country ?? null).parts) {
+      const re = new RegExp(`(?:\\s*[-–,]\\s*)?(?<![\\p{L}])${pl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])(?:\\s*[-–,]\\s*)?`, 'giu');
+      const strip = (x: string) => x.replace(re, ' ').replace(/\s{2,}/g, ' ').trim();
+      const t2 = strip(title);
+      if (t2.length >= 3) title = t2;
+      sub = strip(sub);
+    }
+  }
   title = cap(title.replace(/\s+mérkőzés$/i, ''));
   sub = cap(sub);
   const sd = title.split(' – ');

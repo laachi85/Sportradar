@@ -90,6 +90,21 @@ describe('verseny + TV-közvetítés összevonása', () => {
   });
 });
 
+describe('23:17 angol versenynév, magyar műsorcím', () => {
+  it('a ciklokrossz-vk Glasgow kártyája a műsorhoz kapcsolódik a város alapján', () => {
+    const cx = ev({ id: 'cx', sport: 'cycling', series: 'uci-cx', name: 'Cyclo-cross World Cup #3, Glasgow Scotland', allDay: true, startDate: '2026-12-13', endDate: '2026-12-13', venue: 'Glasgow Scotland', country: 'GBR', source: 'uci' });
+    const tv = ev({ id: 'tv', sport: 'cycling', series: 'cycling-tv', name: 'Ciklokrossz: Világkupa Glasgow férfiak', start: '2026-12-13T14:20:00Z', startDate: '2026-12-13', endDate: '2026-12-13', source: 'porthu' });
+    const rugby = ev({ id: 'rg', sport: 'rugby', series: 'rugby-tv', name: 'Glasgow Warriors – Pau', start: '2026-12-13T20:00:00Z', startDate: '2026-12-13', endDate: '2026-12-13', source: 'porthu' });
+    const r = mergeCompetitions([cx, tv, rugby]);
+    expect(r.coveredDays.get('cx')).toEqual(new Set(['2026-12-13']));
+    expect(r.events.find((e) => e.id === 'rg')!.venue ?? null).toBeNull();
+    const t = titleParts(r.events.find((e) => e.id === 'tv')!);
+    expect(t.title).toBe('Világkupa férfiak');
+    const t2 = titleParts({ ...r.events.find((e) => e.id === 'tv')!, name: 'Terepkerékpár világkupa-sorozat – Női verseny - Glasgow' });
+    expect(t2.sub).toBe('Női verseny');
+  });
+});
+
 describe('kapszula csak időpont nélkül', () => {
   it('FIS-állomás eltűnik azon a napon, amikor futamideje van; a műkorcsolya-döntő a TV-ből', () => {
     const ramsau = ev({ id: 'r', sport: 'winter', series: 'fis-nk', name: 'Ramsau', venue: 'Ramsau', allDay: true, startDate: '2026-12-17', endDate: '2026-12-20', source: 'fis' });
