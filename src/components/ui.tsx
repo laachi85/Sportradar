@@ -32,15 +32,15 @@ export function Flag({ country, small = false }: { country: string | null; small
 
 /** TV-logó; ahol nincs logónk, a csatorna neve. `onDark`: sötét vagy színes háttérre. */
 export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }) {
-  const k = TV_LOGO[channel];
-  if (!k) return <span className="tvt">{channel}</span>;
   const sq = tvSquare(channel, onDark);
+  const k = TV_LOGO[channel];
   if (sq)
     return (
       <span className="tvq">
         <img src={sq} alt={channel} />
       </span>
     );
+  if (!k) return <span className="tvt">{channel}</span>;
   return <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt={channel} height={16} />;
 }
 

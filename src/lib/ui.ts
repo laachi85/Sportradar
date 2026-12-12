@@ -48,18 +48,40 @@ export const TV_LOGO: Record<string, string> = {
   'Eurosport 2': 'eurosport-2', Arena4: 'arena4', Match4: 'match4', 'Spíler1 TV': 'spiler-1', 'Spíler2 TV': 'spiler-2',
 };
 export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4']);
-/** Négyzetbe illő jel. A Eurosport, Spíler és Sport csatornák jelét a hivatalos logó elemeiből (első betű + szám) raktuk össze, Laachi kérésére. */
+/**
+ * Négyzetbe illő csatornajel. Ahol a hivatalos logó eleve négyzetes, azt használjuk; ahol széles,
+ * a hivatalos logó elemeiből (első betű vagy jel + szám) raktuk össze, Laachi kérésére (2026-12-12).
+ * Az RTL-csatornák hivatalos logója marad (nincs külön jelük).
+ */
+const SQ: Record<string, { light: string; dark: string }> = {};
+const sq = (ch: string, light: string, dark = light) => (SQ[ch] = { light: `/logos/tv-sq/${light}`, dark: `/logos/tv-sq/${dark}` });
+sq('Eurosport 1', 'eurosport-1-light.svg', 'eurosport-1-dark.svg');
+sq('Eurosport 2', 'eurosport-2-light.svg', 'eurosport-2-dark.svg');
+sq('Spíler1 TV', 'spiler-1-light.svg', 'spiler-1-dark.svg');
+sq('Spíler2 TV', 'spiler-2-light.svg', 'spiler-2-dark.svg');
+sq('Sport1', 'sport1-light.svg', 'sport1-dark.svg');
+sq('Sport2', 'sport2-light.svg', 'sport2-dark.svg');
+sq('M2 / Petőfi TV', 'm2-light.png', 'm2-dark.png');
+sq('Duna', 'duna-light.svg', 'duna-dark.svg');
+sq('Duna World', 'dunaworld-light.svg', 'dunaworld-dark.svg');
+sq('M5', 'm5-light.svg', 'm5-dark.svg');
+// Világos háttéren a logó fehér felirata a hivatalos sötét változat szerint sötét.
+sq('RTL Kettő', 'rtl-ketto-light.png', 'rtl-ketto-dark.png');
+sq('RTL Három', 'rtl-harom-light.png', 'rtl-harom-dark.png');
+sq('9.Tv', '9tv-light.png', '9tv-dark.png');
+for (const [ch, f] of [['M1', 'm1.png'], ['TV2', 'tv2.png'], ['Max4', 'max4.png'], ['TV4', 'tv4.png'], ['RTL', 'rtl.png']] as const) sq(ch, f);
+
 export function tvSquare(channel: string, onDark: boolean): string | null {
+  const s = SQ[channel];
+  if (s) return onDark ? s.dark : s.light;
   const k = TV_LOGO[channel];
   if (!k) return null;
-  if (['eurosport-1', 'eurosport-2', 'spiler-1', 'spiler-2', 'sport1', 'sport2'].includes(k)) return `/logos/tv-sq/${k}-${onDark ? 'dark' : 'light'}.svg`;
   // Az Arena4 és a Match4 felirata a saját színes sávján van, ezért mindig az eredeti, fehér feliratos változat kell.
   if (k === 'arena4' || k === 'match4') return `/logos/tv/tv-${k}-dark.png`;
   if (TV_SQUARE.has(k)) return `/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`;
   return null;
 }
 
-/** Ellenőrzött streamlehetőség csatornánként (2026-12): M4 → m4sport.hu ingyen; Arena4, Match4 → NET4+ előfizetéssel. */
 export const STREAM: Record<string, { name: string; note: string; url: string | null }> = {
   'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
   'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
