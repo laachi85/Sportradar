@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
-import { FILL, liveState } from '../lib/ui';
+import { liveState } from '../lib/ui';
 import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
 import { Comps, Rail } from '../components/ui';
 
@@ -44,16 +44,11 @@ export function Day() {
       </header>
       <div className="a-days" ref={strip} role="group" aria-label="Nap kiválasztása">
         {days.map((d) => {
-          const sp = [...new Set(app.events.filter((e) => e.startDate <= d && e.endDate >= d).map((e) => e.sport))].slice(0, 4);
+          // 22:17 Laachi: a napokon nincs sportág-pötty (sok követett sportnál úgysem férne ki).
           return (
             <button key={d} type="button" className={`a-day${d === sel ? ' on' : ''}`} aria-pressed={d === sel} aria-label={`${fmtDayShort(d)}, ${fmtWeekdayShort(d)}`} onClick={() => setSel(d)}>
               <small>{fmtWeekdayShort(d)}</small>
               <b className="tnum">{fmtDayNumber(d)}</b>
-              <span aria-hidden="true">
-                {sp.map((s) => (
-                  <i key={s} style={{ background: FILL[s] }} />
-                ))}
-              </span>
             </button>
           );
         })}
