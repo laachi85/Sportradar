@@ -147,8 +147,8 @@ export function Row({ e }: { e: SportEvent }) {
       </span>
       {hasCrests(e) ? (
         <span className="a-row-ic crests">
-          <Crest p={e.participants[0]!} size={26} />
-          <Crest p={e.participants[1]!} size={26} />
+          <Crest p={e.participants[0]!} size={24} />
+          <Crest p={e.participants[1]!} size={24} />
         </span>
       ) : (
         <span className="a-row-ic">
@@ -162,8 +162,10 @@ export function Row({ e }: { e: SportEvent }) {
         </b>
         <small>
           <Flag country={e.country} small />
-          {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
-          {sub}
+          <span className="ell">
+            {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
+            {sub}
+          </span>
         </small>
       </span>
       <span className="a-row-tv">{chs[0] && <TvLogo channel={chs[0]} onDark={app.dark} />}</span>
@@ -255,7 +257,7 @@ function Block({ e }: { e: SportEvent }) {
       <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={26} />
       <span className="b-blk-f">
         <Flag country={e.country} />
-        {p && !e.name.includes(p) ? p : ''}
+        <span className="b-blk-p">{p && !e.name.includes(p) ? p : ''}</span>
         <span className="b-blk-tv">
           {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>{streamsFor(e.series, [])[0]?.name ?? 'Közvetítés még nem ismert'}</small>}
         </span>

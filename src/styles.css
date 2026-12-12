@@ -269,8 +269,9 @@ h1,h2,h3,p{margin:0}
 .a-row-ic.crests .crest:first-child{position:absolute;left:0;top:0}
 .a-row-ic.crests .crest:last-child{position:absolute;right:0;bottom:0}
 .a-comp-flag{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
-.tvc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none}
-.tvc small{font-size:9.5px;line-height:1;font-weight:600;opacity:.8;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+/* A csatornanév a jel alatt lebeg: nem szélesíti és nem tolja el a sor végén álló logót. */
+.tvc{position:relative;display:inline-flex;flex:none}
+.tvc small{position:absolute;top:calc(100% + 2px);right:0;font-size:9.5px;line-height:1;font-weight:600;opacity:.8;white-space:nowrap;pointer-events:none}
 .b-now{scroll-margin-top:96px}
 .a-over{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:132px;padding:16px 16px 16px 18px;border-radius:24px;background:var(--card)}
 .a-over-art{position:absolute;right:-4px;top:8px;width:min(130px,30%);color:var(--muted);opacity:.55;pointer-events:none}
@@ -280,3 +281,14 @@ h1,h2,h3,p{margin:0}
 .a-over-m p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.35}
 .a-over-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:4px;padding:0 14px;border-radius:999px;white-space:nowrap;background:var(--lime);color:#0A0B0D;font-size:14px;font-weight:700}
 .a-over-btn .i{width:14px;height:14px}
+
+/* Pár a listasorban: két címer egymás mellett */
+.a-row-ic.crests{display:flex;gap:0;width:44px;background:none;place-items:initial;align-items:center}
+.a-row-ic.crests .crest{position:static!important}
+.a-row-ic.crests .crest+.crest{margin-left:-4px}
+.a-row{grid-template-columns:52px 44px minmax(0,1fr) auto}
+/* Halkabb sportrajz: csak a kártya jobb alsó sarkában, elhalványulva */
+.art-w{-webkit-mask-image:radial-gradient(70% 90% at 100% 100%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 90% at 100% 100%,#000 0%,transparent 75%)}
+.a-hero .art,.b-blk .art,.art{opacity:.08}
+.b-blk-p,.a-row-m small .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-blk-tv{flex:none}
