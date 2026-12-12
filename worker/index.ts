@@ -138,7 +138,8 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
     }
   }
   // Csapatlogó-katalógus: a futás résztvevői + óránként váltva néhány ESPN csapatlista.
-  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
+  // Az A csoport (FIS futamidők) a lekérési korlát közelében van, ezért ott nem kérünk csapatlistát.
+  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(group === 0 ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
   const tl = env.DB.prepare('INSERT OR REPLACE INTO team_logos (sport, name, logo, seen_at) VALUES (?1, ?2, ?3, ?4)');
   for (const t of teams) stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
   stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));

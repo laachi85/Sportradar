@@ -4,14 +4,14 @@ import type { SportEvent, SportId, TeamLogo } from './types';
 /**
  * 22:47 Laachi: a TV-műsorból jövő meccsek klubjaihoz hivatalos logó kell. Az ESPN csapatlistái (a már engedélyezett
  * site.api.espn.com) azokat a ligákat is lefedik, amelyek meccseit nem töltjük le, de a magyar TV közvetíti.
- * Futásonként csak néhány ligát kérünk le (a Cloudflare 50 lekérés/futás korlátja miatt), óránként váltva.
+ * Futásonként 2 ligát kérünk le (a Cloudflare 50 lekérés/futás korlátja miatt), óránként váltva.
  */
 export const TEAM_LEAGUES: { sport: SportId; path: string }[] = [
   ...['ger.2', 'esp.2', 'ita.2', 'fra.2', 'eng.2', 'eng.3', 'eng.4', 'ksa.1', 'por.1', 'ned.1', 'tur.1', 'sco.1', 'bel.1', 'aut.1', 'sui.1', 'gre.1', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'eng.league_cup', 'eng.fa', 'fra.coupe_de_france'].map(
     (l) => ({ sport: 'soccer' as SportId, path: `soccer/${l}` }),
   ),
 ];
-export const TEAM_LEAGUES_PER_RUN = 4;
+export const TEAM_LEAGUES_PER_RUN = 2;
 
 interface EspnTeams {
   sports?: { leagues?: { teams?: { team?: { displayName?: string; shortDisplayName?: string; logos?: { href?: string }[] } }[] }[] }[];
