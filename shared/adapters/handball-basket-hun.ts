@@ -197,7 +197,7 @@ interface ElTeam {
 }
 const crest = (t: ElTeam) => {
   const u = t.imageUrls?.crest;
-  return u && /^https:\/\/media-cdn\.incrowdsports\.com\//.test(u) ? { logo: u } : {};
+  return u && /^https:\/\/media-cdn\.(incrowdsports\.com|cortextech\.io)\//.test(u) ? { logo: u } : {};
 };
 interface ElGame {
   id: string;
