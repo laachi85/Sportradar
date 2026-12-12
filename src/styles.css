@@ -40,6 +40,9 @@ h1,h2,h3,p{margin:0}
 .flag.sm{width:14px;height:14px}
 .tvl{height:16px;width:auto;max-width:76px;object-fit:contain;display:block}
 .tvl.sq{height:22px}
+.tvq{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(0,0,0,.28)}
+.tvq img{max-width:26px;max-height:26px;object-fit:contain}
+.a-row-tv .tvq,.sh-tv .tvq{background:var(--chip)}
 .tvt{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
 .org{height:16px;width:auto;max-width:48px;object-fit:contain}
 .art-w{position:absolute;inset:0;pointer-events:none}

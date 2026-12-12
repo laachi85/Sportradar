@@ -3,7 +3,7 @@ import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { flagUrl } from '../lib/flags';
-import { FILL, TV_LOGO, TV_SQUARE, hourOf, liveState, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, tvSquare, hourOf, liveState, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
 import { fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -34,6 +34,13 @@ export function Flag({ country, small = false }: { country: string | null; small
 export function TvLogo({ channel, onDark }: { channel: string; onDark: boolean }) {
   const k = TV_LOGO[channel];
   if (!k) return <span className="tvt">{channel}</span>;
+  const sq = tvSquare(channel, onDark);
+  if (sq)
+    return (
+      <span className="tvq">
+        <img src={sq} alt={channel} />
+      </span>
+    );
   return <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt={channel} height={16} />;
 }
 
