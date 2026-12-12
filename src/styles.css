@@ -525,3 +525,16 @@ a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-ra
 .sh-w-logo .tvq{width:44px;height:44px;border-radius:12px}
 .sh-w-logo .tvq img{width:44px;height:44px;max-width:44px;max-height:44px;object-fit:contain}
 .sh-w-logo .tvl{height:36px;max-width:180px}
+/* 22:06 Laachi: a részletlapon is dedikált, vonallal leválasztott sáv elöl — TV-logónak és zászlónak; háttércsempe nélkül */
+.sh-w{grid-template-columns:76px minmax(0,1fr);gap:0;padding:0;align-items:stretch}
+.sh-w-logo{height:auto;min-height:72px;display:grid;place-items:center;border-right:1px solid var(--line);padding:10px 8px}
+.sh-w-logo .tvl{height:auto;max-height:36px;max-width:60px}
+.sh-w-logo .tvq{width:48px;height:48px}
+.sh-w-logo .tvq img{width:48px;height:48px;max-width:48px;max-height:48px}
+.sh-w-b{display:grid;align-content:center;gap:6px;padding:12px 14px;min-width:0}
+.sh-w-stream .i{width:26px;height:26px}
+.sh-info>.sh-row{padding:0 14px 0 0;gap:14px;align-items:stretch}
+.sh-info>.sh-row>span:last-child{justify-content:center;padding:8px 0}
+.sh-ic{width:76px;height:auto;min-height:56px;border-radius:0;background:none;border-right:1px solid var(--line)}
+.sh-ic .flag,.sh-ic .fl{width:28px;height:28px}
+.sh-ic .i,.sh-ic svg{width:22px;height:22px}

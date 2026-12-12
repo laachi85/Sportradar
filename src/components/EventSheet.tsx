@@ -173,11 +173,13 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                     <span className="sh-w-logo">
                       <TvLogo channel={b.channel} onDark={dark} full />
                     </span>
-                    <span className="sh-w-t">{b.programTitle || b.channel}</span>
-                    <span className="sh-w-m tnum">
-                      <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
-                      {b.channel} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
-                      {fmtTime(b.start)}
+                    <span className="sh-w-b">
+                      <span className="sh-w-t">{b.programTitle || b.channel}</span>
+                      <span className="sh-w-m tnum">
+                        <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
+                        {b.channel} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
+                        {fmtTime(b.start)}
+                      </span>
                     </span>
                   </div>
                 ))}
@@ -186,13 +188,14 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                     <>
                       <span className="sh-w-logo sh-w-stream">
                         <Icon name="play" />
-                        <b>{s.name}</b>
                       </span>
-                      {s.note && <span className="sh-w-t">{s.note.charAt(0).toUpperCase() + s.note.slice(1)}</span>}
-                      <span className="sh-w-m">
-                        <span className="sh-w-tag">Online</span>
-                        {s.url ? 'Megnyitás' : 'Alkalmazásban'}
-                        {s.url && <Icon name="link" className="i sh-w-ext" />}
+                      <span className="sh-w-b">
+                        <span className="sh-w-t">{s.name}</span>
+                        <span className="sh-w-m">
+                          <span className="sh-w-tag">Online</span>
+                          {s.note}
+                          {s.url && <Icon name="link" className="i sh-w-ext" />}
+                        </span>
                       </span>
                     </>
                   );
