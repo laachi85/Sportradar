@@ -1,5 +1,4 @@
 import { useState, type CSSProperties, type ReactElement } from 'react';
-import { daysBetween } from '../../shared/time';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
@@ -58,6 +57,34 @@ function channels(bmap: Map<string, { channel: string }[]>, id: string): string[
   return [...new Set((bmap.get(id) ?? []).map((b) => b.channel))];
 }
 
+/** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
+export function Crest({ p, size = 28 }: { p: SportEvent['participants'][number]; size?: number }) {
+  const src = p.logo ?? flagUrl(p.country ?? null);
+  if (!src) return null;
+  return (
+    <span className={p.logo ? 'crest' : 'crest fl'} style={{ width: size, height: size }} aria-hidden="true">
+      <img src={src} alt="" loading="lazy" decoding="async" />
+    </span>
+  );
+}
+
+const hasCrests = (e: SportEvent) => e.participants.length === 2 && e.participants.every((p) => p.logo || flagUrl(p.country ?? null));
+
+/** Két csapat egymás alatt, jellel: a „Hazai – Vendég” sor helyett, ha mindkettőnek van jele. */
+export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
+  if (!hasCrests(e)) return <span className={className}>{shortName(e)}</span>;
+  return (
+    <span className={`${className} teams`} aria-label={e.name}>
+      {e.participants.map((p) => (
+        <span key={p.name} className="team" aria-hidden="true">
+          <Crest p={p} size={size} />
+          <span>{p.name}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Nagy kártya a Ma oldalon: élő vagy ma kezdődő esemény. */
 export function Hero({ e }: { e: SportEvent }) {
   const app = useApp();
@@ -79,7 +106,7 @@ export function Hero({ e }: { e: SportEvent }) {
         )}
       </span>
       <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
-      <span className="a-hero-n">{shortName(e)}</span>
+      <Teams e={e} className="a-hero-n" size={32} />
       <span className="a-hero-f">
         <Flag country={e.country} />
         <span className="a-hero-p">{place(e)}</span>
@@ -104,9 +131,16 @@ export function Row({ e }: { e: SportEvent }) {
         {fmtTime(e.start)}
         {st === 'live' && <i className="a-dot" aria-label="élő" />}
       </span>
-      <span className="a-row-ic">
-        <SportGlyph e={e} />
-      </span>
+      {hasCrests(e) ? (
+        <span className="a-row-ic crests">
+          <Crest p={e.participants[0]!} size={26} />
+          <Crest p={e.participants[1]!} size={26} />
+        </span>
+      ) : (
+        <span className="a-row-ic">
+          <SportGlyph e={e} />
+        </span>
+      )}
       <span className="a-row-m">
         <b className={st === 'cancelled' ? 'strike' : undefined}>
           {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
@@ -128,10 +162,8 @@ export function Row({ e }: { e: SportEvent }) {
  * Időpont nélküli (napra pontos) verseny sorként: elöl a zászló, a lekerekítés koncentrikus vele,
  * a kártya vége a sportág színébe vált, benne a sportág rajza.
  */
-export function Comp({ e, day }: { e: SportEvent; day: string }) {
+export function Comp({ e }: { e: SportEvent }) {
   const app = useApp();
-  const n = daysBetween(e.startDate, e.endDate) + 1;
-  const i = daysBetween(e.startDate, day) + 1;
   const flag = flagUrl(e.country);
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
@@ -144,24 +176,20 @@ export function Comp({ e, day }: { e: SportEvent; day: string }) {
         </span>
       )}
       <span className="a-comp-m">
-        <b>{e.name}</b>
-        <small>
-          {seriesLabel(e)}
-          {n > 1 && i >= 1 && i <= n ? ` · ${i}. nap / ${n}` : ''}
-        </small>
+        <b>{e.name}</b> <small>{seriesLabel(e)}</small>
       </span>
     </button>
   );
 }
 
 /** Legfeljebb 3 verseny látszik; a többi egy koppintással nyílik ki helyben. */
-export function Comps({ list, day }: { list: SportEvent[]; day: string }) {
+export function Comps({ list }: { list: SportEvent[]; day?: string }) {
   const [all, setAll] = useState(false);
   const shown = all ? list : list.slice(0, 3);
   return (
     <div className="a-comps">
       {shown.map((e) => (
-        <Comp key={e.id} e={e} day={day} />
+        <Comp key={e.id} e={e} />
       ))}
       {list.length > 3 && (
         <button type="button" className="a-comps-more" aria-expanded={all} onClick={() => setAll(!all)}>
@@ -214,7 +242,7 @@ function Block({ e }: { e: SportEvent }) {
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
-      <span className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`}>{shortName(e)}</span>
+      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={26} />
       <span className="b-blk-f">
         <Flag country={e.country} />
         {p && !e.name.includes(p) ? p : ''}

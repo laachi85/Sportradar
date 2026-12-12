@@ -46,6 +46,8 @@ export type SourceId =
 export interface Participant {
   name: string;
   country?: string;
+  /** Hivatalos csapatlogó URL-je (a forrás CDN-jéről), ha a forrás adja. */
+  logo?: string;
 }
 
 export interface SportEvent {

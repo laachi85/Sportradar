@@ -14,6 +14,8 @@ interface MlszMatch {
   date: string | null;
   time: string | null;
   arena: string | null;
+  homeLogo: string | null;
+  awayLogo: string | null;
 }
 
 function blocks(html: string): string[] {
@@ -31,6 +33,8 @@ function parseBlock(b: string): MlszMatch | null {
     date: d ? `${d[1]}-${d[2]}-${d[3]}` : null,
     time: d && /^\d{1,2}:\d{2}$/.test(d[4] ?? '') ? d[4]! : null,
     arena: pick(b, /team_sorsolas_arena">([^<]*)/),
+    homeLogo: pick(b, /home_logo[\s\S]*?<img src="(https:\/\/adatbank\.mlsz\.hu\/img\/[^"]+)"/),
+    awayLogo: pick(b, /away_logo[\s\S]*?<img src="(https:\/\/adatbank\.mlsz\.hu\/img\/[^"]+)"/),
   };
 }
 
@@ -83,7 +87,10 @@ export const mlszNb1: Adapter = {
           name,
           venue: m.arena,
           country: 'HUN',
-          participants: [{ name: cap(m.home) }, { name: cap(m.away) }],
+          participants: [
+            { name: cap(m.home), ...(m.homeLogo ? { logo: m.homeLogo } : {}) },
+            { name: cap(m.away), ...(m.awayLogo ? { logo: m.awayLogo } : {}) },
+          ],
           featured: false,
           source: 'mlsz' as const,
           sourceUrl: `${MLSZ}${MLSZ_NB1.season}/${r}.html`,
@@ -101,6 +108,15 @@ export const mlszNb1: Adapter = {
 
 interface EhfTeam {
   fullName?: string;
+  nationAbbreviation?: string | null;
+  isClub?: boolean;
+  logoSmall?: string | null;
+}
+/** Válogatottnál a zászló (nemzetkód), klubnál a hivatalos logó, ha az EHF megadja. */
+function ehfSide(t: EhfTeam | undefined, name: string) {
+  const logo = t?.isClub && t.logoSmall && /^https:\/\/(www\.)?eurohandball\.com\//.test(t.logoSmall) ? { logo: t.logoSmall } : {};
+  const country = !t?.isClub && t?.nationAbbreviation && /^[A-Z]{3}$/.test(t.nationAbbreviation) ? { country: t.nationAbbreviation } : {};
+  return { name, ...country, ...logo };
 }
 interface EhfMatch {
   match: {
@@ -156,7 +172,7 @@ export const ehf: Adapter = {
               name: `${comp}: ${home} – ${away}`,
               start,
               end: null,
-              participants: [{ name: home }, { name: away }],
+              participants: [ehfSide(m.homeTeam, home), ehfSide(m.guestTeam, away)],
               status: lm.matchStats?.isLive ? 'live' : ended ? 'finished' : null,
               featured: /Hungary/.test(`${home} ${away}`),
               source: 'ehf',
@@ -175,12 +191,20 @@ export const ehf: Adapter = {
 
 /* ---------- Euroliga (hivatalos feed) ---------- */
 
+interface ElTeam {
+  name?: string;
+  imageUrls?: { crest?: string };
+}
+const crest = (t: ElTeam) => {
+  const u = t.imageUrls?.crest;
+  return u && /^https:\/\/media-cdn\.incrowdsports\.com\//.test(u) ? { logo: u } : {};
+};
 interface ElGame {
   id: string;
   date: string;
   status?: string;
-  home?: { name?: string };
-  away?: { name?: string };
+  home?: ElTeam;
+  away?: ElTeam;
   venue?: { name?: string; address?: string };
   round?: { name?: string };
 }
@@ -207,7 +231,7 @@ export const euroleague: Adapter = {
             start: g.date,
             end: null,
             venue: g.venue?.name ?? null,
-            participants: [{ name: g.home!.name! }, { name: g.away!.name! }],
+            participants: [{ name: g.home!.name!, ...crest(g.home!) }, { name: g.away!.name!, ...crest(g.away!) }],
             status: /postponed/i.test(g.status ?? '') ? 'postponed' : /cancel/i.test(g.status ?? '') ? 'cancelled' : null,
             source: 'euroleague',
             sourceUrl: 'https://www.euroleaguebasketball.net/euroleague/game-center/',

@@ -32,7 +32,7 @@ export const ESPN_LEAGUES: EspnLeague[] = [
 
 interface Competitor {
   homeAway?: string;
-  team?: { displayName?: string; shortDisplayName?: string };
+  team?: { displayName?: string; shortDisplayName?: string; logo?: string };
   athlete?: { displayName?: string };
 }
 interface EspnEvent {
@@ -84,7 +84,14 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
         if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
         for (const e of sb.events) {
           const comp = e.competitions?.[0];
-          const parts = (comp?.competitors ?? []).map((c) => ({ name: c.team?.displayName ?? c.athlete?.displayName ?? '' })).filter((p) => p.name);
+          // Hazai elöl, mint a névben; a logó csak az ESPN saját képtárából jöhet.
+          const cs = [...(comp?.competitors ?? [])].sort((a, b) => (a.homeAway === 'home' ? -1 : 0) - (b.homeAway === 'home' ? -1 : 0));
+          const parts = cs
+            .map((c) => {
+              const logo = c.team?.logo;
+              return { name: c.team?.displayName ?? c.athlete?.displayName ?? '', ...(logo && /^https:\/\/a\.espncdn\.com\//.test(logo) ? { logo } : {}) };
+            })
+            .filter((p) => p.name);
           out.push(
             timedEvent(
               {

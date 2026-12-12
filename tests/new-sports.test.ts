@@ -26,7 +26,7 @@ describe('NB I (MLSZ adatbank)', () => {
   it('a forduló meccsei dátummal, idővel, stadionnal', () => {
     const m = parseMlszRound(fixture('mlsz_round18.html'));
     expect(m).toHaveLength(6);
-    expect(m[2]).toEqual({ home: 'ÚJPEST FC', away: 'FERENCVÁROSI TC', date: '2026-12-19', time: '18:30', arena: 'Szusza Ferenc Stadion' });
+    expect(m[2]).toEqual({ home: 'ÚJPEST FC', away: 'FERENCVÁROSI TC', date: '2026-12-19', time: '18:30', arena: 'Szusza Ferenc Stadion', homeLogo: 'https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/15/14374.png', awayLogo: 'https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/13/12402.png' });
   });
   it('a sorsolásból kiderül a fordulók napja', () => {
     const d = mlszRoundDates(fixture('mlsz_round18.html'), 33);

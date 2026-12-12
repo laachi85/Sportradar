@@ -97,18 +97,18 @@ h1,h2,h3,p{margin:0}
 .a-row-tv .tvl.sq{height:20px}
 .a-row.finished{opacity:.55}
 .a-done{color:var(--muted);font-size:13px;margin-top:12px}
-.a-comps{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
-/* Koncentrikus lekerekítés: sugár = zászló sugara (14) + belső margó (12). */
-.a-comp{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 28% 12px 12px;border-radius:26px;background:linear-gradient(90deg,var(--card) 72%,color-mix(in srgb,var(--sc) 55%,var(--card)) 86%,var(--sc));text-align:left;color:inherit}
-.a-comp .art-w{left:60%;-webkit-mask-image:linear-gradient(90deg,transparent 10%,#000 70%);mask-image:linear-gradient(90deg,transparent 10%,#000 70%)}
+.a-comps{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+/* Koncentrikus lekerekítés: sugár = zászló sugara (14) + belső margó (10). */
+.a-comp{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 22% 10px 10px;border-radius:24px;background:linear-gradient(90deg,var(--card) 76%,color-mix(in srgb,var(--sc) 55%,var(--card)) 88%,var(--sc));text-align:left;color:inherit}
+.a-comp .art-w{left:66%;-webkit-mask-image:linear-gradient(90deg,transparent 10%,#000 70%);mask-image:linear-gradient(90deg,transparent 10%,#000 70%)}
 .a-comp .art{opacity:.35}
 .a-comp>:not(.art-w){position:relative}
 .a-comp-f{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
 .a-comp-g{display:grid;place-items:center;background:var(--sc);color:#fff;box-shadow:none}
 .a-comp-g .i{width:16px;height:16px}
-.a-comp-m{display:flex;flex-direction:column;gap:2px;min-width:0}
-.a-comp-m b{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.a-comp-m small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-comp-m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.a-comp-m b{font-weight:600;line-height:1.25}
+.a-comp-m small{color:var(--muted);font-size:12px;margin-left:4px}
 .a-comps-more{min-height:44px;padding:0 12px;text-align:left;font-size:14px;font-weight:600;color:var(--muted)}
 .a-later{margin:36px 0 -14px;padding-top:16px;border-top:1px solid var(--line);font:600 13px/1.2 'Inter Tight',sans-serif;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .a-empty{color:var(--muted);padding:24px 0}
@@ -261,3 +261,14 @@ h1,h2,h3,p{margin:0}
 .sh-mn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
 .sh-mp{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .sh-mn small{flex-basis:100%;color:var(--muted);font-size:12px}
+
+/* Csapatjelek: fehér kör, a logó benne arányosan; zászló kitölti. */
+.crest{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ring);overflow:hidden}
+.crest img{width:72%;height:72%;object-fit:contain}
+.crest.fl img{width:100%;height:100%;object-fit:cover}
+.teams{display:flex;flex-direction:column;gap:6px}
+.team{display:flex;align-items:center;gap:10px;min-width:0}
+.team>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-row-ic.crests{position:relative;background:none}
+.a-row-ic.crests .crest:first-child{position:absolute;left:0;top:0}
+.a-row-ic.crests .crest:last-child{position:absolute;right:0;bottom:0}
