@@ -93,7 +93,7 @@ export interface TvClass {
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
   // Magazin, összefoglaló, felvezető: nem verseny, nem jelenítjük meg.
-  if (/összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó/i.test(t)) return null;
+  if (/összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó|Preview|Weekly|előzetes|Ez történt/i.test(t)) return null;
   if (/^Biatlon(?=[:\s,]|$)/i.test(t)) return { sport: 'biathlon' };
   if (/Gyorskorcsolya|Short track/i.test(t)) return { sport: 'speedskating' };
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
@@ -208,6 +208,26 @@ function distinctiveTokens(ev: SportEvent): string[] {
   return tokens.filter((t) => t.length >= 3);
 }
 
+/** Válogatottak: a nemzetközi forrás angolul, a TV-műsor magyarul írja. */
+const COUNTRY_HU: Record<string, string> = {
+  hungary: 'magyarorszag', romania: 'romania', spain: 'spanyolorszag', montenegro: 'montenegro', denmark: 'dania', norway: 'norvegia',
+  sweden: 'svedorszag', france: 'franciaorszag', germany: 'nemetorszag', netherlands: 'hollandia', croatia: 'horvatorszag', poland: 'lengyelorszag',
+  serbia: 'szerbia', slovenia: 'szlovenia', slovakia: 'szlovakia', austria: 'ausztria', switzerland: 'svajc', portugal: 'portugalia', italy: 'olaszorszag',
+  iceland: 'izland', czechia: 'csehorszag', 'czech republic': 'csehorszag', ukraine: 'ukrajna', greece: 'gorogorszag', turkey: 'torokorszag', turkiye: 'torokorszag',
+  england: 'anglia', scotland: 'skocia', wales: 'wales', ireland: 'irorszag', belgium: 'belgium', finland: 'finnorszag', faroe: 'feroer', 'faroe islands': 'feroer',
+  'north macedonia': 'eszak macedonia', 'bosnia and herzegovina': 'bosznia', bosnia: 'bosznia', kosovo: 'koszovo', georgia: 'gruzia', israel: 'izrael',
+  usa: 'egyesult allamok', 'united states': 'egyesult allamok', canada: 'kanada', japan: 'japan', brazil: 'brazilia', argentina: 'argentina', egypt: 'egyiptom', tunisia: 'tunezia',
+};
+const TEAM_STOP = new Set(['club', 'city', 'united', 'real', 'sporting', 'athletic', 'atletico', 'borussia', 'the', 'and', 'del', 'calcio', 'football', 'futbol', 'olympique', 'stade', 'fc', 'cf', 'ac', 'sc', 'kc', 'hc', 'bc', 'ssc', 'afc', 'akademia', 'university']);
+/** Egy csapat felismerhető szavai: a teljes (országnál magyar) név és a 4+ betűs, nem általános szavak. */
+export function teamTokens(name: string): string[] {
+  const n = normalizeName(name);
+  const out = new Set<string>([n]);
+  if (COUNTRY_HU[n]) out.add(COUNTRY_HU[n]);
+  for (const w of n.split(' ')) if (w.length >= 4 && !TEAM_STOP.has(w)) out.add(w);
+  return [...out];
+}
+
 /**
  * Közvetítések párosítása eseményekhez. Szigorú: sportág + idő + (többnapos eseménynél) helyszín vagy tornanév.
  * Kétes esetben nincs találat, a felület ilyenkor „Közvetítés még nem ismert”-et mutat.
@@ -249,7 +269,11 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
           : pStart <= s + 60 * 60_000 && pEnd >= s;
         // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
         const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
-        ok = overlaps && (!needsToken || tokens.some((t) => text.includes(t)));
+        // Csapatsport: mindkét csapatnak szerepelnie kell a műsor szövegében, különben egy másik, egyidejű meccs adását kötnénk ide.
+        const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
+        const padded = ` ${text} `;
+        const teamOk = !teams || teams.every((tk) => tk.some((t) => padded.includes(` ${t} `)));
+        ok = overlaps && teamOk && (!needsToken || tokens.some((t) => text.includes(t)));
       }
       if (!ok) continue;
       out.push({

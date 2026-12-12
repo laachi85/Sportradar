@@ -80,3 +80,25 @@ describe('TV-műsor: új sportágak', () => {
     expect(classifyProgram('Sporthíradó')).toBeNull();
   });
 });
+
+import { matchBroadcasts, teamTokens, type TvProgram } from '../shared/adapters/porthu';
+import { timedEvent } from '../shared/adapters/common';
+
+describe('TV-közvetítés csapatsportnál', () => {
+  const now = new Date('2026-12-12T10:00:00Z');
+  const prog = (title: string, episode: string, start: string, channel = 'Match4'): TvProgram => ({ id: `${channel}${start}`, channelId: 'x', channel, title, episode, start, end: null, live: true, repeat: false, url: null });
+  const mc = timedEvent({ id: 'espn:epl:1', sport: 'soccer', series: 'epl', name: 'Manchester City – Chelsea', start: '2026-12-12T17:30:00Z', end: null, participants: [{ name: 'Manchester City' }, { name: 'Chelsea' }], source: 'espn', fetchedAt: now.toISOString() }, now);
+  const hun = timedEvent({ id: 'ehf:1', sport: 'handball', series: 'ehf', name: 'Női kézilabda Eb: Hungary – Romania', start: '2026-12-12T17:30:00Z', end: null, participants: [{ name: 'Hungary' }, { name: 'Romania' }], source: 'ehf', fetchedAt: now.toISOString() }, now);
+  it('csak a saját meccs adása párosul, az egyidejű másik meccsé nem', () => {
+    const b = matchBroadcasts([mc], [prog('Labdarúgás: Premier League', 'Manchester City - Chelsea', '2026-12-12T17:00:00Z'), prog('Labdarúgás: Bundesliga', 'Mönchengladbach - Frankfurt', '2026-12-12T17:30:00Z', 'Arena4')], now);
+    expect(b.map((x) => x.channel)).toEqual(['Match4']);
+  });
+  it('válogatott: angol forrásnév ↔ magyar TV-cím', () => {
+    expect(teamTokens('Hungary')).toContain('magyarorszag');
+    const b = matchBroadcasts([hun], [prog('Női kézilabda Európa-bajnokság', 'Magyarország - Románia középdöntő mérkőzés', '2026-12-12T17:30:00Z', 'M4 Sport')], now);
+    expect(b).toHaveLength(1);
+  });
+  it('epizód nélküli műsor csapatsportnál nem párosul', () => {
+    expect(matchBroadcasts([mc], [prog('Labdarúgás: Premier League', '', '2026-12-12T17:30:00Z')], now)).toHaveLength(0);
+  });
+});

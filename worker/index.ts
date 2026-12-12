@@ -1,5 +1,6 @@
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
 import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
+import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
 
@@ -208,11 +209,28 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
   return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
 }
 
+/** Feliratkozható naptár: /api/feed.ics?sports=soccer,handball&series=hun-nb1 (a szűrők nem kötelezők). */
+async function apiFeed(env: Env, url: URL): Promise<Response> {
+  const list = (k: string) => (url.searchParams.get(k) ?? '').split(',').map((x) => x.trim()).filter((x) => /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60);
+  const today = budapestDate(new Date());
+  const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(addDays(today, -30), addDays(today, 365)).all<EventRow>();
+  const bc = await env.DB.prepare('SELECT b.* FROM broadcasts b').all<BroadcastRow>();
+  const ics = buildIcs(
+    ev.results.map((r) => publicEvent(rowToEvent(r))),
+    bc.results.map((b) => ({ eventId: b.event_id, channel: b.channel, kind: b.kind as Broadcast['kind'], start: b.start, end: b.end, live: b.live === 1, link: b.link, programTitle: b.program_title, source: 'porthu', checkedAt: b.checked_at })),
+    { sports: list('sports'), series: list('series') },
+    new Date(),
+    url.host,
+  );
+  return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportradar.ics"', 'cache-control': 'public, max-age=900' } });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     try {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
+      if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
       if (url.pathname === '/api/status' && req.method === 'GET') return Response.json({ sources: await latestRuns(env) });
       if (url.pathname === '/api/refresh' && req.method === 'POST') {
         const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
