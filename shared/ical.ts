@@ -1,5 +1,5 @@
 import type { Broadcast, SportEvent } from './types';
-import { SERIES, SERIES_STREAM, SPORTS } from './catalog';
+import { SERIES, SERIES_STREAM, SPORTS, isSubEvent } from './catalog';
 import { addDays } from './time';
 
 /**
@@ -40,7 +40,8 @@ export function fold(line: string): string {
 const DEFAULT_MIN: Record<string, number> = { soccer: 115, basketball: 150, hockey: 160, americanfootball: 200, baseball: 190, handball: 100, biathlon: 75 };
 
 export function filterEvents(events: SportEvent[], f: FeedFilter): SportEvent[] {
-  return events.filter((e) => (!f.sports?.length || f.sports.includes(e.sport)) && (!f.series?.length || f.series.includes(e.series)));
+  // A torna meccsei közül csak a kiemelt (magyar játékos, döntő) kerül a naptárba.
+  return events.filter((e) => (!isSubEvent(e.id) || e.featured) && (!f.sports?.length || f.sports.includes(e.sport)) && (!f.series?.length || f.series.includes(e.series)));
 }
 
 export function buildIcs(events: SportEvent[], broadcasts: Broadcast[], f: FeedFilter, now: Date, host = 'sportradar'): string {

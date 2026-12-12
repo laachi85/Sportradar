@@ -13,6 +13,9 @@ interface Props {
   dark: boolean;
   onClose: () => void;
   onToggleFavorite: (ev: SportEvent) => void;
+  /** Tornánál a meccsei (időrendben). */
+  matches: SportEvent[];
+  onOpen: (ev: SportEvent) => void;
 }
 
 function dayWord(d: string, today: string): string {
@@ -22,7 +25,7 @@ function dayWord(d: string, today: string): string {
 }
 
 /** Esemény alsó lapon: a fejléc a sportág színében, a közepe görget, egy művelet a láblécben. */
-export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite }: Props) {
+export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -34,6 +37,12 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   const today = budapestDate(now);
   const st = ev ? liveState(ev, now.getTime(), today) : 'upcoming';
   const streams = ev ? streamsFor(ev.series, broadcasts.map((b) => b.channel)) : [];
+  const days = new Map<string, SportEvent[]>();
+  for (const m of matches) {
+    const d = budapestDate(m.start);
+    if (d < today) continue;
+    days.set(d, [...(days.get(d) ?? []), m]);
+  }
 
   return (
     <dialog
@@ -83,6 +92,35 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 {dayWord(budapestDate(ev.start), today)}
                 {fmtDayLong(budapestDate(ev.start))}, magyar idő szerint
               </p>
+            )}
+            {days.size > 0 && (
+              <>
+                <h3>Meccsek</h3>
+                {[...days].map(([d, list]) => (
+                  <div key={d} className="sh-day">
+                    <p className="sh-dayh">
+                      {dayWord(d, today)}
+                      {fmtDayLong(d)}
+                    </p>
+                    {list.map((m) => (
+                      <button key={m.id} type="button" className="sh-m" onClick={() => onOpen(m)}>
+                        <b className="tnum">{fmtTime(m.start)}</b>
+                        <span className="sh-mn">
+                          {m.participants.map((p, i) => (
+                            <span key={i} className="sh-mp">
+                              <Flag country={p.country ?? null} />
+                              {p.name}
+                              {i === 0 && <span aria-hidden="true"> –</span>}
+                            </span>
+                          ))}
+                          {m.venue?.includes(' · ') && <small>{m.venue.slice(m.venue.indexOf(' · ') + 3)}</small>}
+                        </span>
+                        {liveState(m, now.getTime(), today) === 'live' && <span className="livetag">Élő</span>}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </>
             )}
             <h3>Hol nézhető?</h3>
             {broadcasts.length ? (

@@ -13,14 +13,20 @@ function tokens(s: string): string[] {
 
 /** A port.hu adatlap címe az eredeti (angol) címet is tartalmazza: ebből párosítunk. */
 function tvTokens(e: SportEvent): Set<string> {
-  const m = /\/film\/tv\/([^/]+)/.exec(e.sourceUrl ?? '');
+  const m = /\/adatlap\/(.+)$/.exec(e.sourceUrl ?? '');
   return new Set([...tokens(e.name), ...(m ? tokens(m[1]!) : [])]);
 }
 
 /** Ugyanaz a verseny-e: a TV-műsor az egész napos verseny egy közvetítése az adott napon. */
 export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
-  if (!allDay.allDay || tv.allDay || tv.source !== 'porthu' || allDay.sport !== tv.sport) return false;
+  if (!allDay.allDay || tv.allDay || allDay.sport !== tv.sport) return false;
   if (tv.startDate < allDay.startDate || tv.startDate > allDay.endDate) return false;
+  // Hivatalos futam ugyanazon a helyszínen (pl. FIS-állomás és a futamai).
+  if (tv.source !== 'porthu') {
+    const place = tokens(allDay.venue ?? allDay.name);
+    const at = new Set(tokens(tv.venue ?? ''));
+    return place.length > 0 && place.every((w) => at.has(w));
+  }
   const need = tokens(allDay.name);
   if (need.length < 2) return false;
   const have = tvTokens(tv);
@@ -36,8 +42,9 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
   const allDay = events.filter((e) => e.allDay);
   const coveredDays = new Map<string, Set<string>>();
   const out = events.map((e) => {
-    if (e.allDay || e.source !== 'porthu') return e;
-    const c = allDay.find((a) => isSameCompetition(a, e));
+    if (e.allDay) return e;
+    // A tenisztorna kapszulája marad: az nyitja a napi meccslistát.
+    const c = allDay.find((a) => a.sport !== 'tennis' && isSameCompetition(a, e));
     if (!c) return e;
     const days = coveredDays.get(c.id) ?? new Set<string>();
     days.add(e.startDate);

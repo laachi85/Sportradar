@@ -7,6 +7,8 @@ export interface AppData {
   bmap: Map<string, Broadcast[]>;
   /** Egész napos verseny id → azok a napok, amikor TV-közvetítésként időponttal is szerepel. */
   covered: Map<string, Set<string>>;
+  /** Torna id → a meccsei időrendben (a nem kiemeltek csak itt látszanak). */
+  matches: Map<string, SportEvent[]>;
   sources: SourceRun[];
   generatedAt: string;
   now: Date;

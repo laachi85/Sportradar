@@ -88,3 +88,21 @@ describe('verseny + TV-közvetítés összevonása', () => {
     expect(mergeCompetitions([other, tv]).coveredDays.size).toBe(0);
   });
 });
+
+describe('kapszula csak időpont nélkül', () => {
+  it('FIS-állomás eltűnik azon a napon, amikor futamideje van; a műkorcsolya-döntő a TV-ből', () => {
+    const ramsau = ev({ id: 'r', sport: 'winter', series: 'fis-nk', name: 'Ramsau', venue: 'Ramsau', allDay: true, startDate: '2026-12-17', endDate: '2026-12-20', source: 'fis' });
+    const race = ev({ id: 'rr', sport: 'winter', series: 'fis-nk', name: 'Ramsau: férfi normálsánc', venue: 'Ramsau', start: '2026-12-18T10:00:00Z', startDate: '2026-12-18', endDate: '2026-12-18', source: 'fis' });
+    const gp = ev({ id: 'gp', name: 'Grand Prix-döntő', allDay: true, startDate: '2026-12-10', endDate: '2026-12-12' });
+    const tv = ev({ id: 't', name: 'Műkorcsolya és Jégtánc Grand Prix – Döntő: Páros szabadprogram', start: '2026-12-12T12:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12', source: 'porthu',
+      sourceUrl: 'https://port.hu/adatlap/sorozat/tv/isu-grand-prix-of-figure-skating-chongqing/donto-paros-szabadprogram/event-tv-2317300291-290/episode-4401035' });
+    const r = mergeCompetitions([ramsau, race, gp, tv]);
+    expect(r.coveredDays.get('r')).toEqual(new Set(['2026-12-18']));
+    expect(r.coveredDays.get('gp')).toEqual(new Set(['2026-12-12']));
+  });
+  it('a tenisztorna kapszulája marad TV-közvetítés mellett is', () => {
+    const t = ev({ id: 'lim', sport: 'tennis', series: 'wta', name: 'Open BLS de Limoges', allDay: true, startDate: '2026-12-13', endDate: '2026-12-20', source: 'espn-wta' });
+    const tv = ev({ id: 'tv', sport: 'tennis', name: 'Tenisz: Open BLS de Limoges', start: '2026-12-14T12:00:00Z', startDate: '2026-12-14', endDate: '2026-12-14', source: 'porthu' });
+    expect(mergeCompetitions([t, tv]).coveredDays.size).toBe(0);
+  });
+});

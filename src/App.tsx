@@ -1,4 +1,5 @@
 import { mergeCompetitions } from './lib/merge';
+import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
@@ -70,8 +71,15 @@ export function App() {
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
     const merged = mergeCompetitions(data.events.filter(visible));
+    const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
+    const matches = new Map<string, SportEvent[]>();
+    for (const e of sorted) {
+      const p = parentIdOf(e.id);
+      if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
+    }
     return {
-      events: merged.events.sort((a, b) => a.start.localeCompare(b.start)),
+      events: sorted.filter((e) => !isSubEvent(e.id) || e.featured),
+      matches,
       covered: merged.coveredDays,
       bmap: broadcastsByEvent(data.broadcasts),
       sources: data.sources,
@@ -131,6 +139,8 @@ export function App() {
               dark={dark}
               onClose={() => setOpen(null)}
               onToggleFavorite={(e) => toggle('events', e.id)}
+              matches={open ? (app.matches.get(open.id) ?? []) : []}
+              onOpen={setOpen}
             />
           </AppCtx.Provider>
         )}

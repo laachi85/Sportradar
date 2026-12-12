@@ -153,3 +153,7 @@ export const SERIES_STREAM: Record<string, StreamOpt> = {
   uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
 };
 
+
+/** Teniszmeccs (torna alá tartozó esemény): az azonosítója „<torna>:m:<meccs>”. */
+export const isSubEvent = (id: string): boolean => id.includes(':m:');
+export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);

@@ -207,3 +207,24 @@ describe('ISU korcsolya', () => {
     expect(isuNameHu('ISU Something New 2027', 'Műkorcsolya', null).name).toBe('ISU Something New 2027');
   });
 });
+
+describe('Tenisz meccsek', () => {
+  it('csak kiírt idejű meccs lesz esemény; a torna alá tartozik; a sávba csak a döntő és a magyar meccs kerül', async () => {
+    const raw = JSON.parse(fixture('espn_wta_matches.json'));
+    const lim = raw.events.find((e: { name: string }) => e.name === 'Open BLS de Limoges');
+    const first = lim.groupings[0].competitions.find((c: { timeValid: boolean }) => c.timeValid);
+    first.competitors[0].athlete.flag.alt = 'Hungary';
+    const ctx = { now: new Date('2026-12-12T19:00:00Z'), fetchText: async () => JSON.stringify(raw) };
+    const evs = await espnWta.run(ctx);
+    const matches = evs.filter((e) => e.id.startsWith('espn-wta:504-2026:m:'));
+    expect(matches).toHaveLength(4); // Limoges: 35 egyes meccsből 4-nek van kiírt ideje
+    expect(matches.every((e) => !e.allDay && e.name.includes(' – '))).toBe(true);
+    const hu = matches.find((e) => e.id.endsWith(`:m:${first.id}`))!;
+    expect(hu).toMatchObject({ featured: true, start: '2026-12-13T09:30:00.000Z' });
+    expect(hu.venue).toBe('Open BLS de Limoges · selejtező');
+    expect(matches.filter((e) => e.featured)).toHaveLength(1);
+    const angersFinal = evs.find((e) => e.venue === 'Open Angers Loire Trélazé · döntő')!;
+    expect(angersFinal.featured).toBe(true);
+    expect(evs.find((e) => e.id === 'espn-wta:504-2026')!.allDay).toBe(true);
+  });
+});

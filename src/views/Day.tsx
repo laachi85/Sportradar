@@ -3,7 +3,7 @@ import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
 import { FILL, liveState } from '../lib/ui';
 import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
-import { Chip, Rail } from '../components/ui';
+import { Comps, Rail } from '../components/ui';
 
 /** Naptár: 21 napos sáv (tegnaptól), egész napos versenyek chipként, alatta a nap idősínje. */
 export function Day() {
@@ -48,11 +48,7 @@ export function Day() {
         })}
       </div>
       {allday.length > 0 && (
-        <div className="a-chips a-cal-chips">
-          {allday.map((e) => (
-            <Chip key={e.id} e={e} />
-          ))}
-        </div>
+        <Comps key={sel} list={allday} day={sel} />
       )}
       {past.length > 0 && (
         <button type="button" className="a-past" onClick={() => setShowPast(!showPast)}>

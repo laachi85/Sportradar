@@ -2,7 +2,7 @@ import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
 import { pickToday } from '../lib/today';
 import { fmtDayLong } from '../lib/format';
-import { Chip, Hero, Row } from '../components/ui';
+import { Comps, Hero, Row } from '../components/ui';
 
 /**
  * Ma: a nagy kártyákon csak mai esemény (élő vagy ma kezdődő). A következő napok lent,
@@ -44,11 +44,7 @@ export function Today() {
       {multi.length > 0 && (
         <section>
           <h2 className="a-h2">Zajló versenyek</h2>
-          <div className="a-chips">
-            {multi.map((e) => (
-              <Chip key={e.id} e={e} />
-            ))}
-          </div>
+          <Comps list={multi} day={t} />
         </section>
       )}
       {days.length > 0 && <p className="a-later">Következő napok</p>}

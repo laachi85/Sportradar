@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactElement } from 'react';
+import { useState, type CSSProperties, type ReactElement } from 'react';
+import { daysBetween } from '../../shared/time';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
@@ -123,13 +124,51 @@ export function Row({ e }: { e: SportEvent }) {
 }
 
 /** Egész napos vagy többnapos verseny chipje. */
-export function Chip({ e }: { e: SportEvent }) {
+/**
+ * Időpont nélküli (napra pontos) verseny sorként: elöl a zászló, a lekerekítés koncentrikus vele,
+ * a kártya vége a sportág színébe vált, benne a sportág rajza.
+ */
+export function Comp({ e, day }: { e: SportEvent; day: string }) {
   const app = useApp();
+  const n = daysBetween(e.startDate, e.endDate) + 1;
+  const i = daysBetween(e.startDate, day) + 1;
+  const flag = flagUrl(e.country);
   return (
-    <button type="button" className="a-chip" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Flag country={e.country} />
-      <span>{e.name}</span>
+    <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
+      <Art sport={e.sport} />
+      {flag ? (
+        <img className="a-comp-f" src={flag} alt="" width={28} height={28} loading="lazy" decoding="async" />
+      ) : (
+        <span className="a-comp-f a-comp-g" aria-hidden="true">
+          <SportGlyph e={e} />
+        </span>
+      )}
+      <span className="a-comp-m">
+        <b>{e.name}</b>
+        <small>
+          {seriesLabel(e)}
+          {n > 1 && i >= 1 && i <= n ? ` · ${i}. nap / ${n}` : ''}
+        </small>
+      </span>
     </button>
+  );
+}
+
+/** Legfeljebb 3 verseny látszik; a többi egy koppintással nyílik ki helyben. */
+export function Comps({ list, day }: { list: SportEvent[]; day: string }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? list : list.slice(0, 3);
+  return (
+    <div className="a-comps">
+      {shown.map((e) => (
+        <Comp key={e.id} e={e} day={day} />
+      ))}
+      {list.length > 3 && (
+        <button type="button" className="a-comps-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Kevesebb' : `+${list.length - 3} további verseny`}
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { SourceId, SportEvent } from '../types';
-import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, normalizeName } from './common';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent, normalizeName } from './common';
 
 interface EspnTennisEvent {
   id: string;
@@ -9,6 +9,19 @@ interface EspnTennisEvent {
   major?: boolean | null;
   venue?: { displayName?: string; address?: { city?: string; country?: string } };
   status?: { type?: { state?: string; name?: string } };
+  groupings?: { grouping?: { displayName?: string }; competitions?: EspnTennisMatch[] }[];
+}
+interface EspnTennisMatch {
+  id: string;
+  date: string;
+  timeValid?: boolean;
+  status?: { type?: { state?: string; name?: string } };
+  venue?: { fullName?: string; court?: string };
+  round?: { displayName?: string };
+  competitors?: {
+    athlete?: { displayName?: string; flag?: { alt?: string } };
+    roster?: { displayName?: string; athletes?: { displayName?: string; flag?: { alt?: string } }[] };
+  }[];
 }
 interface EspnTennisScoreboard {
   events?: EspnTennisEvent[];
@@ -26,6 +39,29 @@ function ymd(d: Date): string {
   return d.toISOString().slice(0, 10).replaceAll('-', '');
 }
 
+export function roundHu(r: string | undefined): string | null {
+  if (!r) return null;
+  if (/qualif/i.test(r)) return 'selejtező';
+  if (/^final$/i.test(r)) return 'döntő';
+  if (/^semifinal/i.test(r)) return 'elődöntő';
+  if (/^quarterfinal/i.test(r)) return 'negyeddöntő';
+  const n = /^Round (\d+)$/i.exec(r);
+  if (n) return `${n[1]}. forduló`;
+  const of = /^Round of (\d+)$/i.exec(r);
+  if (of) return `legjobb ${of[1]}`;
+  return null;
+}
+
+/** Meccs-azonosító: a torna azonosítója + „:m:” + meccs. A felület ebből tudja, melyik tornához tartozik. */
+export const MATCH_SEP = ':m:';
+
+function sideName(c: NonNullable<EspnTennisMatch['competitors']>[number]): { name: string; countries: string[] } {
+  if (c.athlete?.displayName) return { name: c.athlete.displayName, countries: c.athlete.flag?.alt ? [c.athlete.flag.alt] : [] };
+  const as = c.roster?.athletes ?? [];
+  if (as.length) return { name: as.map((a) => a.displayName ?? '?').join(' / '), countries: as.flatMap((a) => (a.flag?.alt ? [a.flag.alt] : [])) };
+  return { name: c.roster?.displayName ?? '', countries: [] };
+}
+
 function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
   const source: SourceId = tour === 'atp' ? 'espn-atp' : 'espn-wta';
   return {
@@ -40,7 +76,47 @@ function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
         `https://site.api.espn.com/apis/site/v2/sports/tennis/${tour}/scoreboard?dates=${ymd(from)}-${ymd(to)}`,
       );
       if (!Array.isArray(sb.events)) throw new SourceFormatError(source, 'nincs events');
-      return sb.events.map((e) => {
+      const out: SportEvent[] = [];
+      for (const e of sb.events) {
+        const major = e.major === true;
+        for (const g of e.groupings ?? []) {
+          const doubles = /Doubles/i.test(g.grouping?.displayName ?? '');
+          for (const c of g.competitions ?? []) {
+            // Csak a kiírt kezdési idő számít; a „TBD” időpontot nem találjuk ki.
+            if (!c.timeValid || !c.date) continue;
+            const sides = (c.competitors ?? []).map(sideName);
+            if (sides.length !== 2 || sides.some((x) => !x.name)) continue;
+            const round = roundHu(c.round?.displayName);
+            const final = round === 'döntő';
+            const hun = sides.some((x) => x.countries.includes('Hungary'));
+            const st = c.status?.type?.state;
+            out.push(
+              timedEvent(
+                {
+                  id: `${source}:${e.id}${MATCH_SEP}${c.id}`,
+                  sport: 'tennis',
+                  series: major ? 'grand-slam' : tour,
+                  name: `${sides[0]!.name} – ${sides[1]!.name}`,
+                  start: c.date,
+                  end: null,
+                  venue: [e.name, round ? (doubles ? `páros ${round}` : round) : doubles ? 'páros' : null].filter(Boolean).join(' · '),
+                  country: null,
+                  participants: sides.map((x) => ({ name: x.name, country: x.countries[0] })),
+                  status: st === 'in' ? 'live' : st === 'post' ? 'finished' : null,
+                  // A naptársávban csak a magyar játékos meccse és az egyes döntő jelenik meg.
+                  featured: hun || (final && !doubles),
+                  source,
+                  sourceUrl: `https://www.espn.com/tennis/schedule/_/type/${tour}`,
+                  fetchedAt,
+                  assumeMinutes: 120,
+                },
+                ctx.now,
+              ),
+            );
+          }
+        }
+      }
+      return out.concat(sb.events.map((e) => {
         const startDate = etDate.format(new Date(e.date));
         const endDate = e.endDate ? etDate.format(new Date(e.endDate)) : startDate;
         const major = e.major === true;
@@ -65,7 +141,7 @@ function makeTennisAdapter(tour: 'atp' | 'wta'): Adapter {
           },
           ctx.now,
         );
-      });
+      }));
     },
   };
 }
