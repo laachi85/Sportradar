@@ -310,11 +310,14 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
             </span>
           )}
         </span>
-        {showNth && (
-          <span className="a-comp-prog" aria-hidden="true">
-            <i style={{ width: `${(nth / total) * 100}%` }} />
-          </span>
-        )}
+        {/* 22:22 Laachi: a sáv napokra bontva; egynapos versenynél is ugyanakkora a dátumrész. Nagyon hosszú versenynél (14 nap fölött) folytonos. */}
+        <span className={`a-comp-prog${total > 14 ? '' : ' seg'}`} aria-hidden="true">
+          {total > 14 ? (
+            <i style={{ width: `${(Math.min(Math.max(nth, 0), total) / total) * 100}%` }} />
+          ) : (
+            Array.from({ length: total }, (_, k) => <i key={k} className={k < nth ? 'on' : ''} />)
+          )}
+        </span>
       </span>
     </button>
   );
