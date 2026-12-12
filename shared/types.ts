@@ -28,6 +28,9 @@ export type SportId =
   | 'gymnastics'
   | 'climbing'
   | 'surfing'
+  | 'canoe'
+  | 'tabletennis'
+  | 'rowing'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';

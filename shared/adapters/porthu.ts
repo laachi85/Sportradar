@@ -148,6 +148,9 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^(Küzdősport|Ökölvívás|Box|UFC|MMA|Cselgáncs)(?=[:\s,]|$)/i.test(t)) return { sport: 'combat' };
   if (/^Darts(?=[:\s,]|$)/i.test(t)) return { sport: 'darts' };
   if (/^Snooker(?=[:\s,]|$)/i.test(t)) return { sport: 'snooker' };
+  if (/^(Kajak-?kenu|Kajak|Kenu|Gyorsasági kajak)(?=[:\s,-]|$)/i.test(t)) return { sport: 'canoe' };
+  if (/^Asztalitenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tabletennis' };
+  if (/^Evezés(?=[:\s,]|$)/i.test(t)) return { sport: 'rowing' };
   return null;
 }
 
@@ -171,6 +174,9 @@ const TV_ONLY: Partial<Record<SportId, string>> = {
   snooker: 'snooker-tv',
   fencing: 'fencing-tv',
   pentathlon: 'pentathlon-tv',
+  canoe: 'canoe-tv',
+  tabletennis: 'tabletennis-tv',
+  rowing: 'rowing-tv',
 };
 
 function hash(s: string): string {
