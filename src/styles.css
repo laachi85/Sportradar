@@ -483,3 +483,14 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .bb-place.end{margin-left:auto;max-width:50%}
 .bb-place .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb-place .i.pin{width:14px;height:14px;flex:none}
+/* 21:45 Laachi: versenykártya szétszedve — dátum, nap / összes (sáv), helyszín */
+.a-comp{width:252px;min-height:168px;gap:10px}
+.a-comp-info{display:grid;gap:7px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.a-comp-ln{display:flex;align-items:center;gap:8px;min-width:0}
+.a-comp-ln .i{width:16px;height:16px;flex:none}
+.a-comp-ln .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-comp-ln img,.a-comp-ln .fl{width:16px;height:16px;flex:none}
+.a-comp-nth{margin-left:auto;flex:none;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;font-weight:700}
+.a-comp-prog{height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.a-comp-prog i{display:block;height:100%;border-radius:2px;background:var(--lime)}
+[data-theme='light'] .a-comp-prog i{background:var(--live)}

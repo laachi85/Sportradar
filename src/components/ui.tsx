@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactElement } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
-import { flagUrl } from '../lib/flags';
+import { countryName, flagUrl } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
@@ -260,7 +260,10 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   const one = e.startDate === e.endDate;
   const total = Math.round((Date.parse(e.endDate) - Date.parse(e.startDate)) / 864e5) + 1;
   const nth = day ? Math.round((Date.parse(day) - Date.parse(e.startDate)) / 864e5) + 1 : 0;
-  const pl = place(e);
+  const showNth = !one && nth > 0 && nth <= total;
+  // 21:45 Laachi: szétszedve — dátum, hányadik nap / összes, helyszín; a kártya lehet kicsit magasabb.
+  const [pl, city] = (e.venue ?? '').split(',').map((x) => x.trim());
+  const where = [pl && !t.title.includes(pl) ? pl : '', city && city !== pl ? city : '', countryName(e.country)].filter(Boolean).join(', ');
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-comp-top">
@@ -270,12 +273,27 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
         <Kicker e={e} />
       </span>
       <b className="a-comp-t">{t.title}</b>
-      <span className="a-comp-d">
-        {e.country && <Flag country={e.country} />}
-        <span className="ell">
-          {one ? fmtDayShort(e.startDate) : `${fmtDayShort(e.startDate)} – ${fmtDayShort(e.endDate)}`}
-          {!one && nth > 0 && nth <= total ? ` · ${nth}. nap / ${total}` : pl && !t.title.includes(pl) ? ` · ${pl}` : ''}
+      <span className="a-comp-info">
+        <span className="a-comp-ln">
+          <Icon name="cal" className="i" />
+          <span className="ell tnum">{one ? fmtDayShort(e.startDate) : `${fmtDayShort(e.startDate)} – ${fmtDayShort(e.endDate)}`}</span>
+          {showNth && (
+            <span className="a-comp-nth tnum">
+              {nth}. nap / {total}
+            </span>
+          )}
         </span>
+        {showNth && (
+          <span className="a-comp-prog" aria-hidden="true">
+            <i style={{ width: `${(nth / total) * 100}%` }} />
+          </span>
+        )}
+        {where && (
+          <span className="a-comp-ln">
+            {e.country ? <Flag country={e.country} /> : <Icon name="pin" className="i" />}
+            <span className="ell">{where}</span>
+          </span>
+        )}
       </span>
     </button>
   );
