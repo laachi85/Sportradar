@@ -310,14 +310,7 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
             </span>
           )}
         </span>
-        {/* 22:22 Laachi: a sáv napokra bontva; egynapos versenynél is ugyanakkora a dátumrész. Nagyon hosszú versenynél (14 nap fölött) folytonos. */}
-        <span className={`a-comp-prog${total > 14 ? '' : ' seg'}`} aria-hidden="true">
-          {total > 14 ? (
-            <i style={{ width: `${(Math.min(Math.max(nth, 0), total) / total) * 100}%` }} />
-          ) : (
-            Array.from({ length: total }, (_, k) => <i key={k} className={k < nth ? 'on' : ''} />)
-          )}
-        </span>
+        {/* 22:25 Laachi: nincs haladássáv, a „N. nap / összes” címke elég. */}
       </span>
     </button>
   );
