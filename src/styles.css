@@ -598,3 +598,5 @@ a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 .a-row-ic.crests .crest:last-child{right:0;bottom:0}
 .a-row-ic.crests .crest.fl:last-child{box-shadow:0 0 0 2px var(--card)}
 .a-row{grid-template-columns:52px 40px minmax(0,1fr) auto}
+/* Sportág-ikon: vonalas (Tabler-stílus), nem kitöltött. */
+.i.si{fill:none;stroke:currentColor}

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Empty } from '../components/Empty';
 import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
 import { FILL } from '../lib/ui';
-import { Icon } from '../components/ui';
-import type { IconName } from '../lib/icons';
+import { Icon, SportGlyph } from '../components/ui';
 
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -43,7 +42,7 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
           }}
         >
           <span className="f2-ic">
-            <Icon name={(s.id === 'motogp' ? 'motogp' : s.sport) as IconName} />
+            <SportGlyph e={{ sport: s.sport, series: s.id }} />
           </span>
           <span className="f2-m">
             <b>{s.name}</b>

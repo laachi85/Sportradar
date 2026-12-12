@@ -1,6 +1,11 @@
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
-export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating"] as const;
+export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "surfing"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
+ "surfing": [
+  "M5 16.5c3 -1 10 -7 14 -13.5c-6.5 3 -13 9 -14 13.5z",
+  "M9 13l2 2",
+  "M3 20.5c1.5 0 1.5 -1 3 -1s1.5 1 3 1s1.5 -1 3 -1s1.5 1 3 1s1.5 -1 3 -1s1.5 1 3 1"
+ ],
  "motorsport": [
   "M3 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
   "M15.5 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
@@ -296,3 +301,14 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M3 16h18l-2 3h-14z"
  ]
 };
+
+/** Melyik rajz illik az eseményhez: a sorozat pontosabb (FIS-szakág, szánkó, curling, cselgáncs), különben a sportágé. */
+const BY_SERIES: Record<string, string> = {
+  motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'alpine',
+  fil: 'sled', ibsf: 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
+};
+const BY_SPORT: Record<string, string> = { winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
+export function sportIconKey(sport: string, series?: string): string {
+  const k = (series && BY_SERIES[series]) || BY_SPORT[sport] || sport;
+  return SPORT_ICONS[k] ? k : 'multisport';
+}
