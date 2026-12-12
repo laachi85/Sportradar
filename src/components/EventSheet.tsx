@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
@@ -52,6 +52,21 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   const place = pi.parts[0] ?? '';
   const cityCountry = [...pi.parts.slice(1), countryName(pi.country)].filter(Boolean).join(', ');
   const tp = ev ? titleParts(ev) : null!;
+  // 22:13 Laachi: az állapot (Élő / „N óra múlva”) a fejléc jobb felső sarkában.
+  const status = !ev
+    ? ''
+    : st === 'live'
+      ? 'Élő'
+      : st === 'upcoming'
+        ? ev.allDay
+          ? ''
+          : until(ev.start, now.getTime())
+        : st === 'cancelled'
+          ? 'Elmarad'
+          : st === 'postponed'
+            ? 'Elhalasztva'
+            : 'Lezajlott';
+  const drag = useSheetDrag(ref, onClose);
   const days = new Map<string, SportEvent[]>();
   for (const m of matches) {
     const d = budapestDate(m.start);
@@ -71,12 +86,14 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
     >
       {ev && (
         <div className="sheet-in" style={sc(ev)}>
-          <header className="sh-head">
+          <header className="sh-head" {...drag}>
             <Art sport={ev.sport} />
             <div className="grab" aria-hidden="true" />
-            <button type="button" className="sh-x" aria-label="Bezárás" onClick={onClose}>
-              <Icon name="x" />
+            {/* 22:13 Laachi: nincs látható X, lehúzással zár (háttérre koppintás, Vissza és Esc is zár). Billentyűzetnek és felolvasónak rejtett gomb marad. */}
+            <button type="button" className="sh-x vh-f" onClick={onClose}>
+              Bezárás
             </button>
+            {status && <span className={st === 'live' ? 'livetag sh-st' : 'soon sh-st'}>{status}</span>}
             <div className="sh-org">
               <OrgMark e={ev} onColor />
               <Kicker e={ev} />
@@ -97,13 +114,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 <span className="sh-mid">
                   <em>{shortDay(budapestDate(ev.start), today)}</em>
                   <b className="tnum">{fmtTime(ev.start)}</b>
-                  {st === 'live' ? (
-                    <span className="livetag">Élő</span>
-                  ) : (
-                    <small>
-                      {st === 'upcoming' ? until(ev.start, now.getTime()) : st === 'cancelled' ? 'Elmarad' : st === 'postponed' ? 'Elhalasztva' : 'Lezajlott'}
-                    </small>
-                  )}
                 </span>
               </div>
             )}
@@ -113,10 +123,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 <b className="tnum">
                   {ev.allDay ? `${fmtDayShort(ev.startDate)}${ev.endDate !== ev.startDate ? ` – ${fmtDayShort(ev.endDate)}` : ''}` : fmtTime(ev.start)}
                 </b>
-                {st === 'live' && <span className="livetag">Élő</span>}
-                {st === 'upcoming' && !ev.allDay && <span className="soon">{until(ev.start, now.getTime())}</span>}
-                {st === 'cancelled' && <span className="soon">Elmarad</span>}
-                {st === 'postponed' && <span className="soon">Elhalasztva</span>}
               </div>
             )}
           </header>
@@ -231,4 +237,52 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
       )}
     </dialog>
   );
+}
+
+/** 22:13 Laachi: a lap lehúzással záródik. A fejlécet húzva követi az ujjat; elég messzire vagy gyorsan húzva bezár, különben visszaugrik. */
+function useSheetDrag(ref: RefObject<HTMLDialogElement | null>, onClose: () => void) {
+  const g = useRef<{ y: number; t: number; dy: number; id: number } | null>(null);
+  const set = (dy: number, anim: boolean) => {
+    const d = ref.current;
+    if (!d) return;
+    d.style.transition = anim ? 'transform .2s cubic-bezier(.2,.8,.2,1)' : 'none';
+    d.style.transform = dy ? `translateY(${dy}px)` : '';
+  };
+  return {
+    onPointerDown(e: PointerEvent<HTMLElement>) {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('button,a')) return;
+      g.current = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove(e: PointerEvent<HTMLElement>) {
+      const s = g.current;
+      if (!s || s.id !== e.pointerId) return;
+      s.dy = Math.max(0, e.clientY - s.y);
+      set(s.dy, false);
+    },
+    onPointerUp(e: PointerEvent<HTMLElement>) {
+      const s = g.current;
+      g.current = null;
+      if (!s) return;
+      const v = s.dy / Math.max(1, e.timeStamp - s.t);
+      const h = ref.current?.offsetHeight ?? 600;
+      if (s.dy > Math.min(120, h * 0.25) || (s.dy > 24 && v > 0.6)) {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+          set(0, false);
+          onClose();
+        } else {
+          set(h, true);
+          window.setTimeout(() => {
+            set(0, false);
+            onClose();
+          }, 200);
+        }
+      } else set(0, true);
+    },
+    onPointerCancel() {
+      g.current = null;
+      set(0, true);
+    },
+  };
 }

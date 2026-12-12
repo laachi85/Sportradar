@@ -1,6 +1,7 @@
 import type { Broadcast, SportEvent, SportId } from '../types';
 import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
+import { dropSimulcasts } from '../catalog';
 
 /**
  * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
@@ -330,5 +331,5 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
 function dedupeBroadcasts(list: Broadcast[]): Broadcast[] {
   const m = new Map<string, Broadcast>();
   for (const b of list) m.set(`${b.eventId}|${b.channel}|${b.start}`, b);
-  return [...m.values()].sort((a, b) => a.start.localeCompare(b.start));
+  return dropSimulcasts([...m.values()]).sort((a, b) => a.start.localeCompare(b.start));
 }
