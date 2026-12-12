@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactElement } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
-import { countryName, flagUrl } from '../lib/flags';
+import { countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
@@ -262,8 +262,9 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   const nth = day ? Math.round((Date.parse(day) - Date.parse(e.startDate)) / 864e5) + 1 : 0;
   const showNth = !one && nth > 0 && nth <= total;
   // 21:45 Laachi: szétszedve — dátum, hányadik nap / összes, helyszín; a kártya lehet kicsit magasabb.
-  const [pl, city] = (e.venue ?? '').split(',').map((x) => x.trim());
-  const where = [pl && !t.title.includes(pl) ? pl : '', city && city !== pl ? city : '', countryName(e.country)].filter(Boolean).join(', ');
+  // 21:52 Laachi: ország a helyszínből is (pl. „Reggio Calabria, Italy” → Olaszország, zászlóval)
+  const pi = placeInfo(e.venue, e.country);
+  const where = [...pi.parts.slice(-2), countryName(pi.country)].filter(Boolean).join(', ');
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-comp-top">
@@ -272,7 +273,10 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
         </span>
         <Kicker e={e} />
       </span>
-      <b className="a-comp-t">{t.title}</b>
+      <span className="a-comp-tt">
+        <b className="a-comp-t">{t.title}</b>
+        {t.sub && <small className="a-comp-sub">{t.sub}</small>}
+      </span>
       <span className="a-comp-info">
         <span className="a-comp-ln">
           <Icon name="cal" className="i" />
@@ -290,7 +294,7 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
         )}
         {where && (
           <span className="a-comp-ln">
-            {e.country ? <Flag country={e.country} /> : <Icon name="pin" className="i" />}
+            {pi.country ? <Flag country={pi.country} /> : <Icon name="pin" className="i" />}
             <span className="ell">{where}</span>
           </span>
         )}

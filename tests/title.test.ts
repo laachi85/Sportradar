@@ -33,10 +33,10 @@ describe('titleParts', () => {
   });
   it('FIS: a helyszín nem ismétlődik a címben, a sportág nem duplázódik', () => {
     const t = titleParts(ev('fis-al', 'winter', 'Alta Badia: férfi műlesiklás', { venue: 'Alta Badia, ITA' }));
-    expect([kicker(t), t.title]).toEqual(['Alpesi sí Vk', 'Férfi műlesiklás']);
+    expect([kicker(t), t.title]).toEqual(['FIS · Alpesi sí', 'Férfi műlesiklás']);
   });
-  it('Biatlon: a sorozat nem ismétlődik a címben', () => {
-    expect(titleParts(ev('ibu-wc', 'biathlon', 'Biatlon Világkupa: Hochfilzen')).title).toBe('Hochfilzen');
+  it('Biatlon: a sportág és a hely nem ismétlődik a címben', () => {
+    expect(titleParts(ev('ibu-wc', 'biathlon', 'Biatlon Világkupa: Hochfilzen', { venue: 'Hochfilzen', country: 'AUT' })).title).toBe('Világkupa');
   });
   it('F1: futam alcímben', () => {
     const t = titleParts(ev('f1', 'motorsport', 'Abu-dzabi Nagydíj – Időmérő'));
@@ -61,5 +61,33 @@ describe('titleParts – határesetek', () => {
   });
   it('alcím nem ismétli a fejlécet', () => {
     expect(titleParts(ev('uci-gravel', 'cycling', 'Kerékpáros vb – Gravel')).sub).toBe('');
+  });
+});
+
+describe('versenynevek egységesítése (21:52)', () => {
+  const c = (series: string, sport: string, name: string, venue: string | null, country: string | null) =>
+    titleParts({ series, sport, name, venue, country, participants: [], allDay: true, startDate: '2026-12-01', endDate: '2026-12-07' } as never);
+  it('World Aquatics: magyar típus, nem elöl, divízió alcím', () => {
+    const t = c('wa-waterpolo', 'waterpolo', "Women's Water Polo World Cup 2027, Division 2", 'Coimbra', 'Portugal');
+    expect([kicker(t), t.title, t.sub]).toEqual(['World Aquatics · Vízilabda', 'Női vízilabda-világkupa', '2. divízió']);
+  });
+  it('FIS: a helyszín helyett „Világkupa”, a hely a helyszínsorban', () => {
+    const t = c('fis-al', 'winter', 'Adelboden', 'Adelboden', 'SUI');
+    expect([kicker(t), t.title]).toEqual(['FIS · Alpesi sí', 'Világkupa']);
+  });
+  it('IJF: „Paris Grand Slam” → Grand Slam', () => {
+    expect(c('ijf', 'combat', 'Paris Grand Slam', 'Paris', 'France').title).toBe('Grand Slam');
+    expect(c('ijf', 'combat', 'Hungary Grand Slam', 'Budapest', 'Hungary').title).toBe('Grand Slam');
+  });
+  it('ciklokrossz forduló, a hely kimarad', () => {
+    const t = c('uci-cx', 'cycling', 'Cyclo-cross World Cup #3, Glasgow Scotland', 'Glasgow Scotland', 'GBR');
+    expect([t.title, t.sub]).toEqual(['Ciklokrossz-világkupa', '3. forduló']);
+  });
+  it('tulajdonnév marad, a „(női)” alcímbe kerül', () => {
+    const t = c('uci-road', 'cycling', 'Ronde van Vlaanderen (női)', 'Markt', 'BEL');
+    expect([t.title, t.sub]).toEqual(['Ronde van Vlaanderen', 'Női']);
+  });
+  it('atlétikai vb: év és város kimarad', () => {
+    expect(c('athletics-champs', 'athletics', 'World Athletics Championships Beijing 2027', 'National Stadium, Beijing', 'CHN').title).toBe('Atlétikai világbajnokság');
   });
 });

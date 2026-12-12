@@ -494,3 +494,6 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-comp-prog{height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .a-comp-prog i{display:block;height:100%;border-radius:2px;background:var(--lime)}
 [data-theme='light'] .a-comp-prog i{background:var(--live)}
+.a-comp-tt{display:grid;gap:3px;min-height:44px}
+.a-comp-tt .a-comp-t{min-height:0}
+.a-comp-sub{font-size:13px;font-weight:600;color:var(--muted)}

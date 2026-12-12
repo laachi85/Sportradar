@@ -1,6 +1,7 @@
 import { SERIES, sportById } from '../../shared/catalog';
 import type { SportEvent } from '../../shared/types';
 import { seriesLabel } from './ui';
+import { flagCode, placeInfo } from './flags';
 
 /**
  * 21:24 Laachi: egységes cím, hierarchikus kiegészítő szöveg, nincs duplikáció („Darts · Darts:”),
@@ -11,6 +12,116 @@ import { seriesLabel } from './ui';
 
 /** A sportág szava a fejlécben, ha a sorozat neve maga nem mondja meg. */
 const SPORT_WORD: Record<string, string> = { ijf: 'Cselgáncs', ufc: 'MMA' };
+
+/** 21:52 Laachi: egységes nevezéktan — a fejléc mindig „Szervező · Szakág”, a cím a verseny típusa. */
+const KICK: Record<string, [string, string]> = {
+  'fis-al': ['FIS', 'Alpesi sí'], 'fis-cc': ['FIS', 'Sífutás'], 'fis-jp': ['FIS', 'Síugrás'], 'fis-nk': ['FIS', 'Északi összetett'],
+  'fis-fs': ['FIS', 'Freestyle sí'], 'fis-sb': ['FIS', 'Snowboard'], 'ibu-wc': ['IBU', 'Biatlon'], 'ibu-ch': ['IBU', 'Biatlon'],
+  'isu-fs': ['ISU', 'Műkorcsolya'], 'isu-ss': ['ISU', 'Gyorskorcsolya'], 'isu-st': ['ISU', 'Rövidpálya'],
+  'wa-swimming': ['World Aquatics', 'Úszás'], 'wa-openwater': ['World Aquatics', 'Nyíltvízi úszás'], 'wa-diving': ['World Aquatics', 'Műugrás'],
+  'wa-artistic': ['World Aquatics', 'Szinkronúszás'], 'wa-waterpolo': ['World Aquatics', 'Vízilabda'], 'wa-championships': ['World Aquatics', 'Vizes sportok'],
+  'uci-road': ['UCI', 'Országúti kerékpár'], 'uci-cx': ['UCI', 'Ciklokrossz'], 'uci-track': ['UCI', 'Pályakerékpár'], 'uci-mtb': ['UCI', 'Hegyikerékpár'],
+  'uci-bmx': ['UCI', 'BMX'], 'uci-gravel': ['UCI', 'Gravel'], 'athletics-champs': ['World Athletics', 'Atlétika'], 'athletics-other': ['World Athletics', 'Atlétika'],
+  'athletics-road': ['World Athletics', 'Országúti futás'], 'diamond-league': ['Gyémánt Liga', 'Atlétika'],
+};
+/** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
+const DEFAULT_TYPE: Record<string, string> = {
+  'fis-al': 'Világkupa', 'fis-cc': 'Világkupa', 'fis-jp': 'Világkupa', 'fis-nk': 'Világkupa', 'fis-fs': 'Világkupa', 'fis-sb': 'Világkupa',
+  'ibu-wc': 'Világkupa', 'ibu-ch': 'Világbajnokság', 'isu-ss': 'Világkupa', 'isu-st': 'World Tour', 'isu-fs': 'Grand Prix',
+};
+
+/** Angol versenytípus → magyar (a hosszabb előbb). A tulajdonnevek (Tour de France, Golden Gala) maradnak. */
+const TYPES: [RegExp, string][] = [
+  [/\bWorld Athletics Road Running Championships\b/i, 'országúti futó-világbajnokság'],
+  [/\bWorld Athletics Championships\b/i, 'atlétikai világbajnokság'],
+  [/\b(?:SPAR )?European Cross Country Championships\b/i, 'mezeifutó-Európa-bajnokság'],
+  [/\bSouth American Cross Country Championships\b/i, 'dél-amerikai mezeifutó-bajnokság'],
+  [/\bAsian Athletics Championships\b/i, 'atlétikai Ázsia-bajnokság'],
+  [/\bHigh Diving World Cup\b/i, 'szupertoronyugró-világkupa'],
+  [/\bYouth Artistic Swimming Championships\b/i, 'ifjúsági szinkronúszó-világbajnokság'],
+  [/\bArtistic Swimming World Cup\b/i, 'szinkronúszó-világkupa'],
+  [/\bOpen Water Swimming World Cup\b/i, 'nyíltvízi úszó-világkupa'],
+  [/\bJunior Swimming Championships\b/i, 'junior úszó-világbajnokság'],
+  [/\bSwimming Championships \(25m\)/i, 'rövidpályás úszó-világbajnokság'],
+  [/\bSwimming World Cup\b/i, 'úszó-világkupa'],
+  [/\bDiving World Cup\b/i, 'műugró-világkupa'],
+  [/\bWater Polo World Cup\b/i, 'vízilabda-világkupa'],
+  [/^Championships\b/i, 'vizes világbajnokság'],
+  [/\bU20 Water Polo Championships\b/i, 'U20-as vízilabda-világbajnokság'],
+  [/\bCyclo-cross World Championships\b/i, 'ciklokrossz-világbajnokság'],
+  [/\bCyclo-cross World Cup\b/i, 'ciklokrossz-világkupa'],
+  [/\bBMX Racing World Cup\b/i, 'BMX-világkupa'],
+  [/\bMountain Bike World Cup\b/i, 'hegyikerékpáros világkupa'],
+  [/\bTrack World Cup\b/i, 'pályakerékpáros világkupa'],
+];
+const SUBS: Record<string, string> = { road: 'Országúti', track: 'Pálya', gravel: 'Gravel', 'bmx racing': 'BMX', 'mountain bike': 'Hegyikerékpár' };
+/** A fejlécben már ott álló sportág szava a név elején („Biatlon Világkupa”, „Öttusa-világbajnokság”). */
+const LEAD = /^(Biatlon|Gyorskorcsolya|Rövidpálya|Műkorcsolya|Cselgáncs|Öttusa|Olimpia, öttusa)(?:[-\s:]+|$)/i;
+
+/** Többnapos/egész napos verseny nevének egységesítése: { title, sub }; a helyszín a helyszínsorba kerül. */
+function compName(e: Pick<SportEvent, 'name' | 'series' | 'venue' | 'country'>): { title: string; sub: string } {
+  const pi = placeInfo(e.venue, e.country);
+  const places = [...pi.parts, pi.country ?? ''].filter(Boolean).map(fold);
+  const isPlace = (x: string) => !!x.trim() && (places.includes(fold(x.trim())) || !!flagCode(x.trim()));
+  let n = e.name.replace(/^World Aquatics\s+/i, '').replace(/[’]/g, "'").replace(/,\s*[A-Z]{2}$/, '').trim();
+  const subs: string[] = [];
+  let g = '';
+  n = n.replace(/\s+-\s+Hosted by .*$/i, '').replace(/^Championships\s+-\s+[^–]+?(?=\s+–|$)/, 'Championships');
+  n = n.replace(/\s+20\d\d(?:\/\d\d)?\b/g, '');
+  n = n.replace(/^(?:[IVXLC]+|\d+(?:st|nd|rd|th|\.|\.º|°)?)\s+(?=\p{Lu})/u, '');
+  // „ · Orléans”, „: Hochfilzen”, „ - Budapest”: ha hely, kimarad
+  let m = /^(.+?)\s*(?:·|:|\s-\s)\s*([^·:]+)$/.exec(n);
+  if (m && isPlace(m[2]!)) n = m[1]!;
+  m = /^(.+?),\s*Division (\d+)$/i.exec(n);
+  if (m) { n = m[1]!; subs.push(`${m[2]}. divízió`); }
+  m = /^(.+?)\s+-\s+(Super Final|Final)$/i.exec(n);
+  if (m) { n = m[1]!; subs.push(/super/i.test(m[2]!) ? 'Szuperdöntő' : 'Döntő'); }
+  m = /^(.+?)\s+(?:-\s+Round\s+|#)(\d+)(?:,\s*(.+))?$/i.exec(n);
+  if (m) { n = m[1]!; subs.unshift(`${m[2]}. forduló`); }
+  m = /^(.+?)\s+(\d+)\.:?$/.exec(n) ?? /^(.+?)\s+(\d+)\.$/.exec(n);
+  if (m) { n = m[1]!; subs.unshift(`${m[2]}. forduló`); }
+  m = /^Kerékpáros vb\s+–\s+(.+)$/.exec(n);
+  if (m) {
+    n = 'Kerékpáros vb';
+    const [a, ...rest] = m[1]!.split(' - ');
+    subs.push([SUBS[fold(a!)] ?? a!, ...rest].join(' · '));
+  }
+  m = /^(.+?),\s*(férfi|női)$/i.exec(n);
+  if (m) { n = m[1]!; g = cap(m[2]!.toLowerCase()); }
+  m = /^(.+?)\s*\(női\)$/i.exec(n);
+  if (m) { n = m[1]!; g = 'Női'; }
+  m = /^(Men's|Women's)\s+(.+)$/i.exec(n);
+  if (m) { g = /^women/i.test(m[1]!) ? 'Női' : 'Férfi'; n = m[2]!; }
+  let typed = /világkupa|grand prix/i.test(n);
+  for (const [re, hu] of TYPES)
+    if (re.test(n)) {
+      n = n.replace(re, hu).trim();
+      typed = true;
+      break;
+    }
+  if (typed) {
+    // „Atlétikai világbajnokság Beijing” → a hely a helyszínsorba; „… – DHI” → alcím
+    const tail = /^(.+?)\s+(\p{Lu}[\p{L}-]*(?:\s\p{Lu}[\p{L}-]*)?)$/u.exec(n);
+    if (tail && isPlace(tail[2]!)) n = tail[1]!;
+    const d = /^(.+?)\s+[–-]\s+(.+)$/.exec(n);
+    if (d) {
+      n = d[1]!;
+      subs.push(d[2]!);
+    }
+  } else if (g) {
+    // tulajdonnév („Ronde van Vlaanderen (női)”): a név marad, a nem az alcímbe
+    subs.push(g);
+    g = '';
+  }
+  n = n.replace(LEAD, (_all, w: string) => (/olimpia/i.test(w) ? 'Olimpia ' : '')).trim();
+  // „Paris Grand Slam”, „Hungary Grand Slam”: a hely a helyszínsorban
+  m = /^(\p{Lu}[\p{L}-]+(?:\s\p{Lu}[\p{L}-]+)?)\s+(Grand Slam|Grand Prix)$/u.exec(n);
+  if (m && isPlace(m[1]!)) n = m[2]!;
+  if (!n || (isPlace(n) && !/\btour\b/i.test(n))) n = DEFAULT_TYPE[e.series] ?? n;
+  if (g && !/^.[\p{Lu}\d]/u.test(n)) n = n.charAt(0).toLocaleLowerCase('hu') + n.slice(1);
+  const title = cap([g, n].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim());
+  return { title, sub: subs.join(' · ') };
+}
 /** Ezeknek a sorozatoknak a rövid neve már maga a sportág (Alpesi sí Vk, Formula–1, Úszás…). */
 const NAMES_SPORT = /^(fis-|ibu-|isu-|wa-|athletics-|winter-tv$|f1$|motogp$|indycar$|nascar$|uci-cx$|uci-bmx$|uci-gravel$)/;
 
@@ -54,12 +165,21 @@ function matchup(s: string): { match: string; stage: string } | null {
   return { match: sides.map((x) => x.trim()).join(' – '), stage };
 }
 
-export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'>): TitleParts {
+export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'> & Partial<Pick<SportEvent, 'country' | 'allDay' | 'startDate' | 'endDate'>>): TitleParts {
   const s = SERIES.find((x) => x.id === e.series);
   const tv = !!s?.tvOnly;
   const sportName = sportById(e.sport).name;
-  let league = tv ? '' : seriesLabel(e);
-  let sport = SPORT_WORD[e.series] ?? sportName;
+  const kk = KICK[e.series];
+  let league = tv ? '' : kk ? kk[0] : seriesLabel(e);
+  let sport = kk ? kk[1] : (SPORT_WORD[e.series] ?? sportName);
+  // Verseny (egész napos / többnapos, nem párosítás): egységes név
+  if (!tv && e.participants.length !== 2 && (e.allDay || (e.startDate && e.endDate && e.startDate !== e.endDate) || DEFAULT_TYPE[e.series])) {
+    const isRace = /:\s+\p{Ll}/u.test(e.name) && !e.allDay; // FIS-futam: „Alta Badia: férfi műlesiklás”
+    if (!isRace) {
+      const c = compName({ name: e.name, series: e.series, venue: e.venue, country: e.country ?? null });
+      return { league, sport, title: c.title, sub: c.sub };
+    }
+  }
   let name = e.name.trim();
   const place = e.venue ? (e.venue.split(',')[0] ?? '').trim() : '';
 
@@ -122,7 +242,7 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
   sub = cap(sub);
 
   // A fejléc két tagja ne mondja ugyanazt („Alpesi sí Vk · Téli sportok” helyett csak „Alpesi sí Vk”).
-  if (NAMES_SPORT.test(e.series) || fold(league) === fold(sport)) sport = league ? '' : sport;
+  if (!kk && (NAMES_SPORT.test(e.series) || fold(league) === fold(sport))) sport = league ? '' : sport;
   if (!league && !sport) sport = sportName;
   if (fold(sub) === fold(league) || fold(sub) === fold(sport)) sub = '';
   return { league, sport, title, sub };

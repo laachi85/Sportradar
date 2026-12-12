@@ -137,3 +137,15 @@ describe('countryName', () => {
     expect(countryName(null)).toBeNull();
   });
 });
+
+import { placeInfo } from '../src/lib/flags';
+describe('placeInfo', () => {
+  it('az országot a helyszínből veszi, ha a forrás nem adta', () => {
+    expect(placeInfo('Centre Court, Reggio Calabria, Italy', null)).toEqual({ parts: ['Centre Court', 'Reggio Calabria'], country: 'Italy' });
+  });
+  it('helykitöltő és államkód kimarad, „Glasgow Scotland” szétválik', () => {
+    expect(placeInfo('A DETERMINER', 'BEL')).toEqual({ parts: [], country: 'BEL' });
+    expect(placeInfo('Chicago, IL', 'USA').parts).toEqual(['Chicago']);
+    expect(placeInfo('Glasgow Scotland', null)).toEqual({ parts: ['Glasgow'], country: 'Scotland' });
+  });
+});

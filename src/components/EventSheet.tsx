@@ -3,7 +3,7 @@ import type { Broadcast, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { streamsFor, liveState, until } from '../lib/ui';
-import { countryName } from '../lib/flags';
+import { countryName, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, Icon, Kicker, OrgMark, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 
@@ -47,8 +47,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
     : [];
   const duel = !!ev && !ev.allDay && ev.participants.length === 2 && ev.participants.every((p) => p.logo || p.country);
   // 21:15 Laachi: a részletlapon a helyszín mellett a város és az ország neve is, ha tudjuk.
-  const [place, city] = (ev?.venue ?? '').split(',').map((x) => x.trim());
-  const cityCountry = [city && city !== place ? city : '', countryName(ev?.country)].filter(Boolean).join(', ');
+  // 21:15 / 21:52 Laachi: helyszín, város és ország; az ország a helyszínből is kitalálható.
+  const pi = placeInfo(ev?.venue, ev?.country);
+  const place = pi.parts[0] ?? '';
+  const cityCountry = [...pi.parts.slice(1), countryName(pi.country)].filter(Boolean).join(', ');
   const tp = ev ? titleParts(ev) : null!;
   const days = new Map<string, SportEvent[]>();
   for (const m of matches) {
@@ -120,10 +122,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
           </header>
           <div className="sh-body">
             {/* 21:10 Laachi: rendezettebb alsó rész: egységes infósorok ikonnal, egy kártyában. */}
-            {(ev.venue || ev.country) && (
+            {(place || cityCountry) && (
               <div className="sh-info">
                 <div className="sh-row">
-                  <span className="sh-ic">{ev.country ? <Flag country={ev.country} /> : <Icon name="pin" />}</span>
+                  <span className="sh-ic">{pi.country ? <Flag country={pi.country} /> : <Icon name="pin" />}</span>
                   <span>
                     {place || cityCountry}
                     {place && cityCountry && <small>{cityCountry}</small>}
