@@ -53,6 +53,8 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
   const k = TV_LOGO[channel];
   if (!k) return null;
   if (['eurosport-1', 'eurosport-2', 'spiler-1', 'spiler-2', 'sport1', 'sport2'].includes(k)) return `/logos/tv-sq/${k}-${onDark ? 'dark' : 'light'}.svg`;
+  // Az Arena4 és a Match4 felirata a saját színes sávján van, ezért mindig az eredeti, fehér feliratos változat kell.
+  if (k === 'arena4' || k === 'match4') return `/logos/tv/tv-${k}-dark.png`;
   if (TV_SQUARE.has(k)) return `/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`;
   return null;
 }
