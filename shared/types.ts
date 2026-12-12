@@ -9,6 +9,7 @@ export type SportId =
   | 'winter'
   | 'biathlon'
   | 'figureskating'
+  | 'speedskating'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -22,6 +23,8 @@ export type SourceId =
   | 'worldaquatics'
   | 'worldathletics'
   | 'fis'
+  | 'isu'
+  | 'ibu'
   | 'porthu';
 
 export interface Participant {

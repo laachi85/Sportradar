@@ -91,6 +91,7 @@ export interface TvClass {
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
   if (/^Biatlon(?=[:\s,]|$)/i.test(t)) return { sport: 'biathlon' };
+  if (/Gyorskorcsolya|Short track/i.test(t)) return { sport: 'speedskating' };
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
@@ -105,6 +106,7 @@ export function classifyProgram(title: string): TvClass | null {
 const TV_ONLY: Partial<Record<SportId, string>> = {
   biathlon: 'biathlon-tv',
   figureskating: 'figureskating-tv',
+  speedskating: 'speedskating-tv',
   athletics: 'athletics-tv',
   waterpolo: 'waterpolo-tv',
 };

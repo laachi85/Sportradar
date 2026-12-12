@@ -4,7 +4,8 @@ import { budapestDate, budapestLocalToUtc } from '../time';
 /** Az adapter a lekérést kívülről kapja, így tesztben mentett mintaválaszokkal fut. */
 export interface FetchContext {
   now: Date;
-  fetchText(url: string): Promise<string>;
+  /** GET alapból; a POST-ot kérő forrás (ISU) a második paraméterrel adja meg. */
+  fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string>;
 }
 
 export interface Adapter {

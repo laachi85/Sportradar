@@ -172,3 +172,17 @@ describe('Teljes adatfolyam hibatűrése', () => {
     expect(res.events.some((e) => e.source === 'porthu')).toBe(true);
   });
 });
+
+describe('Hivatalos forrás a TV-műsor helyett', () => {
+  it('a biatlonfutamot az IBU adja, a TV-ből készült párja eltűnik, a közvetítés a hivatalos futamhoz kerül', async () => {
+    const ctx = fixtureCtx('2026-12-12T08:00:00Z', [
+      [/biathlonworld\.com/, 'ibu_calendar.html'],
+      [/port\.hu\/tvapi/, 'porthu_day.json'],
+    ]);
+    const res = await runPipeline(ctx, ['ibu']);
+    expect(res.events.some((e) => e.source === 'porthu' && e.sport === 'biathlon')).toBe(false);
+    const ibuIds = new Set(res.events.filter((e) => e.source === 'ibu').map((e) => e.id));
+    const bio = res.broadcasts.filter((b) => ibuIds.has(b.eventId));
+    expect(bio.length).toBeGreaterThan(0);
+  });
+});

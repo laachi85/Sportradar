@@ -5,6 +5,8 @@ import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { worldAquatics } from './adapters/worldAquatics';
 import { worldAthletics } from './adapters/worldAthletics';
+import { ibu } from './adapters/ibu';
+import { isu } from './adapters/isu';
 import { makeFisAdapter } from './adapters/fis';
 import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
 
@@ -26,10 +28,12 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fis-cc', adapter: makeFisAdapter('CC') },
   { key: 'fis-jp', adapter: makeFisAdapter('JP') },
   { key: 'fis-nk', adapter: makeFisAdapter('NK') },
+  { key: 'ibu', adapter: ibu },
+  { key: 'isu', adapter: isu },
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'ibu', 'isu', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -97,7 +101,14 @@ export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<P
 
   const runKeyOf = new Map<string, string>();
   for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
-  const events = dedupe(runs.flatMap((r) => r.events));
+  const merged = dedupe(runs.flatMap((r) => r.events));
+  // A TV-műsorból készült esemény felesleges, ha hivatalos forrás ugyanarra az időre percre pontos versenyt ad.
+  const official = merged.filter((e) => e.source !== 'porthu' && !e.allDay);
+  const events = merged.filter(
+    (e) =>
+      e.source !== 'porthu' ||
+      !official.some((o) => o.sport === e.sport && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= 45 * 60_000),
+  );
   const broadcasts = tvRun.run.ok ? matchBroadcasts(events, programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }

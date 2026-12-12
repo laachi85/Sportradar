@@ -33,6 +33,7 @@ export const SPORTS: SportDef[] = [
   { id: 'winter', name: 'Téli sportok', short: 'Téli', color: { light: '#0f766e', dark: '#5eead4' }, order: 6 },
   { id: 'biathlon', name: 'Biatlon', short: 'Biatlon', color: { light: '#6d28d9', dark: '#c4b5fd' }, order: 7 },
   { id: 'figureskating', name: 'Műkorcsolya', short: 'Műkorcsolya', color: { light: '#be185d', dark: '#f9a8d4' }, order: 8 },
+  { id: 'speedskating', name: 'Gyorskorcsolya és rövidpálya', short: 'Rövidpálya', color: { light: '#0e7490', dark: '#67e8f9' }, order: 9 },
 ];
 
 export const SERIES: SeriesDef[] = [
@@ -54,8 +55,14 @@ export const SERIES: SeriesDef[] = [
   { id: 'fis-cc', sport: 'winter', name: 'Sífutás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-jp', sport: 'winter', name: 'Síugrás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-nk', sport: 'winter', name: 'Északi összetett Világkupa', featured: false, sources: ['fis'] },
+  { id: 'ibu-wc', sport: 'biathlon', name: 'Biatlon Világkupa', featured: false, sources: ['ibu'] },
+  { id: 'ibu-ch', sport: 'biathlon', name: 'Biatlon-világbajnokság', featured: true, sources: ['ibu'] },
   { id: 'biathlon-tv', sport: 'biathlon', name: 'Biatlon (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'isu-fs', sport: 'figureskating', name: 'Műkorcsolya (ISU)', featured: false, sources: ['isu'] },
   { id: 'figureskating-tv', sport: 'figureskating', name: 'Műkorcsolya (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'isu-st', sport: 'speedskating', name: 'Rövidpályás gyorskorcsolya (ISU)', featured: false, sources: ['isu'] },
+  { id: 'isu-ss', sport: 'speedskating', name: 'Gyorskorcsolya (ISU)', featured: false, sources: ['isu'] },
+  { id: 'speedskating-tv', sport: 'speedskating', name: 'Gyorskorcsolya (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
 
 export const SOURCE_LABEL: Record<SourceId, string> = {
@@ -67,6 +74,8 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   worldaquatics: 'World Aquatics',
   worldathletics: 'World Athletics',
   fis: 'FIS',
+  isu: 'ISU',
+  ibu: 'IBU (biathlonworld.com)',
   porthu: 'port.hu TV-műsor',
 };
 

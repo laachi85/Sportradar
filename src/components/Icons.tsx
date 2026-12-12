@@ -10,6 +10,7 @@ const SPORT_PATHS: Record<SportId, string> = {
   winter: 'M12 2v20M4.5 6.5l15 11m0-11-15 11M9 4l3 2 3-2M9 20l3-2 3 2',
   biathlon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z',
   figureskating: 'M4 17h14a2 2 0 0 0 2-2v-1l-6-2V5H8v9l-4 1v2Zm-1 3h17',
+  speedskating: 'M15 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0ZM4 12l5-3 4 1 3 3h4M9 9l-1 5 4 2-1 4M3 21h18',
   multisport: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
 };
 

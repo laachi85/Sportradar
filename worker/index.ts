@@ -15,8 +15,13 @@ const UA = 'SportRadar/0.1 (personal sports calendar)';
 function makeCtx(now: Date) {
   return {
     now,
-    async fetchText(url: string): Promise<string> {
-      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20_000) });
+    async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string> {
+      const r = await fetch(url, {
+        method: init?.method ?? 'GET',
+        body: init?.body,
+        headers: { 'user-agent': UA, ...(init?.headers ?? {}) },
+        signal: AbortSignal.timeout(20_000),
+      });
       if (!r.ok) {
         const snippet = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
         throw new Error(`HTTP ${r.status}: ${new URL(url).host} ${snippet}`);

@@ -5,6 +5,8 @@ import { espnAtp, espnWta } from '../shared/adapters/tennis';
 import { worldAquatics } from '../shared/adapters/worldAquatics';
 import { worldAthletics, splitVenue } from '../shared/adapters/worldAthletics';
 import { makeFisAdapter, parseFisCalendarHtml, parseIcs, disciplineHu } from '../shared/adapters/fis';
+import { ibu } from '../shared/adapters/ibu';
+import { isu, isuNameHu } from '../shared/adapters/isu';
 import { fixture, fixtureCtx } from './helpers';
 
 describe('Forma–1', () => {
@@ -155,5 +157,53 @@ describe('World Athletics', () => {
     expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length); // ugyanaz a mintaválasz négyszer: nincs duplikátum
     const bad = fixtureCtx('2026-12-12T10:00:00Z', []);
     await expect(worldAthletics.run(bad)).rejects.toThrow(/503/);
+  });
+});
+
+describe('IBU biatlon', () => {
+  it('az aktuális állomás futamai percre pontosan, magyar névvel; a többi állomás napra pontosan', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/biathlonworld\.com\/calendar/, 'ibu_calendar.html']]);
+    const evs = await ibu.run(ctx);
+    const races = evs.filter((e) => !e.allDay);
+    expect(races).toHaveLength(6);
+    const pursuit = races.find((e) => e.id === 'ibu:BT2627SWRLCP03SWPU')!;
+    expect(pursuit.name).toBe('Le Grand Bornand: női üldözőverseny');
+    expect(pursuit.start).toBe('2026-12-12T11:15:00.000Z');
+    expect(pursuit.end).toBeNull();
+    expect(evs.some((e) => e.id === 'ibu:BT2627SWRLCP03')).toBe(false); // nincs külön napos esemény a futamok mellett
+    const wch = evs.find((e) => e.series === 'ibu-ch')!;
+    expect(wch.name).toBe('Biatlon-világbajnokság: Otepaa');
+    expect(wch.featured).toBe(true);
+    const pok = evs.find((e) => e.id === 'ibu:BT2627SWRLCP04')!;
+    expect(pok.allDay).toBe(true);
+    expect(pok.endDate).toBe('2027-01-03');
+  });
+  it('hiányzó beágyazott adat formátumhiba', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/biathlonworld/, 'porthu_day.json']]);
+    await expect(ibu.run(ctx)).rejects.toThrow(/__NEXT_DATA__/);
+  });
+});
+
+describe('ISU korcsolya', () => {
+  it('felnőtt műkorcsolya, rövidpálya, gyorskorcsolya; junior és szinkron nélkül; magyar név', async () => {
+    const calls: string[] = [];
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/front-api\.isu\.org\/events\/list/, 'isu_events.json']]);
+    const orig = ctx.fetchText;
+    ctx.fetchText = async (url, init) => {
+      calls.push(init?.method ?? 'GET');
+      return orig(url, init);
+    };
+    const evs = await isu.run(ctx);
+    expect(calls).toEqual(['POST']);
+    expect(evs.some((e) => /junior/i.test(e.name))).toBe(false);
+    expect(evs.some((e) => /szinkron|synchro/i.test(e.name))).toBe(false);
+    const final = evs.find((e) => e.name === 'Grand Prix-döntő')!;
+    expect(final).toMatchObject({ sport: 'figureskating', startDate: '2026-12-10', endDate: '2026-12-12', venue: 'Chongqing', country: 'CHN', featured: true });
+    expect(evs.find((e) => e.name === 'Műkorcsolya: Európa-bajnokság')?.venue).toBe('Lausanne');
+    expect(evs.find((e) => e.series === 'isu-st' && e.name.startsWith('Rövidpálya World Tour 1.'))?.venue).toBe('Vancouver');
+    expect(evs.filter((e) => e.sport === 'speedskating').length).toBeGreaterThan(10);
+  });
+  it('isuNameHu: ismeretlen név változatlan', () => {
+    expect(isuNameHu('ISU Something New 2027', 'Műkorcsolya', null).name).toBe('ISU Something New 2027');
   });
 });
