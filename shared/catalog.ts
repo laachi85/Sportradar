@@ -78,6 +78,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'hun-nb1', sport: 'soccer', name: 'NB I', featured: true, sources: ['mlsz'] },
   { id: 'ucl', sport: 'soccer', name: 'Bajnokok Ligája', featured: true, sources: ['espn'] },
   { id: 'uel', sport: 'soccer', name: 'Európa-liga', featured: false, sources: ['espn'] },
+  { id: 'uecl', sport: 'soccer', name: 'Konferencialiga', featured: false, sources: ['espn'] },
   { id: 'unl', sport: 'soccer', name: 'Nemzetek Ligája', featured: true, sources: ['espn'] },
   { id: 'wc', sport: 'soccer', name: 'Világbajnokság', featured: true, sources: ['espn'] },
   { id: 'epl', sport: 'soccer', name: 'Premier League', featured: false, sources: ['espn'] },
@@ -135,3 +136,20 @@ export function sportById(id: SportId): SportDef {
 export function seriesById(id: string): SeriesDef | undefined {
   return SERIES.find((x) => x.id === id);
 }
+
+export interface StreamOpt {
+  name: string;
+  note: string;
+  url: string | null;
+}
+
+/**
+ * Jogdíj alapján ismert stream (nincs meccsenkénti műsor). Laachi 2026-12-12: RTL+ Prémium a BL-, EL- és KL-meccseknél.
+ * BL 2026/27: 203 meccsből 192 élő az RTL+ Prémiumon; EL és KL élőben csak ott.
+ */
+export const SERIES_STREAM: Record<string, StreamOpt> = {
+  ucl: { name: 'RTL+ Prémium', note: 'előfizetéssel, a legtöbb meccs', url: null },
+  uel: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+  uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+};
+

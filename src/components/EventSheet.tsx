@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Broadcast, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
-import { STREAM, liveState, seriesLabel, until } from '../lib/ui';
+import { streamsFor, liveState, seriesLabel, until } from '../lib/ui';
 import { Art, Flag, Icon, OrgMark, TvLogo, sc } from './ui';
 
 interface Props {
@@ -33,7 +33,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
 
   const today = budapestDate(now);
   const st = ev ? liveState(ev, now.getTime(), today) : 'upcoming';
-  const streams = [...new Map(broadcasts.flatMap((b) => (STREAM[b.channel] ? [STREAM[b.channel]!] : [])).map((s) => [s.name, s])).values()];
+  const streams = ev ? streamsFor(ev.series, broadcasts.map((b) => b.channel)) : [];
 
   return (
     <dialog
@@ -101,7 +101,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                   </b>
                 </div>
               ))
-            ) : (
+            ) : streams.length ? null : (
               <p className="sh-none">Közvetítés még nem ismert</p>
             )}
             {streams.length > 0 && (

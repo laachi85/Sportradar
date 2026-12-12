@@ -34,7 +34,7 @@ export const CATALOG: FollowGroup[] = [
     items: [
       {
         id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · UEFA · FIFA · Premier League · LaLiga · DFL · Serie A · LFP',
-        lg: [L('NB I', 'hun-nb1'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Nemzetek Ligája', 'unl'), L('Világbajnokság', 'wc'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
+        lg: [L('NB I', 'hun-nb1'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Nemzetek Ligája', 'unl'), L('Világbajnokság', 'wc'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
       },
       { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'EHF · MKSZ', lg: [] },
       { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'Euroleague · NBA', lg: [L('Euroliga', 'euroleague'), L('NBA', 'nba')] },

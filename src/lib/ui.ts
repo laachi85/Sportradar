@@ -1,4 +1,4 @@
-import { SERIES, sportById } from '../../shared/catalog';
+import { SERIES, SERIES_STREAM, sportById } from '../../shared/catalog';
 import type { SportEvent, SportId } from '../../shared/types';
 import { TZ } from '../../shared/time';
 
@@ -82,12 +82,21 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
   return null;
 }
 
-export const STREAM: Record<string, { name: string; note: string; url: string | null }> = {
+export const STREAM: Record<string, StreamOpt> = {
   'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
   'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
   Arena4: { name: 'NET4+', note: 'előfizetéssel', url: null },
   Match4: { name: 'NET4+', note: 'előfizetéssel', url: null },
 };
+
+export type { StreamOpt } from '../../shared/catalog';
+import type { StreamOpt } from '../../shared/catalog';
+
+/** Az esemény streamlehetőségei: a csatornák streamje és a sorozat jogdíj szerinti streamje, ismétlés nélkül. */
+export function streamsFor(series: string, channels: string[]): StreamOpt[] {
+  const all = [...channels.flatMap((c) => (STREAM[c] ? [STREAM[c]!] : [])), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
+  return [...new Map(all.map((s) => [s.name, s])).values()];
+}
 
 export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
 

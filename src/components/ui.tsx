@@ -3,7 +3,7 @@ import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { flagUrl } from '../lib/flags';
-import { FILL, TV_LOGO, TV_SQUARE, tvSquare, hourOf, liveState, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
 import { fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -83,7 +83,7 @@ export function Hero({ e }: { e: SportEvent }) {
         <Flag country={e.country} />
         <span className="a-hero-p">{place(e)}</span>
         <span className="a-hero-tv">
-          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>Közvetítés még nem ismert</small>}
+          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>{streamsFor(e.series, [])[0]?.name ?? 'Közvetítés még nem ismert'}</small>}
         </span>
       </span>
     </button>
@@ -180,7 +180,7 @@ function Block({ e }: { e: SportEvent }) {
         <Flag country={e.country} />
         {p && !e.name.includes(p) ? p : ''}
         <span className="b-blk-tv">
-          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>Közvetítés még nem ismert</small>}
+          {chs.length ? chs.slice(0, 2).map((c) => <TvLogo key={c} channel={c} onDark />) : <small>{streamsFor(e.series, [])[0]?.name ?? 'Közvetítés még nem ismert'}</small>}
         </span>
       </span>
     </button>

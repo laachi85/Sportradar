@@ -15,6 +15,7 @@ export interface EspnLeague {
 export const ESPN_LEAGUES: EspnLeague[] = [
   { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115 },
   { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115 },
+  { key: 'espn-uecl', path: 'soccer/uefa.europa.conf', sport: 'soccer', series: 'uecl', minutes: 115 },
   { key: 'espn-unl', path: 'soccer/uefa.nations', sport: 'soccer', series: 'unl', minutes: 115 },
   { key: 'espn-wc', path: 'soccer/fifa.world', sport: 'soccer', series: 'wc', minutes: 115 },
   { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115 },

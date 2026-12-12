@@ -1,5 +1,5 @@
 import type { Broadcast, SportEvent } from './types';
-import { SERIES, SPORTS } from './catalog';
+import { SERIES, SERIES_STREAM, SPORTS } from './catalog';
 import { addDays } from './time';
 
 /**
@@ -62,7 +62,9 @@ export function buildIcs(events: SportEvent[], broadcasts: Broadcast[], f: FeedF
   for (const e of sel) {
     const series = SERIES.find((s) => s.id === e.series);
     const tv = (bc.get(e.id) ?? []).map((b) => `${b.channel} ${new Date(b.start).toLocaleTimeString('hu-HU', { timeZone: 'Europe/Budapest', hour: '2-digit', minute: '2-digit' })}`);
-    const desc = [series?.name, tv.length ? `Közvetítés: ${[...new Set(tv)].join(', ')}` : 'Közvetítés még nem ismert', e.sourceUrl ?? ''].filter(Boolean).join('\n');
+    const st = SERIES_STREAM[e.series];
+    const stream = st ? `Stream: ${st.name} (${st.note})` : '';
+    const desc = [series?.name, tv.length ? `Közvetítés: ${[...new Set(tv)].join(', ')}` : stream ? '' : 'Közvetítés még nem ismert', stream, e.sourceUrl ?? ''].filter(Boolean).join('\n');
     L.push('BEGIN:VEVENT', `UID:${esc(e.id)}@${host}`, `DTSTAMP:${utc(now.toISOString())}`);
     if (e.allDay) {
       L.push(`DTSTART;VALUE=DATE:${day(e.startDate)}`, `DTEND;VALUE=DATE:${day(addDays(e.endDate, 1))}`);

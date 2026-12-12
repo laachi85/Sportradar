@@ -37,7 +37,7 @@ describe('követés', () => {
   });
   it('versenyszűrés: a TV-műsorból jövő sorozat megmarad, az utolsó verseny nem vehető ki', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
-    for (const l of ['Bajnokok Ligája', 'Európa-liga', 'Nemzetek Ligája', 'Világbajnokság', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1']) f = toggleLeague(f, 'soccer', l);
+    for (const l of ['Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1']) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
     expect(toggleLeague(f, 'soccer', 'NB I')).toBe(f);
     const vis = makeVisible(f);
@@ -57,5 +57,15 @@ describe('zászló', () => {
     expect(flagCode('Türkiye')).toBe('tr');
     expect(flagCode("People's Republic of China")).toBe('cn');
     expect(flagCode('FIS')).toBeNull();
+  });
+});
+
+import { streamsFor } from '../src/lib/ui';
+describe('stream', () => {
+  it('BL, EL, KL: RTL+ Prémium jogdíj alapján; M4: m4sport.hu; ismétlés nélkül', () => {
+    expect(streamsFor('ucl', []).map((s) => s.name)).toEqual(['RTL+ Prémium']);
+    expect(streamsFor('uecl', []).map((s) => s.name)).toEqual(['RTL+ Prémium']);
+    expect(streamsFor('hun-nb1', ['M4 Sport', 'M4 Sport+']).map((s) => s.name)).toEqual(['m4sport.hu']);
+    expect(streamsFor('epl', [])).toEqual([]);
   });
 });
