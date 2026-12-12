@@ -27,6 +27,7 @@ export type SportId =
   | 'fencing'
   | 'gymnastics'
   | 'climbing'
+  | 'surfing'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -54,6 +55,9 @@ export type SourceId =
   | 'wst'
   | 'formulae'
   | 'ibsf'
+  | 'worldcurling'
+  | 'fil'
+  | 'wsl'
   | 'fis'
   | 'isu'
   | 'ibu'

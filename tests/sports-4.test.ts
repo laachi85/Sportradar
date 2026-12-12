@@ -7,6 +7,8 @@ import { parseUwwEvents, uww, uwwKind } from '../shared/adapters/uww';
 import { pdc, pdcNameHu, wst, wstNameHu } from '../shared/adapters/darts-snooker';
 import { formulaE, parseFormulaE } from '../shared/adapters/formulae';
 import { ibsf, parseIbsf } from '../shared/adapters/ibsf';
+import { parseCurlingDates, worldCurling } from '../shared/adapters/curling';
+import { filLuge, wslSurf } from '../shared/adapters/luge-surf';
 import { ADAPTER_GROUPS } from '../shared/pipeline';
 import { fixture, fixtureCtx } from './helpers';
 
@@ -117,7 +119,7 @@ describe('Birkózás (UWW)', () => {
 describe('Futtatási csoportok', () => {
   it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
     expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf']);
+    expect(ADAPTER_GROUPS[3]).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl']);
   });
 });
 
@@ -162,5 +164,28 @@ describe('Bob és szkeleton (IBSF)', () => {
     const ev = await ibsf.run(fixtureCtx('2026-12-12T12:00:00Z', [[/ibsf/, 'ibsf_races.html']]));
     expect(ev.every((e) => e.name.startsWith('Bob és szkeleton világkupa'))).toBe(true);
     expect(ev.find((e) => e.id === 'ibsf:200911')).toMatchObject({ name: 'Bob és szkeleton világkupa · Altenberg', startDate: '2026-11-23', endDate: '2026-11-29', status: 'finished' });
+  });
+});
+
+describe('Curling, szánkó, szörf', () => {
+  it('curling dátumformák', () => {
+    expect(parseCurlingDates('26 March - 4 April 2027', null)).toEqual(['2027-03-26', '2027-04-04']);
+    expect(parseCurlingDates('20–27 February', '2027')).toEqual(['2027-02-20', '2027-02-27']);
+    expect(parseCurlingDates('27 October – 1 November 2026', null)).toEqual(['2026-10-27', '2026-11-01']);
+  });
+  it('curling: csak felnőtt vb és Eb', async () => {
+    const ev = await worldCurling.run(fixtureCtx('2026-12-12T12:00:00Z', [[/worldcurling/, 'worldcurling_events.html']]));
+    expect(ev.map((e) => e.name)).toEqual(['Curling vegyes páros világbajnokság · Lohja', 'Curling-világbajnokság, női', 'Curling-világbajnokság, férfi · Saint John']);
+  });
+  it('szánkó: világkupa a FIL aktuális listájából', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/event_type_id=11/, 'fil_weltcup.html'], [/event_type_id=(7|9)/, 'fil_wm.html']]);
+    const ev = await filLuge.run(ctx);
+    expect(ev.map((e) => e.name)).toEqual(['Szánkó világkupa · Winterberg', 'Szánkó világkupa · PyeongChang']);
+    expect(ev[1]).toMatchObject({ startDate: '2026-12-12', endDate: '2026-12-13', country: 'KOR', status: 'live' });
+  });
+  it('szörf: CT táblázat, hónapon átnyúló verseny', async () => {
+    const ev = await wslSurf.run(fixtureCtx('2026-12-12T12:00:00Z', [[/events\/2027\/ct/, 'wsl_ct_2027.html'], [/events\/2026\/ct/, 'uci_empty.json']]));
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ name: 'Szörf CT 1. verseny: Rip Curl Pro Bells Beach', startDate: '2027-03-25', endDate: '2027-04-04', country: 'Australia', sport: 'surfing' });
   });
 });

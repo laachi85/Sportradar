@@ -50,6 +50,7 @@ export const SPORTS: SportDef[] = [
   { id: 'fencing', name: 'Vívás', short: 'Vívás', color: { light: '#475569', dark: '#cbd5e1' }, order: 23 },
   { id: 'gymnastics', name: 'Torna', short: 'Torna', color: { light: '#7e22ce', dark: '#d8b4fe' }, order: 24 },
   { id: 'climbing', name: 'Sportmászás', short: 'Mászás', color: { light: '#9a3412', dark: '#fdba74' }, order: 25 },
+  { id: 'surfing', name: 'Szörf', short: 'Szörf', color: { light: '#0e7490', dark: '#67e8f9' }, order: 26 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -156,6 +157,9 @@ export const SERIES: SeriesDef[] = [
   { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
+  { id: 'fil', sport: 'winter', name: 'Szánkó (FIL világkupa, vb)', featured: false, sources: ['fil'] },
+  { id: 'curling', sport: 'winter', name: 'Curling (vb, Eb)', featured: false, sources: ['worldcurling'] },
+  { id: 'wsl-ct', sport: 'surfing', name: 'Szörf (WSL Championship Tour)', featured: false, sources: ['wsl'] },
   { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
 
@@ -181,6 +185,9 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   wst: 'WST',
   formulae: 'Formula E',
   ibsf: 'IBSF',
+  worldcurling: 'World Curling',
+  fil: 'FIL',
+  wsl: 'World Surf League',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
