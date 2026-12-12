@@ -1,9 +1,10 @@
 import { isLogoUrl } from '../shared/catalog';
-import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
+import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
+import { fetchTeamLogos, logosFromEvents } from '../shared/teamlogos';
 
 export interface Env {
   DB: D1Database;
@@ -136,6 +137,12 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
       stmts.push(bi.bind(b.eventId, b.channel, b.kind, b.start, b.end, b.live ? 1 : 0, b.link, b.programTitle, b.source, b.checkedAt));
     }
   }
+  // Csapatlogó-katalógus: a futás résztvevői + óránként váltva néhány ESPN csapatlista.
+  // Az A csoport (FIS futamidők) a lekérési korlát közelében van, ezért ott nem kérünk csapatlistát.
+  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(group === 0 ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
+  const tl = env.DB.prepare('INSERT OR REPLACE INTO team_logos (sport, name, logo, seen_at) VALUES (?1, ?2, ?3, ?4)');
+  for (const t of teams) stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
+  stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));
   const rr = env.DB.prepare('INSERT INTO source_runs (run_key, source, started_at, ok, error, items) VALUES (?1, ?2, ?3, ?4, ?5, ?6)');
   for (const r of result.runs) stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
   stmts.push(env.DB.prepare('DELETE FROM source_runs WHERE started_at < ?1').bind(new Date(now.getTime() - 14 * 86400_000).toISOString()));
@@ -206,6 +213,9 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
       }),
     ),
     sources: await latestRuns(env),
+    teams: (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results.map(
+      (t): TeamLogo => ({ sport: t.sport as TeamLogo['sport'], name: t.name, logo: t.logo, seenAt: t.seen_at }),
+    ),
   };
   return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
 }

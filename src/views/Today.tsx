@@ -5,6 +5,7 @@ import { useApp } from '../lib/appContext';
 import { pickToday } from '../lib/today';
 import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
 import { Comps, Hero, Icon, Row } from '../components/ui';
+import { Empty } from '../components/Empty';
 
 /**
  * Ma: a nagy kártyákon csak mai esemény (élő vagy ma kezdődő). A következő napok lent,
@@ -122,6 +123,19 @@ export function Today() {
   const app = useApp();
   const t = app.today;
   const { heroes, rest, finished, multi, days } = pickToday(app.events, app.now.getTime(), t, app.covered);
+  // 22:52 Laachi: ha a követett sportágakban egyáltalán nincs esemény, egész képernyős üres állapot egy lépéssel.
+  if (!app.events.length)
+    return (
+      <>
+        <header className="a-top">
+          <div>
+            <p className="a-date">{fmtDayLong(t)}</p>
+            <h1>Ma</h1>
+          </div>
+        </header>
+        <Empty art="follow" full title="Még üres a naptár" text="Válaszd ki, mely sportágakat követed, és itt jelennek meg az események." action={{ label: 'Sportágak kiválasztása', onClick: () => (window.location.hash = '/koves') }} />
+      </>
+    );
 
   return (
     <>

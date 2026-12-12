@@ -1,4 +1,4 @@
-import type { SourceId, SportId } from './types';
+import type { Broadcast, SourceId, SportId } from './types';
 
 /**
  * Sportágak és versenysorozatok törzsadata. Új sportág vagy sorozat = új sor itt
@@ -231,3 +231,14 @@ export const isLogoUrl = (u: string): boolean => {
     return false;
   }
 };
+
+/**
+ * 22:16 Laachi: a Duna World sportközvetítéskor M4 Sport+-ként sugároz, a port.hu ilyenkor mindkét csatornán listázza ugyanazt.
+ * Ha ugyanaz az adás (esemény, kezdés ±10 perc) az M4 Sport+-on is szerepel, a Duna World sor kimarad; ha csak a Duna Worldön van, marad.
+ */
+export function dropSimulcasts(list: Broadcast[]): Broadcast[] {
+  const m4 = list.filter((b) => b.channel === 'M4 Sport+');
+  return list.filter(
+    (b) => b.channel !== 'Duna World' || !m4.some((x) => x.eventId === b.eventId && Math.abs(Date.parse(x.start) - Date.parse(b.start)) <= 10 * 60_000),
+  );
+}

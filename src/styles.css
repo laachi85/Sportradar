@@ -494,3 +494,88 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-comp-prog{height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .a-comp-prog i{display:block;height:100%;border-radius:2px;background:var(--lime)}
 [data-theme='light'] .a-comp-prog i{background:var(--live)}
+.a-comp-tt{display:grid;gap:3px;min-height:44px}
+.a-comp-tt .a-comp-t{min-height:0}
+.a-comp-sub{font-size:13px;font-weight:600;color:var(--muted)}
+/* 21:53 Laachi: csapatlogók egységes dobozban, optikai méretezéssel; a sorban nem érnek össze */
+.crest:not(.fl) img{max-width:100%;max-height:100%;width:84%;height:84%}
+.a-row{grid-template-columns:52px 52px minmax(0,1fr) auto}
+.a-row-ic.crests{width:52px;gap:4px;justify-content:center}
+.a-row-ic.crests .crest+.crest{margin-left:0}
+.a-row-ic.crests .crest{width:24px!important;height:24px!important}
+/* 21:55 Laachi: Hol nézhető? — logó fent saját helyen, alatta cím és időpont; online lehetőségek ugyanitt */
+.sh-watch{gap:0}
+.sh-w{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.sh-w:last-child{border-bottom:0}
+.sh-w-logo{display:flex;align-items:center;height:36px}
+.sh-w-logo .tvl{height:30px;max-width:160px;width:auto;object-fit:contain}
+.sh-w-logo .tvq{width:36px;height:36px;background:none!important}
+.sh-w-logo .tvq img{max-width:36px;max-height:36px}
+.sh-w-stream{gap:8px;font-size:17px}
+.sh-w-stream .i{width:22px;height:22px;color:var(--lime)}
+[data-theme='light'] .sh-w-stream .i{color:var(--live)}
+.sh-w-t{font-size:15px;font-weight:600;line-height:1.3}
+.sh-w-m{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.sh-w-tag{padding:2px 8px;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
+.sh-w-tag.live{background:var(--lime);color:#0A0B0D}
+.sh-w-ext{width:14px;height:14px}
+a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-radius:20px}
+@media (hover:hover){a.sh-w:hover .sh-w-t{text-decoration:underline}}
+.sh-w-logo{height:44px}
+.sh-w-logo .tvq{width:44px;height:44px;border-radius:12px}
+.sh-w-logo .tvq img{width:44px;height:44px;max-width:44px;max-height:44px;object-fit:contain}
+.sh-w-logo .tvl{height:36px;max-width:180px}
+/* 22:06 Laachi: a részletlapon is dedikált, vonallal leválasztott sáv elöl — TV-logónak és zászlónak; háttércsempe nélkül */
+.sh-w{grid-template-columns:76px minmax(0,1fr);gap:0;padding:0;align-items:stretch}
+.sh-w-logo{height:auto;min-height:72px;display:grid;place-items:center;border-right:1px solid var(--line);padding:10px 8px}
+.sh-w-logo .tvl{height:auto;max-height:36px;max-width:60px}
+.sh-w-logo .tvq{width:48px;height:48px}
+.sh-w-logo .tvq img{width:48px;height:48px;max-width:48px;max-height:48px}
+.sh-w-b{display:grid;align-content:center;gap:6px;padding:12px 14px;min-width:0}
+.sh-w-stream .i{width:26px;height:26px}
+.sh-info>.sh-row{padding:0 14px 0 0;gap:14px;align-items:stretch}
+.sh-info>.sh-row>span:last-child{justify-content:center;padding:8px 0}
+.sh-ic{width:76px;height:auto;min-height:56px;border-radius:0;background:none;border-right:1px solid var(--line)}
+.sh-ic .flag,.sh-ic .fl{width:28px;height:28px}
+.sh-ic .i,.sh-ic svg{width:22px;height:22px}
+/* 22:13 Laachi: X helyett lehúzás; állapot a jobb felső sarokban */
+.sh-x.vh-f{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;background:none}
+.sh-x.vh-f:focus-visible{width:auto;height:44px;clip:auto;top:6px;left:12px;padding:0 14px;border-radius:999px;background:#0A0B0D;color:#fff;outline:2px solid var(--lime);z-index:4!important}
+.sh-head{touch-action:none;cursor:grab;user-select:none}
+.sh-head .grab{margin-bottom:4px}
+.sh-st{position:absolute!important;top:16px;right:16px;z-index:2!important;font-size:12px!important;font-weight:700;line-height:1.2;padding:5px 10px!important;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
+.sh-st.livetag{background:#0A0B0D;color:var(--lime)}
+.sh-org{padding-right:104px;min-height:28px}
+/* 22:12 Laachi: meccssor ugyanúgy, mint a többi sor: idő saját, vonallal leválasztott sávban, a szöveg a közös vonalon kezdődik */
+.sh-day .sh-info{padding:0}
+.sh-m{grid-template-columns:76px minmax(0,1fr) auto;gap:0;padding:0;min-height:64px}
+.sh-mt{align-self:stretch;display:grid;place-items:center;border-right:1px solid var(--line);font-size:16px}
+.sh-mn{padding:10px 8px 10px 14px}
+.sh-m>.livetag,.sh-m>.sh-mc{margin-right:14px}
+.sh-m:focus-visible{outline-offset:-2px}
+.a-comp-where{font-size:13px;color:var(--muted);margin-top:-4px}
+/* 22:22 Laachi: napokra bontott haladássáv; a dátumsor magassága egységes */
+.a-comp-info>.a-comp-ln:first-child{min-height:24px}
+.a-comp-prog.seg{display:flex;gap:3px;height:5px;background:none;border-radius:0;overflow:visible}
+.a-comp-prog.seg i{flex:1 1 0;display:block;height:5px;min-width:0;border-radius:2px;background:var(--chip)}
+.a-comp-prog.seg i.on{background:var(--lime)}
+[data-theme='light'] .a-comp-prog.seg i.on{background:var(--live)}
+/* 22:27 Laachi: nincs kék koppintás-kocka (Android tap highlight) a linkeken és gombokon; helyette finom lenyomás-visszajelzés */
+html,a,button,[role='button'],label{-webkit-tap-highlight-color:transparent}
+a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
+@media (prefers-reduced-motion:no-preference){a,button,[role='button']{transition:opacity .12s ease-out}}
+/* 22:30 Laachi: két fél a címből — kép nélkül is egymás alatt, mint a csapatoknál; az alcím alattuk */
+.teams>.ttl-sub{margin-top:2px}
+.teams.plain .team{min-height:28px}
+/* 22:52 Laachi: egységes üres állapot — rajz, cím, szöveg, egy lépés, középre igazítva */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 24px;text-align:center}
+.empty.full{min-height:calc(100dvh - 260px)}
+.empty-art{width:148px;color:var(--muted);opacity:.7;margin-bottom:4px}
+.empty-art svg{display:block;width:100%;height:auto}
+.empty h2{margin:0;font:800 26px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.empty p{margin:0;max-width:30ch;color:var(--muted);font-size:14px;line-height:1.4;text-wrap:pretty}
+.empty .a-over-btn{align-self:center;margin-top:8px}
+/* 22:52 Laachi: a napválasztón egy jelzés, ha aznap van esemény a követett sportágakban */
+.a-day i.has{box-shadow:none;display:block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0}
+.a-day i.has.on{opacity:.8}
+.a-day.on i.has.on{opacity:1}

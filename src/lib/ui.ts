@@ -1,6 +1,7 @@
 import { SERIES, SERIES_STREAM, sportById } from '../../shared/catalog';
 import type { SportEvent, SportId } from '../../shared/types';
 import { TZ } from '../../shared/time';
+import { placeInfo } from './flags';
 
 /** Kártyaszín sportáganként: mindegyiken a fehér szöveg legalább 4,5:1. Motorsport grafit (a piros nem jelent mást). */
 export const FILL: Record<SportId, string> = {
@@ -55,6 +56,9 @@ export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4
  */
 const SQ: Record<string, { light: string; dark: string }> = {};
 const sq = (ch: string, light: string, dark = light) => (SQ[ch] = { light: `/logos/tv-sq/${light}`, dark: `/logos/tv-sq/${dark}` });
+// 22:10 Laachi: rövid jel minden csatornának — az M4 Sport hivatalos logójának köre, az M4 Sport+-nál a hivatalos piros „+” jellel.
+sq('M4 Sport', 'm4-sport-light.png', 'm4-sport-dark.png');
+sq('M4 Sport+', 'm4-sport-plus-light.png', 'm4-sport-plus-dark.png');
 sq('Eurosport 1', 'eurosport-1-light.svg', 'eurosport-1-dark.svg');
 sq('Eurosport 2', 'eurosport-2-light.svg', 'eurosport-2-dark.svg');
 sq('Spíler1 TV', 'spiler-1-light.svg', 'spiler-1-dark.svg');
@@ -127,7 +131,7 @@ export function shortName(e: SportEvent): string {
 }
 
 export function place(e: SportEvent): string {
-  return e.venue ? (e.venue.split(',')[0] ?? '') : '';
+  return placeInfo(e.venue, e.country).parts[0] ?? '';
 }
 
 export const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('hu-HU', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));

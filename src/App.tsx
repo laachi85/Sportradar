@@ -1,4 +1,5 @@
-import { mergeCompetitions } from './lib/merge';
+import { enrichSides, mergeCompetitions } from './lib/merge';
+import { Empty } from './components/Empty';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
@@ -70,7 +71,7 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(data.events.filter(visible));
+    const merged = mergeCompetitions(enrichSides(data.events, data.teams).filter(visible));
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {
@@ -117,13 +118,7 @@ export function App() {
           </div>
         )}
         {state.kind === 'error' && (
-          <div className="err">
-            <p>Nem sikerült betölteni a naptárat.</p>
-            <p className="set-note">{state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.</p>
-            <button type="button" className="btn-main" onClick={() => void reload()}>
-              Újrapróbálás
-            </button>
-          </div>
+          <Empty art="offline" full title="Nem érjük el a naptárat" text={`${state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.`} action={{ label: 'Újrapróbálás', onClick: () => void reload() }} />
         )}
         {tab === 'koves' && <Follow first={false} follow={follow} save={saveFollow} onSettings={() => go('beallitasok')} />}
         {app && (

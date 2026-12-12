@@ -78,3 +78,51 @@ export function countryName(country: string | null | undefined): string | null {
     return null;
   }
 }
+
+const PLACEHOLDER = /^(a (determiner|confirmer|definir)|tbc|tbd|none|null)$/i;
+
+/**
+ * 21:52 Laachi: ahol a helyszínből kitalálható, ott legyen ország is (zászlóval).
+ * A helyszín darabjaiból kiszűri a helykitöltőket („A DETERMINER”, „TBC”), az amerikai államkódot,
+ * és ha a forrás nem adott országot, a helyszín utolsó, országnévként felismert darabjából veszi.
+ */
+export function placeInfo(venue: string | null | undefined, country: string | null | undefined): { parts: string[]; country: string | null } {
+  let c = flagCode(country) ? (country as string) : null;
+  const parts: string[] = [];
+  for (const raw of (venue ?? '').split(',')) {
+    let p = raw.trim();
+    if (!p || PLACEHOLDER.test(p)) continue;
+    if (/^[A-Z]{2}$/.test(p)) continue; // „Chicago, IL”
+    if (flagCode(p) && !/^[A-Z]{3}$/.test(p)) {
+      c = c ?? p;
+      continue;
+    }
+    // „Glasgow Scotland”: a végén álló országnév
+    const m = /^(.+?)\s+([A-Z][\p{L} ]+)$/u.exec(p);
+    if (m && flagCode(m[2]!)) {
+      c = c ?? m[2]!;
+      p = m[1]!;
+    }
+    if (!parts.some((x) => x.toLowerCase() === p.toLowerCase())) parts.push(p);
+  }
+  return { parts, country: c };
+}
+
+let hungarian: Map<string, string> | null = null;
+/** 22:30 Laachi: magyar országnév (pl. „Horvátország”) → zászlókód; csak pontos egyezés, különben null. */
+export function countryFromHu(name: string): string | null {
+  if (!hungarian) {
+    hungarian = new Map(Object.entries(SUB).map(([k, v]) => [v.toLowerCase(), k]));
+    try {
+      const dn = new Intl.DisplayNames(['hu'], { type: 'region' });
+      for (const code of ISO2) {
+        const n = dn.of(code.toUpperCase());
+        if (n) hungarian.set(n.toLowerCase(), code);
+      }
+    } catch {
+      /* régi böngésző */
+    }
+  }
+  const low = name.trim().toLowerCase();
+  return hungarian.get(low) ?? flagCode(name);
+}

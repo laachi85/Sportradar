@@ -132,4 +132,13 @@ export interface ApiEventsResponse {
   events: SportEvent[];
   broadcasts: Broadcast[];
   sources: SourceRun[];
+  /** Hivatalos csapatlogók név szerint (a TV-meccsek klubjaihoz). */
+  teams?: TeamLogo[];
+}
+
+export interface TeamLogo {
+  sport: SportId;
+  name: string;
+  logo: string;
+  seenAt: string;
 }

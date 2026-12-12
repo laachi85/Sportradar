@@ -70,6 +70,13 @@ describe('TV-műsor (port.hu)', () => {
     expect(matchBroadcasts([e], [repeat, other], NOW)).toEqual([]);
   });
 
+  it('küzdősport: egyidejű ökölvívó-gála adása nem kerül a UFC-gálához (22:44)', () => {
+    const ufc = ev({ id: 'u', sport: 'combat', series: 'ufc', name: 'UFC 335: Oliveira vs. Lopes', venue: 'T-Mobile Arena, Las Vegas', start: '2026-12-12T22:00:00Z' });
+    const box = prog({ title: 'Ökölvívás', episode: 'Callum Simpson - Troy Williamson, Profi gála, Leeds', start: '2026-12-12T22:45:00.000Z' });
+    const ok = prog({ id: 'k', title: 'UFC 335', episode: 'Oliveira - Lopes', start: '2026-12-12T22:30:00.000Z' });
+    expect(matchBroadcasts([ufc], [box, ok], NOW).map((b) => b.programTitle)).toEqual(['UFC 335 – Oliveira - Lopes']);
+  });
+
   it('többnapos teniszeseménynél csak a tornanév egyezése számít', () => {
     const ao = dayEvent({ id: 'ao', sport: 'tennis', series: 'grand-slam', name: 'Australian Open', startDate: '2027-01-10', endDate: '2027-01-31', source: 'espn-atp', fetchedAt: NOW.toISOString() }, NOW);
     const ok = prog({ title: 'Tenisz: Australian Open', episode: 'Férfi döntő', start: '2027-01-31T08:30:00.000Z' });

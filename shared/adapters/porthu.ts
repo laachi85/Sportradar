@@ -1,6 +1,7 @@
 import type { Broadcast, SportEvent, SportId } from '../types';
 import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
+import { dropSimulcasts } from '../catalog';
 
 /**
  * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
@@ -303,6 +304,12 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
           : pStart <= s + 60 * 60_000 && pEnd >= s;
         // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
         const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
+        // 22:44 Laachi: egy ökölvívó-gála adását a UFC-hez kötöttük. Küzdősportnál a műsorban szerepelnie kell
+        // a szervezőnek (UFC) vagy valamelyik küzdő nevének, különben az egyidejű másik gála adása ide kerülne.
+        if (ev.sport === 'combat') {
+          const words = normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc');
+          if (!words.some((w) => ` ${text} `.includes(` ${w} `))) continue;
+        }
         // Csapatsport: mindkét csapatnak szerepelnie kell a műsor szövegében, különben egy másik, egyidejű meccs adását kötnénk ide.
         const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
         const padded = ` ${text} `;
@@ -330,5 +337,5 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
 function dedupeBroadcasts(list: Broadcast[]): Broadcast[] {
   const m = new Map<string, Broadcast>();
   for (const b of list) m.set(`${b.eventId}|${b.channel}|${b.start}`, b);
-  return [...m.values()].sort((a, b) => a.start.localeCompare(b.start));
+  return dropSimulcasts([...m.values()]).sort((a, b) => a.start.localeCompare(b.start));
 }

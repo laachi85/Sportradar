@@ -137,3 +137,63 @@ describe('countryName', () => {
     expect(countryName(null)).toBeNull();
   });
 });
+
+import { placeInfo } from '../src/lib/flags';
+describe('placeInfo', () => {
+  it('az országot a helyszínből veszi, ha a forrás nem adta', () => {
+    expect(placeInfo('Centre Court, Reggio Calabria, Italy', null)).toEqual({ parts: ['Centre Court', 'Reggio Calabria'], country: 'Italy' });
+  });
+  it('helykitöltő és államkód kimarad, „Glasgow Scotland” szétválik', () => {
+    expect(placeInfo('A DETERMINER', 'BEL')).toEqual({ parts: [], country: 'BEL' });
+    expect(placeInfo('Chicago, IL', 'USA').parts).toEqual(['Chicago']);
+    expect(placeInfo('Glasgow Scotland', null)).toEqual({ parts: ['Glasgow'], country: 'Scotland' });
+  });
+});
+
+import { countryFromHu } from '../src/lib/flags';
+describe('countryFromHu', () => {
+  it('magyar országnév → kód, klubnév → null', () => {
+    expect(countryFromHu('Horvátország')).toBe('hr');
+    expect(countryFromHu('Magyarország')).toBe('hu');
+    expect(countryFromHu('Hollandia')).toBe('nl');
+    expect(countryFromHu('Anglia')).toBe('gb-eng');
+    expect(countryFromHu('Hertha')).toBeNull();
+  });
+});
+
+import { enrichSides } from '../src/lib/merge';
+describe('enrichSides (22:44): TV-meccs klubjához a másik forrás hivatalos logója', () => {
+  const mk = (o: Partial<SportEvent>) => ({ id: 'x', sport: 'soccer', series: 'soccer-tv', name: '', venue: null, participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T19:00:00Z', source: 'porthu', ...o }) as unknown as SportEvent;
+  const espn = mk({ id: 'e', series: 'epl', source: 'espn', participants: [{ name: 'Liverpool', logo: 'https://a.espncdn.com/l.png' }, { name: 'AFC Bournemouth', logo: 'https://a.espncdn.com/b.png' }] });
+  it('mindkét félhez van logó → résztvevők logóval', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Liverpool - Bournemouth' });
+    const out = enrichSides([espn, tv])[1]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/l.png', 'https://a.espncdn.com/b.png']);
+  });
+  it('ha az egyik félhez nincs, nem változik', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Manchester City - Bradford' });
+    expect(enrichSides([espn, tv])[1]!.participants).toEqual([]);
+  });
+  it('válogatott → zászló', () => {
+    const tv = mk({ sport: 'handball', series: 'handball-tv', name: 'Női kézilabda Európa-bajnokság – Magyarország - Dánia középdöntő mérkőzés' });
+    expect(enrichSides([tv])[0]!.participants.map((p) => p.country)).toEqual(['hu', 'dk']);
+  });
+});
+
+import { parseEspnTeams } from '../shared/teamlogos';
+describe('csapatlogó-katalógus (22:47)', () => {
+  const raw = { sports: [{ leagues: [{ teams: [
+    { team: { displayName: 'Hertha Berlin', shortDisplayName: 'Hertha', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/129.png' }] } },
+    { team: { displayName: 'SV Darmstadt 98', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png' }] } },
+    { team: { displayName: 'Hamis FC', logos: [{ href: 'https://example.com/x.png' }] } },
+  ] }] }] };
+  it('csak engedélyezett logó-host; rövid név is', () => {
+    const t = parseEspnTeams('soccer', raw, 'now');
+    expect(t.map((x) => x.name)).toEqual(['Hertha Berlin', 'Hertha', 'SV Darmstadt 98']);
+  });
+  it('a katalógusból a TV-meccs mindkét klubja logót kap', () => {
+    const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Bundesliga 2 – Hertha - Darmstadt', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    const out = enrichSides([tv], parseEspnTeams('soccer', raw, 'now'))[0]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/i/teamlogos/soccer/500/129.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png']);
+  });
+});

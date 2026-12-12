@@ -150,7 +150,8 @@ function seasonCode(now: Date): number {
 }
 
 /** Ennyi napon belüli állomásoknál kérjük le a futamonkénti pontos időket. */
-const DETAIL_DAYS = 10;
+// 22:55 Laachi: a Bormio (2 hét múlva) futamideje hiányzott. A FIS már közli; 10 helyett 18 napra előre kérjük le (+~4 lekérés az A csoportban).
+const DETAIL_DAYS = 18;
 
 export function makeFisAdapter(sector: FisSector): Adapter {
   const def = SECTOR[sector];
