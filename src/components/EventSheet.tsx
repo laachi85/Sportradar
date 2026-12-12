@@ -4,7 +4,7 @@ import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { streamsFor, liveState, until } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
-import { Art, Crest, Flag, Icon, Kicker, OrgMark, TvLogo, sc } from './ui';
+import { Art, Crest, Flag, Icon, Kicker, OrgMark, SportTail, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 
 interface Props {
@@ -99,6 +99,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <div className="sh-org">
               <OrgMark e={ev} onColor />
               <Kicker e={ev} />
+              <SportTail e={ev} />
             </div>
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}

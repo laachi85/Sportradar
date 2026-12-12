@@ -1,6 +1,7 @@
 import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
 import { countryFromHu, placeInfo } from './flags';
+import { isSubEvent } from '../../shared/catalog';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -48,7 +49,8 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
   const allDay = events.filter((e) => e.allDay);
   const coveredDays = new Map<string, Set<string>>();
   const out = events.map((e) => {
-    if (e.allDay) return e;
+    // Torna alá tartozó meccs (tenisz, vízilabda): a torna kártyája marad, az nyitja a napi meccslistát.
+    if (e.allDay || isSubEvent(e.id)) return e;
     // A tenisztorna kapszulája marad: az nyitja a napi meccslistát.
     const c = allDay.find((a) => a.sport !== 'tennis' && isSameCompetition(a, e));
     if (!c) return e;

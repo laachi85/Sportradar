@@ -39,6 +39,16 @@ const ORG_LOGO: Record<string, { light: string; dark: string }> = {
   ehf: o('ehf.svg', 'ehf-dark.svg'),
   epl: o('premierleague.png', 'premierleague-dark.png'), laliga: o('laliga.png'), bundesliga: o('bundesliga.png'),
   nba: o('nba.png'), nhl: o('nhl.png', 'nhl-dark.png'), nfl: o('nfl.png'), mlb: o('mlb.png'), pga: o('pgatour.png'), ufc: o('ufc.png'),
+  // 23:22 Laachi: minden várható szervező logója — a szövetség saját oldaláról vagy az ESPN liga-képtárából (a.espncdn.com).
+  f1: o('f1.png', 'f1-dark.png'), indycar: o('indycar.png'), wec: o('wec.png', 'wec-dark.png'),
+  ucl: o('ucl.png', 'ucl-dark.png'), uel: o('uel.png', 'uel-dark.png'), uecl: o('uecl.png', 'uecl-dark.png'), unl: o('unl.png', 'unl-dark.png'),
+  'six-nations': o('six.png', 'six-dark.png'), 'hun-nb1': o('mlsz.png'),
+  ...Object.fromEntries(['isu-fs', 'isu-st', 'isu-ss'].map((k) => [k, o('isu.png', 'isu-dark.png')])),
+  ...Object.fromEntries(['wa-swimming', 'wa-openwater', 'wa-diving', 'wa-artistic', 'wa-championships', 'wa-waterpolo'].map((k) => [k, o('worldaquatics.png', 'worldaquatics-dark.png')])),
+  ...Object.fromEntries(['uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'].map((k) => [k, o('uci.png')])),
+  ...Object.fromEntries(['fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other'].map((k) => [k, o('fig.png')])),
+  ...Object.fromEntries(['climbing-wc', 'climbing-champs'].map((k) => [k, o('worldclimbing.png')])),
+  fie: o('fie.png', 'fie-dark.png'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png'),
 };
 export function orgLogo(series: string): { light: string; dark: string } | null {
   return ORG_LOGO[series] ?? null;

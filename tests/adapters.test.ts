@@ -256,3 +256,22 @@ describe('ISU menetrend magyarul (23:04)', () => {
     expect(isuItemHu('Ice Dance', 'figureskating', m)).toBe('Jégtánc kűr');
   });
 });
+
+import { phaseHu, waCompHu, waMatches } from '../shared/adapters/worldAquatics';
+describe('23:28 vízilabda-menetrend (World Aquatics)', () => {
+  const items = [
+    { Name: 'Group A Match 1', Date: '2026-12-14', UtcDateTime: '2026-12-14T14:30:00', PhaseName: 'Group A', MatchNo: 1, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: 'AUS', TeamHomeName: 'Australia', TeamAwayCode: 'NED', TeamAwayName: 'Netherlands' },
+    { Name: 'Group B Match 3', Date: '2026-12-14', UtcDateTime: '2026-12-14T16:15:00', PhaseName: 'Group B', MatchNo: 3, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: 'HUN', TeamHomeName: 'Hungary', TeamAwayCode: 'ESP', TeamAwayName: 'Spain' },
+    { Name: 'Final', Date: '2026-12-19', UtcDateTime: '2026-12-19T17:15:00', PhaseName: 'Finals', MatchNo: 20, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: '?', TeamHomeName: '?', TeamAwayCode: '?', TeamAwayName: '?' },
+  ];
+  it('meccs a torna alatt, magyar névvel, UTC idővel; ismeretlen pár kimarad', () => {
+    const ms = waMatches(5763, waCompHu("Women's Water Polo World Cup 2027, Division 1"), items, 'Coimbra', 'Portugal', new Date('2026-12-12T23:00:00Z'), 'x');
+    expect(ms).toHaveLength(2);
+    expect(ms[0]).toMatchObject({ id: 'worldaquatics:5763:wp:m:1', start: '2026-12-14T14:30:00.000Z', name: 'Női vízilabda-vk, 1. divízió · A csoport: Ausztrália – Hollandia', featured: false });
+    expect(ms[1]!.featured).toBe(true); // magyar meccs az idősínre
+    expect(ms[1]!.participants.map((p) => p.country)).toEqual(['HUN', 'ESP']);
+  });
+  it('szakasznevek magyarul', () => {
+    expect(['Group C', 'Quarterfinals', 'Semifinals', 'Finals', 'Classification'].map(phaseHu)).toEqual(['C csoport', 'negyeddöntő', 'elődöntő', 'döntő', 'helyosztó']);
+  });
+});

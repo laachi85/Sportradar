@@ -104,6 +104,19 @@ export function TvLogo({ channel, onDark, full = false }: { channel: string; onD
   );
 }
 
+/**
+ * 23:24 Laachi: bal oldalon a szervező logója, jobbra a sportág ikonja; ha nincs szervezői logó,
+ * a sportág ikonja balra kerül, és jobbra nem ismétlődik.
+ */
+export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
+  if (!orgLogo(e.series)) return null;
+  return (
+    <span className="sport-tail" aria-hidden="true">
+      <SportGlyph e={e} />
+    </span>
+  );
+}
+
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
 export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
   const l = orgLogo(e.series);
@@ -213,6 +226,7 @@ export function Hero({ e }: { e: SportEvent }) {
       <span className="a-hero-top">
         <OrgMark e={e} onColor />
         <Kicker e={e} className="a-hero-s" />
+        <SportTail e={e} />
         {st === 'live' ? (
           <span className="a-live">
             <i aria-hidden="true" />
@@ -293,10 +307,11 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-comp-top">
-        <span className="a-comp-g" aria-hidden="true">
-          <SportGlyph e={e} />
+        <span className={`a-comp-g${orgLogo(e.series) ? ' has-org' : ''}`} aria-hidden="true">
+          <OrgMark e={e} onColor={app.dark} />
         </span>
         <Kicker e={e} />
+        <SportTail e={e} />
       </span>
       <span className="a-comp-tt">
         <b className="a-comp-t">{t.title}</b>
@@ -400,6 +415,7 @@ function Block({ e }: { e: SportEvent }) {
         </span>
         <Kicker e={e} />
         {st === 'live' && <span className="b-live">Élő</span>}
+        <SportTail e={e} />
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
       </span>
