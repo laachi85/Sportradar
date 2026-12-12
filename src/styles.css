@@ -433,3 +433,32 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .sh-m.done{opacity:.55}
 .sh-m:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:12px}
 .sh-body>*{flex-shrink:0}
+/* 21:24 egységes cím: fejléc „Liga · Sportág”, cím, alcím */
+.kick{display:inline-flex;align-items:baseline;gap:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kick b{font-weight:700}
+.kick .kick-s{font-weight:500;opacity:.82}
+.kick>span[aria-hidden]{opacity:.6;white-space:pre}
+.ttl-sub{display:block;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;opacity:.85;margin-top:2px;line-height:1.25}
+.b-blk-n .ttl-sub,.a-hero-n .ttl-sub{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none}
+.sh-sub{margin:4px 0 0;font-size:15px;font-weight:600;opacity:.9}
+/* 21:26 Ma: lezajlottak becsukva, következő napok napválasztóval */
+.a-past{margin-top:20px}
+.a-next{margin-top:8px}
+.a-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px}
+.a-days::-webkit-scrollbar{display:none}
+.a-dchip{flex:0 0 auto;display:grid;justify-items:start;gap:2px;min-height:52px;min-width:88px;padding:8px 16px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);text-align:left}
+.a-dchip b{font-size:15px;font-weight:700}
+.a-dchip small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.a-dchip[aria-selected=true]{background:var(--lime);color:#0A0B0D}
+.a-dchip[aria-selected=true] small{color:#0A0B0D;opacity:.75}
+.a-dchip:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.a-more{margin-top:12px;width:100%;justify-content:center}
+.a-more{background:var(--chip);color:var(--ink)}
+/* 21:28 Laachi (megjegyzés): a listasorban is saját, leválasztott hely a TV-logónak a sor végén */
+.a-row{overflow:hidden}
+.a-row.has-tv{padding-right:0;padding-top:0;padding-bottom:0}
+.a-row-tv{align-self:stretch;display:grid;place-items:center;width:64px;min-height:60px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
+[data-theme='light'] .a-row-tv{background:rgba(0,0,0,.035)}
+.a-row-tv .tvq{background:none!important}
+.a-days{margin:0 -16px 12px;padding:0 16px}
+.b-past.a-past{margin-left:0;width:100%;margin-top:20px}

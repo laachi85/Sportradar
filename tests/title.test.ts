@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { titleParts, kicker } from '../src/lib/title';
+
+const ev = (series: string, sport: string, name: string, extra: Record<string, unknown> = {}) =>
+  ({ series, sport, name, venue: null, participants: [], ...extra }) as never;
+
+describe('titleParts', () => {
+  it('TV darts: nincs „Darts · Darts:” ismétlés, a nap alcím', () => {
+    const t = titleParts(ev('darts-tv', 'darts', 'Darts: PDC Világbajnokság – 2. nap'));
+    expect(kicker(t)).toBe('Darts');
+    expect([t.title, t.sub]).toEqual(['PDC Világbajnokság', '2. nap']);
+  });
+  it('TV kézi Eb csak kötőjelekkel: párosítás a cím, a torna és a szakasz alcím', () => {
+    const t = titleParts(ev('handball-tv', 'handball', 'Női kézilabda Európa-bajnokság - Dánia - Norvégia középdöntő mérkőzés'));
+    expect([t.title, t.sub]).toEqual(['Dánia – Norvégia', 'Női kézilabda Európa-bajnokság · Középdöntő']);
+    expect(kicker(t)).toBe('Kézilabda');
+  });
+  it('TV K&H Liga forduló', () => {
+    const t = titleParts(ev('handball-tv', 'handball', 'Kézilabda: K&H Liga, férfiak – BEPELOG Dabas - Liqui Moly NEKA, 12. forduló'));
+    expect([t.title, t.sub]).toEqual(['BEPELOG Dabas – Liqui Moly NEKA', 'K&H Liga, férfiak · 12. forduló']);
+  });
+  it('TV Ligakupa szakasz előtaggal', () => {
+    const t = titleParts(ev('soccer-tv', 'soccer', 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Liverpool - Bournemouth'));
+    expect([kicker(t), t.title, t.sub]).toEqual(['Labdarúgás', 'Liverpool – Bournemouth', 'Angol Ligakupa · Negyeddöntő']);
+  });
+  it('TV szakág az előtagból', () => {
+    const t = titleParts(ev('cycling-tv', 'cycling', 'Ciklokrossz: HG Cross – Nők'));
+    expect([kicker(t), t.title, t.sub]).toEqual(['Ciklokrossz', 'HG Cross', 'Nők']);
+  });
+  it('NBA: szervező és sportág, a csapatnevek maradnak', () => {
+    const t = titleParts(ev('nba', 'basketball', 'Atlanta Hawks – Boston Celtics', { participants: [{}, {}] }));
+    expect([kicker(t), t.title, t.sub]).toEqual(['NBA · Kosárlabda', 'Atlanta Hawks – Boston Celtics', '']);
+  });
+  it('FIS: a helyszín nem ismétlődik a címben, a sportág nem duplázódik', () => {
+    const t = titleParts(ev('fis-al', 'winter', 'Alta Badia: férfi műlesiklás', { venue: 'Alta Badia, ITA' }));
+    expect([kicker(t), t.title]).toEqual(['Alpesi sí Vk', 'Férfi műlesiklás']);
+  });
+  it('Biatlon: a sorozat nem ismétlődik a címben', () => {
+    expect(titleParts(ev('ibu-wc', 'biathlon', 'Biatlon Világkupa: Hochfilzen')).title).toBe('Hochfilzen');
+  });
+  it('F1: futam alcímben', () => {
+    const t = titleParts(ev('f1', 'motorsport', 'Abu-dzabi Nagydíj – Időmérő'));
+    expect([kicker(t), t.title, t.sub]).toEqual(['Formula–1', 'Abu-dzabi Nagydíj', 'Időmérő']);
+  });
+  it('IJF: cselgáncs a sportág szava', () => {
+    expect(kicker(titleParts(ev('ijf', 'combat', 'Baku Grand Slam')))).toBe('IJF · Cselgáncs');
+  });
+});
+
+describe('titleParts – határesetek', () => {
+  it('Műkorcsolya és Jégtánc előtag levágva', () => {
+    const t = titleParts(ev('figureskating-tv', 'figureskating', 'Műkorcsolya és Jégtánc Grand Prix – Döntő: Női szabadprogram'));
+    expect([kicker(t), t.title, t.sub]).toEqual(['Műkorcsolya', 'Grand Prix', 'Döntő: Női szabadprogram']);
+  });
+  it('„Női verseny - Glasgow” nem párosítás', () => {
+    const t = titleParts(ev('cycling-tv', 'cycling', 'Terepkerékpár világkupa-sorozat – Női verseny - Glasgow'));
+    expect([t.title, t.sub]).toEqual(['Terepkerékpár világkupa-sorozat', 'Női verseny - Glasgow']);
+  });
+  it('sportág szava a liga elől', () => {
+    expect(titleParts(ev('volleyball-tv', 'volleyball', 'Röplabda, TippmixPro Női Extraliga – KNRC - TFSE mérkőzés')).sub).toBe('TippmixPro Női Extraliga');
+  });
+  it('alcím nem ismétli a fejlécet', () => {
+    expect(titleParts(ev('uci-gravel', 'cycling', 'Kerékpáros vb – Gravel')).sub).toBe('');
+  });
+});

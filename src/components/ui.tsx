@@ -3,7 +3,8 @@ import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { flagUrl } from '../lib/flags';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, seriesLabel, shortName, until } from '../lib/ui';
+import { kicker as kickerText, titleParts } from '../lib/title';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, place, until } from '../lib/ui';
 import { fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -132,8 +133,28 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
 const hasCrests = (e: SportEvent) => e.participants.length === 2 && e.participants.every((p) => p.logo || flagUrl(p.country ?? null));
 
 /** Két csapat egymás alatt, jellel: a „Hazai – Vendég” sor helyett, ha mindkettőnek van jele. */
+/** 21:24 Laachi: minden kártyán a sorozat és a sportág, egy sorban: „NBA · Kosárlabda”. */
+export function Kicker({ e, className }: { e: SportEvent; className?: string }) {
+  const t = titleParts(e);
+  return (
+    <span className={`kick${className ? ` ${className}` : ''}`}>
+      {t.league && <b>{t.league}</b>}
+      {t.league && t.sport && <span aria-hidden="true"> · </span>}
+      {t.sport && <span className="kick-s">{t.sport}</span>}
+    </span>
+  );
+}
+
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
-  if (!hasCrests(e)) return <span className={className}>{shortName(e)}</span>;
+  if (!hasCrests(e)) {
+    const t = titleParts(e);
+    return (
+      <span className={className}>
+        {t.title}
+        {t.sub && <small className="ttl-sub">{t.sub}</small>}
+      </span>
+    );
+  }
   return (
     <span className={`${className} teams`} aria-label={e.name}>
       {e.participants.map((p) => (
@@ -156,7 +177,7 @@ export function Hero({ e }: { e: SportEvent }) {
       <Art sport={e.sport} />
       <span className="a-hero-top">
         <OrgMark e={e} onColor />
-        <span className="a-hero-s">{seriesLabel(e)}</span>
+        <Kicker e={e} className="a-hero-s" />
         {st === 'live' ? (
           <span className="a-live">
             <i aria-hidden="true" />
@@ -185,9 +206,10 @@ export function Row({ e }: { e: SportEvent }) {
   const st = liveState(e, app.now.getTime(), app.today);
   const chs = channels(app.bmap, e.id);
   const p = place(e);
-  const sub = [p && !e.name.includes(p) ? p : '', seriesLabel(e)].filter(Boolean).join(' · ');
+  const t = titleParts(e);
+  const sub = [kickerText(t), t.sub || (p && !e.name.includes(p) ? p : '')].filter(Boolean).join(' · ');
   return (
-    <button type="button" className={`a-row ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
+    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-row-t tnum">
         {fmtTime(e.start)}
         {st === 'live' && <i className="a-dot" aria-label="élő" />}
@@ -205,7 +227,7 @@ export function Row({ e }: { e: SportEvent }) {
       <span className="a-row-m">
         <b className={st === 'cancelled' ? 'strike' : undefined}>
           {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
-          {shortName(e)}
+          {t.title}
         </b>
         <small>
           <span className="ell">
@@ -214,7 +236,11 @@ export function Row({ e }: { e: SportEvent }) {
           </span>
         </small>
       </span>
-      <span className="a-row-tv">{chs[0] && <TvLogo channel={chs[0]} onDark={app.dark} />}</span>
+      {chs[0] && (
+        <span className="a-row-tv">
+          <TvLogo channel={chs[0]} onDark={app.dark} />
+        </span>
+      )}
     </button>
   );
 }
@@ -233,7 +259,7 @@ export function Comp({ e }: { e: SportEvent }) {
         <SportGlyph e={e} />
       </span>
       <span className="a-comp-m">
-        <b>{e.name}</b> <small>{seriesLabel(e)}</small>
+        <b>{titleParts(e).title}</b> <small>{kickerText(titleParts(e))}</small>
       </span>
       {flag && <img className="a-comp-flag" src={flag} alt="" width={24} height={24} loading="lazy" decoding="async" />}
     </button>
@@ -318,7 +344,7 @@ function Block({ e }: { e: SportEvent }) {
         <span className="b-blk-org">
           <OrgMark e={e} onColor />
         </span>
-        <span>{seriesLabel(e)}</span>
+        <Kicker e={e} />
         {st === 'live' && <span className="b-live">Élő</span>}
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}

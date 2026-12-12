@@ -3,7 +3,7 @@ import type { SportEvent } from '../../shared/types';
 import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
 import { pickToday } from '../lib/today';
-import { fmtDayLong, fmtTime } from '../lib/format';
+import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
 import { Comps, Hero, Icon, Row } from '../components/ui';
 
 /**
@@ -53,21 +53,68 @@ function DayOver({ next, done }: { next?: { d: string; list: SportEvent[] }; don
   );
 }
 
-/** A ma lezajlott események kiszürkítve; a legutóbbi 5 látszik, a többi helyben nyílik. */
+/** 21:26 Laachi: a ma lezajlottak alapból becsukva, egy sorban („N ma lezajlott esemény”), helyben nyílnak. */
 function Finished({ list }: { list: SportEvent[] }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? list : list.slice(0, 5);
+  const [open, setOpen] = useState(false);
   return (
-    <div className="a-list">
-      {shown.map((e) => (
-        <Row key={e.id} e={e} />
-      ))}
-      {list.length > 5 && (
-        <button type="button" className="a-comps-more" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'Kevesebb' : `+${list.length - 5} további`}
+    <section>
+      <button type="button" className="b-past a-past" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="caret" className={`i${open ? ' up' : ''}`} />
+        {open ? 'Lezajlottak elrejtése' : `${list.length} ma lezajlott esemény`}
+      </button>
+      {open && (
+        <div className="a-list">
+          {list.map((e) => (
+            <Row key={e.id} e={e} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DAY_MAX = 5;
+
+/** 21:26 Laachi: a következő napok napválasztóval, nem egymás alatt; egy napból legfeljebb 5 sor, a többi a Naptárban. */
+function NextDays({ days }: { days: { d: string; list: SportEvent[] }[] }) {
+  const app = useApp();
+  const [sel, setSel] = useState(days[0]!.d);
+  const cur = days.find((x) => x.d === sel) ?? days[0]!;
+  const tomorrow = addDays(app.today, 1);
+  const wd = (d: string) => new Intl.DateTimeFormat('hu-HU', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  const label = (d: string) => (d === tomorrow ? 'Holnap' : wd(d).charAt(0).toUpperCase() + wd(d).slice(1));
+  return (
+    <section className="a-next">
+      <h2 className="a-h2">Következő napok</h2>
+      <div className="a-days" role="tablist" aria-label="Nap választása">
+        {days.map(({ d, list }) => (
+          <button key={d} type="button" role="tab" aria-selected={d === cur.d} className="a-dchip" onClick={() => setSel(d)}>
+            <b>{label(d)}</b>
+            <small>
+              {fmtDayShort(d)} · {list.length} esemény
+            </small>
+          </button>
+        ))}
+      </div>
+      <div className="a-list" role="tabpanel" aria-label={fmtDayLong(cur.d)}>
+        {cur.list.slice(0, DAY_MAX).map((e) => (
+          <Row key={e.id} e={e} />
+        ))}
+      </div>
+      {cur.list.length > DAY_MAX && (
+        <button
+          type="button"
+          className="a-over-btn a-more"
+          onClick={() => {
+            sessionStorage.setItem('sr.day', cur.d);
+            window.location.hash = '/naptar';
+          }}
+        >
+          Mind a {cur.list.length} esemény a Naptárban
+          <Icon name="caret" />
         </button>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -103,32 +150,14 @@ export function Today() {
           </div>
         </section>
       )}
-      {finished.length > 0 && (
-        <section>
-          <h2 className="a-h2">Ma lezajlott</h2>
-          <Finished list={finished} />
-        </section>
-      )}
       {multi.length > 0 && (
         <section>
           <h2 className="a-h2">Zajló versenyek</h2>
           <Comps list={multi} day={t} />
         </section>
       )}
-      {days.length > 0 && <p className="a-later">Következő napok</p>}
-      {days.map(({ d, list }) => (
-        <section key={d}>
-          <h2 className="a-h2">
-            {d === addDays(t, 1) ? 'Holnap · ' : ''}
-            {fmtDayLong(d)}
-          </h2>
-          <div className="a-list">
-            {list.map((e) => (
-              <Row key={e.id} e={e} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {finished.length > 0 && <Finished list={finished} />}
+      {days.length > 0 && <NextDays days={days} />}
     </>
   );
 }
