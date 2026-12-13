@@ -138,8 +138,8 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Forma[-–]?2\b|Formula[-– ]?2\b|\bF2\b/i.test(t)) return { sport: 'motorsport', series: 'f2' };
   if (/Forma[-–]?3\b|Formula[-– ]?3\b|\bF3\b/i.test(t)) return { sport: 'motorsport', series: 'f3' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
-  // MotoGP: a pulselive API a Cloudflare-ről 403, ezért a TV-műsor ad eseményt is (sorozat: motogp).
-  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' };
+  // MotoGP: a hétvége a naptártáblából jön (motogp.ts), a TV-adás ahhoz kapcsolódik.
+  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
   if (/Superbike|\bWSBK\b/i.test(t)) return { sport: 'motorsport', series: 'worldsbk' };
   if (/\bWEC\b|Le Mans|Hosszútávú autó/i.test(t)) return { sport: 'motorsport', series: 'wec' };
   if (/Formula[-– ]?E\b|Forma[-– ]?E\b/i.test(t)) return { sport: 'motorsport', series: 'formulae' };
@@ -378,7 +378,9 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
         const d = budapestDate(p.start);
         // Több helyszínes téli versenynél a helyszín kötelező (egy időben több világkupa-állomás van).
         const placeOk = ev.sport !== 'winter' || !venue || text.includes(venue);
-        ok = d >= ev.startDate && d <= ev.endDate && placeOk && tokens.some((t) => text.includes(t));
+        // Egy motorsport-sorozatnak egy hétvégén egy versenye van: ha a műsor sorozata egyezik, a magyar cím („Katari Nagydíj”) nem kell egyezzen.
+        const seriesOk = ev.sport === 'motorsport' && !!cls.series && cls.series === ev.series;
+        ok = d >= ev.startDate && d <= ev.endDate && placeOk && (seriesOk || tokens.some((t) => text.includes(t)));
       } else {
         const s = Date.parse(ev.start);
         // Ismert végidőnél átfedés kell; ismeretlennél az adásnak legkésőbb 1 órával a kezdés után el kell indulnia,
