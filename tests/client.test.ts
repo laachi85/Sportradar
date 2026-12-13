@@ -410,3 +410,16 @@ describe('09:20: kézilabdás klublogók az API-Sports csapatlistáiból (public
     for (const t of teams) expect(isLogoUrl(t.logo)).toBe(true);
   });
 });
+
+describe('09:30: kosár- és hokiklubok logói az API-Sportsból', () => {
+  const teams = (JSON.parse(readFileSync('public/data/teams-apisports.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[]).map((t) => ({ ...t, seenAt: '' }));
+  const tv = (sport: string, name: string) => ({ id: name, sport, series: `${sport}-tv`, name, venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T17:00:00Z' }) as unknown as SportEvent;
+  it.each([
+    ['basketball', 'Férfi kosárlabda NB I – Falco KC Szombathely - NHSZ-Szolnoki Olajbányász mérkőzés'],
+    ['hockey', 'Jégkorong: Erste Liga – Hydro Fehérvár AV19 - DVTK Jegesmedvék'],
+  ])('%s: %s → mindkét klub logót kap', (sport, name) => {
+    const out = enrichSides([tv(sport, name)], teams)[0]!;
+    expect(out.participants).toHaveLength(2);
+    for (const p of out.participants) expect(p.logo).toMatch(/^https:\/\/media\.api-sports\.io\/(basketball|hockey)\/teams\/\d+\.png$/);
+  });
+});
