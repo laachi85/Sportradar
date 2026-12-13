@@ -64,7 +64,7 @@ const RAW: FollowGroup[] = [
       },
       { id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC', lg: [L('Világbajnokság', 'rugby-wc'), L('Hat Nemzet', 'six-nations'), L('Bajnokok Kupája', 'rugby-cc'), L('Challenge Kupa', 'rugby-chc'), L('Premiership', 'rugby-prem'), L('Top 14', 'top14'), L('URC', 'urc')] },
       { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV', lg: [L('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), L('Női Extraliga, Magyar Kupa', 'hun-vb-women'), L('Vb, olimpia', 'fivb-champs'), L('Eb, Európa-liga', 'cev-nt'), L('Bajnokok Ligája', 'cev-cl'), L('CEV Kupa, Challenge Kupa', 'cev-cups'), L('Strandröplabda', 'cev-beach')] },
-      { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · LEN', lg: [L('Férfi OB I', 'hun-wp-men'), L('Női OB I', 'hun-wp-women'), L('Férfi Magyar Kupa', 'hun-wp-cup-men'), L('Női Magyar Kupa', 'hun-wp-cup-women'), L('World Aquatics (vb, világkupa)', 'wa-waterpolo')] },
+      { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · European Aquatics', lg: [L('Férfi OB I', 'hun-wp-men'), L('Női OB I', 'hun-wp-women'), L('Férfi Magyar Kupa', 'hun-wp-cup-men'), L('Női Magyar Kupa', 'hun-wp-cup-women'), L('World Aquatics (vb, világkupa)', 'wa-waterpolo'), L('Eb', 'ea-wp-champs'), L('Korosztályos Eb-k', 'ea-wp-youth'), L('Bajnokok Ligája', 'ea-wp-cl'), L('Euro Kupa, Conference és Challenger Kupa', 'ea-wp-cups')] },
     ],
   },
   {
@@ -115,7 +115,7 @@ const RAW: FollowGroup[] = [
       { id: 'rowing', name: 'Evezés', sport: 'rowing', org: 'MESZ · World Rowing', lg: [L('Országos bajnokságok', 'rowing-hun'), L('Vb, Eb, világkupa', 'rowing-intl')] },
       { id: 'canoe', name: 'Kajak-kenu', sport: 'canoe', org: 'MKKSZ · ICF', lg: [L('Magyar bajnokság', 'canoe-ob'), L('Vb és világkupa', 'canoe-world'), L('Eb és Európa Játékok', 'canoe-euro')] },
       { id: 'surfing', name: 'Szörf', sport: 'surfing', org: 'WSL', lg: [] },
-      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · LEN', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic')] },
+      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · European Aquatics', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic'), L('Úszó-Eb', 'ea-swimming'), L('Műugró-Eb', 'ea-diving'), L('Szinkronúszó-Eb', 'ea-artistic'), L('Nyílt vízi Eb, Európa-kupa', 'ea-openwater')] },
       { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP · World Sailing', lg: [L('Olimpia', 'sailing-og'), L('SailGP', 'sailgp')] },
     ],
   },

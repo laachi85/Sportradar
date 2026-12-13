@@ -48,6 +48,7 @@ import { MLSZ_LEAGUES, ehf, euroleague, makeMlszLeague } from './adapters/handba
 import { hunbasket } from './adapters/hunbasket';
 import { ersteLiga } from './adapters/ersteliga';
 import { mvlsz } from './adapters/mvlsz';
+import { europeanAquatics } from './adapters/europeanAquatics';
 import { dropCoveredMajors, majors } from './adapters/majors';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
@@ -75,6 +76,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'hunbasket', adapter: hunbasket },
   { key: 'ersteliga', adapter: ersteLiga },
   { key: 'mvlsz', adapter: mvlsz },
+  { key: 'europeanaquatics', adapter: europeanAquatics },
   { key: 'ehf', adapter: ehf },
   { key: 'euroleague', adapter: euroleague },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
@@ -157,7 +159,8 @@ export const CF_BLOCKED = new Set<string>();
 // 12-13 (forduló): az öt nagy bajnokság ESPN-lekérése (2 hónap) + a football-data.org forduló-lista (1) ligánként = 15,
 // a B csoportból ide jön, mert a B a BL/EL/KL UEFA-fordulóival (+3) túllépné az 50-et.
 // 12-13: a válogatott Eb-k selejtezőkkel (UEFA, 3 lekérés, egy évre előre) is ide.
-const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
+// 12-13: a European Aquatics (4 lekérés: token, klubmenetrend, két naptárév) is ide (E ≈ 41).
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'europeanaquatics', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
 const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
@@ -169,7 +172,7 @@ const ALL_GROUPS: string[][] = [
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
 
 export interface RunResult {
   key: string;
