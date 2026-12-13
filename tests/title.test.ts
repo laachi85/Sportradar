@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { titleParts, kicker } from '../src/lib/title';
+import type { SportEvent } from '../shared/types';
 
 const ev = (series: string, sport: string, name: string, extra: Record<string, unknown> = {}) =>
   ({ series, sport, name, venue: null, participants: [], ...extra }) as never;
