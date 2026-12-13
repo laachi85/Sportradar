@@ -399,16 +399,24 @@ describe('09:20: kézilabdás klublogók az API-Sports csapatlistáiból (public
   const teams = (JSON.parse(readFileSync('public/data/teams-apisports.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[]).map((t) => ({ ...t, seenAt: '' }));
   const tv = (name: string) => ({ id: name, sport: 'handball', series: 'handball-tv', name, venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T17:00:00Z' }) as unknown as SportEvent;
   it.each([
-    'Kézilabda: K&H Liga, férfiak – BEPELOG Dabas - Liqui Moly NEKA, 12. forduló',
-    'Kézilabda: K&H Liga, férfiak – Csurgói KK - One Veszprém HC, 13. forduló',
-    'Kézilabda: Német bajnokság – THW Kiel - Melsungen, 17. forduló',
+    'Kézilabda: K&H Liga, férfiak – OTP Bank-Pick Szeged - Grundfos Tatabánya KC, 13. forduló',
+    'Kézilabda: K&H Liga, férfiak – Csurgói KK - Gyöngyösi KK, 13. forduló',
+    'Kézilabda: Német bajnokság – SC Magdeburg - MT Melsungen, 17. forduló',
   ])('%s → mindkét klub logót kap', (name) => {
     const out = enrichSides([tv(name)], teams)[0]!;
     expect(out.participants).toHaveLength(2);
-    for (const p of out.participants) expect(p.logo).toMatch(/^https:\/\/media\.api-sports\.io\/handball\/teams\/\d+\.png$/);
+    for (const p of out.participants) expect(p.logo).toMatch(/^\/logos\/teams-as\/handball-\d+\.webp$/);
   });
-  it('csak engedélyezett logóhost', () => {
-    for (const t of teams) expect(isLogoUrl(t.logo)).toBe(true);
+  // 10:56 Laachi: a NEKA az API-Sports „image not available” helyőrzőjét kapta. Helyőrző soha: akkor nincs címer, csak a nevek.
+  it('helyőrző logó nélkül nincs címer (Dabas – NEKA)', () => {
+    const out = enrichSides([tv('Kézilabda: K&H Liga, férfiak – BEPELOG Dabas - Liqui Moly NEKA, 12. forduló')], teams)[0]!;
+    expect(out.participants.some((p) => p.logo)).toBe(false);
+  });
+  it('minden logó saját, megtisztított fájl', () => {
+    for (const t of teams) {
+      expect(t.logo).toMatch(/^\/logos\/teams-as\/(handball|volley|hockey|basketball)-\d+\.webp$/);
+      expect(existsSync(`public${t.logo}`), t.logo).toBe(true);
+    }
   });
 });
 
@@ -421,7 +429,7 @@ describe('09:30: kosár- és hokiklubok logói az API-Sportsból', () => {
   ])('%s: %s → mindkét klub logót kap', (sport, name) => {
     const out = enrichSides([tv(sport, name)], teams)[0]!;
     expect(out.participants).toHaveLength(2);
-    for (const p of out.participants) expect(p.logo).toMatch(/^https:\/\/media\.api-sports\.io\/(basketball|hockey)\/teams\/\d+\.png$/);
+    for (const p of out.participants) expect(p.logo).toMatch(/^\/logos\/teams-as\/(basketball|hockey)-\d+\.webp$/);
   });
 });
 
