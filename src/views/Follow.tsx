@@ -43,7 +43,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
           }}
         >
           <span className="f2-ic">
-            <SportGlyph e={{ sport: s.sport, series: s.id }} />
+            <SportGlyph e={{ sport: s.sport, series: s.only?.[0] ?? s.id }} />
           </span>
           <span className="f2-m">
             <b>{s.name}</b>
