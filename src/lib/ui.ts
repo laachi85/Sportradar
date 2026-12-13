@@ -8,7 +8,7 @@ export const FILL: Record<SportId, string> = {
   motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
   winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
   handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12', rugby: '#3F6212',
-  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E',
+  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E', archery: '#A16207',
   multisport: '#3F3F46',
 };
 

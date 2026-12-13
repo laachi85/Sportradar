@@ -54,6 +54,7 @@ export const SPORTS: SportDef[] = [
   { id: 'canoe', name: 'Kajak-kenu', short: 'Kajak-kenu', color: { light: '#1d4ed8', dark: '#93c5fd' }, order: 27 },
   { id: 'tabletennis', name: 'Asztalitenisz', short: 'Asztalitenisz', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 28 },
   { id: 'rowing', name: 'Evezés', short: 'Evezés', color: { light: '#0f766e', dark: '#5eead4' }, order: 29 },
+  { id: 'archery', name: 'Íjászat', short: 'Íjászat', color: { light: '#a16207', dark: '#fde047' }, order: 30 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -168,6 +169,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'tabletennis-tv', sport: 'tabletennis', name: 'Asztalitenisz (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'rowing-intl', sport: 'rowing', name: 'Evezés vb, Eb, világkupa', featured: true, sources: ['mesz'] },
   { id: 'rowing-hun', sport: 'rowing', name: 'Evezés országos bajnokságok', featured: false, sources: ['mesz'] },
+  { id: 'archery-champs', sport: 'archery', name: 'Íjász vb, Eb, olimpia', featured: true, sources: ['worldarchery'] },
+  { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
   { id: 'rowing-tv', sport: 'rowing', name: 'Evezés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -206,6 +209,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   mkksz: 'Magyar Kajak-Kenu Szövetség',
   moatsz: 'Magyar Asztalitenisz Szövetség',
   mesz: 'Magyar Evezős Szövetség',
+  worldarchery: 'World Archery',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
