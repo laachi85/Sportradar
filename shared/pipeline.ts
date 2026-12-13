@@ -44,7 +44,9 @@ import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
 import { fisCalendar } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
-import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
+import { MLSZ_LEAGUES, ehf, euroleague, makeMlszLeague } from './adapters/handball-basket-hun';
+import { hunbasket } from './adapters/hunbasket';
+import { ersteLiga } from './adapters/ersteliga';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
 
@@ -66,7 +68,9 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'fis', adapter: fisCalendar },
   { key: 'ibu', adapter: ibu },
   { key: 'isu', adapter: isu },
-  { key: 'mlsz', adapter: mlszNb1 },
+  ...MLSZ_LEAGUES.map((l) => ({ key: l.key, adapter: makeMlszLeague(l) })),
+  { key: 'hunbasket', adapter: hunbasket },
+  { key: 'ersteliga', adapter: ersteLiga },
   { key: 'ehf', adapter: ehf },
   { key: 'euroleague', adapter: euroleague },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
@@ -128,7 +132,8 @@ const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) |
 const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz']);
 const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+// 12-13: a női futsal NB I (MLSZ, legfeljebb 3 lekérés) a D-be, mert tavasszal az A-ban az öt MLSZ-liga együtt kb. 16 lekérés + kosár 1.
 const isD = (k: string) => GROUP_D.includes(k);
 /**
  * Élesben (Cloudflare) 403-mal tiltott források. Jelenleg egy sincs:
@@ -136,16 +141,23 @@ const isD = (k: string) => GROUP_D.includes(k);
  */
 export const CF_BLOCKED = new Set<string>();
 
+/**
+ * 12-13 11:47 Laachi „Igen, 5. csoport”: az Erste Liga 10 csapatnaptára (10 lekérés) saját, ötödik csoportba kerül, és a
+ * B csoportból (élőben 49/50) ide jön a röpi-menetrend (DataProject, 4 lekérés). Így minden csoport 5 óránként fut (UTC óra % 5).
+ */
+const GROUP_E = ['ersteliga', 'dataproject'];
+const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
-  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
-  ADAPTERS.filter((a) => (a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => isE(a.key)).map((a) => a.key),
 ];
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -216,6 +228,13 @@ export function tvEventRedundant(o: SportEvent, e: SportEvent): boolean {
   // („PDC Világbajnokság – 3. nap”, „NFL – 15. hét”) marad a régi szabály.
   // Hazai bajnoki/kupameccs nem viszi el a nemzetközi torna párosítás nélküli adását („Női kézilabda Európa-bajnokság – Középdöntő mérkőzés”).
   if (/^hun-/.test(o.series) && /európa-bajnokság|világbajnokság|bajnokok ligája|európa-liga|olimpi/i.test(e.name)) return false;
+  if (/^hun-/.test(o.series)) {
+    // 12-13: futsal csak futsaladást tesz feleslegessé (és fordítva): egy 18:00-s futsal NB I-meccs ne vigye el a foci-adást.
+    if (/futsal/.test(o.series) !== /futsal/i.test(e.name)) return false;
+    // Párosítás nélküli címnél a hazai meccs csak hazai adást tesz feleslegessé: a „Labdarúgás: Bundesliga” adás marad,
+    // ha ugyanakkor NB II-, női NB I- vagy kosár NB I-meccs kezdődik.
+    if (!/ - /.test(e.name) && !/\bNB\b|NB I|Magyar Kupa|magyar|Extraliga|OB I|Erste|futsal|MOL|OTP|Merkantil|Simple/i.test(e.name)) return false;
+  }
   if (o.participants.length === 2 && / - /.test(e.name)) {
     const text = ` ${normalizeName(e.name)} `;
     return o.participants.some((p) => teamTokens(p.name).some((t) => text.includes(` ${t} `)));

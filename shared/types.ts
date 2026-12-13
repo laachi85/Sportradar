@@ -98,6 +98,8 @@ export type SourceId =
   | 'espn'
   | 'mlsz'
   | 'mksz'
+  | 'mkosz'
+  | 'mjsz'
   | 'ehf'
   | 'euroleague'
   | 'porthu';

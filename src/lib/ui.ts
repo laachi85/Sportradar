@@ -43,7 +43,7 @@ export const ORG_LOGO: Record<string, { light: string; dark: string }> = {
   // 23:22 Laachi: minden várható szervező logója — a szövetség saját oldaláról vagy az ESPN liga-képtárából (a.espncdn.com).
   f1: o('f1.svg'), indycar: o('indycar.png'), wec: o('wec.png', 'wec-dark.png'),
   ucl: o('ucl.svg', 'ucl-dark.svg'), uel: o('uel.svg', 'uel-dark.svg'), uecl: o('uecl.svg', 'uecl-dark.svg'), unl: o('unl.png', 'unl-dark.png'),
-  'six-nations': o('six.png', 'six-dark.png'), 'hun-nb1': o('mlsz.svg'),
+  'six-nations': o('six.png', 'six-dark.png'), 'hun-nb1': o('mlsz.svg'), 'hun-nb2': o('mlsz.svg'), 'hun-soccer-women': o('mlsz.svg'), 'hun-futsal-men': o('mlsz.svg'), 'hun-futsal-women': o('mlsz.svg'),
   ...Object.fromEntries(['isu-fs', 'isu-st', 'isu-ss'].map((k) => [k, o('isu.png', 'isu-dark.png')])),
   ...Object.fromEntries(['wa-swimming', 'wa-openwater', 'wa-diving', 'wa-artistic', 'wa-championships', 'wa-waterpolo'].map((k) => [k, o('worldaquatics.svg', 'worldaquatics-dark.svg')])),
   ...Object.fromEntries(['uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'].map((k) => [k, o('uci.png')])),
