@@ -31,6 +31,7 @@ export type SportId =
   | 'canoe'
   | 'tabletennis'
   | 'rowing'
+  | 'archery'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -64,6 +65,7 @@ export type SourceId =
   | 'mkksz'
   | 'moatsz'
   | 'mesz'
+  | 'worldarchery'
   | 'fis'
   | 'isu'
   | 'ibu'
