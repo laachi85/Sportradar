@@ -1,7 +1,1788 @@
-{"status":"success","data":[
-{"event_id":190001,"event_title":"2027 World Triathlon Championship Series Abu Dhabi","event_date":"2027-03-27","event_finish_date":"2027-03-28","event_venue":"Abu Dhabi","event_country":"United Arab Emirates","event_country_isoa2":"AE","event_country_noc":"UAE"},
-{"event_id":190002,"event_title":"2027 World Triathlon Championship Finals Hamburg","event_date":"2027-09-08","event_finish_date":"2027-09-12","event_venue":"Hamburg","event_country":"Germany","event_country_isoa2":"DE","event_country_noc":"GER"},
-{"event_id":190003,"event_title":"2027 World Triathlon Age-Group Championships Hamburg","event_date":"2027-09-08","event_finish_date":"2027-09-12","event_venue":"Hamburg","event_country":"Germany","event_country_isoa2":"DE","event_country_noc":"GER"},
-{"event_id":190004,"event_title":"2027 Tiszaujvaros World Triathlon Cup","event_date":"2027-07-10","event_finish_date":"2027-07-11","event_venue":"Tiszaujvaros","event_country":"Hungary","event_country_isoa2":"HU","event_country_noc":"HUN"},
-{"event_id":190005,"event_title":"2027 Europe Triathlon Junior Cup Kitzbuehel","event_date":"2027-06-05","event_finish_date":null,"event_venue":"Kitzbuehel","event_country":"Austria","event_country_isoa2":"AT","event_country_noc":"AUT"}
-]}
+{
+ "current_page": 1,
+ "data": [
+  {
+   "event_id": 195265,
+   "event_title": "2026 World Triathlon Development Regional Cup Durazno",
+   "event_slug": "2026-world-triathlon-development-regional-cup-durazno",
+   "event_edit_date": "2026-12-03 19:55:53",
+   "event_venue": "Camping 33 Orientales – Playa El Sauzal, Durazno, Uruguay.",
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2026-12-05",
+   "event_finish_date": "2026-12-05",
+   "event_country": "Uruguay",
+   "event_country_isoa2": "UY",
+   "event_country_noc": "URU",
+   "event_region_id": 11,
+   "event_country_id": 294,
+   "event_region_name": "Americas",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/87f61897-2665-4b32-8c7c-b25eb3bcb90a.svg",
+   "event_flag": "https://cms.triathlon.org/assets/e4a40781-6c38-47cc-af4e-386fc77c1aed.svg",
+   "event_latitude": -33.364367322317726,
+   "event_longitude": -56.51564944797395,
+   "event_categories": [
+    {
+     "event_id": 195265,
+     "cat_id": 477,
+     "cat_name": "Development Regional Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195265,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195265,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2026-world-triathlon-development-regional-cup-durazno",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195265"
+  },
+  {
+   "event_id": 195381,
+   "event_title": "2026 World Triathlon Women's Cup Dubai",
+   "event_slug": "2026-world-triathlon-womens-cup-dubai",
+   "event_edit_date": "2026-11-27 08:41:34",
+   "event_venue": "Al Mamzar Park",
+   "event_website": "https://www.dubaisc.ae/event/world-triathlon-womens-cup-dubai-2026-23890",
+   "event_status": "scheduled",
+   "display_options": [
+    "trending",
+    "live_trilive"
+   ],
+   "event_parent_id": null,
+   "event_date": "2026-12-06",
+   "event_finish_date": "2026-12-06",
+   "event_country": "United Arab Emirates",
+   "event_country_isoa2": "AE",
+   "event_country_noc": "UAE",
+   "event_region_id": 13,
+   "event_country_id": 291,
+   "event_region_name": "Asia",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b2a0ae6c-2d7b-4364-8b9e-064af1e16e83.svg",
+   "event_flag": "https://cms.triathlon.org/assets/a8bddc81-91a1-4879-b5fd-22c830d7456d.svg",
+   "event_latitude": 25.31748662823233,
+   "event_longitude": 55.34611866859922,
+   "event_categories": [
+    {
+     "event_id": 195381,
+     "cat_id": 349,
+     "cat_name": "World Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195381,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195381,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": true,
+   "event_listing": "https://www.triathlon.org/events/2026-world-triathlon-womens-cup-dubai",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195381"
+  },
+  {
+   "event_id": 195366,
+   "event_title": "2026 T100 Triathlon World Championship Final Qatar",
+   "event_slug": "2026-t100-triathlon-world-championship-final-qatar",
+   "event_edit_date": "2026-12-09 16:51:15",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": [
+    "trending",
+    "live_trilive"
+   ],
+   "event_parent_id": null,
+   "event_date": "2026-12-11",
+   "event_finish_date": "2026-12-11",
+   "event_country": "Qatar",
+   "event_country_isoa2": "QA",
+   "event_country_noc": "QAT",
+   "event_region_id": 13,
+   "event_country_id": 249,
+   "event_region_name": "Asia",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/96e34f03-b5f4-47d9-92ff-5661c94d0174.svg",
+   "event_flag": "https://cms.triathlon.org/assets/2d38172d-28c5-47eb-b90a-0224dc4986c8.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195366,
+     "cat_id": 640,
+     "cat_name": "T100 Triathlon World Tour",
+     "cat_parent_id": 1
+    },
+    {
+     "event_id": 195366,
+     "cat_id": 644,
+     "cat_name": "T100 Triathlon World Tour Final",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195366,
+     "cat_id": 356,
+     "cat_name": "Long Distance Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195366,
+     "cat_id": 374,
+     "cat_name": "Long Distance",
+     "cat_parent_id": 356
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": true,
+   "event_listing": "https://www.triathlon.org/events/2026-t100-triathlon-world-championship-final-qatar",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195366"
+  },
+  {
+   "event_id": 196204,
+   "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+   "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": null,
+   "children": [
+    {
+     "event_id": 196205,
+     "event_title": "2027 Africa Triathlon Cup El Galala",
+     "event_slug": "2027-africa-triathlon-cup-el-galala",
+     "event_venue": null,
+     "event_date": "2027-01-29",
+     "event_finish_date": "2027-01-30",
+     "event_country": "Egypt",
+     "event_country_isoa2": "EG",
+     "event_country_noc": "EGY",
+     "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-el-galala",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196205"
+    },
+    {
+     "event_id": 196206,
+     "event_title": "2027 Africa Triathlon Junior Cup El Galala",
+     "event_slug": "2027-africa-triathlon-junior-cup-el-galala",
+     "event_venue": null,
+     "event_date": "2027-01-29",
+     "event_finish_date": "2027-01-30",
+     "event_country": "Egypt",
+     "event_country_isoa2": "EG",
+     "event_country_noc": "EGY",
+     "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-junior-cup-el-galala",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196206"
+    },
+    {
+     "event_id": 196207,
+     "event_title": "2027 Africa Triathlon Para Cup El Galala",
+     "event_slug": "2027-africa-triathlon-para-cup-el-galala",
+     "event_venue": null,
+     "event_date": "2027-01-29",
+     "event_finish_date": "2027-01-30",
+     "event_country": "Egypt",
+     "event_country_isoa2": "EG",
+     "event_country_noc": "EGY",
+     "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-para-cup-el-galala",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196207"
+    },
+    {
+     "event_id": 196208,
+     "event_title": "2027 Africa Triathlon Duathlon Cup El Galala",
+     "event_slug": "2027-africa-triathlon-duathlon-cup-el-galala",
+     "event_venue": null,
+     "event_date": "2027-01-29",
+     "event_finish_date": "2027-01-30",
+     "event_country": "Egypt",
+     "event_country_isoa2": "EG",
+     "event_country_noc": "EGY",
+     "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-duathlon-cup-el-galala",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196208"
+    },
+    {
+     "event_id": 196209,
+     "event_title": "2027 Africa Triathlon Aquathlon Cup El Galala",
+     "event_slug": "2027-africa-triathlon-aquathlon-cup-el-galala",
+     "event_venue": null,
+     "event_date": "2027-01-29",
+     "event_finish_date": "2027-01-30",
+     "event_country": "Egypt",
+     "event_country_isoa2": "EG",
+     "event_country_noc": "EGY",
+     "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-aquathlon-cup-el-galala",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196209"
+    }
+   ],
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+  },
+  {
+   "event_id": 196205,
+   "event_title": "2027 Africa Triathlon Cup El Galala",
+   "event_slug": "2027-africa-triathlon-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": 196204,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": {
+    "event_id": 196204,
+    "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+    "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_venue": null,
+    "event_date": "2027-01-29",
+    "event_finish_date": "2027-01-30",
+    "event_country": "Egypt",
+    "event_country_isoa2": "EG",
+    "event_country_noc": "EGY",
+    "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196205"
+  },
+  {
+   "event_id": 196206,
+   "event_title": "2027 Africa Triathlon Junior Cup El Galala",
+   "event_slug": "2027-africa-triathlon-junior-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": 196204,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": {
+    "event_id": 196204,
+    "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+    "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_venue": null,
+    "event_date": "2027-01-29",
+    "event_finish_date": "2027-01-30",
+    "event_country": "Egypt",
+    "event_country_isoa2": "EG",
+    "event_country_noc": "EGY",
+    "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-junior-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196206"
+  },
+  {
+   "event_id": 196207,
+   "event_title": "2027 Africa Triathlon Para Cup El Galala",
+   "event_slug": "2027-africa-triathlon-para-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": 196204,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": {
+    "event_id": 196204,
+    "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+    "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_venue": null,
+    "event_date": "2027-01-29",
+    "event_finish_date": "2027-01-30",
+    "event_country": "Egypt",
+    "event_country_isoa2": "EG",
+    "event_country_noc": "EGY",
+    "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-para-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196207"
+  },
+  {
+   "event_id": 196208,
+   "event_title": "2027 Africa Triathlon Duathlon Cup El Galala",
+   "event_slug": "2027-africa-triathlon-duathlon-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": 196204,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": {
+    "event_id": 196204,
+    "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+    "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_venue": null,
+    "event_date": "2027-01-29",
+    "event_finish_date": "2027-01-30",
+    "event_country": "Egypt",
+    "event_country_isoa2": "EG",
+    "event_country_noc": "EGY",
+    "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-duathlon-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196208"
+  },
+  {
+   "event_id": 196209,
+   "event_title": "2027 Africa Triathlon Aquathlon Cup El Galala",
+   "event_slug": "2027-africa-triathlon-aquathlon-cup-el-galala",
+   "event_edit_date": "2026-12-07 15:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "cancelled",
+   "display_options": null,
+   "event_parent_id": 196204,
+   "event_date": "2027-01-29",
+   "event_finish_date": "2027-01-30",
+   "event_country": "Egypt",
+   "event_country_isoa2": "EG",
+   "event_country_noc": "EGY",
+   "event_region_id": 12,
+   "event_country_id": 158,
+   "event_region_name": "Africa",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/e7ef3e19-9dc4-4e0d-998b-3f1aba584fe0.svg",
+   "event_flag": "https://cms.triathlon.org/assets/99ab8be3-8fa8-4e4a-a014-4dbbd5830970.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": {
+    "event_id": 196204,
+    "event_title": "2027 Africa Triathlon Cup, Para Cup, Junior Cup and Multisport Cup El Galala",
+    "event_slug": "2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_venue": null,
+    "event_date": "2027-01-29",
+    "event_finish_date": "2027-01-30",
+    "event_country": "Egypt",
+    "event_country_isoa2": "EG",
+    "event_country_noc": "EGY",
+    "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-cup-para-cup-junior-cup-and-multisport-cup-el-galala",
+    "event_api_listing": "https://api.triathlon.org/v1/events/196204"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-africa-triathlon-aquathlon-cup-el-galala",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196209"
+  },
+  {
+   "event_id": 195954,
+   "event_title": "2027 T100 Gold Coast World Championship",
+   "event_slug": "2027-t100-gold-coast-world-championship",
+   "event_edit_date": "2026-10-07 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-03-20",
+   "event_finish_date": "2027-03-21",
+   "event_country": "Australia",
+   "event_country_isoa2": "AU",
+   "event_country_noc": "AUS",
+   "event_region_id": 14,
+   "event_country_id": 111,
+   "event_region_name": "Oceania",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/8ffa9ee3-ea13-4c4e-ac81-11af20580c7e.svg",
+   "event_flag": "https://cms.triathlon.org/assets/925409a9-857d-45ea-9286-eebf554151c4.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195954,
+     "cat_id": 649,
+     "cat_name": "T100 World Championship",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195954,
+     "cat_id": 356,
+     "cat_name": "Long Distance Triathlon",
+     "cat_parent_id": 3
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-t100-gold-coast-world-championship",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195954"
+  },
+  {
+   "event_id": 195945,
+   "event_title": "2027 T50 Abu Dhabi World Championship",
+   "event_slug": "2027-t50-abu-dhabi-world-championship",
+   "event_edit_date": "2026-11-10 15:12:52",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-03-27",
+   "event_finish_date": "2027-03-28",
+   "event_country": "United Arab Emirates",
+   "event_country_isoa2": "AE",
+   "event_country_noc": "UAE",
+   "event_region_id": 13,
+   "event_country_id": 291,
+   "event_region_name": "Asia",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b2a0ae6c-2d7b-4364-8b9e-064af1e16e83.svg",
+   "event_flag": "https://cms.triathlon.org/assets/a8bddc81-91a1-4879-b5fd-22c830d7456d.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195945,
+     "cat_id": 648,
+     "cat_name": "T50 World Championship",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195945,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195945,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195945,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-t50-abu-dhabi-world-championship",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195945"
+  },
+  {
+   "event_id": 196007,
+   "event_title": "2027 Abu Dhabi World Triathlon Para Cup",
+   "event_slug": "2027-abu-dhabi-world-triathlon-para-cup",
+   "event_edit_date": "2026-11-13 08:50:26",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-03-27",
+   "event_finish_date": "2027-03-28",
+   "event_country": "United Arab Emirates",
+   "event_country_isoa2": "AE",
+   "event_country_noc": "UAE",
+   "event_region_id": 13,
+   "event_country_id": 291,
+   "event_region_name": "Asia",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b2a0ae6c-2d7b-4364-8b9e-064af1e16e83.svg",
+   "event_flag": "https://cms.triathlon.org/assets/a8bddc81-91a1-4879-b5fd-22c830d7456d.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196007,
+     "cat_id": 449,
+     "cat_name": "World Para Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196007,
+     "cat_id": 381,
+     "cat_name": "Paratriathlon",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 196007,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196007,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-abu-dhabi-world-triathlon-para-cup",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196007"
+  },
+  {
+   "event_id": 196147,
+   "event_title": "2027 Europe Triathlon Cup Monte Gordo",
+   "event_slug": "2027-europe-triathlon-cup-monte-gordo",
+   "event_edit_date": "2026-11-13 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-04-10",
+   "event_finish_date": "2027-04-10",
+   "event_country": "Portugal",
+   "event_country_isoa2": "PT",
+   "event_country_noc": "POR",
+   "event_region_id": 10,
+   "event_country_id": 247,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b806f716-d5e9-4731-ad4b-43b9aa1d585b.svg",
+   "event_flag": "https://cms.triathlon.org/assets/db01427d-e3b5-4b3b-bf1c-e77bc82291a0.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196147,
+     "cat_id": 341,
+     "cat_name": "Continental Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196147,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196147,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-cup-monte-gordo",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196147"
+  },
+  {
+   "event_id": 195168,
+   "event_title": "2027 World Triathlon Cup Jeddah",
+   "event_slug": "2026-world-triathlon-cup-jeddah",
+   "event_edit_date": "2026-12-11 15:47:37",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "rescheduled",
+   "display_options": [
+    "live_trilive"
+   ],
+   "event_parent_id": null,
+   "event_date": "2027-04-16",
+   "event_finish_date": "2027-04-17",
+   "event_country": "Saudi Arabia",
+   "event_country_isoa2": "SA",
+   "event_country_noc": "KSA",
+   "event_region_id": 13,
+   "event_country_id": 259,
+   "event_region_name": "Asia",
+   "event_logo": "https://prod-tri-assets.imgix.net/19b5f3b9-d6b7-4fd0-8ede-3fa89d5a789e.png",
+   "event_flag_circle": "https://cms.triathlon.org/assets/d07b7555-bfc6-4112-83ca-3b9cb9b789bb.svg",
+   "event_flag": "https://cms.triathlon.org/assets/9da11cc0-6cb7-4f34-b7d0-a14e007bee49.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195168,
+     "cat_id": 349,
+     "cat_name": "World Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195168,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195168,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": true,
+   "event_listing": "https://www.triathlon.org/events/2026-world-triathlon-cup-jeddah",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195168"
+  },
+  {
+   "event_id": 195607,
+   "event_title": "2027 Europe Triathlon Championships Kitzbühel",
+   "event_slug": "2027-europe-triathlon-championships-kitzbuehel",
+   "event_edit_date": "2026-12-05 23:08:22",
+   "event_venue": "Schwarzsee Kitzbühel",
+   "event_website": "https://www.triathlon-kitzbuehel.com/",
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-06-11",
+   "event_finish_date": "2027-06-13",
+   "event_country": "Austria",
+   "event_country_isoa2": "AT",
+   "event_country_noc": "AUT",
+   "event_region_id": 10,
+   "event_country_id": 112,
+   "event_region_name": "Europe",
+   "event_logo": "https://prod-tri-assets.imgix.net/98790aed-3db3-487e-a818-43d3d93a5f6c.jpg",
+   "event_flag_circle": "https://cms.triathlon.org/assets/79a68057-b219-4c68-b59e-0c3f55738a6d.svg",
+   "event_flag": "https://cms.triathlon.org/assets/4b88919a-b8e3-4fb6-b006-44ae233ce30d.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": null,
+   "children": [
+    {
+     "event_id": 196255,
+     "event_title": "2027 Europe Triathlon Para Championships Kitzbühel",
+     "event_slug": "2027-europe-triathlon-para-championships-kitzbuehel",
+     "event_venue": null,
+     "event_date": "2027-06-11",
+     "event_finish_date": "2027-06-11",
+     "event_country": "Austria",
+     "event_country_isoa2": "AT",
+     "event_country_noc": "AUT",
+     "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-para-championships-kitzbuehel",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196255"
+    },
+    {
+     "event_id": 196256,
+     "event_title": "2027 Europe Triathlon Age-Group Championships Kitzbühel",
+     "event_slug": "2027-europe-triathlon-age-group-championships-kitzbuehel",
+     "event_venue": null,
+     "event_date": "2027-06-11",
+     "event_finish_date": "2027-06-13",
+     "event_country": "Austria",
+     "event_country_isoa2": "AT",
+     "event_country_noc": "AUT",
+     "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-age-group-championships-kitzbuehel",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196256"
+    },
+    {
+     "event_id": 196257,
+     "event_title": "2027 Europe Triathlon Elite Championships Kitzbühel",
+     "event_slug": "2027-europe-triathlon-elite-championships-kitzbuehel",
+     "event_venue": null,
+     "event_date": "2027-06-12",
+     "event_finish_date": "2027-06-12",
+     "event_country": "Austria",
+     "event_country_isoa2": "AT",
+     "event_country_noc": "AUT",
+     "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-elite-championships-kitzbuehel",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196257"
+    }
+   ],
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-championships-kitzbuehel",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195607"
+  },
+  {
+   "event_id": 196256,
+   "event_title": "2027 Europe Triathlon Age-Group Championships Kitzbühel",
+   "event_slug": "2027-europe-triathlon-age-group-championships-kitzbuehel",
+   "event_edit_date": "2026-12-02 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": 195607,
+   "event_date": "2027-06-11",
+   "event_finish_date": "2027-06-13",
+   "event_country": "Austria",
+   "event_country_isoa2": "AT",
+   "event_country_noc": "AUT",
+   "event_region_id": 10,
+   "event_country_id": 112,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/79a68057-b219-4c68-b59e-0c3f55738a6d.svg",
+   "event_flag": "https://cms.triathlon.org/assets/4b88919a-b8e3-4fb6-b006-44ae233ce30d.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196256,
+     "cat_id": 340,
+     "cat_name": "Continental Championships",
+     "cat_parent_id": 1
+    },
+    {
+     "event_id": 196256,
+     "cat_id": 483,
+     "cat_name": "Age-Group Event",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196256,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196256,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 196256,
+     "cat_id": 377,
+     "cat_name": "Standard",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": {
+    "event_id": 195607,
+    "event_title": "2027 Europe Triathlon Championships Kitzbühel",
+    "event_slug": "2027-europe-triathlon-championships-kitzbuehel",
+    "event_venue": "Schwarzsee Kitzbühel",
+    "event_date": "2027-06-11",
+    "event_finish_date": "2027-06-13",
+    "event_country": "Austria",
+    "event_country_isoa2": "AT",
+    "event_country_noc": "AUT",
+    "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-championships-kitzbuehel",
+    "event_api_listing": "https://api.triathlon.org/v1/events/195607"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-age-group-championships-kitzbuehel",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196256"
+  },
+  {
+   "event_id": 196257,
+   "event_title": "2027 Europe Triathlon Elite Championships Kitzbühel",
+   "event_slug": "2027-europe-triathlon-elite-championships-kitzbuehel",
+   "event_edit_date": "2026-12-02 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": 195607,
+   "event_date": "2027-06-12",
+   "event_finish_date": "2027-06-12",
+   "event_country": "Austria",
+   "event_country_isoa2": "AT",
+   "event_country_noc": "AUT",
+   "event_region_id": 10,
+   "event_country_id": 112,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/79a68057-b219-4c68-b59e-0c3f55738a6d.svg",
+   "event_flag": "https://cms.triathlon.org/assets/4b88919a-b8e3-4fb6-b006-44ae233ce30d.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196257,
+     "cat_id": 340,
+     "cat_name": "Continental Championships",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196257,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196257,
+     "cat_id": 377,
+     "cat_name": "Standard",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": {
+    "event_id": 195607,
+    "event_title": "2027 Europe Triathlon Championships Kitzbühel",
+    "event_slug": "2027-europe-triathlon-championships-kitzbuehel",
+    "event_venue": "Schwarzsee Kitzbühel",
+    "event_date": "2027-06-11",
+    "event_finish_date": "2027-06-13",
+    "event_country": "Austria",
+    "event_country_isoa2": "AT",
+    "event_country_noc": "AUT",
+    "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-championships-kitzbuehel",
+    "event_api_listing": "https://api.triathlon.org/v1/events/195607"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-elite-championships-kitzbuehel",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196257"
+  },
+  {
+   "event_id": 195495,
+   "event_title": "2027 Istanbul European Games",
+   "event_slug": "2027-istanbul-european-games",
+   "event_edit_date": "2026-08-04 09:09:46",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-06-23",
+   "event_finish_date": "2027-06-26",
+   "event_country": "Türkiye",
+   "event_country_isoa2": "TR",
+   "event_country_noc": "TUR",
+   "event_region_id": 10,
+   "event_country_id": 287,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/6f19dcf2-f684-4375-a289-ef58526d3dab.svg",
+   "event_flag": "https://cms.triathlon.org/assets/34a80e0a-ea36-48ef-a4ca-6995a8bd7351.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195495,
+     "cat_id": 343,
+     "cat_name": "Major Games",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195495,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195495,
+     "cat_id": 377,
+     "cat_name": "Standard",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195495,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-istanbul-european-games",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195495"
+  },
+  {
+   "event_id": 196165,
+   "event_title": "2027 Europe Triathlon Junior Cup Tiszaujvaros",
+   "event_slug": "2027-europe-triathlon-junior-cup-tiszaujvaros",
+   "event_edit_date": "2026-11-13 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-07-03",
+   "event_finish_date": "2027-07-04",
+   "event_country": "Hungary",
+   "event_country_isoa2": "HU",
+   "event_country_noc": "HUN",
+   "event_region_id": 10,
+   "event_country_id": 182,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/9a1c69ce-0132-41df-b049-880b39465640.svg",
+   "event_flag": "https://cms.triathlon.org/assets/3b6300ac-c16f-4c3b-870d-f47d2468c2ab.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196165,
+     "cat_id": 342,
+     "cat_name": "Continental Junior Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196165,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196165,
+     "cat_id": 378,
+     "cat_name": "Super Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-junior-cup-tiszaujvaros",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196165"
+  },
+  {
+   "event_id": 195417,
+   "event_title": "2027 World Triathlon Multisport Championships Edmonton",
+   "event_slug": "2027-world-triathlon-multisport-championships-edmonton",
+   "event_edit_date": "2026-12-04 17:43:15",
+   "event_venue": "Hawrelak Park",
+   "event_website": "https://www.donorthevents.ca/",
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-07-16",
+   "event_finish_date": "2027-07-25",
+   "event_country": "Canada",
+   "event_country_isoa2": "CA",
+   "event_country_noc": "CAN",
+   "event_region_id": 11,
+   "event_country_id": 135,
+   "event_region_name": "Americas",
+   "event_logo": "https://prod-tri-assets.imgix.net/0a3d3be9-3ea7-4b2c-b7a3-3bbcf6024f8f.png",
+   "event_flag_circle": "https://cms.triathlon.org/assets/9c815286-2883-4fb9-999f-4dde18b5e168.svg",
+   "event_flag": "https://cms.triathlon.org/assets/3a31b523-e01d-406c-9957-d3fb654bfc3a.svg",
+   "event_latitude": 53.52898479141575,
+   "event_longitude": -113.54807253042668,
+   "event_categories": [
+    {
+     "event_id": 195417,
+     "cat_id": 348,
+     "cat_name": "World Championships",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": null,
+   "parent": null,
+   "children": [
+    {
+     "event_id": 196033,
+     "event_title": "2027 World Triathlon Duathlon Championships Edmonton",
+     "event_slug": "2027-world-triathlon-duathlon-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-17",
+     "event_finish_date": "2027-07-18",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-duathlon-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196033"
+    },
+    {
+     "event_id": 196034,
+     "event_title": "2027 World Triathlon Cross Triathlon Championships Edmonton",
+     "event_slug": "2027-world-triathlon-cross-triathlon-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-20",
+     "event_finish_date": "2027-07-20",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-cross-triathlon-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196034"
+    },
+    {
+     "event_id": 196035,
+     "event_title": "2027 World Triathlon Cross Duathlon Championships Edmonton",
+     "event_slug": "2027-world-triathlon-cross-duathlon-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-22",
+     "event_finish_date": "2027-07-22",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-cross-duathlon-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196035"
+    },
+    {
+     "event_id": 196036,
+     "event_title": "2027 World Triathlon Aquathlon Championships Edmonton",
+     "event_slug": "2027-world-triathlon-aquathlon-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-23",
+     "event_finish_date": "2027-07-23",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-aquathlon-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196036"
+    },
+    {
+     "event_id": 196037,
+     "event_title": "2027 World Triathlon Long Distance Championships Edmonton",
+     "event_slug": "2027-world-triathlon-long-distance-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-25",
+     "event_finish_date": "2027-07-25",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-long-distance-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196037"
+    },
+    {
+     "event_id": 196038,
+     "event_title": "2027 World Triathlon Long Distance Aquabike Championships Edmonton",
+     "event_slug": "2027-world-triathlon-long-distance-aquabike-championships-edmonton",
+     "event_venue": null,
+     "event_date": "2027-07-25",
+     "event_finish_date": "2027-07-25",
+     "event_country": "Canada",
+     "event_country_isoa2": "CA",
+     "event_country_noc": "CAN",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-long-distance-aquabike-championships-edmonton",
+     "event_api_listing": "https://api.triathlon.org/v1/events/196038"
+    }
+   ],
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-multisport-championships-edmonton",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195417"
+  },
+  {
+   "event_id": 196033,
+   "event_title": "2027 World Triathlon Duathlon Championships Edmonton",
+   "event_slug": "2027-world-triathlon-duathlon-championships-edmonton",
+   "event_edit_date": "2026-10-24 19:50:56",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": 195417,
+   "event_date": "2027-07-17",
+   "event_finish_date": "2027-07-18",
+   "event_country": "Canada",
+   "event_country_isoa2": "CA",
+   "event_country_noc": "CAN",
+   "event_region_id": 11,
+   "event_country_id": 135,
+   "event_region_name": "Americas",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/9c815286-2883-4fb9-999f-4dde18b5e168.svg",
+   "event_flag": "https://cms.triathlon.org/assets/3a31b523-e01d-406c-9957-d3fb654bfc3a.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196033,
+     "cat_id": 348,
+     "cat_name": "World Championships",
+     "cat_parent_id": 1
+    },
+    {
+     "event_id": 196033,
+     "cat_id": 483,
+     "cat_name": "Age-Group Event",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196033,
+     "cat_id": 355,
+     "cat_name": "Duathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196033,
+     "cat_id": 372,
+     "cat_name": "Paratriathlon",
+     "cat_parent_id": 355
+    },
+    {
+     "event_id": 196033,
+     "cat_id": 371,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 355
+    },
+    {
+     "event_id": 196033,
+     "cat_id": 367,
+     "cat_name": "Sprint",
+     "cat_parent_id": 355
+    },
+    {
+     "event_id": 196033,
+     "cat_id": 368,
+     "cat_name": "Standard",
+     "cat_parent_id": 355
+    }
+   ],
+   "parent": {
+    "event_id": 195417,
+    "event_title": "2027 World Triathlon Multisport Championships Edmonton",
+    "event_slug": "2027-world-triathlon-multisport-championships-edmonton",
+    "event_venue": "Hawrelak Park",
+    "event_date": "2027-07-16",
+    "event_finish_date": "2027-07-25",
+    "event_country": "Canada",
+    "event_country_isoa2": "CA",
+    "event_country_noc": "CAN",
+    "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-multisport-championships-edmonton",
+    "event_api_listing": "https://api.triathlon.org/v1/events/195417"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-duathlon-championships-edmonton",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196033"
+  },
+  {
+   "event_id": 196168,
+   "event_title": "2027 Europe Triathlon Cup Tata",
+   "event_slug": "2027-europe-triathlon-cup-tata",
+   "event_edit_date": "2026-11-13 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-07-25",
+   "event_finish_date": "2027-07-25",
+   "event_country": "Hungary",
+   "event_country_isoa2": "HU",
+   "event_country_noc": "HUN",
+   "event_region_id": 10,
+   "event_country_id": 182,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/9a1c69ce-0132-41df-b049-880b39465640.svg",
+   "event_flag": "https://cms.triathlon.org/assets/3b6300ac-c16f-4c3b-870d-f47d2468c2ab.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196168,
+     "cat_id": 341,
+     "cat_name": "Continental Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196168,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196168,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-cup-tata",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196168"
+  },
+  {
+   "event_id": 196178,
+   "event_title": "2027 Tata World Triathlon Para Cup",
+   "event_slug": "2027-tata-world-triathlon-para-cup",
+   "event_edit_date": "2026-11-13 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-07-25",
+   "event_finish_date": "2027-07-25",
+   "event_country": "Hungary",
+   "event_country_isoa2": "HU",
+   "event_country_noc": "HUN",
+   "event_region_id": 10,
+   "event_country_id": 182,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/9a1c69ce-0132-41df-b049-880b39465640.svg",
+   "event_flag": "https://cms.triathlon.org/assets/3b6300ac-c16f-4c3b-870d-f47d2468c2ab.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196178,
+     "cat_id": 449,
+     "cat_name": "World Para Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196178,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196178,
+     "cat_id": 381,
+     "cat_name": "Paratriathlon",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 196178,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-tata-world-triathlon-para-cup",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196178"
+  },
+  {
+   "event_id": 195489,
+   "event_title": "2027 T50 Hamburg Elite World Championship Finals",
+   "event_slug": "2027-wtcf-hamburg",
+   "event_edit_date": "2026-11-26 15:46:03",
+   "event_venue": "Hamburg",
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": 195905,
+   "event_date": "2027-09-08",
+   "event_finish_date": "2027-09-12",
+   "event_country": "Germany",
+   "event_country_isoa2": "DE",
+   "event_country_noc": "GER",
+   "event_region_id": 10,
+   "event_country_id": 170,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b385bbd2-994b-4606-b882-7ca5656fc800.svg",
+   "event_flag": "https://cms.triathlon.org/assets/55d8ab45-2131-481b-a436-3e08d61b8561.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 195489,
+     "cat_id": 648,
+     "cat_name": "T50 World Championship",
+     "cat_parent_id": 1
+    },
+    {
+     "event_id": 195489,
+     "cat_id": 652,
+     "cat_name": "T50 World Championship Finals",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195489,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195489,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195489,
+     "cat_id": 377,
+     "cat_name": "Standard",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195489,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": {
+    "event_id": 195905,
+    "event_title": "2027 T50 Hamburg World Championship Finals",
+    "event_slug": "2027-wch-hamburg",
+    "event_venue": "Hamburg",
+    "event_date": "2027-09-08",
+    "event_finish_date": "2027-09-12",
+    "event_country": "Germany",
+    "event_country_isoa2": "DE",
+    "event_country_noc": "GER",
+    "event_listing": "https://www.triathlon.org/events/2027-wch-hamburg",
+    "event_api_listing": "https://api.triathlon.org/v1/events/195905"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-wtcf-hamburg",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195489"
+  },
+  {
+   "event_id": 195905,
+   "event_title": "2027 T50 Hamburg World Championship Finals",
+   "event_slug": "2027-wch-hamburg",
+   "event_edit_date": "2026-11-26 15:58:13",
+   "event_venue": "Hamburg",
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-09-08",
+   "event_finish_date": "2027-09-12",
+   "event_country": "Germany",
+   "event_country_isoa2": "DE",
+   "event_country_noc": "GER",
+   "event_region_id": 10,
+   "event_country_id": 170,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b385bbd2-994b-4606-b882-7ca5656fc800.svg",
+   "event_flag": "https://cms.triathlon.org/assets/55d8ab45-2131-481b-a436-3e08d61b8561.svg",
+   "event_latitude": 53.55247403228378,
+   "event_longitude": 9.994155924078484,
+   "event_categories": null,
+   "event_specifications": null,
+   "parent": null,
+   "children": [
+    {
+     "event_id": 195489,
+     "event_title": "2027 T50 Hamburg Elite World Championship Finals",
+     "event_slug": "2027-wtcf-hamburg",
+     "event_venue": "Hamburg",
+     "event_date": "2027-09-08",
+     "event_finish_date": "2027-09-12",
+     "event_country": "Germany",
+     "event_country_isoa2": "DE",
+     "event_country_noc": "GER",
+     "event_listing": "https://www.triathlon.org/events/2027-wtcf-hamburg",
+     "event_api_listing": "https://api.triathlon.org/v1/events/195489"
+    },
+    {
+     "event_id": 195882,
+     "event_title": "2027 T50 Hamburg Age-Group World Championship",
+     "event_slug": "2027-t50-hamburg-age-group-world-championship",
+     "event_venue": "Hamburg",
+     "event_date": "2027-09-09",
+     "event_finish_date": "2027-09-12",
+     "event_country": "Germany",
+     "event_country_isoa2": "DE",
+     "event_country_noc": "GER",
+     "event_listing": "https://www.triathlon.org/events/2027-t50-hamburg-age-group-world-championship",
+     "event_api_listing": "https://api.triathlon.org/v1/events/195882"
+    },
+    {
+     "event_id": 195883,
+     "event_title": "2027 T50 Hamburg Para World Championship",
+     "event_slug": "2027-t50-hamburg-para-world-championship",
+     "event_venue": "Hamburg",
+     "event_date": "2027-09-10",
+     "event_finish_date": "2027-09-12",
+     "event_country": "Germany",
+     "event_country_isoa2": "DE",
+     "event_country_noc": "GER",
+     "event_listing": "https://www.triathlon.org/events/2027-t50-hamburg-para-world-championship",
+     "event_api_listing": "https://api.triathlon.org/v1/events/195883"
+    },
+    {
+     "event_id": 195884,
+     "event_title": "2027 World Triathlon Age-Group Aquabike Championships Hamburg",
+     "event_slug": "2027-world-triathlon-age-group-aquabike-championships-hamburg",
+     "event_venue": "Hamburg",
+     "event_date": "2027-09-09",
+     "event_finish_date": "2027-09-09",
+     "event_country": "Germany",
+     "event_country_isoa2": "DE",
+     "event_country_noc": "GER",
+     "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-age-group-aquabike-championships-hamburg",
+     "event_api_listing": "https://api.triathlon.org/v1/events/195884"
+    }
+   ],
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-wch-hamburg",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195905"
+  },
+  {
+   "event_id": 195882,
+   "event_title": "2027 T50 Hamburg Age-Group World Championship",
+   "event_slug": "2027-t50-hamburg-age-group-world-championship",
+   "event_edit_date": "2026-11-26 15:52:20",
+   "event_venue": "Hamburg",
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": 195905,
+   "event_date": "2027-09-09",
+   "event_finish_date": "2027-09-12",
+   "event_country": "Germany",
+   "event_country_isoa2": "DE",
+   "event_country_noc": "GER",
+   "event_region_id": 10,
+   "event_country_id": 170,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/b385bbd2-994b-4606-b882-7ca5656fc800.svg",
+   "event_flag": "https://cms.triathlon.org/assets/55d8ab45-2131-481b-a436-3e08d61b8561.svg",
+   "event_latitude": 53.55253050349228,
+   "event_longitude": 9.99412877873445,
+   "event_categories": [
+    {
+     "event_id": 195882,
+     "cat_id": 483,
+     "cat_name": "Age-Group Event",
+     "cat_parent_id": 1
+    },
+    {
+     "event_id": 195882,
+     "cat_id": 348,
+     "cat_name": "World Championships",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 195882,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 195882,
+     "cat_id": 377,
+     "cat_name": "Standard",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195882,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 195882,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": {
+    "event_id": 195905,
+    "event_title": "2027 T50 Hamburg World Championship Finals",
+    "event_slug": "2027-wch-hamburg",
+    "event_venue": "Hamburg",
+    "event_date": "2027-09-08",
+    "event_finish_date": "2027-09-12",
+    "event_country": "Germany",
+    "event_country_isoa2": "DE",
+    "event_country_noc": "GER",
+    "event_listing": "https://www.triathlon.org/events/2027-wch-hamburg",
+    "event_api_listing": "https://api.triathlon.org/v1/events/195905"
+   },
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-t50-hamburg-age-group-world-championship",
+   "event_api_listing": "https://api.triathlon.org/v1/events/195882"
+  },
+  {
+   "event_id": 196124,
+   "event_title": "2027 Europe Triathlon Youth Championships Izvorani",
+   "event_slug": "2027-europe-triathlon-youth-championships-izvorani",
+   "event_edit_date": "2026-11-04 11:12:10",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-09-17",
+   "event_finish_date": "2027-09-19",
+   "event_country": "Romania",
+   "event_country_isoa2": "RO",
+   "event_country_noc": "ROU",
+   "event_region_id": 10,
+   "event_country_id": 250,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/9e4c2b26-6477-4278-b4f1-27f04ee68f6d.svg",
+   "event_flag": "https://cms.triathlon.org/assets/25542241-8dbb-4d30-8c55-3c37b6081da6.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196124,
+     "cat_id": 340,
+     "cat_name": "Continental Championships",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196124,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196124,
+     "cat_id": 378,
+     "cat_name": "Super Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 196124,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-youth-championships-izvorani",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196124"
+  },
+  {
+   "event_id": 196125,
+   "event_title": "2027 Europe Triathlon Sprint and Mixed Relay Championships Ceuta",
+   "event_slug": "2027-europe-triathlon-sprint-and-mixed-relay-championships-ceuta",
+   "event_edit_date": "2026-11-26 16:31:53",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-10-02",
+   "event_finish_date": "2027-10-03",
+   "event_country": "Spain",
+   "event_country_isoa2": "ES",
+   "event_country_noc": "ESP",
+   "event_region_id": 10,
+   "event_country_id": 270,
+   "event_region_name": "Europe",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/02d5a8fb-96cd-4125-b8f0-ef5d40812d54.svg",
+   "event_flag": "https://cms.triathlon.org/assets/df2805aa-1437-4ab5-94fe-16ced320f764.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196125,
+     "cat_id": 340,
+     "cat_name": "Continental Championships",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196125,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196125,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    },
+    {
+     "event_id": 196125,
+     "cat_id": 380,
+     "cat_name": "Mixed Relay",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-europe-triathlon-sprint-and-mixed-relay-championships-ceuta",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196125"
+  },
+  {
+   "event_id": 196333,
+   "event_title": "2027 World Triathlon Development Regional Cup Durazno",
+   "event_slug": "2027-world-triathlon-development-regional-cup-durazno",
+   "event_edit_date": "2026-12-12 00:00:00",
+   "event_venue": null,
+   "event_website": null,
+   "event_status": "scheduled",
+   "display_options": null,
+   "event_parent_id": null,
+   "event_date": "2027-12-05",
+   "event_finish_date": "2027-12-05",
+   "event_country": "Uruguay",
+   "event_country_isoa2": "UY",
+   "event_country_noc": "URU",
+   "event_region_id": 11,
+   "event_country_id": 294,
+   "event_region_name": "Americas",
+   "event_logo": null,
+   "event_flag_circle": "https://cms.triathlon.org/assets/87f61897-2665-4b32-8c7c-b25eb3bcb90a.svg",
+   "event_flag": "https://cms.triathlon.org/assets/e4a40781-6c38-47cc-af4e-386fc77c1aed.svg",
+   "event_latitude": null,
+   "event_longitude": null,
+   "event_categories": [
+    {
+     "event_id": 196333,
+     "cat_id": 477,
+     "cat_name": "Development Regional Cup",
+     "cat_parent_id": 1
+    }
+   ],
+   "event_specifications": [
+    {
+     "event_id": 196333,
+     "cat_id": 357,
+     "cat_name": "Triathlon",
+     "cat_parent_id": 3
+    },
+    {
+     "event_id": 196333,
+     "cat_id": 376,
+     "cat_name": "Sprint",
+     "cat_parent_id": 357
+    }
+   ],
+   "parent": null,
+   "children": null,
+   "triathlonlive": false,
+   "event_listing": "https://www.triathlon.org/events/2027-world-triathlon-development-regional-cup-durazno",
+   "event_api_listing": "https://api.triathlon.org/v1/events/196333"
+  }
+ ],
+ "last_page": 1,
+ "per_page": 100,
+ "total": 29
+}
