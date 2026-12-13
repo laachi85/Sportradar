@@ -1,0 +1,169 @@
+import type { EventStatus, SportEvent } from '../types';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
+import { addDays, budapestDate, budapestLocalToUtc } from '../time';
+
+/**
+ * Magyar kézi NB I (férfi K&H Liga, női K&H Liga) és Magyar Kupa a Magyar Kézilabda Szövetség saját menetrendjéből.
+ * Ugyanezt a végpontot hívja az mksz.hu oldal (public.mksz.hu/public/api/v1/versenyek/program).
+ * Élő próba 2026-12-13: kulcs nélkül 200, egy kérés az egész idényt adja (NB I 208 meccs május végéig),
+ * percre pontos kezdéssel, csarnokkal és fordulóval. A „merkozesDatum” budapesti helyi idő, zóna nélkül.
+ * Laachi 11:22-kor jóváhagyta a forrást és a public.mksz.hu hostot.
+ */
+const API = 'https://public.mksz.hu/public/api/v1/versenyek/program';
+
+interface MkszMatch {
+  merkozesId: number;
+  foversenyNev?: string;
+  alversenyNev?: string;
+  nem?: string;
+  korosztalyNev?: string;
+  globalisVersenyKod?: string;
+  letesitmenyNev?: string | null;
+  letesitmenyCim?: string | null;
+  hazaiCsapatRovidNev?: string | null;
+  hazaiCsapatNev?: string | null;
+  vendegCsapatRovidNev?: string | null;
+  vendegCsapatNev?: string | null;
+  hazaiCsapatGol?: number | null;
+  vendegCsapatGol?: number | null;
+  merkozesDatum?: string | null;
+  merkozesStatusz?: string | null;
+  fordulo?: number | null;
+}
+
+/** A szövetség rövid neveiben vegyes az írásmód: a cégformát levágjuk, a nagybetűs és elírt neveket egységesítjük. */
+const FIX: Record<string, string> = {
+  'One VESZPRÈM HC': 'One Veszprém HC',
+  'VASAS SC': 'Vasas SC',
+  'HE-DO B Braun Gyöngyös': 'HE-DO B. Braun Gyöngyös',
+  'Békéscsabai Előre Női Kézilabda': 'Békéscsabai Előre',
+  'Hajdúnánás KN': 'Hajdúnánás',
+  Kisvárda: 'Kisvárda Master Good SE',
+};
+export function mkszTeam(short?: string | null, full?: string | null): string {
+  const raw = (short?.trim() || full?.trim() || '').replace(/\s+/g, ' ');
+  const base = raw.replace(/[\s,]+(kft|nonprofit kft|zrt)\.?$/i, '').trim();
+  return FIX[base] ?? base;
+}
+
+export function mkszStatus(s?: string | null): EventStatus | null {
+  if (!s) return null;
+  if (/HALASZT/i.test(s)) return 'postponed';
+  if (/ELMARAD|TOROL|TÖRÖL/i.test(s)) return 'cancelled';
+  return null;
+}
+
+/** „NB I Női” → „Női NB I”, „Magyar Kupa Férfi” → „Magyar Kupa”, a többi verseny nem kell. */
+export function mkszComp(m: MkszMatch): { comp: string; series: string } | null {
+  if (m.korosztalyNev && m.korosztalyNev !== 'Felnőtt') return null;
+  const women = m.nem === 'N';
+  const series = women ? 'hun-hb-women' : 'hun-hb-men';
+  if (m.globalisVersenyKod === 'NBI' && /^NB I\b(?!I)/.test(m.foversenyNev ?? '')) return { comp: women ? 'Női NB I' : 'NB I', series };
+  if (m.globalisVersenyKod === 'MAGYAR_KUPA') return { comp: women ? 'Női Magyar Kupa' : 'Magyar Kupa', series };
+  return null;
+}
+
+const venueOf = (m: MkszMatch) => {
+  const hall = m.letesitmenyNev?.trim();
+  const city = m.letesitmenyCim?.trim();
+  if (!hall) return city || null;
+  return city && !hall.includes(city) ? `${hall}, ${city}` : hall;
+};
+
+export const mksz: Adapter = {
+  source: 'mksz',
+  label: 'Kézi NB I, Magyar Kupa (MKSZ menetrend)',
+  async run(ctx: FetchContext): Promise<SportEvent[]> {
+    const fetchedAt = ctx.now.toISOString();
+    const today = budapestDate(ctx.now);
+    const from = budapestLocalToUtc(addDays(today, -2));
+    const to = budapestLocalToUtc(addDays(today, 91));
+    const q = [
+      `merkozesDatum.greaterThanOrEqual=${encodeURIComponent(from)}`,
+      `merkozesDatum.lessThanOrEqual=${encodeURIComponent(to)}`,
+      'globalisVersenyKod.in=NBI',
+      'globalisVersenyKod.in=MAGYAR_KUPA',
+      'page=0',
+      'paged=true',
+      'size=1000',
+    ].join('&');
+    const r = await fetchJson<MkszMatch[]>(ctx, `${API}?${q}`);
+    if (!Array.isArray(r)) throw new SourceFormatError('mksz', 'nem lista');
+    const out: SportEvent[] = [];
+    for (const m of r) {
+      const k = mkszComp(m);
+      const home = mkszTeam(m.hazaiCsapatRovidNev, m.hazaiCsapatNev);
+      const away = mkszTeam(m.vendegCsapatRovidNev, m.vendegCsapatNev);
+      const dt = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(m.merkozesDatum ?? '');
+      if (!k || !home || !away || !dt || !m.merkozesId) continue;
+      const base = {
+        id: `mksz:${m.merkozesId}`,
+        sport: 'handball' as const,
+        series: k.series,
+        name: `${k.comp}: ${home} – ${away}`,
+        venue: venueOf(m),
+        country: 'HUN',
+        participants: [{ name: home }, { name: away }],
+        status: mkszStatus(m.merkozesStatusz),
+        featured: true,
+        source: 'mksz' as const,
+        sourceUrl: `https://mksz.hu/jegyzokonyv/${m.merkozesId}`,
+        fetchedAt,
+      };
+      // 00:00 = a nap ismert, a kezdés még nincs kiírva: időpontot nem találunk ki.
+      out.push(
+        dt[2] === '00:00'
+          ? dayEvent({ ...base, startDate: dt[1]!, endDate: dt[1]! }, ctx.now)
+          : timedEvent({ ...base, start: budapestLocalToUtc(dt[1]!, dt[2]!), end: null, assumeMinutes: 100 }, ctx.now),
+      );
+    }
+    return out;
+  },
+};
+
+/* ---------- Összevonás az API-Sports meccseivel ---------- */
+
+const STOP = new Set(['kc', 'kse', 'se', 'sc', 'hc', 'kft', 'nkk', 'vse', 'ksk', 'kk', 'tc', 'ht', 'otp', 'bank', 'mol', 'one', 'audi', 'the', 'női', 'noi']);
+function teamTokens(s: string): Set<string> {
+  return new Set(
+    s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !STOP.has(w))
+      .map((w) => (w.endsWith('i') && w.length > 5 ? w.slice(0, -1) : w)),
+  );
+}
+const overlap = (a: string, b: string) => {
+  const x = teamTokens(a);
+  for (const w of teamTokens(b)) if (x.has(w)) return true;
+  return false;
+};
+const sideNames = (e: SportEvent) => e.participants.map((p) => p.name);
+
+/**
+ * Ugyanaz a meccs az MKSZ-ből és az API-Sportsból is jöhet (az utóbbi csak ±1 napot ad).
+ * Az MKSZ-é marad; az API-Sports meccse kiesik, ha ugyanabban a sorozatban, egy napon belül
+ * a hazai vagy a vendég csapat neve egyezik. Az API-Sports élő állapota (élő, vége) átkerül az MKSZ-meccsre.
+ */
+export function mergeMkszApiSports(events: SportEvent[]): SportEvent[] {
+  const mk = events.filter((e) => e.source === 'mksz');
+  if (!mk.length) return events;
+  const drop = new Set<string>();
+  const status = new Map<string, SportEvent['status']>();
+  for (const a of events) {
+    if (a.source !== 'apisports' || a.sport !== 'handball') continue;
+    const [ah, aa] = sideNames(a);
+    if (!ah || !aa) continue;
+    const hit = mk.find((m) => {
+      if (m.series !== a.series || Math.abs(Date.parse(m.start) - Date.parse(a.start)) > 26 * 3600_000) return false;
+      const [mh, ma] = sideNames(m);
+      return !!mh && !!ma && (overlap(mh, ah) || overlap(ma, aa));
+    });
+    if (!hit) continue;
+    drop.add(a.id);
+    if (a.status === 'live' || a.status === 'finished') status.set(hit.id, a.status);
+  }
+  return events.filter((e) => !drop.has(e.id)).map((e) => (status.has(e.id) && e.status !== 'postponed' && e.status !== 'cancelled' ? { ...e, status: status.get(e.id)! } : e));
+}

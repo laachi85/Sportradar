@@ -25,6 +25,7 @@ const GROUPS: { title: string; items: { name: string; covers: string; sources: S
       { name: 'UIPM', covers: 'Öttusa', sources: ['uipm'] },
       { name: 'FIE', covers: 'Vívás', sources: ['fie'] },
       { name: 'MLSZ', covers: 'NB I', sources: ['mlsz'] },
+      { name: 'MKSZ', covers: 'Kézi NB I, Magyar Kupa', sources: ['mksz'] },
       { name: 'EHF', covers: 'Kézilabda', sources: ['ehf'] },
       { name: 'EuroLeague', covers: 'Euroliga', sources: ['euroleague'] },
       { name: 'MotoGP', covers: 'MotoGP', sources: ['motogp'] },

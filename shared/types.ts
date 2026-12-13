@@ -97,6 +97,7 @@ export type SourceId =
   | 'ibu'
   | 'espn'
   | 'mlsz'
+  | 'mksz'
   | 'ehf'
   | 'euroleague'
   | 'porthu';

@@ -110,7 +110,14 @@ export function enrichSides(events: SportEvent[], teams: TeamLogo[] = []): Sport
     return new Set(c.map(([, v]) => v)).size === 1 ? c[0]![1] : null;
   };
   return events.map((e) => {
-    if (e.participants.length || e.allDay) return e;
+    if (e.allDay) return e;
+    // 12-13 MKSZ: a szövetség a csapatnevet adja, de logót nem (a sajátja nem átlátszó JPG). Ha egyik félnek sincs képe,
+    // ugyanúgy a katalógusból keresünk, és csak akkor írjuk be, ha mindkét félhez egyértelmű a találat.
+    if (e.participants.length) {
+      if (e.participants.length !== 2 || e.participants.some((p) => p.logo || p.country)) return e;
+      const logos = e.participants.map((p) => find(e.sport, p.name));
+      return logos.every(Boolean) ? { ...e, participants: e.participants.map((p, i) => ({ ...p, logo: logos[i]! })) } : e;
+    }
     const sides = titleParts(e).sides;
     if (!sides) return e;
     const ps = sides.map((name) => {

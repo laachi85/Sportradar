@@ -28,6 +28,7 @@ import { issf } from './adapters/issf';
 import { iwf } from './adapters/iwf';
 import { triathlon } from './adapters/triathlon';
 import { apiSportsHandball, apiSportsVolleyball } from './adapters/apisports';
+import { mergeMkszApiSports, mksz } from './adapters/mksz';
 import { fei } from './adapters/fei';
 import { sailgp } from './adapters/sailgp';
 import { bwf } from './adapters/bwf';
@@ -44,7 +45,7 @@ import { isu } from './adapters/isu';
 import { fisCalendar } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
 import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
-import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, tvEvents } from './adapters/porthu';
+import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
 
 export interface RegisteredAdapter {
@@ -106,6 +107,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'wrc', adapter: wrc },
   { key: 'fih', adapter: fih },
   { key: 'f2f3', adapter: f2f3 },
+  { key: 'mksz', adapter: mksz },
   { key: 'apisports-hb', adapter: apiSportsHandball },
   { key: 'apisports-vb', adapter: apiSportsVolleyball },
   { key: 'dataproject', adapter: dataproject },
@@ -122,7 +124,8 @@ const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) |
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
 // 12-13: a szövetségi röpi-menetrend (DataProject, 4 lekérés) a B-be (B ≈ 44 → ≈ 48).
-const TO_B = new Set(['apisports-hb', 'dataproject']);
+// 12-13 11:40: az MKSZ menetrend (1 lekérés) az API-Sports kézi mellé, hogy egy futásban vonjuk össze őket (B ≈ 49).
+const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz']);
 const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
@@ -142,7 +145,7 @@ const ALL_GROUPS: string[][] = [
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -173,6 +176,8 @@ async function runOne(key: string, adapter: Adapter, ctx: FetchContext): Promise
   }
 }
 
+const seriesGender = (s: string): 'f' | 'n' | null => (/-women$/.test(s) ? 'n' : /-men$/.test(s) ? 'f' : null);
+
 export function dedupe(events: SportEvent[]): SportEvent[] {
   const best = new Map<string, SportEvent>();
   const rank = (e: SportEvent) => SOURCE_PRIORITY.indexOf(e.source);
@@ -180,11 +185,42 @@ export function dedupe(events: SportEvent[]): SportEvent[] {
     const cur = best.get(e.dedupeKey);
     if (!cur || rank(e) < rank(cur)) best.set(e.dedupeKey, e);
   }
-  let list = [...best.values()];
+  let list = mergeMkszApiSports([...best.values()]);
   // F1: ha egy hétvégéhez már vannak pontos szakaszidők, a napra pontos hétvége-esemény felesleges.
   const raceDays = new Set(list.filter((e) => e.dedupeKey.startsWith('f1|race|')).map((e) => e.startDate));
   list = list.filter((e) => !(e.dedupeKey.startsWith('f1|weekend|') && raceDays.has(e.endDate)));
   return list.sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+}
+
+/** Egy hivatalos esemény mellett felesleges-e a TV-műsorból készült esemény (azonos sportág, ±45 perc, nem, csapat). */
+export function tvEventRedundant(o: SportEvent, e: SportEvent): boolean {
+  if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
+  // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva). A sorozat is jelzi a nemet („hun-hb-women”).
+  const g1 = genderOf(o.name) ?? seriesGender(o.series);
+  const g2 = genderOf(e.name);
+  if (g1 && g2 && g1 !== g2) return false;
+  // Téli sportban egy időben több szakág fut (bobfutam mellett szánkó- vagy síadás): a szakág is egyezzen.
+  if (o.sport === 'winter') {
+    const d1 = eventDiscipline(o.series, o.name);
+    const d2 = eventDiscipline(e.series, e.name);
+    if (!d1 || !d2 || d1 !== d2) return false;
+    // Bobon belül: szkeleton és bob külön (a TV-cím „Bob: …” vagy „Szkeleton: …”).
+    if (d1 === 'bob' && sledKind(o.name) && sledKind(e.name) && sledKind(o.name) !== sledKind(e.name)) return false;
+    // Csak ha az adás címe a helyszínt is mondja (egy időben két állomás is lehet); különben a TV-esemény marad.
+    const words = ` ${normalizeName(e.name)} `;
+    if (!normalizeName(o.venue ?? '').split(' ').some((w) => w.length >= 4 && words.includes(` ${w} `))) return false;
+  }
+  // 12-13: ha a műsorcím maga is párosítás („A - B”), a hivatalos meccs csak akkor teszi feleslegessé, ha legalább az egyik
+  // csapat neve szerepel benne (egy 18:00-s NB I-meccs ne vigye el az ugyanakkor kezdődő Eb-meccs adását; élő adaton
+  // 14 nap alatt 20-nál több ilyen téves kiesés volt, pl. Bundesliga 2, portugál bajnokság). Párosítás nélküli címnél
+  // („PDC Világbajnokság – 3. nap”, „NFL – 15. hét”) marad a régi szabály.
+  // Hazai bajnoki/kupameccs nem viszi el a nemzetközi torna párosítás nélküli adását („Női kézilabda Európa-bajnokság – Középdöntő mérkőzés”).
+  if (/^hun-/.test(o.series) && /európa-bajnokság|világbajnokság|bajnokok ligája|európa-liga|olimpi/i.test(e.name)) return false;
+  if (o.participants.length === 2 && / - /.test(e.name)) {
+    const text = ` ${normalizeName(e.name)} `;
+    return o.participants.some((p) => teamTokens(p.name).some((t) => text.includes(` ${t} `)));
+  }
+  return true;
 }
 
 /**
@@ -223,27 +259,7 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   const vbOfficial = [...merged, ...ctxEvents].filter((e) => e.source === 'dataproject');
   const events = merged.filter(
     (e) =>
-      !isApiSportsHunVolleyDuplicate(e, vbOfficial) &&
-      (e.source !== 'porthu' ||
-      !official.some((o) => {
-        if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
-        // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva).
-        const g1 = genderOf(o.name);
-        const g2 = genderOf(e.name);
-        if (g1 && g2 && g1 !== g2) return false;
-        // Téli sportban egy időben több szakág fut (bobfutam mellett szánkó- vagy síadás): a szakág is egyezzen.
-        if (o.sport === 'winter') {
-          const d1 = eventDiscipline(o.series, o.name);
-          const d2 = eventDiscipline(e.series, e.name);
-          if (!d1 || !d2 || d1 !== d2) return false;
-          // Bobon belül: szkeleton és bob külön (a TV-cím „Bob: …” vagy „Szkeleton: …”).
-          if (d1 === 'bob' && sledKind(o.name) && sledKind(e.name) && sledKind(o.name) !== sledKind(e.name)) return false;
-          // Csak ha az adás címe a helyszínt is mondja (egy időben két állomás is lehet); különben a TV-esemény marad.
-          const words = ` ${normalizeName(e.name)} `;
-          if (!normalizeName(o.venue ?? '').split(' ').some((w) => w.length >= 4 && words.includes(` ${w} `))) return false;
-        }
-        return true;
-      })),
+      !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
   );
   const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
