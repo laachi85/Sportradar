@@ -34,3 +34,15 @@ describe('TV-cím városa', () => {
     expect(out.country).toBe('FRA');
   });
 });
+
+describe('napra pontos FIS-futam címe', () => {
+  const ev = (name: string, venue: string) => ({ series: 'fis-jp', sport: 'winter', name, venue, participants: [], source: 'fis', allDay: true, startDate: '2026-12-13', endDate: '2026-12-13' }) as never;
+  it('a város nincs a címben', () => {
+    const t = titleParts(ev('Titisee-Neustadt: női egyéni verseny', 'Titisee-Neustadt'));
+    expect([t.title, t.sub]).toEqual(['Női egyéni verseny', '']);
+  });
+  it('vb: alcímben', () => {
+    const t = titleParts(ev('Crans Montana, vb: női szuper-G', 'Crans Montana'));
+    expect([t.title, t.sub]).toEqual(['Női szuper-G', 'Világbajnokság']);
+  });
+});

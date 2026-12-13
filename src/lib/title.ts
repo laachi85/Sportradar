@@ -200,7 +200,10 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
     // FIS-futam: „Alta Badia: férfi műlesiklás”; ISU: „Stavanger: Női 500 m” (23:09 Laachi: a város helyszín, nem cím)
     const pre0 = /^([^:–\d]{2,32}):\s+/.exec(e.name)?.[1];
     const vPlace = (e.venue?.split(',')[0] ?? '').trim();
-    const isRace = !e.allDay && (/:\s+\p{Ll}/u.test(e.name) || (!!pre0 && !!vPlace && fold(pre0) === fold(vPlace)));
+    // 12-13 16:28 Laachi: a napra pontos FIS-futam („Titisee-Neustadt: női egyéni verseny”, „Crans Montana, vb: …”) is futam,
+    // a város a helyszínsorban áll, nem a címben.
+    const prePlace = pre0 && vPlace && fold(pre0.replace(/,\s*vb$/i, '')) === fold(vPlace);
+    const isRace = !!prePlace || (!e.allDay && /:\s+\p{Ll}/u.test(e.name));
     if (!isRace) {
       // „Snooker: Scottish Open” a „WST · Snooker” fejléc alatt: a szakág nem ismétlődik a címben
       const nm = pre0 && (fold(pre0) === fold(sport) || fold(pre0) === fold(sportName)) ? e.name.replace(/^[^:]+:\s+/, '') : e.name;
@@ -209,6 +212,7 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
     }
   }
   let name = e.name.trim();
+  let worldChamps = false;
   // Teniszmeccs: „Torna · kör: A – B” → cím a párosítás, alcím a torna és a kör.
   if (!tv && e.participants.length === 2) {
     const st = /^(.+?):\s+(\S.* – .+)$/.exec(name);
@@ -224,9 +228,10 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
     if (tv) {
       sport = cap(pre.replace(/\s+(férfi|női)$/i, ''));
       name = rest;
-    } else if (place && fold(place) === fp) {
-      // FIS: „Alta Badia: férfi műlesiklás” → cím a szám, a helyszín a pin sorban
+    } else if (place && fold(pre.replace(/,\s*vb$/i, '')) === fold(place)) {
+      // FIS: „Alta Badia: férfi műlesiklás” → cím a szám, a helyszín a pin sorban; „Crans Montana, vb: …” → alcím a vb
       name = cap(rest);
+      if (/,\s*vb$/i.test(pre)) worldChamps = true;
     } else if (fold(pre) === fold(KICK[e.series]?.[1] ?? '') || fold(pre) === fold(sportName)) {
       // „Snooker: Scottish Open” a „WST · Snooker” fejléc alatt
       name = rest;
@@ -291,6 +296,7 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
       sub = strip(sub);
     }
   }
+  if (worldChamps) sub = [sub, 'Világbajnokság'].filter(Boolean).join(' · ');
   title = cap(title.replace(/\s+mérkőzés$/i, ''));
   sub = cap(sub);
   const sd = title.split(' – ');
