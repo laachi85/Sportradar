@@ -1,5 +1,5 @@
 import type { SportEvent } from '../types';
-import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent, titleCase } from './common';
 import { addDays, budapestDate, budapestLocalToUtc } from '../time';
 
 /* ---------- NB I (MLSZ adatbank) ---------- */
@@ -230,7 +230,7 @@ export const euroleague: Adapter = {
             name: `${g.home!.name} – ${g.away!.name}`,
             start: g.date,
             end: null,
-            venue: g.venue?.name ?? null,
+            venue: g.venue?.name ? (g.venue.name === g.venue.name.toUpperCase() ? titleCase(g.venue.name) : g.venue.name) : null,
             participants: [{ name: g.home!.name!, ...crest(g.home!) }, { name: g.away!.name!, ...crest(g.away!) }],
             status: /postponed/i.test(g.status ?? '') ? 'postponed' : /cancel/i.test(g.status ?? '') ? 'cancelled' : null,
             source: 'euroleague',

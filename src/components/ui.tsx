@@ -177,7 +177,10 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
         decoding="async"
         onLoad={p.logo ? opticalSize : undefined}
         onError={(ev) => {
-          if (ev.currentTarget.src !== new URL(orig, location.href).href) ev.currentTarget.src = orig;
+          const img = ev.currentTarget;
+          // Ha a tartalék kép sem tölt be, ne látszódjon a böngésző törött-kép jele; a doboz helye megmarad (nincs ugrás).
+          if (img.src !== new URL(orig, location.href).href) img.src = orig;
+          else img.style.visibility = 'hidden';
         }}
       />
     </span>
