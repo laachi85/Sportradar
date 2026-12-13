@@ -1,0 +1,896 @@
+{
+"current_page": 1,
+"last_page": 1,
+"per_page": 1000,
+"total": 26,
+"data": [
+{
+"id": 311417,
+"competition_id": 2203,
+"start_date_time": "2026-11-20T17:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 17,
+"away_team_score": 16,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12811,
+"name": "Kaposvári Vízilabda Klub Kft.",
+"short_name": "Kaposvári Vízilabda Klub",
+"logo_url": "https://ivr.waterpolo.hu//storage/671371/conversions/204-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12721,
+"name": "ONE EGER",
+"short_name": "ONE EGER",
+"logo_url": "https://ivr.waterpolo.hu//storage/670385/conversions/1684-thumb.png"
+},
+"facility": {
+"id": 14,
+"name": "Kaposvári Városi Fürdő",
+"city": "Kaposvár"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "7. Forduló"
+}
+},
+{
+"id": 311461,
+"competition_id": 2203,
+"start_date_time": "2026-11-20T17:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 16,
+"away_team_score": 15,
+"live_stream_url": "https://www.youtube.com/watch?v=Npv1aKGv6jk",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311461",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12499,
+"name": "Szegedi Vízilabda Egylet-Goodwill Pharma Fortacell",
+"short_name": "SZVE-Goodwill Pharma Fortacell",
+"logo_url": "https://ivr.waterpolo.hu//storage/668303/conversions/01KSF41GGVC6R774SK42N6Q6NJ-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12847,
+"name": "Metalcom Szentes",
+"short_name": "Metalcom Szentes",
+"logo_url": "https://ivr.waterpolo.hu//storage/671697/conversions/323-thumb.jpg"
+},
+"facility": {
+"id": 105,
+"name": "Tiszavirág uszoda, Szeged",
+"city": "Szeged"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+},
+{
+"id": 311299,
+"competition_id": 2207,
+"start_date_time": "2026-11-20T18:45:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 11,
+"away_team_score": 9,
+"live_stream_url": "https://www.youtube.com/watch?v=lEEVngyCM7U",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311299",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12495,
+"name": "Szegedi Vízilabda Egylet-Goodwill Pharma Fortacell",
+"short_name": "SZVE-Goodwill Pharma Fortacell",
+"logo_url": "https://ivr.waterpolo.hu//storage/668275/conversions/01KSF45WPBCXKJH1SRNS92HCHZ-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12413,
+"name": "III.Kerületi TVE",
+"short_name": "III.Kerületi TVE",
+"logo_url": "https://ivr.waterpolo.hu//storage/667633/conversions/234-thumb.jpg"
+},
+"facility": {
+"id": 105,
+"name": "Tiszavirág uszoda, Szeged",
+"city": "Szeged"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "8. Forduló"
+}
+},
+{
+"id": 311465,
+"competition_id": 2203,
+"start_date_time": "2026-11-21T11:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 13,
+"away_team_score": 17,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12885,
+"name": "DVSE-Master Good",
+"short_name": "DVSE-Master Good",
+"logo_url": "https://ivr.waterpolo.hu//storage/552817/conversions/218-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12455,
+"name": "Vasas-Plaket",
+"short_name": "Vasas-Plaket",
+"logo_url": "https://ivr.waterpolo.hu//storage/659977/conversions/01KSHW2W0F6HGS3XBFWV38FNDD-thumb.png"
+},
+"facility": {
+"id": 12,
+"name": "Debreceni uszoda",
+"city": "Debrecen"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+},
+{
+"id": 311405,
+"competition_id": 2203,
+"start_date_time": "2026-11-22T18:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 9,
+"away_team_score": 10,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12797,
+"name": "Semmelweis OSC",
+"short_name": "SOSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/671277/conversions/273-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12509,
+"name": "Endo Plus Service-Honvéd",
+"short_name": "BHSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/668421/conversions/2-thumb.jpg"
+},
+"facility": {
+"id": 67,
+"name": "Nyéki Imre Uszoda Fedett",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "6. Forduló"
+}
+},
+{
+"id": 311309,
+"competition_id": 2207,
+"start_date_time": "2026-11-25T15:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 8,
+"away_team_score": 10,
+"live_stream_url": "https://youtu.be/ioVeD8FH7m8",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311309",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12723,
+"name": "ONE EGER",
+"short_name": "ONE EGER",
+"logo_url": "https://ivr.waterpolo.hu//storage/670415/conversions/1685-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12331,
+"name": "UNI-GYŐR GYVSE",
+"short_name": "UNI-GYŐR GYVSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/666443/conversions/315-thumb.jpg"
+},
+"facility": {
+"id": 28,
+"name": "Bitskey Aladár uszoda, Eger",
+"city": "Eger"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311305,
+"competition_id": 2207,
+"start_date_time": "2026-11-25T17:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 10,
+"away_team_score": 17,
+"live_stream_url": "https://www.youtube.com/watch?v=jm60PfntFcg",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311305",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12671,
+"name": "BVSC Manna ABC",
+"short_name": "BVSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/669953/conversions/321-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12329,
+"name": "FTC-Telekom Waterpolo",
+"short_name": "FTC-Telekom",
+"logo_url": "https://ivr.waterpolo.hu//storage/666415/conversions/2082-thumb.png"
+},
+"facility": {
+"id": 7,
+"name": "BVSC-Zugló uszoda",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311313,
+"competition_id": 2207,
+"start_date_time": "2026-11-25T17:30:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 10,
+"away_team_score": 11,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12413,
+"name": "III.Kerületi TVE",
+"short_name": "III.Kerületi TVE",
+"logo_url": "https://ivr.waterpolo.hu//storage/667633/conversions/234-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12843,
+"name": "Valdor Szentes",
+"short_name": "Valdor Szentes",
+"logo_url": "https://ivr.waterpolo.hu//storage/671665/conversions/323-thumb.jpg"
+},
+"facility": {
+"id": 91,
+"name": "III. Kerületi TVE uszoda",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311307,
+"competition_id": 2207,
+"start_date_time": "2026-11-25T17:45:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 20,
+"away_team_score": 4,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12867,
+"name": "UVSE Kft.",
+"short_name": "UVSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/672241/conversions/197-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12421,
+"name": "KSI",
+"short_name": "KSI",
+"logo_url": "https://ivr.waterpolo.hu//storage/667721/conversions/280-thumb.jpg"
+},
+"facility": {
+"id": 4,
+"name": "Hajós Alfréd Sportuszoda - fedett",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311311,
+"competition_id": 2207,
+"start_date_time": "2026-11-25T18:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 22,
+"away_team_score": 8,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12333,
+"name": "Dunaújvárosi Főiskola Vízilabda Egyesület",
+"short_name": "DFVE",
+"logo_url": "https://ivr.waterpolo.hu//storage/666461/conversions/322-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12495,
+"name": "Szegedi Vízilabda Egylet-Goodwill Pharma Fortacell",
+"short_name": "SZVE-Goodwill Pharma Fortacell",
+"logo_url": "https://ivr.waterpolo.hu//storage/668275/conversions/01KSF45WPBCXKJH1SRNS92HCHZ-thumb.png"
+},
+"facility": {
+"id": 22,
+"name": "Fabó Éva uszoda",
+"city": "Dunaújváros"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311445,
+"competition_id": 2203,
+"start_date_time": "2026-11-27T17:45:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 7,
+"away_team_score": 20,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12635,
+"name": "UVSE Vízilabda Kft",
+"short_name": "UVSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/669671/conversions/197-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12327,
+"name": "FTC Telekom Waterpolo",
+"short_name": "FTC Telekom",
+"logo_url": "https://ivr.waterpolo.hu//storage/666405/conversions/1224-thumb.png"
+},
+"facility": {
+"id": 4,
+"name": "Hajós Alfréd Sportuszoda - fedett",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311437,
+"competition_id": 2203,
+"start_date_time": "2026-11-28T15:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 12,
+"away_team_score": 13,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": true,
+"homeCompetitionTeam": {
+"id": 12653,
+"name": "BVSC Manna ABC",
+"short_name": "BVSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/552847/conversions/321-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12455,
+"name": "Vasas-Plaket",
+"short_name": "Vasas-Plaket",
+"logo_url": "https://ivr.waterpolo.hu//storage/659977/conversions/01KSHW2W0F6HGS3XBFWV38FNDD-thumb.png"
+},
+"facility": {
+"id": 7,
+"name": "BVSC-Zugló uszoda",
+"city": "Budapest"
+},
+"tvChannel": {
+"id": 6,
+"name": "M4 Sport",
+"logo_url": "https://ivr.waterpolo.hu//storage/373405/01K62J6Z9NT94DKRE1VCXNCBGA.png"
+},
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311435,
+"competition_id": 2203,
+"start_date_time": "2026-11-28T15:30:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 18,
+"away_team_score": 16,
+"live_stream_url": "https://youtu.be/lhtagHyfFSI",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311435",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12721,
+"name": "ONE EGER",
+"short_name": "ONE EGER",
+"logo_url": "https://ivr.waterpolo.hu//storage/670385/conversions/1684-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12499,
+"name": "Szegedi Vízilabda Egylet-Goodwill Pharma Fortacell",
+"short_name": "SZVE-Goodwill Pharma Fortacell",
+"logo_url": "https://ivr.waterpolo.hu//storage/668303/conversions/01KSF41GGVC6R774SK42N6Q6NJ-thumb.png"
+},
+"facility": {
+"id": 28,
+"name": "Bitskey Aladár uszoda, Eger",
+"city": "Eger"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311443,
+"competition_id": 2203,
+"start_date_time": "2026-11-28T16:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 17,
+"away_team_score": 15,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12811,
+"name": "Kaposvári Vízilabda Klub Kft.",
+"short_name": "Kaposvári Vízilabda Klub",
+"logo_url": "https://ivr.waterpolo.hu//storage/671371/conversions/204-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12847,
+"name": "Metalcom Szentes",
+"short_name": "Metalcom Szentes",
+"logo_url": "https://ivr.waterpolo.hu//storage/671697/conversions/323-thumb.jpg"
+},
+"facility": {
+"id": 14,
+"name": "Kaposvári Városi Fürdő",
+"city": "Kaposvár"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311441,
+"competition_id": 2203,
+"start_date_time": "2026-11-28T17:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 18,
+"away_team_score": 10,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12523,
+"name": "Szolnoki Dózsa",
+"short_name": "Szolnoki Dózsa",
+"logo_url": "https://ivr.waterpolo.hu//storage/668527/conversions/338-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12509,
+"name": "Endo Plus Service-Honvéd",
+"short_name": "BHSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/668421/conversions/2-thumb.jpg"
+},
+"facility": {
+"id": 16,
+"name": "Szolnok, Tiszaligeti uszoda",
+"city": "Szolnok"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311439,
+"competition_id": 2203,
+"start_date_time": "2026-11-28T18:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 11,
+"away_team_score": 12,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12885,
+"name": "DVSE-Master Good",
+"short_name": "DVSE-Master Good",
+"logo_url": "https://ivr.waterpolo.hu//storage/552817/conversions/218-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12797,
+"name": "Semmelweis OSC",
+"short_name": "SOSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/671277/conversions/273-thumb.png"
+},
+"facility": {
+"id": 12,
+"name": "Debreceni uszoda",
+"city": "Debrecen"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "9. Forduló"
+}
+},
+{
+"id": 311451,
+"competition_id": 2203,
+"start_date_time": "2026-12-03T18:30:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 16,
+"away_team_score": 8,
+"live_stream_url": "https://www.youtube.com/watch?v=egdLEuO5nL4",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311451",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12455,
+"name": "Vasas-Plaket",
+"short_name": "Vasas-Plaket",
+"logo_url": "https://ivr.waterpolo.hu//storage/659977/conversions/01KSHW2W0F6HGS3XBFWV38FNDD-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12721,
+"name": "ONE EGER",
+"short_name": "ONE EGER",
+"logo_url": "https://ivr.waterpolo.hu//storage/670385/conversions/1684-thumb.png"
+},
+"facility": {
+"id": 2,
+"name": "Császár-Komjádi Sportuszoda",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311449,
+"competition_id": 2203,
+"start_date_time": "2026-12-05T11:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 8,
+"away_team_score": 17,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12885,
+"name": "DVSE-Master Good",
+"short_name": "DVSE-Master Good",
+"logo_url": "https://ivr.waterpolo.hu//storage/552817/conversions/218-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12653,
+"name": "BVSC Manna ABC",
+"short_name": "BVSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/552847/conversions/321-thumb.jpg"
+},
+"facility": {
+"id": 12,
+"name": "Debreceni uszoda",
+"city": "Debrecen"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311453,
+"competition_id": 2203,
+"start_date_time": "2026-12-05T12:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 21,
+"away_team_score": 10,
+"live_stream_url": "https://www.youtube.com/watch?v=yZ7t1zl-5es",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311453",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12327,
+"name": "FTC Telekom Waterpolo",
+"short_name": "FTC Telekom",
+"logo_url": "https://ivr.waterpolo.hu//storage/666405/conversions/1224-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12499,
+"name": "Szegedi Vízilabda Egylet-Goodwill Pharma Fortacell",
+"short_name": "SZVE-Goodwill Pharma Fortacell",
+"logo_url": "https://ivr.waterpolo.hu//storage/668303/conversions/01KSF41GGVC6R774SK42N6Q6NJ-thumb.png"
+},
+"facility": {
+"id": 19,
+"name": "FTC Uszoda - Liget 1 ",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311455,
+"competition_id": 2203,
+"start_date_time": "2026-12-05T17:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 15,
+"away_team_score": 16,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12847,
+"name": "Metalcom Szentes",
+"short_name": "Metalcom Szentes",
+"logo_url": "https://ivr.waterpolo.hu//storage/671697/conversions/323-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12635,
+"name": "UVSE Vízilabda Kft",
+"short_name": "UVSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/669671/conversions/197-thumb.jpg"
+},
+"facility": {
+"id": 5,
+"name": "Szentesi Uszoda - fedett",
+"city": "Szentes"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311447,
+"competition_id": 2203,
+"start_date_time": "2026-12-05T18:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 10,
+"away_team_score": 14,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12797,
+"name": "Semmelweis OSC",
+"short_name": "SOSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/671277/conversions/273-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12523,
+"name": "Szolnoki Dózsa",
+"short_name": "Szolnoki Dózsa",
+"logo_url": "https://ivr.waterpolo.hu//storage/668527/conversions/338-thumb.jpg"
+},
+"facility": {
+"id": 67,
+"name": "Nyéki Imre Uszoda Fedett",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311457,
+"competition_id": 2203,
+"start_date_time": "2026-12-06T16:15:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 19,
+"away_team_score": 15,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12509,
+"name": "Endo Plus Service-Honvéd",
+"short_name": "BHSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/668421/conversions/2-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12811,
+"name": "Kaposvári Vízilabda Klub Kft.",
+"short_name": "Kaposvári Vízilabda Klub",
+"logo_url": "https://ivr.waterpolo.hu//storage/671371/conversions/204-thumb.jpg"
+},
+"facility": {
+"id": 1,
+"name": "Kőér utcai uszoda",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "10. Forduló"
+}
+},
+{
+"id": 311459,
+"competition_id": 2203,
+"start_date_time": "2026-12-11T17:45:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 12,
+"away_team_score": 17,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12635,
+"name": "UVSE Vízilabda Kft",
+"short_name": "UVSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/669671/conversions/197-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12509,
+"name": "Endo Plus Service-Honvéd",
+"short_name": "BHSE",
+"logo_url": "https://ivr.waterpolo.hu//storage/668421/conversions/2-thumb.jpg"
+},
+"facility": {
+"id": 4,
+"name": "Hajós Alfréd Sportuszoda - fedett",
+"city": "Budapest"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+},
+{
+"id": 311467,
+"competition_id": 2203,
+"start_date_time": "2026-12-12T15:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 5,
+"away_team_score": 9,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12523,
+"name": "Szolnoki Dózsa",
+"short_name": "Szolnoki Dózsa",
+"logo_url": "https://ivr.waterpolo.hu//storage/668527/conversions/338-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12653,
+"name": "BVSC Manna ABC",
+"short_name": "BVSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/552847/conversions/321-thumb.jpg"
+},
+"facility": {
+"id": 16,
+"name": "Szolnok, Tiszaligeti uszoda",
+"city": "Szolnok"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+},
+{
+"id": 311463,
+"competition_id": 2203,
+"start_date_time": "2026-12-12T15:30:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 8,
+"away_team_score": 23,
+"live_stream_url": "https://youtu.be/4XvNyAsazVg",
+"game_page_url": "https://video.waterpolo.hu/merkozes/311463",
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12721,
+"name": "ONE EGER",
+"short_name": "ONE EGER",
+"logo_url": "https://ivr.waterpolo.hu//storage/670385/conversions/1684-thumb.png"
+},
+"awayCompetitionTeam": {
+"id": 12327,
+"name": "FTC Telekom Waterpolo",
+"short_name": "FTC Telekom",
+"logo_url": "https://ivr.waterpolo.hu//storage/666405/conversions/1224-thumb.png"
+},
+"facility": {
+"id": 28,
+"name": "Bitskey Aladár uszoda, Eger",
+"city": "Eger"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+},
+{
+"id": 311469,
+"competition_id": 2203,
+"start_date_time": "2026-12-12T16:00:00+00:00",
+"is_without_start_time": false,
+"is_postponed": false,
+"status": "completed",
+"home_team_score": 11,
+"away_team_score": 18,
+"live_stream_url": null,
+"game_page_url": null,
+"has_tv_broadcast": false,
+"homeCompetitionTeam": {
+"id": 12811,
+"name": "Kaposvári Vízilabda Klub Kft.",
+"short_name": "Kaposvári Vízilabda Klub",
+"logo_url": "https://ivr.waterpolo.hu//storage/671371/conversions/204-thumb.jpg"
+},
+"awayCompetitionTeam": {
+"id": 12797,
+"name": "Semmelweis OSC",
+"short_name": "SOSC",
+"logo_url": "https://ivr.waterpolo.hu//storage/671277/conversions/273-thumb.png"
+},
+"facility": {
+"id": 14,
+"name": "Kaposvári Városi Fürdő",
+"city": "Kaposvár"
+},
+"tvChannel": null,
+"competitionRound": {
+"name": "11. Forduló"
+}
+}
+]
+}

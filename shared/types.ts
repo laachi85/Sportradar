@@ -100,6 +100,7 @@ export type SourceId =
   | 'mksz'
   | 'mkosz'
   | 'mjsz'
+  | 'mvlsz'
   | 'ehf'
   | 'euroleague'
   | 'porthu';
