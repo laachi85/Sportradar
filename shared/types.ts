@@ -33,6 +33,7 @@ export type SportId =
   | 'rowing'
   | 'archery'
   | 'shooting'
+  | 'weightlifting'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -68,6 +69,7 @@ export type SourceId =
   | 'mesz'
   | 'worldarchery'
   | 'issf'
+  | 'iwf'
   | 'fis'
   | 'isu'
   | 'ibu'

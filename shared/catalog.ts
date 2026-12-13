@@ -56,6 +56,7 @@ export const SPORTS: SportDef[] = [
   { id: 'rowing', name: 'Evezés', short: 'Evezés', color: { light: '#0f766e', dark: '#5eead4' }, order: 29 },
   { id: 'archery', name: 'Íjászat', short: 'Íjászat', color: { light: '#a16207', dark: '#fde047' }, order: 30 },
   { id: 'shooting', name: 'Sportlövészet', short: 'Lövészet', color: { light: '#57534e', dark: '#d6d3d1' }, order: 31 },
+  { id: 'weightlifting', name: 'Súlyemelés', short: 'Súlyemelés', color: { light: '#7c2d12', dark: '#fdba74' }, order: 32 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -172,6 +173,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'rowing-hun', sport: 'rowing', name: 'Evezés országos bajnokságok', featured: false, sources: ['mesz'] },
   { id: 'archery-champs', sport: 'archery', name: 'Íjász vb, Eb, olimpia', featured: true, sources: ['worldarchery'] },
   { id: 'issf-champs', sport: 'shooting', name: 'Sportlövő-vb', featured: true, sources: ['issf'] },
+  { id: 'iwf-champs', sport: 'weightlifting', name: 'Súlyemelő vb, Eb, Európa Játékok', featured: true, sources: ['iwf'] },
+  { id: 'iwf-qual', sport: 'weightlifting', name: 'Súlyemelő olimpiai kvalifikációs versenyek', featured: false, sources: ['iwf'] },
   { id: 'issf-wc', sport: 'shooting', name: 'Sportlövő-világkupa, Grand Prix', featured: false, sources: ['issf'] },
   { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
   { id: 'rowing-tv', sport: 'rowing', name: 'Evezés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -214,6 +217,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   mesz: 'Magyar Evezős Szövetség',
   worldarchery: 'World Archery',
   issf: 'ISSF',
+  iwf: 'IWF',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',

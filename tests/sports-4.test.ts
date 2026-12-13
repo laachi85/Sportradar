@@ -119,7 +119,7 @@ describe('Birkózás (UWW)', () => {
 describe('Futtatási csoportok', () => {
   it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
     expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf'].sort());
+    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf'].sort());
   });
 });
 
