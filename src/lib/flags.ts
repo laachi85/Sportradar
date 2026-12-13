@@ -13,6 +13,7 @@ const NAMES: Record<string, string> = {
   'south korea': 'kr', 'korea republic': 'kr', 'republic of korea': 'kr', russia: 'ru', 'ivory coast': 'ci',
   "côte d'ivoire": 'ci', netherlands: 'nl', holland: 'nl', iran: 'ir', vietnam: 'vn', taiwan: 'tw', 'chinese taipei': 'tw',
   bosnia: 'ba', 'bosnia and herzegovina': 'ba', 'north macedonia': 'mk', kosovo: 'xk', moldova: 'md',
+  'republic of ireland': 'ie', 'ir iran': 'ir', 'curacao': 'cw', 'curaçao': 'cw', 'cape verde': 'cv', 'cabo verde': 'cv', 'dr congo': 'cd', 'congo dr': 'cd',
   'united arab emirates': 'ae', uae: 'ae', 'saudi arabia': 'sa', 'hong kong': 'hk', 'hong kong, china': 'hk',
 };
 /** Brit nemzetek NOB-on kívüli háromjegyű kódja (UEFA: ENG, SCO…). */
@@ -116,4 +117,25 @@ export function countryFromHu(name: string): string | null {
   }
   const low = name.trim().toLowerCase();
   return hungarian.get(low) ?? flagCode(name);
+}
+
+/**
+ * 12-13 Laachi: a válogatottak neve magyarul („Hungary” → „Magyarország”). Csak a pontosan felismert angol
+ * országnevet fordítjuk; a kódot („HUN”), a klubnevet és minden mást változatlanul hagyunk.
+ */
+/** A sportsajtó rövidebb, megszokott alakja. */
+const HU_SPORT: Record<string, string> = { us: 'USA', fo: 'Feröer' };
+
+export function huNationName(name: string): string | null {
+  const low = name.trim().toLowerCase();
+  const code = NAMES[low] ?? (/^[a-z]{2,3}$/.test(low) ? undefined : englishNames().get(low));
+  if (!code) return null;
+  if (SUB[code]) return SUB[code];
+  if (HU_SPORT[code]) return HU_SPORT[code];
+  try {
+    const hu = new Intl.DisplayNames(['hu'], { type: 'region' }).of(code.toUpperCase());
+    return hu && hu !== code.toUpperCase() ? hu : null;
+  } catch {
+    return null;
+  }
 }

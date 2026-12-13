@@ -1,6 +1,6 @@
 import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
-import { countryFromHu, placeInfo } from './flags';
+import { countryFromHu, huNationName, placeInfo } from './flags';
 import { isSubEvent } from '../../shared/catalog';
 import { eventDiscipline } from '../../shared/winter';
 import { isCoveredByTv } from '../../shared/fiscover';
@@ -127,5 +127,29 @@ export function enrichSides(events: SportEvent[], teams: TeamLogo[] = []): Sport
       return logo ? { name, logo } : null;
     });
     return ps.every(Boolean) ? { ...e, participants: ps as SportEvent['participants'] } : e;
+  });
+}
+
+/** Egyéni sportágak: itt a résztvevő ember, a nevét nem fordítjuk (pl. egy „Jordan” nevű játékos). */
+const SOLO = new Set(['tennis', 'combat', 'badminton', 'tabletennis', 'squash', 'padel', 'darts', 'snooker', 'fencing', 'golf']);
+
+/**
+ * 12-13 Laachi: a válogatottak neve magyarul („Kazakhstan – Hungary” → „Kazahsztán – Magyarország”) a kártyán,
+ * a lapon és a címben. Csak a megjelenítés változik: a TV-párosítás a szerveren az eredeti névvel fut.
+ */
+export function huNations(events: SportEvent[]): SportEvent[] {
+  return events.map((e) => {
+    if (e.participants.length !== 2 || SOLO.has(e.sport)) return e;
+    const hu = e.participants.map((p) => huNationName(p.name));
+    if (!hu.some(Boolean)) return e;
+    let name = e.name;
+    const participants = e.participants.map((p, i) => {
+      const h = hu[i];
+      if (!h) return p;
+      name = name.split(p.name).join(h);
+      // A zászló a magyar névből is megvan, de az eredeti országkód marad, ha volt.
+      return { ...p, name: h, country: p.country ?? countryFromHu(h) ?? undefined };
+    });
+    return { ...e, name, participants };
   });
 }
