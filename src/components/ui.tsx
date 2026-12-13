@@ -404,8 +404,26 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   );
 }
 
-/** 12-13 16:42 Laachi: a felhasználó értse, mik a zajló versenyek és miért külön vannak. Rövid, nem technikai szöveg a sáv fölött. */
-export const COMPS_NOTE = 'Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük. Ha mégis van aznapi futamuk vagy tévéadásuk, az a napi listában is megjelenik.';
+/** 12-13 16:42 Laachi: a felhasználó értse, mik a zajló versenyek és miért külön vannak. 16:47: info gomb a cím mögött, a szöveg abban nyílik ki; a sok meccses tornák is ide kerülnek. */
+export function CompsTitle({ as: Tag = 'h2', className = 'a-h2' }: { as?: 'h2' | 'p'; className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Tag className={`${className} a-ct`}>
+        Zajló versenyek
+        <button type="button" className="a-info" aria-expanded={open} aria-controls="comps-note" aria-label="Mik ezek?" onClick={() => setOpen(!open)}>
+          <Icon name="info" />
+        </button>
+      </Tag>
+      {open && (
+        <div id="comps-note" className="a-note">
+          <p>Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük, ezért nem az időrendben, hanem itt látod őket.</p>
+          <p>A sok meccsből álló tornák (például a tenisztornák) is itt szerepelnek, amíg tartanak. Ha egy versenynek aznap van futama, meccse vagy tévéadása pontos időponttal, az a napi listában is megjelenik.</p>
+        </div>
+      )}
+    </>
+  );
+}
 
 /** 21:35 Laachi: a zajló versenyek egy vízszintesen görgethető kártyasáv, nem egymás alatti lista. */
 export function Comps({ list, day }: { list: SportEvent[]; day?: string }) {

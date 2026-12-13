@@ -97,8 +97,13 @@ h1,h2,h3,p{margin:0}
 .a-row-tv .tvl.sq{height:20px}
 .a-row.finished,.b-blk.finished{filter:grayscale(1);opacity:.62}
 .a-done{color:var(--muted);font-size:13px;margin-top:12px}
-.a-note{color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 0 10px}
-.a-note b{color:var(--ink);font-weight:600}
+.a-ct{display:flex;align-items:center;gap:2px}
+.a-info{width:44px;height:44px;margin:-12px 0;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.a-info .i{width:20px;height:20px;fill:currentColor}
+.a-info[aria-expanded='true']{color:var(--ink)}
+.a-cap{font:600 13px/1.2 'Inter Tight',sans-serif;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.a-cap .a-info{margin:-14px 0 -14px -8px}
+.a-note{color:var(--muted);font-size:13.5px;line-height:1.45;margin:0 0 12px;padding:10px 12px;background:var(--card);border-radius:12px;display:grid;gap:6px}
 .a-comps{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
 /* Koncentrikus lekerekítés: sugár = ikon sugara (14) + belső margó (10). Elöl a sportág, a végén a helyszín zászlója. */
 .a-comp{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);text-align:left;color:inherit}

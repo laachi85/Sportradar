@@ -1,4 +1,4 @@
-// „Zajló versenyek” magyarázó szövege: Ma és Naptár, 390 px, sötét téma, élő adattal (wrangler dev).
+// „Zajló versenyek” info gombja és magyarázata: Ma és Naptár, 390 px, sötét téma, élő adattal (wrangler dev).
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const out = process.argv[2];
@@ -18,10 +18,16 @@ const h = p.getByRole('heading', { name: 'Zajló versenyek' });
 if (await h.count()) { await h.scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); } else errs.push('Ma: nincs Zajló versenyek');
 await p.waitForTimeout(300);
 await p.screenshot({ path: `${out}/ma-390-sotet.png` });
+await p.getByRole('button', { name: 'Mik ezek?' }).click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/ma-nyitva-390-sotet.png` });
 await p.goto('http://localhost:8787/#/naptar');
 await p.waitForTimeout(1200);
-if (!(await p.locator('.a-note').count())) errs.push('Naptár: nincs magyarázat');
 await p.screenshot({ path: `${out}/naptar-390-sotet.png` });
+await p.getByRole('button', { name: 'Mik ezek?' }).click();
+await p.waitForTimeout(300);
+if (!(await p.locator('.a-note').count())) errs.push('Naptár: nincs magyarázat');
+await p.screenshot({ path: `${out}/naptar-nyitva-390-sotet.png` });
 if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push('túlcsordulás');
 await b.close();
 console.log(errs.join('\n') || 'nincs hiba');
