@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 22.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="80.03px" viewBox="0 0 200 80.03" style="enable-background:new 0 0 200 80.03;" xml:space="preserve">
+<path style="fill:#002D74;" d="M77.06,55.37v-6.8H58.19v30.88h18.87v-6.8H66.22v-5.32h9.83v-6.8h-9.83v-5.16H77.06z M53.83,79.44
+	h-8.03V48.57h8.03V79.44z M41.91,55.37v-6.8H22.36v30.88h8.02V67.33h10.1v-6.8h-10.1v-5.16H41.91"/>
+<g>
+	<defs>
+		<path id="SVGID_1_" d="M22.36,48.57v15.35h18.13v-3.39h-10.1v-5.16h11.52v-6.8H22.36z M45.81,63.92h8.03V48.57h-8.03V63.92z
+			 M58.2,48.57v15.35h17.86v-3.39h-9.83v-5.16h10.84v-6.8H58.2z"/>
+	</defs>
+	<clipPath id="SVGID_2_">
+		<use xlink:href="#SVGID_1_"  style="overflow:visible;"/>
+	</clipPath>
+	
+		<linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="-27.6227" y1="907.2101" x2="-26.3882" y2="907.2101" gradientTransform="matrix(0 12.4371 -12.4371 0 11332.7617 392.1124)">
+		<stop  offset="0" style="stop-color:#002D74"/>
+		<stop  offset="0.3681" style="stop-color:#002D74"/>
+		<stop  offset="0.7282" style="stop-color:#032E75"/>
+		<stop  offset="0.9539" style="stop-color:#0B3378"/>
+		<stop  offset="1" style="stop-color:#0E3479"/>
+	</linearGradient>
+	<rect x="22.36" y="48.57" style="clip-path:url(#SVGID_2_);fill:url(#SVGID_3_);" width="54.7" height="15.35"/>
+</g>
+<path style="fill:#002D74;" d="M25.96,28.76v4.78c17.28-1.4,37.22,2.07,37.22,2.07v-4.32C63.18,31.29,39.76,26.4,25.96,28.76"/>
+<path style="fill:#002D74;" d="M86.17,18.86C36.76,18.86,22.09,0,22.09,0v3.22c0,0,17.4,18.38,60.31,19.42L86.17,18.86z"/>
+<g>
+	<defs>
+		<path id="SVGID_4_" d="M0,54v3.82c0,0,21.64-22.22,63.18-22.22v-4.32C21.59,31.28,0,54,0,54"/>
+	</defs>
+	<clipPath id="SVGID_5_">
+		<use xlink:href="#SVGID_4_"  style="overflow:visible;"/>
+	</clipPath>
+	
+		<linearGradient id="SVGID_6_" gradientUnits="userSpaceOnUse" x1="-18.5943" y1="904.5314" x2="-17.3599" y2="904.5314" gradientTransform="matrix(51.1838 0 0 51.1838 951.7292 -46252.832)">
+		<stop  offset="0" style="stop-color:#002D74"/>
+		<stop  offset="5.380000e-03" style="stop-color:#002D74"/>
+		<stop  offset="0.3895" style="stop-color:#0061A7"/>
+		<stop  offset="0.8022" style="stop-color:#009DE3"/>
+		<stop  offset="1" style="stop-color:#009DE3"/>
+	</linearGradient>
+	<rect y="31.28" style="clip-path:url(#SVGID_5_);fill:url(#SVGID_6_);" width="63.18" height="26.54"/>
+</g>
+<g>
+	<defs>
+		<path id="SVGID_7_" d="M25.96,28.52v5.02c0,0,17.51-10.16,56.34-10.81l3.86-3.86C44.57,18.89,25.96,28.52,25.96,28.52"/>
+	</defs>
+	<clipPath id="SVGID_8_">
+		<use xlink:href="#SVGID_7_"  style="overflow:visible;"/>
+	</clipPath>
+	
+		<linearGradient id="SVGID_9_" gradientUnits="userSpaceOnUse" x1="-18.5072" y1="904.3467" x2="-17.2728" y2="904.3467" gradientTransform="matrix(48.7622 0 0 48.7622 928.4159 -44071.7539)">
+		<stop  offset="0" style="stop-color:#009DE3"/>
+		<stop  offset="0.1616" style="stop-color:#0093D9"/>
+		<stop  offset="0.44" style="stop-color:#0077BD"/>
+		<stop  offset="0.7992" style="stop-color:#004A91"/>
+		<stop  offset="1" style="stop-color:#002E75"/>
+	</linearGradient>
+	<rect x="25.96" y="18.88" style="clip-path:url(#SVGID_8_);fill:url(#SVGID_9_);" width="60.19" height="14.66"/>
+</g>
+<g>
+	<defs>
+		<polygon id="SVGID_10_" points="89.17,19.19 88.06,20.3 198.88,20.3 200,19.19 		"/>
+	</defs>
+	<clipPath id="SVGID_11_">
+		<use xlink:href="#SVGID_10_"  style="overflow:visible;"/>
+	</clipPath>
+	<linearGradient id="SVGID_12_" gradientUnits="userSpaceOnUse" x1="87.1126" y1="20.3941" x2="200.5492" y2="20.3941">
+		<stop  offset="0.25" style="stop-color:#002D74"/>
+		<stop  offset="0.3469" style="stop-color:#032F76"/>
+		<stop  offset="0.4127" style="stop-color:#0C377A"/>
+		<stop  offset="0.4693" style="stop-color:#1B4383"/>
+		<stop  offset="0.5207" style="stop-color:#31558E"/>
+		<stop  offset="0.5686" style="stop-color:#4D6C9E"/>
+		<stop  offset="0.6139" style="stop-color:#6F88B0"/>
+		<stop  offset="0.6571" style="stop-color:#98AAC7"/>
+		<stop  offset="0.6987" style="stop-color:#C7D1E0"/>
+		<stop  offset="0.7377" style="stop-color:#FBFCFD"/>
+		<stop  offset="0.7405" style="stop-color:#FFFFFF"/>
+	</linearGradient>
+	<rect x="87.11" y="14.67" style="clip-path:url(#SVGID_11_);fill:url(#SVGID_12_);" width="113.44" height="11.44"/>
+</g>
+<g>
+	<defs>
+		<path id="SVGID_13_" d="M48.07,6.52c0,0,8.59,8.15,15.96,8.15c2.25,0,4.26-1.83,4.08-4.08c-0.33-3.98-5.58-4.96-10.62-4.96
+			C52.68,5.64,48.07,6.52,48.07,6.52"/>
+	</defs>
+	<clipPath id="SVGID_14_">
+		<use xlink:href="#SVGID_13_"  style="overflow:visible;"/>
+	</clipPath>
+	<linearGradient id="SVGID_15_" gradientUnits="userSpaceOnUse" x1="60.1513" y1="4.7799" x2="57.1698" y2="12.9716">
+		<stop  offset="0" style="stop-color:#002D74"/>
+		<stop  offset="0.122" style="stop-color:#032F75"/>
+		<stop  offset="0.2169" style="stop-color:#0D377A"/>
+		<stop  offset="0.3026" style="stop-color:#1D4481"/>
+		<stop  offset="0.383" style="stop-color:#35578C"/>
+		<stop  offset="0.4598" style="stop-color:#536E9A"/>
+		<stop  offset="0.5336" style="stop-color:#788CAA"/>
+		<stop  offset="0.6039" style="stop-color:#A3ADBE"/>
+		<stop  offset="0.6714" style="stop-color:#D4D4D4"/>
+		<stop  offset="1" style="stop-color:#FFFFFF"/>
+	</linearGradient>
+	<rect x="47.8" y="5.3" style="clip-path:url(#SVGID_14_);fill:url(#SVGID_15_);" width="20.79" height="9.73"/>
+</g>
+<path style="fill:#9C9E9F;" d="M86.22,48.99h0.76v6.82h-0.76V48.99z M89.4,55.8h0.76v-5.25l5.32,5.56v-7.13h-0.76v5.28L89.4,48.7
+	V55.8z M99.7,49.69h1.66v-0.7H97.3v0.7h1.65v6.11h0.76V49.69z M103.14,55.8h3.53v-0.7h-2.77v-2.68h2.69v-0.7h-2.69v-2.03h2.77v-0.7
+	h-3.53V55.8z M109.72,49.69h0.23c0.91,0,1.74,0.11,1.74,1.23c0,1.06-0.87,1.22-1.73,1.22h-0.23V49.69z M109.72,52.81h0.19l2.06,2.99
+	h0.93l-2.17-3.06c1.05-0.09,1.71-0.83,1.71-1.88c0-1.54-1.2-1.88-2.5-1.88h-0.99v6.82h0.76V52.81z M114.91,55.8h0.76v-5.25
+	l5.31,5.56v-7.13h-0.76v5.28l-5.32-5.57V55.8z M127.03,53.16h-2.3l1.16-2.73L127.03,53.16z M127.33,53.87l0.81,1.94h0.84l-3.06-7.14
+	l-3.15,7.14h0.83l0.82-1.94H127.33z M131.8,49.69h1.66v-0.7h-4.07v0.7h1.65v6.11h0.76V49.69z M136.02,48.99h-0.76v6.82h0.76V48.99z
+	 M138.81,52.39c0-1.55,1.23-2.82,2.79-2.82c1.57,0,2.79,1.27,2.79,2.82c0,1.54-1.25,2.82-2.79,2.82S138.81,53.93,138.81,52.39
+	 M145.16,52.4c0-1.95-1.61-3.54-3.55-3.54c-1.94,0-3.55,1.58-3.55,3.54c0,1.96,1.61,3.52,3.55,3.52
+	C143.55,55.92,145.16,54.36,145.16,52.4 M147.23,55.8h0.76v-5.25l5.32,5.56v-7.13h-0.76v5.28l-5.32-5.57V55.8z M159.36,53.16h-2.31
+	l1.17-2.73L159.36,53.16z M159.66,53.87l0.81,1.94h0.84l-3.06-7.14l-3.15,7.14h0.83l0.82-1.94H159.66z M163.8,48.98h-0.76v6.82h2.64
+	v-0.7h-1.88V48.98z M89.26,61.72v-0.7h-3.07v6.75h0.75v-3.35h2.25v-0.7h-2.25v-2H89.26z M91.45,67.77h3.5v-0.7h-2.75v-2.65h2.67
+	v-0.7h-2.67v-2h2.75v-0.7h-3.5V67.77z M97.26,67.77h0.75v-5.2l5.26,5.5v-7.05h-0.75v5.23l-5.26-5.51V67.77z M110.81,61.56
+	c-0.6-0.45-1.26-0.66-2.01-0.66c-1.93,0-3.52,1.58-3.52,3.52c0,1.91,1.61,3.46,3.52,3.46c0.72,0,1.43-0.24,2.01-0.66v-0.93
+	c-0.54,0.54-1.28,0.9-2.04,0.9c-1.51,0-2.74-1.31-2.74-2.79c0-1.49,1.22-2.79,2.72-2.79c0.78,0,1.52,0.34,2.06,0.89V61.56z
+	 M113.84,61.02h-0.75v6.75h0.75V61.02z M116.24,67.77h0.75v-5.2l5.26,5.5v-7.05h-0.75v5.23l-5.26-5.51V67.77z M128.11,64.37v0.7h2
+	c0,1.25-1.23,2.11-2.41,2.11c-0.71,0-1.42-0.37-1.92-0.86c-0.5-0.51-0.79-1.19-0.79-1.9c0-1.52,1.22-2.82,2.76-2.82
+	c0.99,0,1.76,0.47,2.32,1.27l0.55-0.51c-0.72-0.93-1.67-1.46-2.86-1.46c-1.94,0-3.52,1.58-3.52,3.51c0,1.9,1.57,3.47,3.47,3.47
+	c0.94,0,1.88-0.41,2.5-1.13c0.62-0.71,0.72-1.47,0.7-2.38H128.11z M89.26,73.68v-0.7h-3.07v6.75h0.75v-3.35h2.25v-0.7h-2.25v-2
+	H89.26z M91.45,79.73h3.5v-0.7h-2.75v-2.65h2.67v-0.7h-2.67v-2h2.75v-0.7h-3.5V79.73z M97.97,79.03v-5.35h0.55
+	c0.8,0,1.48,0.11,2.09,0.65c0.58,0.51,0.88,1.25,0.88,2.02c0,0.75-0.29,1.46-0.84,1.98c-0.62,0.58-1.31,0.7-2.13,0.7H97.97z
+	 M97.22,79.73h1.25c1.06,0,1.86-0.14,2.67-0.85c0.74-0.66,1.1-1.53,1.1-2.51c0-1-0.35-1.91-1.12-2.57c-0.8-0.68-1.62-0.81-2.63-0.81
+	h-1.27V79.73z M104.27,79.73h3.5v-0.7h-2.75v-2.65h2.67v-0.7h-2.67v-2h2.75v-0.7h-3.5V79.73z M110.79,73.68h0.22
+	c0.9,0,1.72,0.11,1.72,1.22c0,1.05-0.86,1.21-1.71,1.21h-0.23V73.68z M110.79,76.77h0.19l2.04,2.96h0.92l-2.15-3.03
+	c1.04-0.09,1.69-0.82,1.69-1.86c0-1.52-1.19-1.86-2.47-1.86h-0.98v6.75h0.75V76.77z M119.47,77.12h-2.28l1.16-2.7L119.47,77.12z
+	 M119.76,77.82l0.8,1.92h0.83l-3.03-7.07l-3.11,7.07h0.82l0.81-1.92H119.76z M124.19,73.68h1.65v-0.7h-4.03v0.7h1.63v6.05h0.75
+	V73.68z M128.36,72.98h-0.75v6.75h0.75V72.98z M131.12,76.36c0-1.53,1.22-2.79,2.77-2.79c1.55,0,2.77,1.26,2.77,2.79
+	c0,1.52-1.24,2.79-2.77,2.79C132.36,79.15,131.12,77.88,131.12,76.36 M137.41,76.37c0-1.93-1.59-3.5-3.52-3.5
+	c-1.93,0-3.52,1.57-3.52,3.5c0,1.94,1.59,3.48,3.52,3.48C135.81,79.85,137.41,78.31,137.41,76.37 M139.46,79.73h0.75v-5.2l5.26,5.5
+	v-7.05h-0.75v5.23l-5.26-5.51V79.73z"/>
+</svg>
