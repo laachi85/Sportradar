@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, toggleTv, tvSeriesOf, BY_ID, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, toggleTv, tvSeriesOf, BY_ID, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate, TV_TO_OWN } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -39,7 +39,7 @@ describe('követés', () => {
   });
   it('versenyszűrés: a TV-műsorból jövő sorozat megmarad', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
-    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb']) f = toggleLeague(f, 'soccer', l);
+    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb', ...TV_TO_OWN[0]!.labels]) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
     const vis = makeVisible(f);
     expect(vis(ev({ sport: 'soccer', series: 'hun-nb1' }))).toBe(true);

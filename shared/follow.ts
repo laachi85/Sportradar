@@ -59,8 +59,8 @@ const RAW: FollowGroup[] = [
       { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Vb, Eb, olimpia', 'bb-champs'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
       { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       {
-        id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · FIFA · UEFA · Premier League · LaLiga · DFL · Serie A · LFP',
-        lg: [L('NB I', 'hun-nb1'), L('NB II', 'hun-nb2'), L('Női NB I', 'hun-soccer-women'), L('Férfi futsal NB I', 'hun-futsal-men'), L('Női futsal NB I', 'hun-futsal-women'), L('Világbajnokság', 'wc'), L('Olimpia', 'soccer-og'), L('Európa-bajnokság', 'euro'), L('Nemzetek Ligája', 'unl'), L('U21-es Eb', 'euro-u21'), L('Női Eb', 'euro-women'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Női Bajnokok Ligája', 'uwcl'), L('Futsal Bajnokok Ligája', 'futsal-cl'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
+        id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · FIFA · UEFA · Premier League · LaLiga · DFL · Serie A · LFP · Liga Portugal · TFF · SPL',
+        lg: [L('NB I', 'hun-nb1'), L('NB II', 'hun-nb2'), L('Női NB I', 'hun-soccer-women'), L('Férfi futsal NB I', 'hun-futsal-men'), L('Női futsal NB I', 'hun-futsal-women'), L('Világbajnokság', 'wc'), L('Olimpia', 'soccer-og'), L('Európa-bajnokság', 'euro'), L('Nemzetek Ligája', 'unl'), L('U21-es Eb', 'euro-u21'), L('Női Eb', 'euro-women'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Női Bajnokok Ligája', 'uwcl'), L('Futsal Bajnokok Ligája', 'futsal-cl'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1'), L('Bundesliga 2', 'bundesliga2'), L('Német Kupa', 'dfb-pokal'), L('Angol másodosztály', 'championship'), L('FA-kupa', 'fa-cup'), L('Angol Ligakupa', 'efl-cup'), L('Spanyol Kupa', 'copa-del-rey'), L('Spanyol Szuperkupa', 'supercopa'), L('Olasz Kupa', 'coppa-italia'), L('Olasz Szuperkupa', 'supercoppa'), L('Portugál bajnokság', 'liga-portugal'), L('Portugál Kupa', 'taca-portugal'), L('Török bajnokság', 'super-lig'), L('Skót bajnokság', 'scottish-prem'), L('Szaúdi bajnokság', 'saudi-pro')],
       },
       { id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC', lg: [L('Világbajnokság', 'rugby-wc'), L('Hat Nemzet', 'six-nations'), L('Bajnokok Kupája', 'rugby-cc'), L('Challenge Kupa', 'rugby-chc'), L('Premiership', 'rugby-prem'), L('Top 14', 'top14'), L('URC', 'urc')] },
       { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV', lg: [L('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), L('Női Extraliga, Magyar Kupa', 'hun-vb-women'), L('Vb, olimpia', 'fivb-champs'), L('Eb, Európa-liga', 'cev-nt'), L('Bajnokok Ligája', 'cev-cl'), L('CEV Kupa, Challenge Kupa', 'cev-cups'), L('Strandröplabda', 'cev-beach')] },
@@ -192,7 +192,7 @@ export function tvSeriesOf(it: FollowItem): string[] {
 }
 /** Rövid magyarázat a sor alatt: nagyjából mit kapcsol ki (a 12-13-i TV-műsor alapján). */
 const TV_EXAMPLES: Record<string, string> = {
-  soccer: 'pl. spanyol, olasz és angol kupák, Bundesliga 2, angol másodosztály, török, portugál, szaúdi bajnokság',
+  soccer: 'pl. török kupa, portugál ligakupa, szaúdi szuperkupa, felkészülési meccsek',
   handball: 'pl. német bajnokság',
   hockey: 'pl. Spengler-kupa, felkészülési tornák',
   cycling: 'pl. ciklokrossz-versenyek (Superprestige, X2O)',
