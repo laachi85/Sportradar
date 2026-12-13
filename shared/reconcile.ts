@@ -42,6 +42,12 @@ export const MISS_LIMIT = 2;
  */
 const RETIRED: { source: string; keep: RegExp }[] = [{ source: 'ibsf', keep: /^ibsf:race:/ }];
 
+/** Az esemény tartalma a nyilvántartási mezők (fetchedAt, runKey stb.) nélkül: ha ez nem változik, nem írunk. */
+export function contentKey(e: SportEvent): string {
+  return JSON.stringify([e.sport, e.series, e.name, e.start, e.end ?? null, e.allDay, e.startDate, e.endDate, e.venue ?? null, e.country ?? null,
+    e.participants, e.status, e.featured, e.source, e.sourceUrl ?? null, e.dedupeKey]);
+}
+
 const TRACKED: (keyof SportEvent & Change['field'])[] = ['start', 'end', 'status', 'name', 'venue'];
 
 export function reconcile(input: ReconcileInput): ReconcileOutput {
@@ -71,7 +77,9 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
         if (!natural) changes.push({ eventId: event.id, field: f, oldValue: a === null ? null : String(a), newValue: b === null ? null : String(b) });
       }
     }
-    if (old.fetchedAt !== event.fetchedAt) changed = true;
+    // 12-13 Laachi (D1 napi írási keret 79%-on): a puszta újralekérés (fetchedAt) nem ok az újraírásra,
+    // csak a tartalom vagy a futáskulcs változása. Így óránként nem írjuk újra a csoport minden eseményét.
+    if (!changed && (old.runKey !== runKey || contentKey(old) !== contentKey(event))) changed = true;
     if (changed) upserts.push({ ...event, runKey, firstSeen: old.firstSeen, updatedAt: nowIso, missCount: 0 });
   }
 
