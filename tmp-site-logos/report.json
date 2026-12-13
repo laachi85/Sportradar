@@ -1,0 +1,4076 @@
+[
+ {
+  "sport": "basketball",
+  "name": "NKA Pecs",
+  "file": "basketball-6099.png",
+  "qids": [
+   "Q135451209",
+   "Q42287958"
+  ],
+  "pages": [
+   {
+    "url": "https://pecsikosarlabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://nkauniversitas.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.pecsikosarlabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.nkauniversitas.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://www.fiba.basketball/eurocupwomen/25-26",
+    "final": "https://www.fiba.basketball/eurocupwomen/25-26",
+    "n": 1
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "basketball",
+  "name": "Cegledi",
+  "file": "basketball-641.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://ceglediekeskosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://cegledieke.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.ceglediekeskosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.cegledieke.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "basketball",
+  "name": "Szekszard",
+  "file": "basketball-2323.png",
+  "qids": [
+   "Q2925780"
+  ],
+  "pages": [
+   {
+    "url": "https://kscszekszard.hu/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://atomerozo.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.kscszekszard.hu/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://www.atomerozo.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://www.griner42.com",
+    "err": "<urlopen error timed out>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "basketball",
+  "name": "Szigetszentmiklos",
+  "file": "basketball-3096.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://szigetszentmiklosikosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://szsekosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.szigetszentmiklosikosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.szsekosar.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "basketball",
+  "name": "TFSE-MTK",
+  "file": "basketball-643.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://tfse.hu/",
+    "final": "https://tfse.hu/",
+    "n": 36
+   }
+  ],
+  "saved": [
+   {
+    "fn": "basketball-643__0.png",
+    "kind": "og",
+    "url": "https://tfse.hu/wp-content/uploads/2019/10/cropped-TFSE_logo-uj-racka-72px.png",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__1.png",
+    "kind": "icon:192x192:",
+    "url": "https://tfse.hu/wp-content/uploads/2019/10/cropped-TFSE_logo-uj-racka-72px-192x192.png",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__2.webp",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2025/06/TFSE-logo-uj.webp",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__3.webp",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2025/06/TFSE-logo-uj-300x300.webp",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__4.webp",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2025/06/TFSE-logo-uj-150x150.webp",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__5.webp",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2025/06/TFSE-logo-uj-768x768.webp",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__6.png",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2026/08/cropped-TENT-LOGO-RGB.png",
+    "page": "https://tfse.hu/"
+   },
+   {
+    "fn": "basketball-643__7.png",
+    "kind": "img",
+    "url": "https://tfse.hu/wp-content/uploads/2026/08/cropped-TENT-LOGO-RGB-300x190.png",
+    "page": "https://tfse.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "basketball",
+  "name": "Ujbuda BEAC",
+  "file": "basketball-639.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://beac.hu/",
+    "final": "https://www.beac.hu/",
+    "n": 13
+   }
+  ],
+  "saved": [
+   {
+    "fn": "basketball-639__0.png",
+    "kind": "og",
+    "url": "https://clientcdn.fra1.cdn.digitaloceanspaces.com/beac.hu/technicalElements/_1200x630_crop_center-center_82_none/Facebook-Post-1.png?mtime=1599550110",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__1.png",
+    "kind": "og",
+    "url": "https://clientcdn.fra1.cdn.digitaloceanspaces.com/beac.hu/technicalElements/_800x418_crop_center-center_82_none/Facebook-Post-1.png?mtime=1599550110",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__2.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/459284/elte_fekvo_kek_logo_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__3.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/7694/ehok_logo_250x250_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__4.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/7695/elte-kk-logo_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__5.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/7704/ujbuda_logo_betulogo_kitoltott_fekete_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__6.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/7697/esn-logo-20191204-1_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   },
+   {
+    "fn": "basketball-639__7.png",
+    "kind": "img",
+    "url": "https://www.beac.hu/imager/supporters/197897/ELTE-Alumni-logoff_bea6b923acc49badab3ba4c551fc0138.png",
+    "page": "https://www.beac.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "basketball",
+  "name": "Vasas Csata",
+  "file": "basketball-644.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://vasas.hu/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   },
+   {
+    "url": "https://www.vasas.hu/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Eurofarm Pelister",
+  "file": "handball-1157.png",
+  "qids": [
+   "Q55630976"
+  ],
+  "pages": [
+   {
+    "url": "https://rkpelister.mk/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://hcpelister.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.rkpelister.mk/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.hcpelister.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Szeged",
+  "file": "handball-417.png",
+  "qids": [
+   "Q43087980"
+  ],
+  "pages": [
+   {
+    "url": "https://pickhandball.hu/",
+    "final": "https://www.pickhandball.hu/",
+    "n": 83
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-417__0.png",
+    "kind": "icon:512x512:image/png",
+    "url": "https://www.pickhandball.hu/icon.png?ef5f1e613fc21e55",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__1.png",
+    "kind": "icon:180x180:image/png",
+    "url": "https://www.pickhandball.hu/apple-icon.png?e6a146033435a308",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__2.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=%2Fimages%2Flogo.png&w=256&q=100",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__3.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=%2Fimages%2Flogo.png&w=96&q=100",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__4.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=https%3A%2F%2Fstorage.app.pickhandball.hu%2Fmedia%2F25114%2Flogo3x.png%3Fh%3D224&w=3840&q=100",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__5.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=https%3A%2F%2Fstorage.app.pickhandball.hu%2Fmedia%2F25114%2Flogo3x.png%3Fh%3D224&w=640&q=100",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__6.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=https%3A%2F%2Fstorage.app.pickhandball.hu%2Fmedia%2F25114%2Flogo3x.png%3Fh%3D224&w=750&q=100",
+    "page": "https://www.pickhandball.hu/"
+   },
+   {
+    "fn": "handball-417__7.png",
+    "kind": "img",
+    "url": "https://www.pickhandball.hu/_next/image?url=https%3A%2F%2Fstorage.app.pickhandball.hu%2Fmedia%2F25114%2Flogo3x.png%3Fh%3D224&w=828&q=100",
+    "page": "https://www.pickhandball.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Veszprem",
+  "file": "handball-4616.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://veszpremhandball.hu/",
+    "final": "https://veszpremhandball.hu/",
+    "n": 1
+   },
+   {
+    "url": "https://handballveszprem.hu/",
+    "final": "https://handballveszprem.hu/hu",
+    "n": 39
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-4616__0.png",
+    "kind": "img",
+    "url": "https://veszpremhandball.hu/logo.png",
+    "page": "https://veszpremhandball.hu/"
+   },
+   {
+    "fn": "handball-4616__1.png",
+    "kind": "icon:57x57:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-57x57.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__2.png",
+    "kind": "icon:60x60:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-60x60.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__3.png",
+    "kind": "icon:72x72:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-72x72.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__4.png",
+    "kind": "icon:76x76:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-76x76.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__5.png",
+    "kind": "icon:114x114:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-114x114.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__6.png",
+    "kind": "icon:120x120:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-120x120.png",
+    "page": "https://handballveszprem.hu/hu"
+   },
+   {
+    "fn": "handball-4616__7.png",
+    "kind": "icon:144x144:",
+    "url": "https://handballveszprem.hu/favicon/apple-icon-144x144.png",
+    "page": "https://handballveszprem.hu/hu"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Buducnost",
+  "file": "handball-2211.png",
+  "qids": [
+   "Q270507",
+   "Q5014175",
+   "Q652498"
+  ],
+  "pages": [
+   {
+    "url": "https://zrkbuducnost.me/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://zrkbuducnost.com/",
+    "final": "https://m.cn-s15betting.com/",
+    "n": 7
+   },
+   {
+    "url": "https://www.zrkbuducnost.me/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.allisonpineau.com/",
+    "final": "https://allisonpineau.com/",
+    "n": 6
+   },
+   {
+    "url": "https://www.csmbucuresti.ro/handbal",
+    "final": "https://csmbucuresti.ro/handbal-masculin/",
+    "n": 47
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-2211__0.webp",
+    "kind": "og",
+    "url": "https://m.cn-s15betting.com/wp-content/uploads/2025/08/Trang-chu-Kuwin-Pro.webp",
+    "page": "https://m.cn-s15betting.com/"
+   },
+   {
+    "fn": "handball-2211__1.png",
+    "kind": "icon:192x192:",
+    "url": "https://m.cn-s15betting.com/wp-content/uploads/2025/08/Kuwin-300x300.png",
+    "page": "https://m.cn-s15betting.com/"
+   },
+   {
+    "fn": "handball-2211__2.png",
+    "kind": "img",
+    "url": "https://allisonpineau.com/wp-content/uploads/2020/08/logo-ap-blanc-300x249-1.png",
+    "page": "https://allisonpineau.com/"
+   },
+   {
+    "fn": "handball-2211__3.png",
+    "kind": "img",
+    "url": "https://allisonpineau.com/wp-content/uploads/2020/08/logo-ap-blanc-600x498-1.png",
+    "page": "https://allisonpineau.com/"
+   },
+   {
+    "fn": "handball-2211__4.png",
+    "kind": "icon:192x192:",
+    "url": "https://csmbucuresti.ro/wp-content/uploads/2025/11/logo-principal-300x300.png",
+    "page": "https://csmbucuresti.ro/handbal-masculin/"
+   },
+   {
+    "fn": "handball-2211__5.png",
+    "kind": "img",
+    "url": "https://csmbucuresti.ro/wp-content/uploads/2025/11/logo-alb.png",
+    "page": "https://csmbucuresti.ro/handbal-masculin/"
+   },
+   {
+    "fn": "handball-2211__6.png",
+    "kind": "img",
+    "url": "https://csmbucuresti.ro/wp-content/uploads/2025/11/logo-alb-300x300.png",
+    "page": "https://csmbucuresti.ro/handbal-masculin/"
+   },
+   {
+    "fn": "handball-2211__7.png",
+    "kind": "img",
+    "url": "https://csmbucuresti.ro/wp-content/uploads/2025/11/logo-alb-100x100.png",
+    "page": "https://csmbucuresti.ro/handbal-masculin/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Esbjerg",
+  "file": "handball-188.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://teamesbjerg.dk/",
+    "final": "https://www.teamesbjerg.dk/",
+    "n": 3
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-188__0.png",
+    "kind": "img",
+    "url": "https://www.teamesbjerg.dk/wp-content/themes/teamesbjerg/img/logo.png",
+    "page": "https://www.teamesbjerg.dk/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Kristiansand",
+  "file": "handball-661.png",
+  "qids": [
+   "Q1876576",
+   "Q652498",
+   "Q96754665"
+  ],
+  "pages": [
+   {
+    "url": "https://vipers.no/",
+    "final": "https://www.playhandball.no/",
+    "n": 5
+   },
+   {
+    "url": "https://vipershandball.no/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.vipershandball.no/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://ehfcl.eurohandball.com/women/",
+    "final": "https://ehfcl.eurohandball.com/women/2026-27/",
+    "n": 10
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-661__0.png",
+    "kind": "icon:192x192:image/png",
+    "url": "https://static.wixstatic.com/media/648087_2da2ac1f9a6641c790604fdd4386c236%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/648087_2da2ac1f9a6641c790604fdd4386c236%7Emv2.png",
+    "page": "https://www.playhandball.no/"
+   },
+   {
+    "fn": "handball-661__1.png",
+    "kind": "og",
+    "url": "https://static.wixstatic.com/media/648087_80e805a85267459ba111de2ad64d2339%7Emv2.png/v1/fit/w_2500,h_1330,al_c/648087_80e805a85267459ba111de2ad64d2339%7Emv2.png",
+    "page": "https://www.playhandball.no/"
+   },
+   {
+    "fn": "handball-661__2.webp",
+    "kind": "og",
+    "url": "https://ehfcl.eurohandball.com/media/b54dlkvq/clw26_final-gyoeri-audi-eto-kc-gyoeri-audi-eto-kc-vs-metz-handball_bfde4e0f4e07_am.jpg?rxy=0.500001114616495,0.701287843486139&format=webp&quality=80&v=1dcf6b365807ad0",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-661__3.png",
+    "kind": "icon:152x152:",
+    "url": "https://ehfcl.eurohandball.com/frontend.kw/dist/assets/img/favicons/apple-touch-icon.png",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-661__4.webp",
+    "kind": "img",
+    "url": "https://ehfcl.eurohandball.com/media/pvihtk3y/cl_logo_gold_white_270x130.png?format=webp&quality=80&v=1d649ecb4101270",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-661__5.svg",
+    "kind": "img",
+    "url": "https://ehfcl.eurohandball.com/frontend.kw/dist/assets/img/logos/ehf.svg",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Ludwigsburg",
+  "file": "handball-4558.png",
+  "qids": [
+   "Q30034595",
+   "Q830389"
+  ],
+  "pages": [
+   {
+    "url": "https://hbludwigsburg.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.hbludwigsburg.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Odense",
+  "file": "handball-174.png",
+  "qids": [
+   "Q917283",
+   "Q928372"
+  ],
+  "pages": [
+   {
+    "url": "https://odensehaandbold.dk/",
+    "final": "https://odensehaandbold.dk/",
+    "n": 30
+   },
+   {
+    "url": "http://den2014.ehf-euro.com/home/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://handbollslandslaget.se/dam/landskamper/",
+    "final": "https://handbollslandslaget.se/dam/landskamper/",
+    "n": 5
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-174__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://odensehaandbold.dk/wp-content/uploads/2026/07/cropped-oh-emblem-Cn5CmzzT-192x192.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__1.png",
+    "kind": "img",
+    "url": "https://odensehaandbold.dk/wp-content/uploads/2026/07/cropped-oh-emblem-Cn5CmzzT-150x150.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__2.png",
+    "kind": "img",
+    "url": "https://odensehaandbold.dk/wp-content/uploads/2026/07/cropped-oh-emblem-Cn5CmzzT-300x300.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__3.png",
+    "kind": "img",
+    "url": "https://odensehaandbold.dk/wp-content/uploads/2026/07/cropped-oh-emblem-Cn5CmzzT-270x270.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__4.png",
+    "kind": "img",
+    "url": "https://odensehaandbold.dk/wp-content/uploads/2026/07/cropped-oh-emblem-Cn5CmzzT.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__5.png",
+    "kind": "img",
+    "url": "https://toplog.dk/uploads/teams/logoer/klublogoer/dameliga/tes.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__6.png",
+    "kind": "img",
+    "url": "https://toplog.dk/uploads/logoer/klublogoer/ode0.png",
+    "page": "https://odensehaandbold.dk/"
+   },
+   {
+    "fn": "handball-174__7.png",
+    "kind": "icon:192x192:",
+    "url": "https://handbollslandslaget.se/wp-content/uploads/2019/11/cropped-favicon-192x192.png",
+    "page": "https://handbollslandslaget.se/dam/landskamper/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Storhamar",
+  "file": "handball-671.png",
+  "qids": [
+   "Q26838688"
+  ],
+  "pages": [
+   {
+    "url": "https://storhamarhandball.no/",
+    "final": "https://www.storhamarhandball.no/",
+    "n": 25
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-671__0.png",
+    "kind": "og",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/2018/02/sil-handball-some-ikon.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__1.png",
+    "kind": "icon:180x180:",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/fbrfg/apple-touch-icon.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__2.png",
+    "kind": "icon:194x194:image/png",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/fbrfg/favicon-194x194.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__3.png",
+    "kind": "icon:192x192:image/png",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/fbrfg/android-chrome-192x192.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__4.svg",
+    "kind": "icon::",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/fbrfg/safari-pinned-tab.svg",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__5.png",
+    "kind": "img",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/2018/01/sil-haandball-logo-RGB.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__6.png",
+    "kind": "img",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/2018/01/sil-haandball-logo-RGB-300x247.png",
+    "page": "https://www.storhamarhandball.no/"
+   },
+   {
+    "fn": "handball-671__7.png",
+    "kind": "img",
+    "url": "https://www.storhamarhandball.no/wp-content/uploads/2018/02/hummellogo.png",
+    "page": "https://www.storhamarhandball.no/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "ABC Braga",
+  "file": "handball-779.png",
+  "qids": [
+   "Q3467479",
+   "Q773475"
+  ],
+  "pages": [
+   {
+    "url": "https://abcbraga.pt/",
+    "final": "https://wp.abcbraga.pt/",
+    "n": 10
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-779__0.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__1.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-324x133.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__2.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-416x170.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__3.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-300x123.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__4.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-1024x419.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__5.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-768x314.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__6.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-1536x629.png",
+    "page": "https://wp.abcbraga.pt/"
+   },
+   {
+    "fn": "handball-779__7.png",
+    "kind": "img",
+    "url": "https://wp.abcbraga.pt/wp-content/uploads/2023/07/cropped-Sem-fundo-2048x838.png",
+    "page": "https://wp.abcbraga.pt/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "CD Bidasoa Irun",
+  "file": "handball-964.png",
+  "qids": [
+   "Q834840"
+  ],
+  "pages": [
+   {
+    "url": "https://bidasoairun.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://bidasoa.com/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://www.bidasoairun.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.bidasoa.com/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://ehfel.eurohandball.com/",
+    "final": "https://ehfel.eurohandball.com/",
+    "n": 10
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-964__0.webp",
+    "kind": "og",
+    "url": "https://ehfel.eurohandball.com/media/kycfxtor/elm25-final-montpellier-handball-vs-sg-flensburg-handewitt_sp7_4451_sps.jpg?format=webp&quality=80&v=1dbcd9f16dd7d30",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-964__1.png",
+    "kind": "icon:152x152:",
+    "url": "https://ehfel.eurohandball.com/frontend.kw/dist/assets/img/favicons/apple-touch-icon.png",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-964__2.webp",
+    "kind": "img",
+    "url": "https://ehfel.eurohandball.com/media/wgwjigj4/ehfel-logo-transparent-background-270x130-002.png?format=webp&quality=80&v=1d65aa243309ef0",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-964__3.svg",
+    "kind": "img",
+    "url": "https://ehfel.eurohandball.com/frontend.kw/dist/assets/img/logos/ehf.svg",
+    "page": "https://ehfel.eurohandball.com/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Chrobry Glogow",
+  "file": "handball-685.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://chrobryglogow.pl/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://chrobry-glogow.pl/",
+    "final": "https://chrobry-glogow.pl/",
+    "n": 6
+   },
+   {
+    "url": "https://www.chrobryglogow.pl/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://www.chrobry-glogow.pl/",
+    "final": "https://www.chrobry-glogow.pl/",
+    "n": 6
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-685__0.png",
+    "kind": "img",
+    "url": "https://chrobry-glogow.pl/logo/herb-chg.png",
+    "page": "https://chrobry-glogow.pl/"
+   },
+   {
+    "fn": "handball-685__1.png",
+    "kind": "img",
+    "url": "https://chrobry-glogow.pl/logo/chrobry-glogow-logo-inwersja-pion.png",
+    "page": "https://chrobry-glogow.pl/"
+   },
+   {
+    "fn": "handball-685__2.png",
+    "kind": "img",
+    "url": "https://chrobry-glogow.pl/logo/mzks-chrobry-glogow.png",
+    "page": "https://chrobry-glogow.pl/"
+   },
+   {
+    "fn": "handball-685__3.png",
+    "kind": "img",
+    "url": "https://www.chrobry-glogow.pl/logo/herb-chg.png",
+    "page": "https://www.chrobry-glogow.pl/"
+   },
+   {
+    "fn": "handball-685__4.png",
+    "kind": "img",
+    "url": "https://www.chrobry-glogow.pl/logo/chrobry-glogow-logo-inwersja-pion.png",
+    "page": "https://www.chrobry-glogow.pl/"
+   },
+   {
+    "fn": "handball-685__5.png",
+    "kind": "img",
+    "url": "https://www.chrobry-glogow.pl/logo/mzks-chrobry-glogow.png",
+    "page": "https://www.chrobry-glogow.pl/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "CSM Constanta",
+  "file": "handball-4118.png",
+  "qids": [
+   "Q1562865"
+  ],
+  "pages": [
+   {
+    "url": "https://csmconstanta.ro/",
+    "final": "https://www.csmconstanta.ro/",
+    "n": 49
+   },
+   {
+    "url": "https://hcdobrogeasud.ro/",
+    "final": "https://hcdobrogeasud.ro/en-us",
+    "n": 4
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-4118__0.png",
+    "kind": "og",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2026/01/patrat5.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__1.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2024/02/css_medgidia2-40x40.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__2.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2026/08/images-40x40.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__3.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2022/09/csm_buc_2023-40x40.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__4.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2022/09/logo-csm.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__5.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2022/10/u-cluj-40x40.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__6.png",
+    "kind": "img",
+    "url": "https://www.csmconstanta.ro/wp-content/uploads/2025/09/images-40x40.png",
+    "page": "https://www.csmconstanta.ro/"
+   },
+   {
+    "fn": "handball-4118__7.png",
+    "kind": "icon:180x180:",
+    "url": "https://buy.nameshift.com/apple-touch-icon.png",
+    "page": "https://hcdobrogeasud.ro/en-us"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Limoges",
+  "file": "handball-256.png",
+  "qids": [
+   "Q43087980"
+  ],
+  "pages": [
+   {
+    "url": "https://limogeshandball.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://limoges-handball.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.limogeshandball.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.limoges-handball.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://heretoplay.com/",
+    "final": "https://heretoplay.com/",
+    "n": 0
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Nexe",
+  "file": "handball-81.png",
+  "qids": [
+   "Q124155423",
+   "Q140610611",
+   "Q754740",
+   "Q834840"
+  ],
+  "pages": [
+   {
+    "url": "https://rknexe.hr/",
+    "final": "https://www.rknexe.hr/",
+    "n": 298
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-81__0.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=3840&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__1.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=640&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__2.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=750&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__3.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=828&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__4.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=1080&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__5.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=1200&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__6.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=1920&q=75",
+    "page": "https://www.rknexe.hr/"
+   },
+   {
+    "fn": "handball-81__7.png",
+    "kind": "img",
+    "url": "https://www.rknexe.hr/_next/image?url=https%3A%2F%2Fshop.rknexe.hr%2Fwp-content%2Fuploads%2F2026%2F08%2Flogospacva-1-1.png&w=2048&q=75",
+    "page": "https://www.rknexe.hr/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Sesvete",
+  "file": "handball-85.png",
+  "qids": [
+   "Q1178269",
+   "Q140610611"
+  ],
+  "pages": [
+   {
+    "url": "https://mrksesvete.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://rk-sesvete.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.mrksesvete.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.rk-sesvete.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Tatabanya",
+  "file": "handball-418.png",
+  "qids": [
+   "Q108750318",
+   "Q140610611",
+   "Q43087980",
+   "Q629136",
+   "Q834840"
+  ],
+  "pages": [
+   {
+    "url": "https://tatabanyakc.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://grundfostatabanya.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.tatabanyakc.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.grundfostatabanya.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://heretoplay.com/",
+    "final": "https://heretoplay.com/",
+    "n": 0
+   },
+   {
+    "url": "https://www.mksz.hu/minden-kezilabda",
+    "final": "https://www.mksz.hu/minden-kezilabda",
+    "n": 20
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-418__0.png",
+    "kind": "icon:57x57:",
+    "url": "https://www.mksz.hu/apple-icon-57x57.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__1.png",
+    "kind": "icon:60x60:",
+    "url": "https://www.mksz.hu/apple-icon-60x60.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__2.png",
+    "kind": "icon:72x72:",
+    "url": "https://www.mksz.hu/apple-icon-72x72.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__3.png",
+    "kind": "icon:76x76:",
+    "url": "https://www.mksz.hu/apple-icon-76x76.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__4.png",
+    "kind": "icon:114x114:",
+    "url": "https://www.mksz.hu/apple-icon-114x114.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__5.png",
+    "kind": "icon:120x120:",
+    "url": "https://www.mksz.hu/apple-icon-120x120.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__6.png",
+    "kind": "icon:144x144:",
+    "url": "https://www.mksz.hu/apple-icon-144x144.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-418__7.png",
+    "kind": "icon:152x152:",
+    "url": "https://www.mksz.hu/apple-icon-152x152.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Torrelavega",
+  "file": "handball-972.png",
+  "qids": [
+   "Q140610611",
+   "Q20015037",
+   "Q27104198",
+   "Q752442"
+  ],
+  "pages": [
+   {
+    "url": "https://balonmanotorrelavega.es/",
+    "err": "<urlopen error [Errno -5] No address associated with hostname>"
+   },
+   {
+    "url": "https://bmtorrelavega.com/",
+    "final": "https://balonmanotorrelavega.com/",
+    "n": 11
+   },
+   {
+    "url": "https://www.balonmanotorrelavega.es/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.asobal.es/",
+    "final": "https://www.asobal.es/",
+    "n": 13
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-972__0.png",
+    "kind": "og",
+    "url": "https://balonmanotorrelavega.com/wp-content/uploads/2026/09/740x370.png",
+    "page": "https://balonmanotorrelavega.com/"
+   },
+   {
+    "fn": "handball-972__1.png",
+    "kind": "icon::",
+    "url": "https://www.asobal.es/img/icons/apple-touch-icon.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__2.png",
+    "kind": "icon:72x72:",
+    "url": "https://www.asobal.es/img/icons/apple-touch-icon-72x72.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__3.png",
+    "kind": "icon:114x114:",
+    "url": "https://www.asobal.es/img/icons/apple-touch-icon-114x114.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__4.png",
+    "kind": "img",
+    "url": "https://www.asobal.es/img/clubs-logos/esp.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__5.png",
+    "kind": "img",
+    "url": "https://www.asobal.es/img/clubs-logos/bri.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__6.png",
+    "kind": "img",
+    "url": "https://www.asobal.es/img/logonexus.png",
+    "page": "https://www.asobal.es/"
+   },
+   {
+    "fn": "handball-972__7.png",
+    "kind": "img",
+    "url": "https://www.asobal.es/img/logoasobal.png",
+    "page": "https://www.asobal.es/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Vardar 1961",
+  "file": "handball-1162.png",
+  "qids": [
+   "Q330395",
+   "Q652498",
+   "Q722588",
+   "Q82452"
+  ],
+  "pages": [
+   {
+    "url": "https://rkvardar.mk/",
+    "final": "https://rkvardar.com.mk/",
+    "n": 45
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-1162__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2022/12/cropped-football2_pic3V-192x192.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__1.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2022/12/retina-logo_ret.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__2.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2022/12/retina-logo.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__3.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2023/03/LOGO-ZA-GOLEMINA.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__4.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2022/12/retina-logo_STR.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__5.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2026/07/rrl-logo.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__6.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2019/05/VLT_logo-150x59.png",
+    "page": "https://rkvardar.com.mk/"
+   },
+   {
+    "fn": "handball-1162__7.png",
+    "kind": "img",
+    "url": "https://rkvardar.com.mk/wp-content/uploads/2019/05/VLT_logo.png",
+    "page": "https://rkvardar.com.mk/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Vinkovci",
+  "file": "handball-89.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://rkvinkovci.hr/",
+    "err": "<urlopen error [Errno -5] No address associated with hostname>"
+   },
+   {
+    "url": "https://rk-vinkovci.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.rkvinkovci.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.rk-vinkovci.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Eisenach",
+  "file": "handball-335.png",
+  "qids": [
+   "Q10865306",
+   "Q1320408",
+   "Q138565647",
+   "Q14616504"
+  ],
+  "pages": [
+   {
+    "url": "https://thsv-eisenach.de/",
+    "final": "https://www.thsv-eisenach.de/",
+    "n": 36
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-335__0.png",
+    "kind": "icon:57x57:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-57x57.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__1.png",
+    "kind": "icon:60x60:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-60x60.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__2.png",
+    "kind": "icon:72x72:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-72x72.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__3.png",
+    "kind": "icon:76x76:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-76x76.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__4.png",
+    "kind": "icon:114x114:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-114x114.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__5.png",
+    "kind": "icon:120x120:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-120x120.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__6.png",
+    "kind": "icon:144x144:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-144x144.png",
+    "page": "https://www.thsv-eisenach.de/"
+   },
+   {
+    "fn": "handball-335__7.png",
+    "kind": "icon:152x152:",
+    "url": "https://www.thsv-eisenach.de/fileadmin/ideenwert/img/favicon/apple-icon-152x152.png",
+    "page": "https://www.thsv-eisenach.de/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Potsdam",
+  "file": "handball-347.png",
+  "qids": [
+   "Q1390217",
+   "Q163679"
+  ],
+  "pages": [
+   {
+    "url": "https://vflpotsdam.de/",
+    "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
+   },
+   {
+    "url": "https://1vflpotsdam.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.vflpotsdam.de/",
+    "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
+   },
+   {
+    "url": "https://www.1vflpotsdam.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.vfl-potsdam.de/",
+    "final": "https://www.vfl-potsdam.de/",
+    "n": 3
+   },
+   {
+    "url": "https://www.vfl-potsdam.de/start",
+    "final": "https://www.vfl-potsdam.de/start",
+    "n": 3
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-347__0.png",
+    "kind": "og",
+    "url": "https://www.vfl-potsdam.de/images/vfl-share.png",
+    "page": "https://www.vfl-potsdam.de/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Bensheim-Auerbach",
+  "file": "handball-354.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://flames-bensheim.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://hsg-bensheim-auerbach.de/",
+    "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
+   },
+   {
+    "url": "https://www.flames-bensheim.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.hsg-bensheim-auerbach.de/",
+    "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Blomberg-Lippe",
+  "file": "handball-356.png",
+  "qids": [
+   "Q140597190"
+  ],
+  "pages": [
+   {
+    "url": "https://hsg-blomberg-lippe.de/",
+    "final": "https://hsg-blomberg-lippe.de/",
+    "n": 28
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-356__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/02/cropped-hsg-icon-1-192x192.png",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__1.png",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/12/Fanshop-Logo.png",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__2.svg",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/02/hsg-logo-20250228-135016.svg",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__3.svg",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/06/logo-HBF-Alsco.svg",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__4.svg",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/06/logo-emblem_diehsg-1.svg",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__5.png",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/02/Borussia_Dortmund_logo.svg-1-20250228-135049.png",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__6.png",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/02/5581-20250228-135047.png",
+    "page": "https://hsg-blomberg-lippe.de/"
+   },
+   {
+    "fn": "handball-356__7.png",
+    "kind": "img",
+    "url": "https://hsg-blomberg-lippe.de/wp-content/uploads/2025/02/VfL-Oldenburg-Logo-20250228-135113.png",
+    "page": "https://hsg-blomberg-lippe.de/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Metzingen",
+  "file": "handball-360.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://tusmetzingen.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://tussies.de/",
+    "final": "https://tussies.de/",
+    "n": 0
+   },
+   {
+    "url": "https://www.tusmetzingen.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.tussies.de/",
+    "final": "https://www.tussies.de/",
+    "n": 0
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Zwickau",
+  "file": "handball-365.png",
+  "qids": [
+   "Q19513543"
+  ],
+  "pages": [
+   {
+    "url": "https://bsv-sachsen-zwickau.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.bsv-sachsen-zwickau.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Balatonfuredi",
+  "file": "handball-407.png",
+  "qids": [
+   "Q789264"
+  ],
+  "pages": [
+   {
+    "url": "https://bkse.hu/",
+    "final": "https://www.bkse.hu/hirek",
+    "n": 1
+   },
+   {
+    "url": "http://www.balatonfuredikc.hu/",
+    "final": "http://www.balatonfuredikc.hu/",
+    "n": 7
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-407__0.png",
+    "kind": "img",
+    "url": "http://www.balatonfuredikc.hu/alapdesign/also-logo.png",
+    "page": "http://www.balatonfuredikc.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Budakalasz",
+  "file": "handball-408.png",
+  "qids": [
+   "Q629136"
+  ],
+  "pages": [
+   {
+    "url": "https://budakalaszfkc.hu/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://bfkc.hu/",
+    "final": "https://bfkc.hu/",
+    "n": 61
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-408__0.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2021/03/bw-logo-only.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__1.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/07/Henkel_Logo_CMYK_Red-300x224.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__2.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/07/Henkel_Logo_CMYK_Red.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__3.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/10/bekesvill_logo_black-300x161.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__4.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/10/bekesvill_logo_black-1024x548.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__5.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/10/bekesvill_logo_black-768x411.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__6.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/10/bekesvill_logo_black-1536x822.png",
+    "page": "https://bfkc.hu/"
+   },
+   {
+    "fn": "handball-408__7.png",
+    "kind": "img",
+    "url": "https://bfkc.hu/wp-content/uploads/2024/10/bekesvill_logo_black-2048x1096.png",
+    "page": "https://bfkc.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Csurgoi",
+  "file": "handball-409.png",
+  "qids": [
+   "Q4459869"
+  ],
+  "pages": [
+   {
+    "url": "https://csurgoikk.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.csurgoikk.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://www.cskk.hu/",
+    "final": "https://www.cskk.hu/",
+    "n": 15
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-409__0.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/art/logo-cskk.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__1.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786361094-3247_556_logo-alap-150_150-ferencvaros.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__2.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786361094-3247_6475_logo-alap-150_150-ferencvaros.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__3.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786360793-3251_6481_3247_1323_logo-alap-150_150_csurgoikk.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__4.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786360265-3247_2602_neka_logo_150.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__5.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786360265-3247_1498_neka_logo_150.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__6.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/cp-1786361258-3247_3758_logo-alap-150_150_csurgoikk.png",
+    "page": "https://www.cskk.hu/"
+   },
+   {
+    "fn": "handball-409__7.png",
+    "kind": "img",
+    "url": "https://www.cskk.hu/img/3247_1661_KLH-MASTERS_logo-320x78.png",
+    "page": "https://www.cskk.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Dabas",
+  "file": "handball-410.png",
+  "qids": [
+   "Q922801"
+  ],
+  "pages": [
+   {
+    "url": "https://dabaskk.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://dabaskezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.dabaskk.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.dabaskezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://www.rscg.me/rukomet/site_cg/public/index.php/index/kategorija?1",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://www.rscg.me/reprezentacije/seniori",
+    "err": "HTTP Error 403: Forbidden"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Eger",
+  "file": "handball-411.png",
+  "qids": [
+   "Q20974121"
+  ],
+  "pages": [
+   {
+    "url": "https://egerkezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://eszterhazykezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.egerkezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.eszterhazykezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://handballeger.hu/",
+    "err": "HTTP Error 403: Forbidden"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Gyongyosi",
+  "file": "handball-413.png",
+  "qids": [
+   "Q16640721",
+   "Q22295531",
+   "Q629136",
+   "Q79878468"
+  ],
+  "pages": [
+   {
+    "url": "https://gyongyosikk.hu/",
+    "final": "https://gykk.hu/",
+    "n": 10
+   },
+   {
+    "url": "https://gyongyosikezilabda.hu/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://www.gyongyosikezilabda.hu/",
+    "err": "<urlopen error timed out>"
+   },
+   {
+    "url": "https://www.mksz.hu/minden-kezilabda",
+    "final": "https://www.mksz.hu/minden-kezilabda",
+    "n": 20
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-413__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://gykk.hu/wp-content/uploads/2019/09/cropped-gykk-logo-192x192.png",
+    "page": "https://gykk.hu/"
+   },
+   {
+    "fn": "handball-413__1.png",
+    "kind": "img",
+    "url": "https://gykk.hu/wp-content/themes/gykk/assets/img/gykk-logo.png",
+    "page": "https://gykk.hu/"
+   },
+   {
+    "fn": "handball-413__2.png",
+    "kind": "img",
+    "url": "https://gykk.hu/wp-content/uploads/2026/08/2617353-gyorieto-uni-fkc-cimer-rgb.png",
+    "page": "https://gykk.hu/"
+   },
+   {
+    "fn": "handball-413__3.png",
+    "kind": "img",
+    "url": "https://gykk.hu/wp-content/themes/gykk/assets/img/footer-hedo-logo.png",
+    "page": "https://gykk.hu/"
+   },
+   {
+    "fn": "handball-413__4.png",
+    "kind": "img",
+    "url": "https://gykk.hu/wp-content/themes/gykk/assets/img/footer-bbraun-logo.png",
+    "page": "https://gykk.hu/"
+   },
+   {
+    "fn": "handball-413__5.png",
+    "kind": "icon:57x57:",
+    "url": "https://www.mksz.hu/apple-icon-57x57.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-413__6.png",
+    "kind": "icon:60x60:",
+    "url": "https://www.mksz.hu/apple-icon-60x60.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   },
+   {
+    "fn": "handball-413__7.png",
+    "kind": "icon:72x72:",
+    "url": "https://www.mksz.hu/apple-icon-72x72.png",
+    "page": "https://www.mksz.hu/minden-kezilabda"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "NEKA",
+  "file": "handball-416.png",
+  "qids": [
+   "Q15980271",
+   "Q3780227"
+  ],
+  "pages": [
+   {
+    "url": "https://neka.hu/",
+    "final": "https://neka.hu/",
+    "n": 13
+   },
+   {
+    "url": "http://www.gyorietokc.hu",
+    "final": "https://www.gyorietokc.hu/",
+    "n": 5
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-416__0.png",
+    "kind": "icon:180x180:",
+    "url": "https://neka.hu/makeup/favicon/apple-touch-icon.png",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__1.svg",
+    "kind": "icon::",
+    "url": "https://neka.hu/makeup/favicon/safari-pinned-tab.svg",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__2.png",
+    "kind": "img",
+    "url": "https://neka.hu/makeup/images/logo-circle.png",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__3.png",
+    "kind": "img",
+    "url": "https://neka.hu/makeup/images/logos/tippmix.png",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__4.png",
+    "kind": "img",
+    "url": "https://neka.hu/makeup/images/logos/KH-logo-color.png",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__5.svg",
+    "kind": "img",
+    "url": "https://neka.hu/makeup/images/logos/partner-logos-beres-color.svg",
+    "page": "https://neka.hu/"
+   },
+   {
+    "fn": "handball-416__6.png",
+    "kind": "img",
+    "url": "https://neka.hu/makeup/images/logos/ALEF-logo.png",
+    "page": "https://neka.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Bekescsabai",
+  "file": "handball-452.png",
+  "qids": [
+   "Q1274872",
+   "Q252369"
+  ],
+  "pages": [
+   {
+    "url": "https://bekescsabaielore.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://elorenkse.hu/",
+    "final": "https://elorenkse.hu/",
+    "n": 1
+   },
+   {
+    "url": "https://www.bekescsabaielore.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.elorenkse.hu/",
+    "final": "https://www.elorenkse.hu/",
+    "n": 1
+   },
+   {
+    "url": "https://history.eurohandball.com/ec/ehfc/women/2011-12/",
+    "final": "https://history.eurohandball.com/ec/ehfc/women/2011-12/round/7/Finals",
+    "n": 3
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "DVSC Schaeffler",
+  "file": "handball-423.png",
+  "qids": [],
+  "pages": [
+   {
+    "url": "https://dvsckezilabda.hu/",
+    "final": "https://dvsckezilabda.hu/",
+    "n": 24
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-423__0.png",
+    "kind": "icon:57x57:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-57x57.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__1.png",
+    "kind": "icon:60x60:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-60x60.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__2.png",
+    "kind": "icon:72x72:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-72x72.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__3.png",
+    "kind": "icon:76x76:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-76x76.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__4.png",
+    "kind": "icon:114x114:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-114x114.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__5.png",
+    "kind": "icon:120x120:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-120x120.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__6.png",
+    "kind": "icon:144x144:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-144x144.png",
+    "page": "https://dvsckezilabda.hu/"
+   },
+   {
+    "fn": "handball-423__7.png",
+    "kind": "icon:152x152:",
+    "url": "https://dvsckezilabda.hu/wp-content/themes/wp-bootstrap-starter/img/favicon/apple-icon-152x152.png",
+    "page": "https://dvsckezilabda.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Esztergomi",
+  "file": "handball-4474.png",
+  "qids": [
+   "Q135426543",
+   "Q140479679",
+   "Q320395"
+  ],
+  "pages": [
+   {
+    "url": "https://esztergomikezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://ekc.hu/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.esztergomikezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.ekc.hu/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "http://www.thueringer-hc.de/",
+    "final": "https://www.thueringer-hc.de/",
+    "n": 91
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-4474__0.svg",
+    "kind": "icon::image/svg+xml",
+    "url": "https://www.thueringer-hc.de/wp-content/themes/master/img/icons/favicon.svg",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__1.png",
+    "kind": "icon:180x180:",
+    "url": "https://www.thueringer-hc.de/wp-content/themes/master/img/icons/apple-touch-icon.png",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__2.png",
+    "kind": "icon:192x192:",
+    "url": "https://www.thueringer-hc.de/wp-content/uploads/2023/09/cropped-THC-Logo-20231-192x192.png",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__3.svg",
+    "kind": "inline-svg",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__4.png",
+    "kind": "img",
+    "url": "https://www.thueringer-hc.de/wp-content/uploads/2023/09/AH-Peter_HG-ws.png",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__5.png",
+    "kind": "img",
+    "url": "https://www.thueringer-hc.de/wp-content/uploads/2023/09/AH-Peter_HG-ws-250x114.png",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__6.png",
+    "kind": "img",
+    "url": "https://www.thueringer-hc.de/wp-content/uploads/2023/09/AH-Peter_HG-ws-300x136.png",
+    "page": "https://www.thueringer-hc.de/"
+   },
+   {
+    "fn": "handball-4474__7.png",
+    "kind": "img",
+    "url": "https://www.thueringer-hc.de/wp-content/uploads/2023/09/AH-Peter_HG-ws-120x55.png",
+    "page": "https://www.thueringer-hc.de/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Kisvardai KC",
+  "file": "handball-428.png",
+  "qids": [
+   "Q252369",
+   "Q7409565"
+  ],
+  "pages": [
+   {
+    "url": "https://kisvardaikc.hu/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://kisvardakezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.kisvardaikc.hu/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.kisvardakezilabda.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "handball",
+  "name": "Mosonmagyarovar",
+  "file": "handball-430.png",
+  "qids": [
+   "Q136436358",
+   "Q252369"
+  ],
+  "pages": [
+   {
+    "url": "https://mkc.hu/",
+    "final": "https://mkcse.hu/",
+    "n": 22
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-430__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/cropped-mkc_logo_100x100-192x192.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__1.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/MKC_logo_2014_CMYK-01.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__2.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/08/nicra_logo.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__3.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/motherson_logo-Szerkesztve.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__4.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/mosonm_logo-Szerkesztve.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__5.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/EHF-Primary-Logo-Negative.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__6.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/06/MKSZ_Logo_horizontal_white.png",
+    "page": "https://mkcse.hu/"
+   },
+   {
+    "fn": "handball-430__7.png",
+    "kind": "img",
+    "url": "https://mkcse.hu/wp-content/uploads/2025/08/nicra_logo_l.png",
+    "page": "https://mkcse.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Szombathelyi",
+  "file": "handball-432.png",
+  "qids": [
+   "Q1295555",
+   "Q708510"
+  ],
+  "pages": [
+   {
+    "url": "https://szkka.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://szombathelyikezilabda.hu/",
+    "final": "https://www.szombathelyikezilabda.hu/",
+    "n": 7
+   },
+   {
+    "url": "https://www.szkka.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://www.frischauf-gp.de",
+    "final": "https://www.frischauf-gp.de/startseite/",
+    "n": 8
+   },
+   {
+    "url": "http://www.fagp.de/verein/startseite.html",
+    "err": "HTTP Error 404: Not Found"
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-432__0.png",
+    "kind": "img",
+    "url": "https://www.szombathelyikezilabda.hu/art/logo-kezi.png",
+    "page": "https://www.szombathelyikezilabda.hu/"
+   },
+   {
+    "fn": "handball-432__1.png",
+    "kind": "img",
+    "url": "https://cdn.mksz.hu/mksz-public/2025/03/18/2297386-Va%CC%81ci%20NKSE%20logo.png",
+    "page": "https://www.szombathelyikezilabda.hu/"
+   },
+   {
+    "fn": "handball-432__2.png",
+    "kind": "img",
+    "url": "https://www.szombathelyikezilabda.hu/img/1860_4241_Toscana_logo.png",
+    "page": "https://www.szombathelyikezilabda.hu/"
+   },
+   {
+    "fn": "handball-432__3.png",
+    "kind": "img",
+    "url": "https://www.frischauf-gp.de/fileadmin/ressourcen-redakteure/Sponsoring/sponsorenlogos/Salvia.png",
+    "page": "https://www.frischauf-gp.de/startseite/"
+   },
+   {
+    "fn": "handball-432__4.png",
+    "kind": "img",
+    "url": "https://www.frischauf-gp.de/fileadmin/ressourcen-redakteure/logos/Wettbewerbe/Opel_HBL.png",
+    "page": "https://www.frischauf-gp.de/startseite/"
+   },
+   {
+    "fn": "handball-432__5.png",
+    "kind": "img",
+    "url": "https://www.frischauf-gp.de/fileadmin/ressourcen-redakteure/Sponsoring/sponsorenlogos/Enpal_Logo_rgb-rounded-corners_2026.png",
+    "page": "https://www.frischauf-gp.de/startseite/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Vaci",
+  "file": "handball-433.png",
+  "qids": [
+   "Q114677480",
+   "Q1461318",
+   "Q1470427"
+  ],
+  "pages": [
+   {
+    "url": "https://vacinkse.hu/",
+    "final": "https://vacinkse.hu/",
+    "n": 9
+   },
+   {
+    "url": "https://vnkse.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.vnkse.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://vacikse.hu/",
+    "final": "http://vacikse.hu/",
+    "n": 7
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-433__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://vacinkse.hu/wp-content/uploads/2025/03/cropped-cropped-Vaci-NKSE-logo-192x192.png",
+    "page": "https://vacinkse.hu/"
+   },
+   {
+    "fn": "handball-433__1.png",
+    "kind": "img",
+    "url": "https://vacinkse.hu/wp-content/uploads/2026/11/Vac_logo-364x365.png",
+    "page": "https://vacinkse.hu/"
+   },
+   {
+    "fn": "handball-433__2.png",
+    "kind": "img",
+    "url": "https://vacinkse.hu/wp-content/uploads/2026/11/Vac_logo-840x840.png",
+    "page": "https://vacinkse.hu/"
+   },
+   {
+    "fn": "handball-433__3.png",
+    "kind": "img",
+    "url": "https://vacinkse.hu/wp-content/uploads/2026/11/Vac_logo-768x769.png",
+    "page": "https://vacinkse.hu/"
+   },
+   {
+    "fn": "handball-433__4.png",
+    "kind": "img",
+    "url": "https://vacinkse.hu/wp-content/uploads/2026/11/Vac_logo.png",
+    "page": "https://vacinkse.hu/"
+   },
+   {
+    "fn": "handball-433__5.png",
+    "kind": "img",
+    "url": "http://vacikse.hu/img/vaccimer-01.png",
+    "page": "http://vacikse.hu/"
+   },
+   {
+    "fn": "handball-433__6.png",
+    "kind": "img",
+    "url": "http://vacikse.hu/uploaded_images/official-cashback-logo-web.png",
+    "page": "http://vacikse.hu/"
+   },
+   {
+    "fn": "handball-433__7.png",
+    "kind": "img",
+    "url": "http://vacikse.hu/uploaded_images/emblemazas.png",
+    "page": "http://vacikse.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "handball",
+  "name": "Vasas",
+  "file": "handball-434.png",
+  "qids": [
+   "Q1274822",
+   "Q3780227",
+   "Q4941155",
+   "Q652498",
+   "Q7916390",
+   "Q834840"
+  ],
+  "pages": [
+   {
+    "url": "https://vasas.hu/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   },
+   {
+    "url": "https://www.vasas.hu/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   },
+   {
+    "url": "http://www.gyorietokc.hu",
+    "final": "https://www.gyorietokc.hu/",
+    "n": 5
+   },
+   {
+    "url": "https://ehfcl.eurohandball.com/women/",
+    "final": "https://ehfcl.eurohandball.com/women/2026-27/",
+    "n": 10
+   },
+   {
+    "url": "https://ehfel.eurohandball.com/",
+    "final": "https://ehfel.eurohandball.com/",
+    "n": 10
+   }
+  ],
+  "saved": [
+   {
+    "fn": "handball-434__0.webp",
+    "kind": "og",
+    "url": "https://ehfcl.eurohandball.com/media/b54dlkvq/clw26_final-gyoeri-audi-eto-kc-gyoeri-audi-eto-kc-vs-metz-handball_bfde4e0f4e07_am.jpg?rxy=0.500001114616495,0.701287843486139&format=webp&quality=80&v=1dcf6b365807ad0",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-434__1.png",
+    "kind": "icon:152x152:",
+    "url": "https://ehfcl.eurohandball.com/frontend.kw/dist/assets/img/favicons/apple-touch-icon.png",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-434__2.webp",
+    "kind": "img",
+    "url": "https://ehfcl.eurohandball.com/media/pvihtk3y/cl_logo_gold_white_270x130.png?format=webp&quality=80&v=1d649ecb4101270",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-434__3.svg",
+    "kind": "img",
+    "url": "https://ehfcl.eurohandball.com/frontend.kw/dist/assets/img/logos/ehf.svg",
+    "page": "https://ehfcl.eurohandball.com/women/2026-27/"
+   },
+   {
+    "fn": "handball-434__4.webp",
+    "kind": "og",
+    "url": "https://ehfel.eurohandball.com/media/kycfxtor/elm25-final-montpellier-handball-vs-sg-flensburg-handewitt_sp7_4451_sps.jpg?format=webp&quality=80&v=1dbcd9f16dd7d30",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-434__5.png",
+    "kind": "icon:152x152:",
+    "url": "https://ehfel.eurohandball.com/frontend.kw/dist/assets/img/favicons/apple-touch-icon.png",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-434__6.webp",
+    "kind": "img",
+    "url": "https://ehfel.eurohandball.com/media/wgwjigj4/ehfel-logo-transparent-background-270x130-002.png?format=webp&quality=80&v=1d65aa243309ef0",
+    "page": "https://ehfel.eurohandball.com/"
+   },
+   {
+    "fn": "handball-434__7.svg",
+    "kind": "img",
+    "url": "https://ehfel.eurohandball.com/frontend.kw/dist/assets/img/logos/ehf.svg",
+    "page": "https://ehfel.eurohandball.com/"
+   }
+  ]
+ },
+ {
+  "sport": "hockey",
+  "name": "Sheffield",
+  "file": "hockey-602.png",
+  "qids": [
+   "Q15388803"
+  ],
+  "pages": [
+   {
+    "url": "https://sheffieldsteelers.co.uk/",
+    "final": "https://www.sheffieldsteelers.co.uk/",
+    "n": 6
+   },
+   {
+    "url": "https://www.championshockeyleague.com",
+    "final": "https://www.chl.hockey/",
+    "n": 7
+   }
+  ],
+  "saved": [
+   {
+    "fn": "hockey-602__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://www.sheffieldsteelers.co.uk/wp-content/uploads/2023/05/cropped-Steelers_Logo-e1684320057939-192x192.png",
+    "page": "https://www.sheffieldsteelers.co.uk/"
+   },
+   {
+    "fn": "hockey-602__1.png",
+    "kind": "img",
+    "url": "https://www.sheffieldsteelers.co.uk/wp-content/uploads/2026/08/logo_dsm.png",
+    "page": "https://www.sheffieldsteelers.co.uk/"
+   },
+   {
+    "fn": "hockey-602__2.png",
+    "kind": "img",
+    "url": "https://www.sheffieldsteelers.co.uk/wp-content/uploads/2025/10/Sandman_Logo.png",
+    "page": "https://www.sheffieldsteelers.co.uk/"
+   },
+   {
+    "fn": "hockey-602__3.png",
+    "kind": "icon:180x180:",
+    "url": "https://www.chl.hockey/static/favicon/apple-touch-icon.png",
+    "page": "https://www.chl.hockey/"
+   },
+   {
+    "fn": "hockey-602__4.png",
+    "kind": "icon:180x180:",
+    "url": "https://www.chl.hockey/static/favicon/android-touch-icon.png",
+    "page": "https://www.chl.hockey/"
+   },
+   {
+    "fn": "hockey-602__5.svg",
+    "kind": "icon::",
+    "url": "https://www.chl.hockey/static/favicon/safari-pinned-tab.svg",
+    "page": "https://www.chl.hockey/"
+   }
+  ]
+ },
+ {
+  "sport": "hockey",
+  "name": "Csikszereda",
+  "file": "hockey-272.png",
+  "qids": [
+   "Q611934"
+  ],
+  "pages": [
+   {
+    "url": "https://hsccsikszereda.ro/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://sportclub.ro/",
+    "final": "https://sportclub.ro/",
+    "n": 10
+   },
+   {
+    "url": "https://www.hsccsikszereda.ro/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.sportclub.ro/",
+    "final": "https://www.sportclub.ro/",
+    "n": 10
+   }
+  ],
+  "saved": [
+   {
+    "fn": "hockey-272__0.png",
+    "kind": "og",
+    "url": "https://sportclub.ro/storage/uploads/sportlogo.png",
+    "page": "https://sportclub.ro/"
+   },
+   {
+    "fn": "hockey-272__1.png",
+    "kind": "img",
+    "url": "https://sportclub.ro/storage/uploads/Erste_Ligamain_logoRGB-01.png",
+    "page": "https://sportclub.ro/"
+   },
+   {
+    "fn": "hockey-272__2.png",
+    "kind": "og",
+    "url": "https://www.sportclub.ro/storage/uploads/sportlogo.png",
+    "page": "https://www.sportclub.ro/"
+   },
+   {
+    "fn": "hockey-272__3.png",
+    "kind": "img",
+    "url": "https://www.sportclub.ro/storage/uploads/Erste_Ligamain_logoRGB-01.png",
+    "page": "https://www.sportclub.ro/"
+   }
+  ]
+ },
+ {
+  "sport": "hockey",
+  "name": "DEAC",
+  "file": "hockey-274.png",
+  "qids": [
+   "Q54977011"
+  ],
+  "pages": [
+   {
+    "url": "https://deac.hu/",
+    "final": "https://deac.hu/",
+    "n": 161
+   }
+  ],
+  "saved": [
+   {
+    "fn": "hockey-274__0.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/12/2019/07/DEAC-1-128x128.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__1.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/12/2019/07/DEAC-1-150x150.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__2.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/12/2019/07/DEAC-1-32x32.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__3.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/12/2019/07/DEAC-1.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__4.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/3/2026/08/Logo_Haromszeki_Agyusok-128x126.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__5.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/3/2026/08/Logo_Haromszeki_Agyusok-32x32.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__6.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/3/2026/08/Logo_Haromszeki_Agyusok.png",
+    "page": "https://deac.hu/"
+   },
+   {
+    "fn": "hockey-274__7.png",
+    "kind": "img",
+    "url": "https://deac.hu/wp-content/uploads/sites/6/2020/01/PVSK-VEOLIA-128x128.png",
+    "page": "https://deac.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "hockey",
+  "name": "Feha19",
+  "file": "hockey-2228.png",
+  "qids": [
+   "Q136955701"
+  ],
+  "pages": [
+   {
+    "url": "https://feha19.hu/",
+    "final": "https://feha19.hu/",
+    "n": 26
+   }
+  ],
+  "saved": [
+   {
+    "fn": "hockey-2228__0.png",
+    "kind": "icon:57x57:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-57x57.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__1.png",
+    "kind": "icon:72x72:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-72x72.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__2.png",
+    "kind": "icon:76x76:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-76x76.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__3.png",
+    "kind": "icon:114x114:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-114x114.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__4.png",
+    "kind": "icon:120x120:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-120x120.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__5.png",
+    "kind": "icon:144x144:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-144x144.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__6.png",
+    "kind": "icon:152x152:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-152x152.png",
+    "page": "https://feha19.hu/"
+   },
+   {
+    "fn": "hockey-2228__7.png",
+    "kind": "icon:180x180:",
+    "url": "https://feha19.hu/assets/images/ico/apple-touch-icon-180x180.png",
+    "page": "https://feha19.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "hockey",
+  "name": "Ujpest",
+  "file": "hockey-279.png",
+  "qids": [
+   "Q897880"
+  ],
+  "pages": [
+   {
+    "url": "https://ute.hu/",
+    "final": "https://ute.hu/",
+    "n": 5
+   },
+   {
+    "url": "https://utejegkorong.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.ute.hu/",
+    "final": "https://www.ute.hu/",
+    "n": 5
+   },
+   {
+    "url": "https://www.utejegkorong.hu/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://utehoki.hu/",
+    "final": "https://utehoki.hu/",
+    "n": 116
+   }
+  ],
+  "saved": [
+   {
+    "fn": "hockey-279__0.svg",
+    "kind": "img",
+    "url": "https://ute.hu/images/mol-logo.svg",
+    "page": "https://ute.hu/"
+   },
+   {
+    "fn": "hockey-279__1.png",
+    "kind": "img",
+    "url": "https://ute.hu/images/mitre-logo_b.png",
+    "page": "https://ute.hu/"
+   },
+   {
+    "fn": "hockey-279__2.png",
+    "kind": "img",
+    "url": "https://www.ute.hu/images/m-profuction-logo-m-grey-mini.png",
+    "page": "https://ute.hu/"
+   },
+   {
+    "fn": "hockey-279__3.png",
+    "kind": "icon:192x192:",
+    "url": "https://utehoki.hu/wp-content/uploads/2024/07/ute_jegkorong_logo-300x300.png",
+    "page": "https://utehoki.hu/"
+   },
+   {
+    "fn": "hockey-279__4.png",
+    "kind": "img",
+    "url": "https://utehoki.hu/wp-content/uploads/2024/07/ute_jegkorong_logo.png",
+    "page": "https://utehoki.hu/"
+   },
+   {
+    "fn": "hockey-279__5.png",
+    "kind": "img",
+    "url": "https://utehoki.hu/wp-content/uploads/2024/07/ute_jegkorong_logo-1024x1024.png",
+    "page": "https://utehoki.hu/"
+   },
+   {
+    "fn": "hockey-279__6.png",
+    "kind": "img",
+    "url": "https://utehoki.hu/wp-content/uploads/2024/07/ute_jegkorong_logo-150x150.png",
+    "page": "https://utehoki.hu/"
+   },
+   {
+    "fn": "hockey-279__7.png",
+    "kind": "img",
+    "url": "https://utehoki.hu/wp-content/uploads/2024/07/ute_jegkorong_logo-768x768.png",
+    "page": "https://utehoki.hu/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Norwid Czestochowa",
+  "file": "volley-945.png",
+  "qids": [
+   "Q107631500"
+  ],
+  "pages": [
+   {
+    "url": "https://norwid.czest.pl/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://exactsystemsnorwid.pl/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.norwid.czest.pl/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.exactsystemsnorwid.pl/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "volleyball",
+  "name": "Slepsk Suwalki",
+  "file": "volley-907.png",
+  "qids": [
+   "Q4782288",
+   "Q9395397"
+  ],
+  "pages": [
+   {
+    "url": "https://slepsk.pl/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://slepsksuwalki.pl/",
+    "final": "https://slepsksuwalki.pl/",
+    "n": 6
+   },
+   {
+    "url": "https://www.slepsk.pl/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://www.slepsksuwalki.pl/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-907__0.png",
+    "kind": "icon:180x180:",
+    "url": "https://slepsksuwalki.pl/static/fav/apple-touch-icon.png",
+    "page": "https://slepsksuwalki.pl/"
+   },
+   {
+    "fn": "volley-907__1.png",
+    "kind": "icon:192x192:image/png",
+    "url": "https://slepsksuwalki.pl/static/fav/android-chrome-192x192.png",
+    "page": "https://slepsksuwalki.pl/"
+   },
+   {
+    "fn": "volley-907__2.png",
+    "kind": "icon:512x512:image/png",
+    "url": "https://slepsksuwalki.pl/static/fav/android-chrome-512x512.png",
+    "page": "https://slepsksuwalki.pl/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Stal Nysa",
+  "file": "volley-908.png",
+  "qids": [
+   "Q2067442",
+   "Q2819632"
+  ],
+  "pages": [
+   {
+    "url": "https://stalnysa.pl/",
+    "final": "https://stalnysa.pl/",
+    "n": 73
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-908__0.png",
+    "kind": "img",
+    "url": "https://stalnysa.pl/api/cms/stronyfrontend/logo/main?p=stalnysa",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__1.svg",
+    "kind": "inline-svg",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__2.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/zespollogo/450/0/zespol_450logo_bks_bydgoszcz.png",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__3.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/zespollogo/447/0/zespol_447stal_logo.png",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__4.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/zespollogo/456/0/zespol_456Lechia_Tomaszow_Mazowiecki.png",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__5.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/zespollogo/460/0/zespol_460avia_swidnik_logo.png",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__6.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/zespollogo/448/0/zespol_448cuk-anioly.png",
+    "page": "https://stalnysa.pl/"
+   },
+   {
+    "fn": "volley-908__7.png",
+    "kind": "img",
+    "url": "https://web.sportcrm.pl/pliki/stalnysa/druzynabiznesulogo/570/1091/210_210_nec.png",
+    "page": "https://stalnysa.pl/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Benfica",
+  "file": "volley-973.png",
+  "qids": [
+   "Q17462175",
+   "Q19060544",
+   "Q2895813"
+  ],
+  "pages": [
+   {
+    "url": "https://slbenfica.pt/",
+    "err": "HTTP Error 599: Unknown Code"
+   },
+   {
+    "url": "https://www.slbenfica.pt/",
+    "err": "HTTP Error 599: Unknown Code"
+   },
+   {
+    "url": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2",
+    "final": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2",
+    "n": 95
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-973__0.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/CompetitionLogos_300_120.aspx?ID=738",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__1.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8861",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__2.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8824",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__3.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8814",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__4.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8800",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__5.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8834",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__6.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8850",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   },
+   {
+    "fn": "volley-973__7.png",
+    "kind": "img",
+    "url": "https://www-old.cev.eu/Modules/TeamLogos/Teams_WebLogo_110_32_2.aspx?ID=8844",
+    "page": "https://www-old.cev.eu/Competition-Area/competition.aspx?ID=738&PID=-2"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "BR Volleys",
+  "file": "volley-513.png",
+  "qids": [
+   "Q118610444",
+   "Q139764951",
+   "Q2079252"
+  ],
+  "pages": [
+   {
+    "url": "https://br-volleys.de/",
+    "final": "https://www.berlin-recycling-volleys.de/",
+    "n": 32
+   },
+   {
+    "url": "https://minastenisclube.com.br/esportes/volei-masculino/",
+    "final": "https://minastenisclube.com.br/esportes/volei-masculino/",
+    "n": 17
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-513__0.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/visuals/logo/2023_Logo_BRV_Standard_farbig_rgb.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__1.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/visuals/rivals/BR-Volleys.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__2.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/Saison/Logos/helios-grizzlys-giesen.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__3.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/media/yootheme/cache/26/2023_Logo_BRV_Standard_farbig_rgb-26d8f688.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__4.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/Partner/Logos_Partner/VBL.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__5.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/Partner/Logos_Partner/dvv-neu2.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__6.png",
+    "kind": "img",
+    "url": "https://www.berlin-recycling-volleys.de/images/brv/Partner/Logos_Partner/CEV.png",
+    "page": "https://www.berlin-recycling-volleys.de/"
+   },
+   {
+    "fn": "volley-513__7.svg",
+    "kind": "icon::image/svg+xml",
+    "url": "https://minastenisclube.com.br/wp-content/themes/minas-tenis-clube/assets/img/favicon/favicon.svg",
+    "page": "https://minastenisclube.com.br/esportes/volei-masculino/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Brasov",
+  "file": "volley-1012.png",
+  "qids": [
+   "Q136458218",
+   "Q139691433"
+  ],
+  "pages": [
+   {
+    "url": "https://csmbrasov.ro/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   },
+   {
+    "url": "https://coronabrasov.ro/",
+    "final": "https://coronabrasov.ro/",
+    "n": 21
+   },
+   {
+    "url": "https://www.csmbrasov.ro/",
+    "err": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+   },
+   {
+    "url": "https://www.plusliga.pl/games/tour/52.html",
+    "final": "https://www.tauronliga.pl/games/tour/52/nocookies/1.html",
+    "n": 594
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-1012__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://coronabrasov.ro/wp-content/uploads/2021/12/cropped-logo_CSM_CORONA_BRASOV_tricolor_2021-2-192x192.png",
+    "page": "https://coronabrasov.ro/"
+   },
+   {
+    "fn": "volley-1012__1.png",
+    "kind": "img",
+    "url": "https://coronabrasov.ro/wp-content/uploads/2021/12/cropped-logo_CSM_CORONA_BRASOV_tricolor_mic-2.png",
+    "page": "https://coronabrasov.ro/"
+   },
+   {
+    "fn": "volley-1012__2.png",
+    "kind": "img",
+    "url": "https://coronabrasov.ro/wp-content/uploads/2025/03/LOGO-PRIMARIA-BRASOV-2024-2025.png",
+    "page": "https://coronabrasov.ro/"
+   },
+   {
+    "fn": "volley-1012__3.png",
+    "kind": "img",
+    "url": "https://coronabrasov.ro/wp-content/uploads/2021/12/logo_CSM_CORONA_BRASOV_tricolor_mic.png",
+    "page": "https://coronabrasov.ro/"
+   },
+   {
+    "fn": "volley-1012__4.png",
+    "kind": "img",
+    "url": "https://www.tauronliga.pl/dl/725585/inline/scaley=184/f6372d/logo_tauronliga.png",
+    "page": "https://www.tauronliga.pl/games/tour/52/nocookies/1.html"
+   },
+   {
+    "fn": "volley-1012__5.png",
+    "kind": "img",
+    "url": "https://www.tauronliga.pl/dl/724989/inline/scalecrop=70x70/71245d/pge_giek_skra.png",
+    "page": "https://www.tauronliga.pl/games/tour/52/nocookies/1.html"
+   },
+   {
+    "fn": "volley-1012__6.png",
+    "kind": "img",
+    "url": "https://www.tauronliga.pl/dl/728510/inline/scalecrop=70x70/b6ba57/stilon_gorzow.png",
+    "page": "https://www.tauronliga.pl/games/tour/52/nocookies/1.html"
+   },
+   {
+    "fn": "volley-1012__7.png",
+    "kind": "img",
+    "url": "https://www.tauronliga.pl/dl/728510/inline/scalecrop=60x60/85a242/stilon_gorzow.png",
+    "page": "https://www.tauronliga.pl/games/tour/52/nocookies/1.html"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Crvena zvezda",
+  "file": "volley-1093.png",
+  "qids": [
+   "Q17086951",
+   "Q2097320"
+  ],
+  "pages": [
+   {
+    "url": "https://okcrvenazvezda.rs/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://crvenazvezda.rs/",
+    "final": "https://crvenazvezda.rs/",
+    "n": 0
+   },
+   {
+    "url": "https://www.okcrvenazvezda.rs/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://www.crvenazvezda.rs/",
+    "final": "https://www.crvenazvezda.rs/",
+    "n": 0
+   },
+   {
+    "url": "https://okcrvenazvezda.com/",
+    "final": "https://okcrvenazvezda.com/",
+    "n": 33
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-1093__0.png",
+    "kind": "og",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/edge.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__1.png",
+    "kind": "icon:180x180:image/png",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/apple.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__2.png",
+    "kind": "icon:192x192:image/png",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/android.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__3.png",
+    "kind": "img",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/okczlogo800x200-300x75.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__4.png",
+    "kind": "img",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/okczlogo800x200-200x50.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__5.png",
+    "kind": "img",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/okczlogo800x200-400x100.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__6.png",
+    "kind": "img",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/okczlogo800x200-600x150.png",
+    "page": "https://okcrvenazvezda.com/"
+   },
+   {
+    "fn": "volley-1093__7.png",
+    "kind": "img",
+    "url": "https://okcrvenazvezda.com/wp-content/uploads/2023/08/okczlogo800x200.png",
+    "page": "https://okcrvenazvezda.com/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Giesen",
+  "file": "volley-516.png",
+  "qids": [
+   "Q136458218",
+   "Q2385111",
+   "Q300020"
+  ],
+  "pages": [
+   {
+    "url": "https://helios-grizzlys.de/",
+    "final": "https://www.giesengrizzlys.de/",
+    "n": 45
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-516__0.png",
+    "kind": "icon:180x180:",
+    "url": "https://www.giesengrizzlys.de/typo3conf/ext/grizzleys_sitepackage/Resources/Public/Icons/apple-touch-icon.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__1.svg",
+    "kind": "icon::",
+    "url": "https://www.giesengrizzlys.de/typo3conf/ext/grizzleys_sitepackage/Resources/Public/Icons/safari-pinned-tab.svg",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__2.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/typo3temp/assets/_processed_/9/a/csm_gv-logo_7d5f8bc1ce.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__3.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/fileadmin/_processed_/a/7/csm_BWV_Logo_4c_63229f7eb3.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__4.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/typo3temp/assets/_processed_/b/2/csm_115983057_29a5058466.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__5.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/typo3temp/assets/_processed_/c/9/csm_120009309_fa50b72328.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__6.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/typo3temp/assets/_processed_/c/8/csm_781343190_939e620a52.png",
+    "page": "https://www.giesengrizzlys.de/"
+   },
+   {
+    "fn": "volley-516__7.png",
+    "kind": "img",
+    "url": "https://www.giesengrizzlys.de/typo3temp/assets/_processed_/6/2/csm_781343162_5f4ec8d41e.png",
+    "page": "https://www.giesengrizzlys.de/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "HAOK Mladost",
+  "file": "volley-232.png",
+  "qids": [
+   "Q3317430",
+   "Q726000"
+  ],
+  "pages": [
+   {
+    "url": "https://haok-mladost.hr/",
+    "final": "https://haok-mladost.hr/",
+    "n": 6
+   },
+   {
+    "url": "https://haokmladost.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.haokmladost.hr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-232__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://haok-mladost.hr/wp-content/uploads/2026/06/haok-mladost-icon-512-300x300.png",
+    "page": "https://haok-mladost.hr/"
+   },
+   {
+    "fn": "volley-232__1.svg",
+    "kind": "img",
+    "url": "https://haok-mladost.hr/wp-content/uploads/2026/07/haok_mladost_logo_small.svg",
+    "page": "https://haok-mladost.hr/"
+   },
+   {
+    "fn": "volley-232__2.png",
+    "kind": "img",
+    "url": "https://haok-mladost.hr/wp-content/uploads/2026/06/vertical-logo-3.png",
+    "page": "https://haok-mladost.hr/"
+   },
+   {
+    "fn": "volley-232__3.svg",
+    "kind": "img",
+    "url": "https://haok-mladost.hr/wp-content/uploads/2026/09/haok_mladost_logo_footer_bijeli.svg",
+    "page": "https://haok-mladost.hr/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Luneburg",
+  "file": "volley-518.png",
+  "qids": [
+   "Q121144585",
+   "Q139764951",
+   "Q1454730",
+   "Q28591571",
+   "Q300020"
+  ],
+  "pages": [
+   {
+    "url": "https://svg-volleyball.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://svgluneburg.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.svg-volleyball.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.svgluneburg.de/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.cev.eu/club/volleyball-cup/men/",
+    "err": "HTTP Error 404: Not Found"
+   },
+   {
+    "url": "https://svg-lueneburg.de/",
+    "final": "https://svg-lueneburg.de/",
+    "n": 44
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-518__0.png",
+    "kind": "icon:any:",
+    "url": "https://svg-lueneburg.de/wp-content/images/favicon.png",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__1.svg",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/images/SVG_Logo_solo.svg",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__2.svg",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/images/SVG_Logo_Schrift_rechts.svg",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__3.svg",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/images/SVG_Logo_Schrift_rechts_invert.svg",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__4.png",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/uploads/2023/11/SVG-Lueneburg-Logo-128x109.png",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__5.png",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/uploads/2025/08/MTV-Barock-Volleys-123x128.png",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__6.png",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/uploads/2023/11/SVG-Lueneburg-Logo-32x27.png",
+    "page": "https://svg-lueneburg.de/"
+   },
+   {
+    "fn": "volley-518__7.png",
+    "kind": "img",
+    "url": "https://svg-lueneburg.de/wp-content/uploads/2025/08/MTV-Barock-Volleys-32x32.png",
+    "page": "https://svg-lueneburg.de/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Maaseik",
+  "file": "volley-127.png",
+  "qids": [
+   "Q2306016",
+   "Q2622865",
+   "Q638439",
+   "Q767541"
+  ],
+  "pages": [
+   {
+    "url": "https://volleybalmaaseik.be/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://greenyardmaaseik.be/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.volleybalmaaseik.be/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.greenyardmaaseik.be/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.volleybelgium.be/",
+    "final": "https://www.volleybelgium.be/nl/",
+    "n": 9
+   },
+   {
+    "url": "http://www.vcgreenyardmaaseik.be/home",
+    "final": "https://www.vcgreenyardmaaseik.be/",
+    "n": 32
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-127__0.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__1.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/vvb-logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__2.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/aif-logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__3.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/sport_vlaanderen_logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__4.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/topvolley-logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__5.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/logo_euromillions.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__6.png",
+    "kind": "img",
+    "url": "https://www.volleybelgium.be/wp-content/themes/kbvbv/assets/images/boic-logo.png",
+    "page": "https://www.volleybelgium.be/nl/"
+   },
+   {
+    "fn": "volley-127__7.svg",
+    "kind": "img",
+    "url": "https://www.vcgreenyardmaaseik.be/static/img/logo.svg",
+    "page": "https://www.vcgreenyardmaaseik.be/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Orion Stars",
+  "file": "volley-3934.png",
+  "qids": [
+   "Q135479090"
+  ],
+  "pages": [
+   {
+    "url": "https://orionvolleybal.nl/",
+    "final": "https://www.orionvolleybal.nl/",
+    "n": 16
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-3934__0.png",
+    "kind": "og",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__1.png",
+    "kind": "icon:192x192:",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/11/cropped-orion-favicon-192x192.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__2.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-300x120.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__3.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-1024x409.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__4.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-768x307.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__5.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-1536x613.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__6.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-witte-ster-1024x409.png",
+    "page": "https://www.orionvolleybal.nl/"
+   },
+   {
+    "fn": "volley-3934__7.png",
+    "kind": "img",
+    "url": "https://www.orionvolleybal.nl/wp-content/uploads/2026/01/Logo-witte-ster-300x120.png",
+    "page": "https://www.orionvolleybal.nl/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Radnik",
+  "file": "volley-3825.png",
+  "qids": [
+   "Q3347574",
+   "Q9373176"
+  ],
+  "pages": [
+   {
+    "url": "https://okradnik.rs/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://odbojkaskiklubradnik.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.okradnik.rs/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.odbojkaskiklubradnik.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "volleyball",
+  "name": "Roeselare",
+  "file": "volley-128.png",
+  "qids": [
+   "Q112939475",
+   "Q511271",
+   "Q964323"
+  ],
+  "pages": [
+   {
+    "url": "https://knackvolley.be/",
+    "final": "https://knackvolley.be/",
+    "n": 39
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-128__0.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/Logo_Knack_L.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__1.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/Logo_Knack_L-480x480.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__2.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/CEV-logo-png.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__3.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/CEV-logo-png-480x480.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__4.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/logo-lotto-300x123.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__5.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/volleyliga-lotto-logo-1024x745.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__6.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/volleyliga-lotto-logo-980x713.png",
+    "page": "https://knackvolley.be/"
+   },
+   {
+    "fn": "volley-128__7.png",
+    "kind": "img",
+    "url": "https://knackvolley.be/wp-content/uploads/volleyliga-lotto-logo-480x349.png",
+    "page": "https://knackvolley.be/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Schonenwerd",
+  "file": "volley-1235.png",
+  "qids": [
+   "Q1992550"
+  ],
+  "pages": [
+   {
+    "url": "https://volley-schoenenwerd.ch/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.volley-schoenenwerd.ch/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "volleyball",
+  "name": "St. Nazaire",
+  "file": "volley-3636.png",
+  "qids": [
+   "Q2950860",
+   "Q2951844"
+  ],
+  "pages": [
+   {
+    "url": "https://snvba.fr/",
+    "final": "https://www.snvba.fr/",
+    "n": 20
+   },
+   {
+    "url": "https://saintnazairevolley.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.saintnazairevolley.fr/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-3636__0.png",
+    "kind": "icon:192x192:image/png",
+    "url": "https://static.wixstatic.com/media/06ee42_87e176fd7dd84479975d02ee36fed12a%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/06ee42_87e176fd7dd84479975d02ee36fed12a%7Emv2.png",
+    "page": "https://www.snvba.fr/"
+   },
+   {
+    "fn": "volley-3636__1.png",
+    "kind": "img",
+    "url": "https://static.wixstatic.com/media/06ee42_9a2932c7ef504fa2baec784f921f1d81~mv2.png/v1/fill/w_61,h_65,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/SNVBA_logoBlanc.png",
+    "page": "https://www.snvba.fr/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "VC Strumica",
+  "file": "volley-3935.png",
+  "qids": [
+   "Q112939475",
+   "Q121144585",
+   "Q1839615"
+  ],
+  "pages": [
+   {
+    "url": "https://vcstrumica.mk/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.vcstrumica.mk/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.cev.eu/club/volleyball-cup/men/",
+    "err": "HTTP Error 404: Not Found"
+   },
+   {
+    "url": "https://www.cev.eu/club/volleyball-cup/history/2023/men/",
+    "err": "HTTP Error 404: Not Found"
+   },
+   {
+    "url": "https://www.cev.eu/club/volleyball-cup/men/",
+    "err": "HTTP Error 404: Not Found"
+   }
+  ],
+  "saved": []
+ },
+ {
+  "sport": "volleyball",
+  "name": "Padova",
+  "file": "volley-744.png",
+  "qids": [
+   "Q1458069",
+   "Q18419410"
+  ],
+  "pages": [
+   {
+    "url": "https://pallavolopadova.com/",
+    "final": "https://www.pallavolopadova.com/",
+    "n": 15
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-744__0.png",
+    "kind": "icon:192x192:",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/08/logo_pallavolopadova_2015.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__1.svg",
+    "kind": "inline-svg",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__2.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/Logo_superlega-credem-banca.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__3.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/KIOENE_LOGO_RGB-450x99.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__4.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/KIOENE_LOGO_RGB-1024x226.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__5.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/KIOENE_LOGO_RGB-768x170.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__6.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/KIOENE_LOGO_RGB-1536x339.png",
+    "page": "https://www.pallavolopadova.com/"
+   },
+   {
+    "fn": "volley-744__7.png",
+    "kind": "img",
+    "url": "https://www.pallavolopadova.com/wp-content/uploads/2021/09/KIOENE_LOGO_RGB-2048x452.png",
+    "page": "https://www.pallavolopadova.com/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Taranto",
+  "file": "volley-751.png",
+  "qids": [
+   "Q2245427",
+   "Q272090"
+  ],
+  "pages": [
+   {
+    "url": "https://prismavolley.it/",
+    "err": "<urlopen error [Errno -5] No address associated with hostname>"
+   },
+   {
+    "url": "https://gioiellaprismataranto.it/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.prismavolley.it/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.gioiellaprismataranto.it/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "http://prismatarantovolley.it/",
+    "final": "https://www.prismatarantovolley.it/",
+    "n": 5
+   },
+   {
+    "url": "http://www.cijm.org.gr",
+    "final": "https://cijm.org.gr/",
+    "n": 63
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-751__0.svg",
+    "kind": "img",
+    "url": "https://www.prismatarantovolley.it/wp-includes/images/media/default.svg",
+    "page": "https://www.prismatarantovolley.it/"
+   },
+   {
+    "fn": "volley-751__1.png",
+    "kind": "img",
+    "url": "https://www.prismatarantovolley.it/wp-content/uploads/2023/06/prisma-taranto-volley-logo-01.png",
+    "page": "https://www.prismatarantovolley.it/"
+   },
+   {
+    "fn": "volley-751__2.svg",
+    "kind": "inline-svg",
+    "page": "https://www.prismatarantovolley.it/"
+   },
+   {
+    "fn": "volley-751__3.png",
+    "kind": "icon::",
+    "url": "https://cijm.org.gr/wp-content/uploads/2016/10/applefav.png",
+    "page": "https://cijm.org.gr/"
+   },
+   {
+    "fn": "volley-751__4.png",
+    "kind": "icon:192x192:",
+    "url": "https://cijm.org.gr/wp-content/uploads/2016/07/cropped-LogoFavicon-500x500.png",
+    "page": "https://cijm.org.gr/"
+   },
+   {
+    "fn": "volley-751__5.png",
+    "kind": "img",
+    "url": "https://cijm.org.gr/wp-content/uploads/2021/08/cijm-logo-symbol.png",
+    "page": "https://cijm.org.gr/"
+   }
+  ]
+ },
+ {
+  "sport": "volleyball",
+  "name": "Verona",
+  "file": "volley-747.png",
+  "qids": [
+   "Q11728662",
+   "Q2411088",
+   "Q2907119",
+   "Q3080226",
+   "Q3556023"
+  ],
+  "pages": [
+   {
+    "url": "https://veronavolley.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://volleyverona.it/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.veronavolley.com/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   },
+   {
+    "url": "https://www.volleyverona.it/",
+    "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+   },
+   {
+    "url": "https://www.veronavolley.it/",
+    "final": "https://www.veronavolley.it/",
+    "n": 9
+   },
+   {
+    "url": "http://www.flsq.com/",
+    "err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "http://www.veronavolleyfemminile.it/",
+    "err": "<urlopen error [Errno -2] Name or service not known>"
+   }
+  ],
+  "saved": [
+   {
+    "fn": "volley-747__0.svg",
+    "kind": "inline-svg",
+    "page": "https://www.veronavolley.it/"
+   },
+   {
+    "fn": "volley-747__1.svg",
+    "kind": "inline-svg",
+    "page": "https://www.veronavolley.it/"
+   },
+   {
+    "fn": "volley-747__2.png",
+    "kind": "img",
+    "url": "https://www.veronavolley.it/static/img/logo-rana.png",
+    "page": "https://www.veronavolley.it/"
+   },
+   {
+    "fn": "volley-747__3.svg",
+    "kind": "inline-svg",
+    "page": "https://www.veronavolley.it/"
+   },
+   {
+    "fn": "volley-747__4.svg",
+    "kind": "inline-svg",
+    "page": "https://www.veronavolley.it/"
+   }
+  ]
+ }
+]
