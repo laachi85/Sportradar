@@ -90,7 +90,8 @@ export function parsePortHu(data: PortResponse): TvProgram[] {
   return out;
 }
 
-export async function fetchTvPrograms(ctx: FetchContext, days = 8): Promise<TvProgram[]> {
+/** A port.hu kb. 13–14 napra előre ad műsort (2026-12-13 mérés: 12-26-ig, 22 csatorna, 11 MB); korábban csak 8 napot kértünk. */
+export async function fetchTvPrograms(ctx: FetchContext, days = 14): Promise<TvProgram[]> {
   const from = budapestDate(ctx.now);
   const to = addDays(from, days);
   const q = TV_CHANNELS.map((c) => `channel_id%5B%5D=${c.id}`).join('&');
@@ -109,6 +110,16 @@ export interface TvClass {
   tvSeries?: string;
 }
 
+/** TV-cím eleje → FIS-sorozat. */
+const FIS_TV: [RegExp, string][] = [
+  [/^Alpesi sí(?=[:\s,]|$)/i, 'fis-al'],
+  [/^Sífutás(?=[:\s,]|$)/i, 'fis-cc'],
+  [/^Síugrás(?=[:\s,]|$)/i, 'fis-jp'],
+  [/^Északi összetett(?=[:\s,]|$)/i, 'fis-nk'],
+  [/^(Freestyle sí|Szabadstílusú sí|Síakrobatika|Akrobatikus sí)(?=[:\s,]|$)/i, 'fis-fs'],
+  [/^Snowboard(?=[:\s,]|$)/i, 'fis-sb'],
+];
+
 /** A műsor címéből sportág. Csak egyértelmű kulcsszóra adunk találatot. */
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
@@ -119,12 +130,16 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
-  if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett|Szabadstílusú sí|Síakrobatika|Freestyle sí)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
+  // A FIS a Cloudflare-ről jövő kérést 403-mal tiltja (2026-12-13 élő mérés), ezért a sí-szakágak a TV-műsorból jönnek,
+  // a hivatalos FIS-sorozat azonosítójával (követés, logó, fejléc így ugyanaz).
+  const fis = FIS_TV.find(([re]) => re.test(t));
+  if (fis) return { sport: 'winter', tvSeries: fis[1] };
   if (/^Curling(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', series: 'curling' };
   if (/Forma[-–]?2\b|Formula[-– ]?2\b|\bF2\b/i.test(t)) return { sport: 'motorsport', series: 'f2' };
   if (/Forma[-–]?3\b|Formula[-– ]?3\b|\bF3\b/i.test(t)) return { sport: 'motorsport', series: 'f3' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
-  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
+  // MotoGP: a pulselive API a Cloudflare-ről 403, ezért a TV-műsor ad eseményt is (sorozat: motogp).
+  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' };
   if (/Superbike|\bWSBK\b/i.test(t)) return { sport: 'motorsport', series: 'worldsbk' };
   if (/\bWEC\b|Le Mans|Hosszútávú autó/i.test(t)) return { sport: 'motorsport', series: 'wec' };
   if (/Formula[-– ]?E\b|Forma[-– ]?E\b/i.test(t)) return { sport: 'motorsport', series: 'formulae' };
@@ -134,7 +149,7 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^(Rali|Rally|WRC|Dakar|Autósport|Motorsport|Túraautó|Motokrossz|Motocross|Superstock|Speedway|Salakmotor)(?=[:\s,-]|$)|Rali[-– ]?vb|Rally Raid/i.test(t)) return { sport: 'motorsport', tvSeries: 'motorsport-tv' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
-  if (/^(Szánkó|Snowboard|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
+  if (/^(Szánkó|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
   if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
   if (/Kézilabda/i.test(t)) return { sport: 'handball' };
   if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };

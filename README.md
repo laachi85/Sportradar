@@ -64,4 +64,4 @@ npm run shots              # képernyőképek 320/390 px, világos/sötét
 5. `npm run deploy` – a Cron óránként (minden óra 7. percében) frissít.
 
 Ismert kockázat: helyi `wrangler dev` alatt a FIS 403-at adott a Worker kérésére (Node-ból és curl-lel 200). Élesben
-a telepítés után ellenőrizni kell; ha ott is így van, a FIS-sportágakhoz pótlás kell (pl. a TV-műsoros megoldás, mint a biatlonnál).
+a telepítés után ellenőrizni kell. 2026-12-13: élesben a FIS és a MotoGP API is 403 → ezek nem futnak (pipeline.ts CF_BLOCKED), a sorozataik a TV-műsorból jönnek.

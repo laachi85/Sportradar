@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { classifyProgram, matchBroadcasts, parsePortHu, tvEvents, type TvProgram } from '../shared/adapters/porthu';
-import { ADAPTERS, ADAPTER_GROUPS, dedupe, runPipeline } from '../shared/pipeline';
+import { ADAPTERS, ADAPTER_GROUPS, CF_BLOCKED, dedupe, runPipeline } from '../shared/pipeline';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { dayEvent, timedEvent } from '../shared/adapters/common';
 import { fixture, fixtureCtx } from './helpers';
@@ -29,7 +29,7 @@ function prog(p: Partial<TvProgram>): TvProgram {
 
 describe('TV-műsor (port.hu)', () => {
   it('sportág felismerése a címből, ékezetes szóhatárral is', () => {
-    expect(classifyProgram('Alpesi sí: Világkupa Beaver Creek nők')).toEqual({ sport: 'winter' });
+    expect(classifyProgram('Alpesi sí: Világkupa Beaver Creek nők')).toEqual({ sport: 'winter', tvSeries: 'fis-al' });
     expect(classifyProgram('Biatlon: Világkupa Le Grand Bornand férfiak')).toEqual({ sport: 'biathlon' });
     expect(classifyProgram('Műkorcsolya és Jégtánc Grand Prix')).toEqual({ sport: 'figureskating' });
     expect(classifyProgram('Forma-1: Abu-dzabi Nagydíj')).toEqual({ sport: 'motorsport', series: 'f1' });
@@ -45,6 +45,18 @@ describe('TV-műsor (port.hu)', () => {
     expect(evs.some((e) => e.sport === 'figureskating')).toBe(true);
     const repeats = programs.filter((p) => p.repeat && classifyProgram(p.title)?.sport === 'biathlon');
     for (const r of repeats) expect(evs.some((e) => e.start === r.start && e.name.startsWith(r.title))).toBe(false);
+  });
+
+  it('a FIS és a MotoGP a TV-műsorból jön, a hivatalos sorozat azonosítójával (élesben 403)', () => {
+    expect(classifyProgram('Snowboard: Világkupa Cervinia')).toEqual({ sport: 'winter', tvSeries: 'fis-sb' });
+    expect(classifyProgram('Síugrás: Világkupa Klingenthal')).toEqual({ sport: 'winter', tvSeries: 'fis-jp' });
+    expect(classifyProgram('MotoGP: Katari Nagydíj')).toEqual({ sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' });
+    const al = prog({ id: 'a', title: "Alpesi sí: Világkupa Val d'Isere férfiak", episode: 'Óriás-műlesiklás, 1. futam', start: '2026-12-12T09:30:00.000Z' });
+    const moto = prog({ id: 'm', channelId: 'tvchannel-290', channel: 'M4 Sport', title: 'MotoGP: Katari Nagydíj', episode: 'Futam', start: '2027-03-08T16:00:00.000Z' });
+    const rep = prog({ id: 'r', title: 'Sífutás: Világkupa Davos', start: '2026-12-12T20:00:00.000Z', repeat: true });
+    const evs = tvEvents([al, moto, rep], NOW);
+    expect(evs.map((e) => [e.sport, e.series]).sort()).toEqual([['motorsport', 'motogp'], ['winter', 'fis-al']]);
+    expect(matchBroadcasts(evs, [al, moto], NOW)).toHaveLength(2);
   });
 
   it('azonos cím és kezdés két csatornán egy esemény, két közvetítés', () => {
@@ -212,7 +224,8 @@ describe('Hivatalos forrás a TV-műsor helyett', () => {
 describe('Váltott futtatás (Cloudflare lekérési korlát)', () => {
   it('a két csoport együtt minden adaptert lefed, és egyik sem lépi át a keretet', () => {
     const all = ADAPTER_GROUPS.flat();
-    expect(new Set(all).size).toBe(ADAPTERS.length);
+    expect(new Set(all).size).toBe(ADAPTERS.length - CF_BLOCKED.size);
+    for (const k of CF_BLOCKED) expect(all).not.toContain(k);
     expect(ADAPTER_GROUPS[1]!.length).toBeGreaterThan(10);
   });
   it('a most nem futó forrás mentett eseményéhez is párosul a közvetítés, és nem lesz TV-s ikerpárja', async () => {
