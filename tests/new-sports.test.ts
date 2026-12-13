@@ -59,6 +59,9 @@ describe('EHF', () => {
     expect(hun?.name).toBe('Női kézilabda Eb: Hungary – Romania');
     expect(hun?.featured).toBe(true);
     expect(ehfCompetitionHu('EHF EURO 2026 - W')).toBe('Női kézilabda Eb');
+    // Ok: korábban a verseny azonosítója lett az esemény id-je, így minden Eb-meccs egy eseménnyé olvadt össze.
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+    expect(ev.length).toBeGreaterThan(1);
   });
 });
 

@@ -86,3 +86,16 @@ describe('szakasz a közvetítés címéből', () => {
     expect(titleParts(out[0] as never).sub).toBe('Női kézilabda Eb · Középdöntő');
   });
 });
+
+import { ehfStage } from '../shared/adapters/handball-basket-hun';
+describe('EHF szakasz a tornaoldalról', () => {
+  it('Eb: szakasz és római csoport; klub: csoport és forduló', () => {
+    expect(ehfStage({ phase: { name: 'Main Round' }, group: { name: 'I' }, legName: 6 }, false)).toBe('Középdöntő, I. csoport');
+    expect(ehfStage({ phase: { name: 'Preliminary Round' }, group: { name: 'C' }, legName: 2 }, false)).toBe('Csoportkör, C csoport');
+    expect(ehfStage({ phase: { name: 'Semi-finals' }, group: null }, false)).toBe('Elődöntő');
+    expect(ehfStage({ phase: { name: 'Placement Match 3/4' } }, false)).toBe('Bronzmeccs');
+    expect(ehfStage({ phase: { name: 'Placement Match 5/6' } }, false)).toBe('5. helyért');
+    expect(ehfStage({ phase: { name: 'Group Phase' }, group: { name: 'B' }, legName: 9 }, true)).toBe('Csoportkör, B csoport, 9. forduló');
+    expect(ehfStage({ phase: { name: 'Final' } }, false)).toBe('Döntő');
+  });
+});
