@@ -1,0 +1,34 @@
+# Ideiglenes (Laachi 10:24, kártyán jóváhagyva): a felhőkörnyezet közös IP-jét a Wikimedia korlátozza, ezért a
+# szervezői logók eredeti SVG-it a GitHub futtatója tölti le, és visszateszi az ágra (tmp-wiki/). Feldolgozás után törlöm.
+name: wiki-logos
+on:
+  push:
+    branches: [claude/logo-gyujtemenyek]
+    paths: [scripts/wiki-logos.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Letöltés
+        run: |
+          mkdir -p tmp-wiki
+          UA="SportRadarLogoFetcher/1.0 (https://github.com/laachi85/sportradar)"
+          while IFS=$'\t' read -r key name; do
+            [ -z "$key" ] && continue
+            for site in commons.wikimedia.org en.wikipedia.org; do
+              if curl -sfL -A "$UA" -o "tmp-wiki/$key.svg" "https://$site/wiki/Special:FilePath/$name" && grep -q "<svg" "tmp-wiki/$key.svg"; then echo "OK $key ($site)"; break; fi
+              rm -f "tmp-wiki/$key.svg"
+            done
+            [ -f "tmp-wiki/$key.svg" ] || echo "HIBA $key"
+            sleep 1
+          done < scripts/wiki-logos.txt
+      - name: Visszaírás az ágra
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp-wiki
+          git commit -m "Wikimedia SVG-k (ideiglenes, feldolgozásra)" || exit 0
+          git push
