@@ -91,6 +91,7 @@ export type SourceId =
   | 'fih'
   | 'f2f3'
   | 'apisports'
+  | 'dataproject'
   | 'fis'
   | 'isu'
   | 'ibu'

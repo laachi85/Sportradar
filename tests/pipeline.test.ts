@@ -257,3 +257,38 @@ describe('TV-esemény és hivatalos futam neme (23:58)', () => {
     expect(genderOf('Női elit verseny')).not.toBe(genderOf('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow'));
   });
 });
+
+describe('IBSF percre pontos futam és a TV (12-13)', () => {
+  const race = timedEvent(
+    { id: 'ibsf:race:505588', sport: 'winter', series: 'ibsf', name: 'Innsbruck: női kettesbob', start: '2026-12-13T08:00:00Z', end: null, venue: 'Innsbruck', country: 'AUT', source: 'ibsf', fetchedAt: NOW.toISOString() },
+    NOW,
+  );
+  it('a bobfutam TV-ikerpárja eltűnik, a közvetítés a futamhoz kerül; az egyidejű szánkóadás megmarad', async () => {
+    const res = await runPipeline(fixtureCtx('2026-12-13T07:00:00Z', [[/port\.hu\/tvapi/, 'porthu_bob.json']]), [], [race]);
+    const tv = res.events.filter((e) => e.source === 'porthu');
+    expect(tv.some((e) => e.name.startsWith('Bob:'))).toBe(false);
+    expect(tv.some((e) => e.name.startsWith('Szánkó:'))).toBe(true);
+    expect(res.broadcasts.filter((b) => b.eventId === race.id).map((b) => b.channel)).toEqual(['Eurosport 1']);
+  });
+  it('más helyszínű bobadás nem tűnik el', async () => {
+    const other = { ...race, venue: 'Altenberg', name: 'Altenberg: női kettesbob' };
+    const res = await runPipeline(fixtureCtx('2026-12-13T07:00:00Z', [[/port\.hu\/tvapi/, 'porthu_bob.json']]), [], [other]);
+    expect(res.events.some((e) => e.source === 'porthu' && e.name.startsWith('Bob:'))).toBe(true);
+  });
+  it('a régi heti IBSF-sor sikeres új futás után törlődik, nem lesz „elmaradt”', () => {
+    const old = { ...dayEvent({ id: 'ibsf:200950', sport: 'winter', series: 'ibsf', name: 'Bob és szkeleton világkupa · Cortina', startDate: '2026-12-14', endDate: '2026-12-20', source: 'ibsf', fetchedAt: NOW.toISOString() }, NOW), runKey: 'ibsf', firstSeen: '', updatedAt: '', missCount: 0 } as StoredEvent;
+    const r = reconcile({ now: NOW, existing: [old], okRunKeys: new Set(['ibsf']), kept: [{ event: race, runKey: 'ibsf' }], rawIds: new Set([race.id]) });
+    expect(r.deletes).toEqual(['ibsf:200950']);
+    const failed = reconcile({ now: NOW, existing: [old], okRunKeys: new Set(), kept: [], rawIds: new Set() });
+    expect(failed.deletes).toEqual([]);
+  });
+});
+
+describe('IBSF régi heti sorok', () => {
+  it('a lezárult régi hét múltként megmarad', () => {
+    const past = { ...dayEvent({ id: 'ibsf:200911', sport: 'winter', series: 'ibsf', name: 'Bob és szkeleton világkupa · Altenberg', startDate: '2026-11-23', endDate: '2026-11-29', source: 'ibsf', fetchedAt: NOW.toISOString() }, NOW), runKey: 'ibsf', firstSeen: '', updatedAt: '', missCount: 0 } as StoredEvent;
+    const r = reconcile({ now: NOW, existing: [past], okRunKeys: new Set(['ibsf']), kept: [], rawIds: new Set() });
+    expect(r.deletes).toEqual([]);
+    expect(r.upserts).toEqual([]);
+  });
+});
