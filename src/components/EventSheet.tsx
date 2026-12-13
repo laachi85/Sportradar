@@ -53,7 +53,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   const tp = ev ? titleParts(ev) : null!;
   // 22:30 Laachi: válogatott-meccsnél a címből vett két ország is csapatfejlécet kap, zászlóval.
   const sides: Participant[] = !ev ? [] : ev.participants.length === 2 ? ev.participants : (tp.sides?.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) ?? []);
-  const duel = !!ev && !ev.allDay && sides.length === 2 && sides.every((p) => p.logo || flagUrl(p.country ?? null));
+  // 12-13 12:01 Laachi: a jégkorong (és minden logó nélküli páros) is úgy jelenjen meg, mint a csapatmeccsek: a két fél
+  // egymással szemben, középen az idő. Kép nélkül csak a név látszik (helyőrző soha).
+  const duel = !!ev && !ev.allDay && sides.length === 2;
+  const duelPics = duel && sides.every((p) => p.logo || flagUrl(p.country ?? null));
   // 13-12 09:26 Laachi: az állapot (Élő / visszaszámláló / Lezajlott) az időpont alatt, eseményfüggően:
   // meccsnél a középső idő alatt, egyébként az idő/dátum blokk alatt. A sportág ikonja a jobb szélen marad.
   const status = !ev
@@ -111,10 +114,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             {tp.sub && <p className="sh-sub">{tp.sub}</p>}
             {duel && (
               // 21:05 Laachi: izgalmasabb fejléc, csapatlogókkal: a két csapat egymással szemben, középen az idő.
-              <div className="sh-duel" aria-hidden="true">
+              <div className={`sh-duel${duelPics ? '' : ' plain'}`} aria-hidden="true">
                 {sides.map((p, i) => (
                   <span key={p.name} className={`sh-team t${i}`}>
-                    <Crest p={p} size={64} />
+                    {duelPics && <Crest p={p} size={64} />}
                     <b>{p.name}</b>
                   </span>
                 ))}

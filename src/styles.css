@@ -379,6 +379,8 @@ html:has(dialog.sheet[open]){overflow:hidden}
 @keyframes inr{from{transform:translateX(16px);opacity:0}}
 .sh-team.t0{grid-column:1;grid-row:1}.sh-mid{grid-column:2;grid-row:1}.sh-team.t1{grid-column:3;grid-row:1}
 .sh-mid small{white-space:normal;text-align:center;max-width:104px}
+.sh-duel.plain{align-items:center}
+.sh-duel.plain .sh-team b{font-size:clamp(18px,5.4vw,22px);-webkit-line-clamp:4;overflow-wrap:anywhere}
 .sheet{overflow-x:hidden}
 /* 21:10 Laachi: egységes részletlap: minden eseménynek látványos fejléc, rendezett alsó rész, neonzöld lekerekített gomb */
 .sh-head h2:not(.vh){font:800 24px/1.1 'Barlow Condensed',sans-serif;margin:14px 0 6px;padding-right:0}
