@@ -150,7 +150,9 @@ export const CF_BLOCKED = new Set<string>();
  * B csoportból (élőben 49/50) ide jön a röpi-menetrend (DataProject, 4 lekérés). Így minden csoport 5 óránként fut (UTC óra % 5).
  */
 // 12-13: a vízilabda OB I és Magyar Kupa (waterpolo.hu, 2 lekérés) is ide jön (E ≈ 17 lekérés).
-const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz'];
+// 12-13 (forduló): az öt nagy bajnokság ESPN-lekérése (2 hónap) + a football-data.org forduló-lista (1) ligánként = 15,
+// a B csoportból ide jön, mert a B a BL/EL/KL UEFA-fordulóival (+3) túllépné az 50-et.
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
 const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),

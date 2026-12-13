@@ -26,10 +26,10 @@ const EN: [RegExp, string | ((m: RegExpExecArray) => string)][] = [
   [/^pre[- ]?season$/i, 'Felkészülési meccs'],
   [/^round of 64$/i, '1/32-es döntő'],
   [/^round of 32$/i, '1/16-os döntő'],
-  [/^round of 16$|^eighth-?finals?$/i, 'Nyolcaddöntő'],
-  [/^quarter-?finals?$/i, 'Negyeddöntő'],
-  [/^semi-?finals?$/i, 'Elődöntő'],
-  [/^conference semi-?finals?$/i, 'Főcsoport-elődöntő'],
+  [/^round of 16$|^eighth[- ]?finals?$/i, 'Nyolcaddöntő'],
+  [/^quarter[- ]?finals?$/i, 'Negyeddöntő'],
+  [/^semi[- ]?finals?$/i, 'Elődöntő'],
+  [/^conference semi[- ]?finals?$/i, 'Főcsoport-elődöntő'],
   [/^conference finals?$|^conference championship$/i, 'Főcsoportdöntő'],
   [/^(?:nba |stanley cup )?finals?$|^grand final$|^championship$/i, 'Döntő'],
   [/^(?:third|3rd)[- ]place(?: (?:match|play-?off|game))?$|^bronze(?: medal)? (?:match|game)$/i, 'Bronzmeccs'],
@@ -94,3 +94,41 @@ export function withStage(comp: string | null | undefined, stage: string, match:
 
 /** Van-e már szakasz a szövegben (forduló, kör, döntő, csoport…). */
 export const HAS_STAGE = /forduló|döntő|(?<!\p{L})kör(?!\p{L})|csoport|szakasz|rájátszás|(?<!\p{L})hét(?!\p{L})|mérkőzés|meccs(?!\p{L})|visszavágó|bronz/iu;
+
+/** Egy külső forrás meccse a szakasszal, az ESPN-meccsek kiegészítéséhez (UEFA, football-data.org). */
+export interface StageRow {
+  start: string;
+  home: string;
+  away: string;
+  stage: string;
+}
+
+const STOP = new Set(['fc', 'cf', 'sc', 'ac', 'as', 'afc', 'club', 'de', 'la', 'the', 'and', 'calcio', 'football', 'futbol', 'real', 'united', 'city']);
+const toks = (s: string) =>
+  new Set(
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .replace(/ø/g, 'o')
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !STOP.has(w)),
+  );
+const near = (a: string, b: string) => {
+  const ta = toks(a);
+  for (const w of toks(b)) if (ta.has(w) || [...ta].some((x) => x.startsWith(w) || w.startsWith(x))) return true;
+  return false;
+};
+
+/**
+ * A meccs szakasza a külső listából: azonos kezdés (±90 perc) és legalább az egyik csapat neve egyezik;
+ * ha ugyanakkor több meccs is kezdődik, mindkét csapat neve kell. Nincs találat → üres.
+ */
+export function findStage(rows: StageRow[], start: string, home: string, away: string): string {
+  const t = Date.parse(start);
+  const same = rows.filter((r) => Math.abs(Date.parse(r.start) - t) <= 90 * 60_000);
+  const both = same.filter((r) => near(r.home, home) && near(r.away, away));
+  if (both.length === 1) return both[0]!.stage;
+  const one = same.filter((r) => near(r.home, home) || near(r.away, away));
+  return one.length === 1 ? one[0]!.stage : '';
+}

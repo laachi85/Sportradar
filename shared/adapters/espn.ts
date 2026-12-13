@@ -1,5 +1,6 @@
 import type { EventStatus, SportEvent, SportId } from '../types';
-import { huStage, withStage } from '../stage';
+import { type StageRow, findStage, huStage, withStage } from '../stage';
+import { type UefaMatch, uefaSeasonYear, uefaStage } from './uefa';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { budapestDate } from '../time';
 
@@ -11,19 +12,21 @@ export interface EspnLeague {
   series: string;
   /** Mérkőzés hossza a „most élő” becsléshez, ha nincs végidő. */
   minutes: number;
+  /** 12-13 Laachi: a forduló, ha az ESPN nem adja — a UEFA nyilvános meccs-API-jából vagy a football-data.org-ról. */
+  stageFrom?: { uefa: number } | { fd: string };
 }
 
 export const ESPN_LEAGUES: EspnLeague[] = [
-  { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115 },
-  { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115 },
-  { key: 'espn-uecl', path: 'soccer/uefa.europa.conf', sport: 'soccer', series: 'uecl', minutes: 115 },
+  { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115, stageFrom: { uefa: 1 } },
+  { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115, stageFrom: { uefa: 14 } },
+  { key: 'espn-uecl', path: 'soccer/uefa.europa.conf', sport: 'soccer', series: 'uecl', minutes: 115, stageFrom: { uefa: 2019 } },
   { key: 'espn-unl', path: 'soccer/uefa.nations', sport: 'soccer', series: 'unl', minutes: 115 },
   { key: 'espn-wc', path: 'soccer/fifa.world', sport: 'soccer', series: 'wc', minutes: 115 },
-  { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115 },
-  { key: 'espn-laliga', path: 'soccer/esp.1', sport: 'soccer', series: 'laliga', minutes: 115 },
-  { key: 'espn-bundesliga', path: 'soccer/ger.1', sport: 'soccer', series: 'bundesliga', minutes: 115 },
-  { key: 'espn-seriea', path: 'soccer/ita.1', sport: 'soccer', series: 'seriea', minutes: 115 },
-  { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115 },
+  { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115, stageFrom: { fd: 'PL' } },
+  { key: 'espn-laliga', path: 'soccer/esp.1', sport: 'soccer', series: 'laliga', minutes: 115, stageFrom: { fd: 'PD' } },
+  { key: 'espn-bundesliga', path: 'soccer/ger.1', sport: 'soccer', series: 'bundesliga', minutes: 115, stageFrom: { fd: 'BL1' } },
+  { key: 'espn-seriea', path: 'soccer/ita.1', sport: 'soccer', series: 'seriea', minutes: 115, stageFrom: { fd: 'SA' } },
+  { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115, stageFrom: { fd: 'FL1' } },
   { key: 'espn-nba', path: 'basketball/nba', sport: 'basketball', series: 'nba', minutes: 150 },
   { key: 'espn-nhl', path: 'hockey/nhl', sport: 'hockey', series: 'nhl', minutes: 160 },
   { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
@@ -97,6 +100,53 @@ export function matchName(e: EspnEvent): string {
   return e.name;
 }
 
+interface FdMatch {
+  utcDate?: string;
+  matchday?: number | null;
+  stage?: string;
+  group?: string | null;
+  homeTeam?: { name?: string | null; shortName?: string | null };
+  awayTeam?: { name?: string | null; shortName?: string | null };
+}
+/** football-data.org: „REGULAR_SEASON” + matchday → „17. forduló”; „LEAGUE_STAGE” → „Ligaszakasz, 6. forduló”; „LAST_16” → „Nyolcaddöntő”. */
+export function fdStage(m: FdMatch): string {
+  const st = (m.stage ?? '').replace(/_/g, ' ').toLowerCase();
+  const md = m.matchday ?? null;
+  if (!st || st === 'regular season') return huStage(md);
+  const grp = m.group ? m.group.replace(/_/g, ' ').toLowerCase() : null;
+  return huStage(st.replace(/^last (\d+)$/, 'round of $1'), grp, /league stage|group stage/.test(st) ? md : null);
+}
+
+/** A szakaszlista a kiegészítő forrásból; hiba vagy hiányzó kulcs esetén üres (az ESPN-meccs szakasz nélkül megy). */
+async function stageRows(ctx: FetchContext, l: EspnLeague): Promise<StageRow[]> {
+  const sf = l.stageFrom;
+  if (!sf) return [];
+  // Az ESPN a hónap elejétől kér (dates=YYYYMM), így a lista is onnan indul.
+  const from = `${ctx.now.toISOString().slice(0, 7)}-01`;
+  const to = new Date(ctx.now.getTime() + 62 * 86400_000).toISOString().slice(0, 10);
+  try {
+    if ('uefa' in sf) {
+      const list = await fetchJson<UefaMatch[]>(
+        ctx,
+        `https://match.uefa.com/v5/matches?competitionId=${sf.uefa}&seasonYear=${uefaSeasonYear(ctx.now)}&fromDate=${from}&toDate=${to}&limit=100&offset=0&order=ASC`,
+      );
+      return (Array.isArray(list) ? list : [])
+        .filter((m) => m.kickOffTime?.dateTime && m.homeTeam?.internationalName && m.awayTeam?.internationalName)
+        .map((m) => ({ start: m.kickOffTime!.dateTime!, home: m.homeTeam!.internationalName!, away: m.awayTeam!.internationalName!, stage: uefaStage(m) }));
+    }
+    const key = ctx.secrets?.footballDataKey;
+    if (!key) return [];
+    const r = JSON.parse(
+      await ctx.fetchText(`https://api.football-data.org/v4/competitions/${sf.fd}/matches?dateFrom=${from}&dateTo=${to}`, { headers: { 'X-Auth-Token': key } }),
+    ) as { matches?: FdMatch[] };
+    return (r.matches ?? [])
+      .filter((m) => m.utcDate && m.homeTeam?.name && m.awayTeam?.name)
+      .map((m) => ({ start: m.utcDate!, home: `${m.homeTeam!.name} ${m.homeTeam!.shortName ?? ''}`, away: `${m.awayTeam!.name} ${m.awayTeam!.shortName ?? ''}`, stage: fdStage(m) }));
+  } catch {
+    return [];
+  }
+}
+
 export function makeEspnLeague(l: EspnLeague): Adapter {
   return {
     source: 'espn',
@@ -105,6 +155,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
       const fetchedAt = ctx.now.toISOString();
       const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
       const out: SportEvent[] = [];
+      const rows = await stageRows(ctx, l);
       for (const m of months) {
         const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
         if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
@@ -124,7 +175,10 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
                 id: `espn:${l.path}:${e.id}`,
                 sport: l.sport,
                 series: l.series,
-                name: l.sport === 'combat' ? e.name : withStage(null, espnStage(e), matchName(e)),
+                name:
+                  l.sport === 'combat'
+                    ? e.name
+                    : withStage(null, (parts.length === 2 && findStage(rows, e.date, parts[0]!.name, parts[1]!.name)) || espnStage(e), matchName(e)),
                 start: e.date,
                 end: null,
                 venue: [comp?.venue?.fullName, comp?.venue?.address?.city].filter(Boolean).join(', ') || null,

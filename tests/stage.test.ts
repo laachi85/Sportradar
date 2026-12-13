@@ -99,3 +99,26 @@ describe('EHF szakasz a tornaoldalról', () => {
     expect(ehfStage({ phase: { name: 'Final' } }, false)).toBe('Döntő');
   });
 });
+
+import { findStage } from '../shared/stage';
+import { fdStage } from '../shared/adapters/espn';
+describe('forduló külső listából (UEFA, football-data.org)', () => {
+  const rows = [
+    { start: '2027-01-27T20:00:00Z', home: 'Man City', away: 'Sporting CP', stage: 'Ligaszakasz, 8. forduló' },
+    { start: '2027-01-27T20:00:00Z', home: 'Bodø/Glimt', away: 'Atleti', stage: 'Ligaszakasz, 8. forduló' },
+    { start: '2027-01-27T20:00:00Z', home: 'Roma', away: 'Lille', stage: 'Ligaszakasz, 8. forduló' },
+  ];
+  it('rövid és hosszú klubnév, ékezet, azonos kezdés', () => {
+    expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Manchester City', 'Sporting CP')).toBe('Ligaszakasz, 8. forduló');
+    expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Bodo/Glimt', 'Atlético Madrid')).toBe('Ligaszakasz, 8. forduló');
+    expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Arsenal', 'Juventus')).toBe('');
+    expect(findStage(rows, '2027-01-28T20:00:00.000Z', 'AS Roma', 'Lille')).toBe('');
+  });
+  it('football-data.org szakasz', () => {
+    expect(fdStage({ stage: 'REGULAR_SEASON', matchday: 17 })).toBe('17. forduló');
+    expect(fdStage({ stage: 'LEAGUE_STAGE', matchday: 6 })).toBe('Ligaszakasz, 6. forduló');
+    expect(fdStage({ stage: 'LAST_16', matchday: null })).toBe('Nyolcaddöntő');
+    expect(fdStage({ stage: 'QUARTER_FINALS' })).toBe('Negyeddöntő');
+    expect(fdStage({ stage: 'FINAL' })).toBe('Döntő');
+  });
+});

@@ -16,14 +16,16 @@ export interface Env {
   TRIATHLON_API_KEY?: string;
   /** API-Sports (kézi, röpi), ingyenes csomag: Cloudflare-ben Secretként. */
   APISPORTS_KEY?: string;
+  /** football-data.org kulcs a bajnoki foci fordulóihoz (ingyenes csomag); nélküle a forduló kimarad. */
+  FOOTBALL_DATA_KEY?: string;
 }
 
 const UA = 'SportRadar/0.1 (personal sports calendar)';
 
-function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY'>) {
+function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY' | 'FOOTBALL_DATA_KEY'>) {
   return {
     now,
-    secrets: { triathlonApiKey: env?.TRIATHLON_API_KEY, apiSportsKey: env?.APISPORTS_KEY },
+    secrets: { triathlonApiKey: env?.TRIATHLON_API_KEY, apiSportsKey: env?.APISPORTS_KEY, footballDataKey: env?.FOOTBALL_DATA_KEY },
     async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string> {
       const r = await fetch(url, {
         method: init?.method ?? 'GET',
