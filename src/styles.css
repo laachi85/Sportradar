@@ -55,11 +55,11 @@ h1,h2,h3,p{margin:0}
 
 /* Lebegő navigáció */
 .nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--navbg);box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:20}
-.nav a{display:flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:999px;color:var(--navmuted);font-weight:600;font-size:14px;text-decoration:none}
+.nav a{display:flex;align-items:center;gap:6px;height:48px;padding:0 14px;border-radius:999px;color:var(--navmuted);font-weight:600;font-size:14px;text-decoration:none}
 .nav a[aria-current='page']{background:var(--lime);color:#0A0B0D}
 .nav .lbl{display:none}
 .nav a[aria-current='page'] .lbl{display:inline}
-@media (min-width:360px){.nav .lbl{display:inline}}
+/* 20:34: négy fül → felirat csak az aktívnál, minden szélességen (négy felirat 390 px-en sem fér el) */
 
 /* Fejléc */
 .a-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 0 16px}

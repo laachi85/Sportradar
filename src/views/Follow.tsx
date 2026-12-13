@@ -11,12 +11,11 @@ interface Props {
   follow: FollowState;
   save: (f: FollowState) => void;
   onDone?: () => void;
-  onSettings?: () => void;
   dark: boolean;
 }
 
 /** Követés: csoportok, kereső, versenyenkénti választás. Első induláskor teljes képernyő „Kezdjük” gombbal. */
-export function Follow({ first, follow, save, onDone, onSettings, dark }: Props) {
+export function Follow({ first, follow, save, onDone, dark }: Props) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   // 21:11 Laachi: egy gomb, ami minden kapcsolót kikapcsol; visszavonható, amíg nem változtatsz mást.
@@ -120,14 +119,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
         <div>
           <h1>{first ? 'Mit követsz?' : 'Követés'}</h1>
         </div>
-        {!first && onSettings && (
-          <button type="button" className="icon-btn" aria-label="Beállítások" onClick={onSettings}>
-            <Icon name="gear" />
-          </button>
-        )}
-      </header>
-      <div className="f2-sub">
-        <p className="fw-sub">Csak ezek jelennek meg a naptárban és a reggeli összefoglalóban.</p>
+        {/* 20:34 Laachi: a fő Mind ki a fejlécbe, a Beállítások helyére (az saját fület kapott) */}
         {undo ? (
           <button
             type="button"
@@ -156,6 +148,9 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
             </button>
           )
         )}
+      </header>
+      <div className="f2-sub">
+        <p className="fw-sub">Csak ezek jelennek meg a naptárban és a reggeli összefoglalóban.</p>
       </div>
       <label className="f2-q">
         <Icon name="search" />

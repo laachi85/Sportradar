@@ -20,10 +20,12 @@ import { Follow } from './views/Follow';
 import { Settings } from './views/Settings';
 
 type Tab = 'ma' | 'naptar' | 'koves' | 'beallitasok';
-const TABS: { id: Exclude<Tab, 'beallitasok'>; label: string; icon: IconName; on: IconName }[] = [
+// 12-13 20:34 Laachi: a Beállítások saját fület kap (a Követés fejlécében alig volt megtalálható)
+const TABS: { id: Tab; label: string; icon: IconName; on: IconName }[] = [
   { id: 'ma', label: 'Ma', icon: 'home', on: 'homeF' },
   { id: 'naptar', label: 'Naptár', icon: 'cal', on: 'calF' },
   { id: 'koves', label: 'Követés', icon: 'sliders', on: 'sliders' },
+  { id: 'beallitasok', label: 'Beállítások', icon: 'gear', on: 'gear' },
 ];
 
 function tabFromHash(): Tab {
@@ -126,12 +128,12 @@ export function App() {
         {state.kind === 'error' && (
           <Empty art="offline" full title="Nem érjük el a naptárat" text={`${state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.`} action={{ label: 'Újrapróbálás', onClick: () => void reload() }} />
         )}
-        {tab === 'koves' && <Follow first={false} dark={dark} follow={follow} save={saveFollow} onSettings={() => go('beallitasok')} />}
+        {tab === 'koves' && <Follow first={false} dark={dark} follow={follow} save={saveFollow} />}
         {app && (
           <AppCtx.Provider value={app}>
             {tab === 'ma' && <Today />}
             {tab === 'naptar' && <Day />}
-            {tab === 'beallitasok' && <Settings follow={follow} onBack={() => go('koves')} />}
+            {tab === 'beallitasok' && <Settings follow={follow} />}
             <EventSheet
               ev={open}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
@@ -148,11 +150,11 @@ export function App() {
       </main>
       <nav className="nav" aria-label="Fő navigáció">
         {TABS.map((t) => {
-          const cur = tab === t.id || (t.id === 'koves' && tab === 'beallitasok');
+          const cur = tab === t.id;
           return (
-            <a key={t.id} href={`#/${t.id}`} aria-current={cur ? 'page' : undefined}>
+            <a key={t.id} href={`#/${t.id}`} aria-current={cur ? 'page' : undefined} aria-label={t.label}>
               <Icon name={cur ? t.on : t.icon} />
-              <span className="lbl">{t.label}</span>
+              <span className="lbl" aria-hidden="true">{t.label}</span>
             </a>
           );
         })}
