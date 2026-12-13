@@ -39,6 +39,7 @@ export type SportId =
   | 'sailing'
   | 'badminton'
   | 'squash'
+  | 'taekwondo'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -80,6 +81,7 @@ export type SourceId =
   | 'sailgp'
   | 'bwf'
   | 'psa'
+  | 'wt'
   | 'fis'
   | 'isu'
   | 'ibu'

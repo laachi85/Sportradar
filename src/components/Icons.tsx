@@ -41,6 +41,7 @@ const SPORT_PATHS: Record<SportId, string> = {
   sailing: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
   badminton: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
   squash: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
+  taekwondo: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
   multisport: 'M7 8a3 3 0 1 0 0 .01M17 8a3 3 0 1 0 0 .01M12 14a3 3 0 1 0 0 .01',
 };
 

@@ -62,6 +62,7 @@ export const SPORTS: SportDef[] = [
   { id: 'sailing', name: 'Vitorlázás', short: 'Vitorla', color: { light: '#1e40af', dark: '#93c5fd' }, order: 35 },
   { id: 'badminton', name: 'Tollaslabda', short: 'Tollas', color: { light: '#4d7c0f', dark: '#bef264' }, order: 36 },
   { id: 'squash', name: 'Squash', short: 'Squash', color: { light: '#9d174d', dark: '#f9a8d4' }, order: 37 },
+  { id: 'taekwondo', name: 'Taekwondo', short: 'Taekwondo', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 38 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -191,6 +192,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'bwf-hun', sport: 'badminton', name: 'Magyar rendezésű nemzetközi tollaslabda', featured: true, sources: ['bwf'] },
   { id: 'psa-champs', sport: 'squash', name: 'Squash vb, PSA World Tour Finals', featured: true, sources: ['psa'] },
   { id: 'psa-tour', sport: 'squash', name: 'PSA World Tour (Diamond, Platinum, Gold)', featured: false, sources: ['psa'] },
+  { id: 'tkd-champs', sport: 'taekwondo', name: 'Taekwondo vb, Eb', featured: true, sources: ['wt'] },
+  { id: 'tkd-gp', sport: 'taekwondo', name: 'Taekwondo Grand Prix, Grand Slam', featured: true, sources: ['wt'] },
   { id: 'iwf-qual', sport: 'weightlifting', name: 'Súlyemelő olimpiai kvalifikációs versenyek', featured: false, sources: ['iwf'] },
   { id: 'issf-wc', sport: 'shooting', name: 'Sportlövő-világkupa, Grand Prix', featured: false, sources: ['issf'] },
   { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
@@ -240,6 +243,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   sailgp: 'SailGP',
   bwf: 'BWF',
   psa: 'PSA',
+  wt: 'World Taekwondo',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
