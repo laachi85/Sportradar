@@ -89,6 +89,7 @@ export type SourceId =
   | 'wt'
   | 'wrc'
   | 'f2f3'
+  | 'apisports'
   | 'fis'
   | 'isu'
   | 'ibu'

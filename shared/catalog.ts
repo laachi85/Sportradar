@@ -126,6 +126,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'futsal-cl', sport: 'soccer', name: 'Futsal Bajnokok Ligája', featured: false, sources: ['uefa'] },
   { id: 'soccer-tv', sport: 'soccer', name: 'Labdarúgás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ehf', sport: 'handball', name: 'EHF (Eb, vb, BL)', featured: true, sources: ['ehf'] },
+  { id: 'hun-hb-men', sport: 'handball', name: 'Férfi kézilabda NB I, Magyar Kupa', featured: true, sources: ['apisports'] },
+  { id: 'hun-hb-women', sport: 'handball', name: 'Női kézilabda NB I, Magyar Kupa', featured: true, sources: ['apisports'] },
   { id: 'handball-tv', sport: 'handball', name: 'Kézilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'euroleague', sport: 'basketball', name: 'Euroliga', featured: false, sources: ['euroleague'] },
   { id: 'six-nations', sport: 'rugby', name: 'Hat Nemzet', featured: true, sources: ['espn'] },
@@ -137,7 +139,9 @@ export const SERIES: SeriesDef[] = [
   { id: 'rugby-chc', sport: 'rugby', name: 'Rögbi Challenge Kupa', featured: false, sources: ['espn'] },
   { id: 'nba', sport: 'basketball', name: 'NBA', featured: false, sources: ['espn'] },
   { id: 'basketball-tv', sport: 'basketball', name: 'Kosárlabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
-  { id: 'cev-cl', sport: 'volleyball', name: 'Röplabda Bajnokok Ligája (rájátszás, Final Four)', featured: false, sources: ['cev'] },
+  { id: 'cev-cl', sport: 'volleyball', name: 'Röplabda Bajnokok Ligája', featured: false, sources: ['cev', 'apisports'] },
+  { id: 'hun-vb-men', sport: 'volleyball', name: 'Férfi röplabda Extraliga, Magyar Kupa', featured: false, sources: ['apisports'] },
+  { id: 'hun-vb-women', sport: 'volleyball', name: 'Női röplabda Extraliga, Magyar Kupa', featured: false, sources: ['apisports'] },
   { id: 'cev-cups', sport: 'volleyball', name: 'CEV Kupa, Challenge Kupa (döntők)', featured: false, sources: ['cev'] },
   { id: 'cev-nt', sport: 'volleyball', name: 'Röplabda Eb, Európa-liga', featured: true, sources: ['cev'] },
   { id: 'cev-beach', sport: 'volleyball', name: 'Strandröplabda (CEV)', featured: false, sources: ['cev'] },
@@ -275,6 +279,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   wt: 'World Taekwondo',
   wrc: 'WRC',
   f2f3: 'FIA Formula 2 / 3',
+  apisports: 'API-Sports',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
@@ -318,7 +323,7 @@ export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
 
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
-export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com',
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io',
   // 08:44 Laachi „Mindkettő”: a sportsdataverse logógyűjtemény archív másolatai (csak ahol a hivatalos host nem engedett)
   'sdv.nyc3.cdn.digitaloceanspaces.com'];
 export const isLogoUrl = (u: string): boolean => {
