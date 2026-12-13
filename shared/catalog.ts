@@ -196,6 +196,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'bwf-tour', sport: 'badminton', name: 'BWF World Tour (Super 300–1000)', featured: false, sources: ['bwf'] },
   { id: 'bwf-hun', sport: 'badminton', name: 'Magyar rendezésű nemzetközi tollaslabda', featured: true, sources: ['bwf'] },
   { id: 'psa-champs', sport: 'squash', name: 'Squash vb, PSA World Tour Finals', featured: true, sources: ['psa'] },
+  { id: 'cricket-intl', sport: 'cricket', name: 'Krikett: válogatottak (teszt, egynapos, T20) és ICC-világesemények', featured: false, sources: ['espn'] },
+  { id: 'cricket-league', sport: 'cricket', name: 'Krikett: IPL, Big Bash, The Hundred, SA20, PSL', featured: false, sources: ['espn'] },
   { id: 'psa-tour', sport: 'squash', name: 'PSA World Tour (Diamond, Platinum, Gold)', featured: false, sources: ['psa'] },
   { id: 'tkd-champs', sport: 'taekwondo', name: 'Taekwondo vb, Eb', featured: true, sources: ['wt'] },
   { id: 'tkd-gp', sport: 'taekwondo', name: 'Taekwondo Grand Prix, Grand Slam', featured: true, sources: ['wt'] },

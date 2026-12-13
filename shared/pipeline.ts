@@ -31,6 +31,7 @@ import { fei } from './adapters/fei';
 import { sailgp } from './adapters/sailgp';
 import { bwf } from './adapters/bwf';
 import { psa } from './adapters/psa';
+import { espnCricket } from './adapters/cricket';
 import { wt } from './adapters/wt';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
@@ -71,6 +72,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'espn-golf-eur', adapter: makeEspnGolf('eur') },
   { key: 'espn-indycar', adapter: makeEspnRacing('irl', 'indycar') },
   { key: 'espn-nascar', adapter: makeEspnRacing('nascar-premier', 'nascar') },
+  { key: 'espn-cricket', adapter: espnCricket },
   { key: 'uci', adapter: uci },
   { key: 'uipm', adapter: uipm },
   { key: 'fie', adapter: fie },
@@ -108,7 +110,8 @@ export const ADAPTERS: RegisteredAdapter[] = [
  * D: a 3. körben bekötött szövetségi források (torna, mászás, röpi, Superbike, WEC, UEFA, birkózás, darts, snooker, Formula E).
  */
 const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
-const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
+// 12-13 08:00: krikett (ESPN scorepanel + legfeljebb 3 sorozat, 4–5 lekérés) a C csoportba (C ≈ 43 → ≈ 48).
+const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 const TO_B = new Set(['fis-fs', 'fis-sb']);
 const TO_C = new Set<string>();

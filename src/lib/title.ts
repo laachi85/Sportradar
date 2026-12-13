@@ -36,7 +36,7 @@ const KICK: Record<string, [string, string]> = {
   'archery-champs': ['World Archery', 'Íjászat'], 'archery-wc': ['World Archery', 'Íjászat'],
   'issf-champs': ['ISSF', 'Sportlövészet'], 'issf-wc': ['ISSF', 'Sportlövészet'],
   'iwf-champs': ['IWF', 'Súlyemelés'], 'iwf-qual': ['IWF', 'Súlyemelés'],
-  'tri-champs': ['World Triathlon', 'Triatlon'], 'tri-wtcs': ['World Triathlon', 'Triatlon'], 'tri-wc': ['World Triathlon', 'Triatlon'], 'tri-t100': ['T100', 'Triatlon'], 'fei-champs': ['FEI', 'Lovassport'], 'fei-wc': ['FEI', 'Lovassport'], sailgp: ['SailGP', 'Vitorlázás'], 'bwf-champs': ['BWF', 'Tollaslabda'], 'bwf-tour': ['BWF World Tour', 'Tollaslabda'], 'bwf-hun': ['BWF', 'Tollaslabda'], 'psa-champs': ['PSA', 'Squash'], 'psa-tour': ['PSA World Tour', 'Squash'], 'tkd-champs': ['World Taekwondo', 'Taekwondo'], 'tkd-gp': ['World Taekwondo', 'Taekwondo'],
+  'tri-champs': ['World Triathlon', 'Triatlon'], 'tri-wtcs': ['World Triathlon', 'Triatlon'], 'tri-wc': ['World Triathlon', 'Triatlon'], 'tri-t100': ['T100', 'Triatlon'], 'fei-champs': ['FEI', 'Lovassport'], 'fei-wc': ['FEI', 'Lovassport'], sailgp: ['SailGP', 'Vitorlázás'], 'bwf-champs': ['BWF', 'Tollaslabda'], 'bwf-tour': ['BWF World Tour', 'Tollaslabda'], 'bwf-hun': ['BWF', 'Tollaslabda'], 'psa-champs': ['PSA', 'Squash'], 'psa-tour': ['PSA World Tour', 'Squash'], 'cricket-intl': ['ICC', 'Krikett'], 'cricket-league': ['', 'Krikett'], 'tkd-champs': ['World Taekwondo', 'Taekwondo'], 'tkd-gp': ['World Taekwondo', 'Taekwondo'],
 };
 /** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
 const DEFAULT_TYPE: Record<string, string> = {

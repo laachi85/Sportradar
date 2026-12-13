@@ -114,7 +114,7 @@ export const CATALOG: FollowGroup[] = [
     g: 'Egyéb sportok',
     items: [
       { id: 'padel', name: 'Padel', sport: 'padel', org: 'Premier Padel', lg: [] },
-      { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC', lg: [] },
+      { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH', lg: [] },
       { id: 'horseracing', name: 'Lóverseny', sport: 'horseracing', org: 'TV-műsor', lg: [] },
       { id: 'othersport', name: 'Egyéb sportok a TV-ben', sport: 'othersport', org: 'TV-műsor', lg: [] },
