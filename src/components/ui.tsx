@@ -1,4 +1,5 @@
 import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
+import { InfoSheet } from './InfoSheet';
 import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
@@ -404,24 +405,22 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   );
 }
 
-/** 12-13 16:42 Laachi: a felhasználó értse, mik a zajló versenyek és miért külön vannak. 16:47: info gomb a cím mögött, a szöveg abban nyílik ki; a sok meccses tornák is ide kerülnek. */
+/** 12-13 16:42 Laachi: a felhasználó értse, mik a zajló versenyek és miért külön vannak. 16:47: info gomb a cím mögött; 17:04: a szöveg alulról nyíló lapon; a sok meccses tornák is ide kerülnek. */
 export function CompsTitle({ as: Tag = 'h2', className = 'a-h2' }: { as?: 'h2' | 'p'; className?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Tag className={`${className} a-ct`}>
         Zajló versenyek
-        <button type="button" className="a-info" aria-expanded={open} aria-controls="comps-note" aria-label="Mik ezek?" onClick={() => setOpen(!open)}>
+        <button type="button" className="a-info" aria-haspopup="dialog" aria-label="Mik ezek?" onClick={() => setOpen(true)}>
           <Icon name="info" />
         </button>
       </Tag>
-      {open && (
-        <div id="comps-note" className="a-note">
-          <p>Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük, ezért nem az időrendben, hanem itt látod őket.</p>
-          <p>A sok meccsből álló tornák (például tenisz, darts, snooker) is itt szerepelnek, amíg tartanak. A negyeddöntőtől minden meccsük pontos időponttal a napi listába kerül, előtte csak a magyar versenyzők meccsei.</p>
-          <p>Ha egy versenynek aznap van futama vagy tévéadása pontos időponttal, az is megjelenik a napi listában.</p>
-        </div>
-      )}
+      <InfoSheet open={open} title="Zajló versenyek" onClose={() => setOpen(false)}>
+        <p>Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük, ezért nem az időrendben, hanem itt látod őket.</p>
+        <p>A sok meccsből álló tornák (például tenisz, darts, snooker) is itt szerepelnek, amíg tartanak. A negyeddöntőtől minden meccsük pontos időponttal a napi listába kerül, előtte csak a magyar versenyzők meccsei.</p>
+        <p>Ha egy versenynek aznap van futama vagy tévéadása pontos időponttal, az is megjelenik a napi listában.</p>
+      </InfoSheet>
     </>
   );
 }

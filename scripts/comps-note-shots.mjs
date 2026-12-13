@@ -26,7 +26,7 @@ await p.waitForTimeout(1200);
 await p.screenshot({ path: `${out}/naptar-390-sotet.png` });
 await p.getByRole('button', { name: 'Mik ezek?' }).click();
 await p.waitForTimeout(300);
-if (!(await p.locator('.a-note').count())) errs.push('Naptár: nincs magyarázat');
+if (!(await p.locator('.info-sheet[open]').count())) errs.push('Naptár: nem nyílt meg a lap');
 await p.screenshot({ path: `${out}/naptar-nyitva-390-sotet.png` });
 if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push('túlcsordulás');
 await b.close();
