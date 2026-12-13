@@ -61,3 +61,15 @@ describe('FIS-futam és TV-közvetítés összevonása', () => {
     expect(hideTvCoveredFisRaces(events).map((e) => e.id)).toEqual(['a', 'b', 'c', 't1']);
   });
 });
+
+describe('App: FIS-futam és TV-adás összevonása (mergeCompetitions)', () => {
+  it('a férfi sáncverseny adása nem rejti el a női versenyt; a lefedett futam helyszínt és országot ad', async () => {
+    const { mergeCompetitions } = await import('../src/lib/merge');
+    const women = { ...race('fis:race:w', 'fis-jp', 'Titisee-Neustadt: női egyéni verseny', 'Titisee-Neustadt', '2026-12-13'), country: 'GER' };
+    const men = { ...race('fis:race:m', 'fis-jp', 'Titisee-Neustadt: férfi egyéni verseny', 'Titisee-Neustadt', '2026-12-13'), country: 'GER' };
+    const show = tv('t', 'fis-jp', 'Síugrás: Világkupa Titisee Neustadt férfiak – HS 142', '2026-12-13T14:30:00.000Z');
+    const r = mergeCompetitions([women, men, show]);
+    expect([...r.coveredDays.keys()]).toEqual(['fis:race:m']);
+    expect(r.events.find((e) => e.id === 't')).toMatchObject({ venue: 'Titisee-Neustadt', country: 'GER' });
+  });
+});

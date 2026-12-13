@@ -208,7 +208,8 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
   ).bind(from, to).all<BroadcastRow>();
   const body: ApiEventsResponse = {
     generatedAt: new Date().toISOString(),
-    events: hideTvCoveredFisRaces(ev.results.map((r) => publicEvent(rowToEvent(r)))),
+    // A TV-vel lefedett FIS-futamot a kliens vonja össze (mergeCompetitions), így a TV-adás megkapja a helyszínt és az országot.
+    events: ev.results.map((r) => publicEvent(rowToEvent(r))),
     broadcasts: bc.results.map(
       (b): Broadcast => ({
         eventId: b.event_id,

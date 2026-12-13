@@ -6,8 +6,9 @@ import { budapestDate } from './time';
 /**
  * A FIS API napra pontos futamot ad, a TV-műsor ugyanahhoz percre pontos időt (és 1./2. futamot).
  * Ha egy futamot a magyar TV élőben ad, a TV-esemény marad (ugyanazzal a FIS-sorozattal), a napos futam rejtve.
- * Olvasáskor szűrünk, nem mentéskor: a FIS és a TV más-más órában fut, és ha a közvetítés lekerül
- * a műsorról, a napos futam magától visszajön.
+ * Olvasáskor vonjuk össze, nem mentéskor: a FIS és a TV más-más órában fut, és ha a közvetítés lekerül
+ * a műsorról, a napos futam magától visszajön. Az appban a kliens (src/lib/merge.ts, isCoveredByTv),
+ * a feliratkozható naptárban (/api/feed.ics) a hideTvCoveredFisRaces.
  */
 
 /** Versenyszám-család a magyar vagy angol névből; a sorrend számít (az óriás-műlesiklás a műlesiklás előtt). */
