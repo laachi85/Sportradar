@@ -13,14 +13,16 @@ export interface Env {
   ADMIN_TOKEN?: string;
   /** World Triathlon API (developers.triathlon.org), ingyenes kulcs: Cloudflare-ben Secretként. */
   TRIATHLON_API_KEY?: string;
+  /** API-Sports (kézi, röpi), ingyenes csomag: Cloudflare-ben Secretként. */
+  APISPORTS_KEY?: string;
 }
 
 const UA = 'SportRadar/0.1 (personal sports calendar)';
 
-function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY'>) {
+function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY'>) {
   return {
     now,
-    secrets: { triathlonApiKey: env?.TRIATHLON_API_KEY },
+    secrets: { triathlonApiKey: env?.TRIATHLON_API_KEY, apiSportsKey: env?.APISPORTS_KEY },
     async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string> {
       const r = await fetch(url, {
         method: init?.method ?? 'GET',

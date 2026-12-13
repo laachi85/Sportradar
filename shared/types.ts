@@ -80,6 +80,7 @@ export type SourceId =
   | 'sailgp'
   | 'bwf'
   | 'psa'
+  | 'apisports'
   | 'fis'
   | 'isu'
   | 'ibu'
