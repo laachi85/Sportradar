@@ -45,3 +45,19 @@ describe('TV-ben látható további foci', () => {
     expect(makeVisible(all)({ sport: 'soccer', series: 'fa-cup' } as never)).toBe(true);
   });
 });
+
+describe('Követés: klubfoci rendje', () => {
+  it('országonként együtt, bajnokság → másodosztály → kupa → szuperkupa', () => {
+    const labels = BY_ID.get('soccer')!.lg.map((l) => l.label);
+    const club = labels.slice(labels.indexOf('Premier League'));
+    expect(club).toEqual([
+      'Premier League', 'Angol másodosztály', 'FA-kupa', 'Angol Ligakupa',
+      'La Liga', 'Spanyol Kupa', 'Spanyol Szuperkupa',
+      'Bundesliga', 'Bundesliga 2', 'Német Kupa',
+      'Serie A', 'Olasz Kupa', 'Olasz Szuperkupa',
+      'Ligue 1',
+      'Portugál bajnokság', 'Portugál Kupa', 'Skót bajnokság', 'Török bajnokság',
+      'Szaúdi bajnokság',
+    ]);
+  });
+});
