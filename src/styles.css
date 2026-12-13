@@ -491,8 +491,8 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .b-past.a-past{margin-top:0;margin-bottom:6px}
 /* 21:43 Laachi: nincs sötétítés a TV-logó körül; helyszín a sávban (közvetítésnél jobbra) */
 .tvchip .tvq,.b-blk-bar .tvq{background:none!important}
-.bb-place{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:500;opacity:.92}
-.bb-place.end{margin-left:auto;max-width:50%}
+.bb-place{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;font-weight:500;opacity:.92}
+.bb-tv{display:inline-flex;align-items:center;gap:12px;margin-left:auto;flex:none;max-width:62%;overflow:hidden}
 .bb-place .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb-place .i.pin{width:14px;height:14px;flex:none}
 /* 21:45 Laachi: versenykártya szétszedve — dátum, nap / összes (sáv), helyszín */
