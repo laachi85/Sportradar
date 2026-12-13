@@ -16,7 +16,7 @@ for (const theme of ['dark', 'light']) for (const w of [320, 390]) {
   const sec = p.locator('.f2-g', { has: card });
   const shot = async (name, full) => {
     await p.waitForTimeout(200);
-    const r = await p.evaluate(() => ({ ov: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll('.f2-clear,.f2-l,.f2-more')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    const r = await p.evaluate(() => ({ ov: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll('.f2-all,.f2-l,.f2-more')].filter((e) => e.getBoundingClientRect().height < 44).length }));
     if (r.ov || r.small) errors.push(`${theme}/${w}/${name}: ${JSON.stringify(r)}`);
     const sb = name.startsWith('g') ? await sec.boundingBox() : await card.boundingBox(); const cb = await card.boundingBox();
     const top = sb.y + (await p.evaluate(() => scrollY)) - 8;
@@ -26,7 +26,7 @@ for (const theme of ['dark', 'light']) for (const w of [320, 390]) {
   await sec.scrollIntoViewIfNeeded();
   await shot('g-csoport', false);
   await shot('a-mind-be', false);
-  await card.locator('.f2-lgh .f2-clear').click();
+  await card.locator('.f2-lgh .f2-all').click();
   await shot('b-mind-ki', false);
   for (const t of ['Világbajnokság', 'Európa-bajnokság']) await card.locator('.f2-l', { hasText: new RegExp(`^${t}$`) }).click();
   if (w === 390) await shot('c-vb-eb', true);

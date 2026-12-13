@@ -67,8 +67,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
               <span className="f2-lgn" aria-live="polite">
                 {`${sel.length} / ${s.lg.length} verseny`}
               </span>
-              <button type="button" className="f2-clear" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, sel.length < s.lg.length)); }}>
-                <Icon name={sel.length < s.lg.length ? 'check' : 'x'} />
+              <button type="button" className="f2-all" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, sel.length < s.lg.length)); }}>
                 {sel.length < s.lg.length ? 'Mind be' : 'Mind ki'}
               </button>
             </div>
@@ -172,7 +171,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
                 return (
                   <button
                     type="button"
-                    className="f2-clear"
+                    className="f2-all"
                     aria-label={`${g.g}: ${all ? 'mind ki' : 'mind be'}`}
                     onClick={() => {
                       setUndo(null);
@@ -180,7 +179,6 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
                       save(setGroup(follow, ids, !all));
                     }}
                   >
-                    <Icon name={all ? 'x' : 'check'} />
                     {all ? 'Mind ki' : 'Mind be'}
                   </button>
                 );
