@@ -198,6 +198,7 @@ h1,h2,h3,p{margin:0}
 .f2-m{min-width:0;display:flex;flex-direction:column;gap:2px}
 .f2-m b{font:700 18px/1.1 'Barlow Condensed',sans-serif}
 .f2-m small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f2-m small.f2-note{white-space:normal;line-height:1.35;margin-top:2px}
 .f2-sw{width:48px;height:28px;border-radius:999px;background:var(--sw-off);position:relative;flex:none}
 .f2-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sw-knob)}
 @media (prefers-reduced-motion:no-preference){.f2-sw i{transition:transform .15s}}
