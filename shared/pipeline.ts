@@ -13,7 +13,7 @@ import { worldClimbing } from './adapters/climbing';
 import { cev } from './adapters/cev';
 import { worldSbk } from './adapters/worldsbk';
 import { fiaWec } from './adapters/wec';
-import { uefa } from './adapters/uefa';
+import { uefa, uefaNt } from './adapters/uefa';
 import { uww } from './adapters/uww';
 import { pdc, wst } from './adapters/darts-snooker';
 import { formulaE } from './adapters/formulae';
@@ -91,6 +91,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'worldsbk', adapter: worldSbk },
   { key: 'fiawec', adapter: fiaWec },
   { key: 'uefa', adapter: uefa },
+  { key: 'uefa-nt', adapter: uefaNt },
   { key: 'uww', adapter: uww },
   { key: 'pdc', adapter: pdc },
   { key: 'wst', adapter: wst },
@@ -154,7 +155,8 @@ export const CF_BLOCKED = new Set<string>();
 // 12-13: a vízilabda OB I és Magyar Kupa (waterpolo.hu, 2 lekérés) is ide jön (E ≈ 17 lekérés).
 // 12-13 (forduló): az öt nagy bajnokság ESPN-lekérése (2 hónap) + a football-data.org forduló-lista (1) ligánként = 15,
 // a B csoportból ide jön, mert a B a BL/EL/KL UEFA-fordulóival (+3) túllépné az 50-et.
-const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
+// 12-13: a válogatott Eb-k selejtezőkkel (UEFA, 3 lekérés, egy évre előre) is ide.
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
 const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),

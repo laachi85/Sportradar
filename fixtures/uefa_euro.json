@@ -1,0 +1,118 @@
+[
+ {
+  "id": "2051044",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-06-11",
+   "dateTime": "2027-06-11T14:00:00Z",
+   "utcOffsetInHours": 2
+  },
+  "round": {
+   "metaData": {
+    "name": "Qualifying Round"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Kazakhstan",
+   "countryCode": "KAZ",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/KAZ.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/KAZ.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Hungary",
+   "countryCode": "HUN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/HUN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/HUN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ },
+ {
+  "id": "2051078",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-06-14",
+   "dateTime": "2027-06-14T18:45:00Z",
+   "utcOffsetInHours": 2
+  },
+  "round": {
+   "metaData": {
+    "name": "Qualifying Round"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Hungary",
+   "countryCode": "HUN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/HUN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/HUN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Greece",
+   "countryCode": "GRE",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/GRE.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/GRE.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ },
+ {
+  "id": "2051046",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-06-12",
+   "dateTime": "2027-06-12T18:45:00Z",
+   "utcOffsetInHours": 2
+  },
+  "round": {
+   "metaData": {
+    "name": "Qualifying Round"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Defeated team NED vs POR",
+   "logoUrl": "https://img.uefa.com/imgml/TP/teams/logos/70x70/placeholder.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/TP/teams/logos/240x240/placeholder.png",
+   "isPlaceHolder": true,
+   "typeTeam": "PLACEHOLDER"
+  },
+  "awayTeam": {
+   "internationalName": "Montenegro",
+   "countryCode": "MNE",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/MNE.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/MNE.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ },
+ {
+  "id": "2050960",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-09-25"
+  },
+  "round": {
+   "metaData": {
+    "name": "Qualifying Round"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Defeated team NOR vs ENG",
+   "logoUrl": "https://img.uefa.com/imgml/TP/teams/logos/70x70/placeholder.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/TP/teams/logos/240x240/placeholder.png",
+   "isPlaceHolder": true,
+   "typeTeam": "PLACEHOLDER"
+  },
+  "awayTeam": {
+   "internationalName": "Estonia",
+   "countryCode": "EST",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/EST.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/EST.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ }
+]
