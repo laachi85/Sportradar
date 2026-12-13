@@ -51,6 +51,7 @@ import { mvlsz } from './adapters/mvlsz';
 import { dropCoveredMajors, majors } from './adapters/majors';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
+import { addDays } from './time';
 
 export interface RegisteredAdapter {
   /** Egyedi futtatási kulcs (egy forrásnak több adaptere is lehet, pl. FIS szakáganként). */
@@ -254,6 +255,31 @@ export function tvEventRedundant(o: SportEvent, e: SportEvent): boolean {
 }
 
 /**
+ * 12-13 Laachi: a „Műkorcsolya és Jégtánc Grand Prix – Gála” adás csak TV-eseményként jelent meg, helyszín és ISU-jel nélkül.
+ * Az ISU a Grand Prix-döntőt 12-10–12-ig adja, a gálát (12-13) a menetrendje nem tartalmazza, az M4 Sport+ pedig
+ * este, késleltetve adja. Ha egy műkorcsolya/gyorskorcsolya TV-esemény napja a hivatalos ISU-verseny napjaira vagy az
+ * utolsó utáni napra esik, és a „Grand Prix” szó mindkét névben szerepel vagy egyikben sem (a TV-címben akkor a helyszín
+ * kell), a TV-esemény a verseny sorozatát (ISU-jel, követés) és helyszínét kapja. Kétes esetben (két jelölt) nem változik.
+ */
+export function adoptIsuContext(e: SportEvent, official: SportEvent[]): SportEvent {
+  if (e.source !== 'porthu' || (e.sport !== 'figureskating' && e.sport !== 'speedskating')) return e;
+  const day = e.startDate;
+  const tvText = ` ${normalizeName(e.name)} `;
+  const tvGp = tvText.includes(' grand prix ');
+  const cands = official.filter((o) => {
+    if (o.source !== 'isu' || o.sport !== e.sport || !o.allDay) return false;
+    if (day < o.startDate || day > addDays(o.endDate, 1)) return false;
+    const gp = /grand prix/i.test(o.name);
+    if (gp !== tvGp) return false;
+    if (gp) return true;
+    return !!o.venue && normalizeName(o.venue).split(' ').some((w) => w.length >= 4 && tvText.includes(` ${w} `));
+  });
+  if (cands.length !== 1) return e;
+  const o = cands[0]!;
+  return { ...e, series: o.series, venue: e.venue ?? o.venue, country: e.country ?? o.country, featured: e.featured || o.featured };
+}
+
+/**
  * Minden adapter lefut, egymástól függetlenül: egy forrás hibája nem akasztja meg a többit.
  * A TV-műsorból készül a biatlon/műkorcsolya/atlétika esemény és minden közvetítés-párosítás.
  */
@@ -287,10 +313,13 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   // A magyar röpiben a szövetségi menetrend (DataProject) mellett az API-Sports meccse felesleges; a nyers azonosító
   // a rawIds-ben marad, így a korábban tárolt API-Sports-változat törlődik.
   const vbOfficial = [...merged, ...ctxEvents].filter((e) => e.source === 'dataproject');
-  const events = merged.filter(
-    (e) =>
-      !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
-  );
+  const isuDays = [...merged, ...ctxEvents].filter((e) => e.source === 'isu' && e.allDay);
+  const events = merged
+    .filter(
+      (e) =>
+        !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
+    )
+    .map((e) => adoptIsuContext(e, isuDays));
   const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }
