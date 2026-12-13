@@ -81,3 +81,8 @@ export function fmtAgo(iso: string, now: Date): string {
   if (h < 48) return `${h} órája`;
   return fmtDateTime(iso);
 }
+
+/** „december 13., vasárnap” – mindig a teljes dátum, „ma/holnap” nélkül. */
+export function fmtDayLong(date: string): string {
+  return dayLongFmt.format(asUtcDate(date));
+}

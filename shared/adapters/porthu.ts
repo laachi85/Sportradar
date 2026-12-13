@@ -1,8 +1,14 @@
 import type { Broadcast, SportEvent, SportId } from '../types';
 import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
+import { dropSimulcasts } from '../catalog';
 
-/** A magyar sportcsatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12). */
+/**
+ * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
+ * A sportcsatornákon túl a közszolgálati és kereskedelmi adók, valamint a helyi TV-k is,
+ * mert ezeken is van élő sport (pl. Duna World: NB I, kézi-Eb; helyi TV: kosár NB I).
+ * Egy lekérés marad, a csatornák száma nem növeli a Worker-alkérések számát.
+ */
 export const TV_CHANNELS: { id: string; name: string }[] = [
   { id: 'tvchannel-290', name: 'M4 Sport' },
   { id: 'tvchannel-320', name: 'M4 Sport+' },
@@ -14,6 +20,29 @@ export const TV_CHANNELS: { id: string; name: string }[] = [
   { id: 'tvchannel-375', name: 'Match4' },
   { id: 'tvchannel-305', name: 'Spíler1 TV' },
   { id: 'tvchannel-362', name: 'Spíler2 TV' },
+  { id: 'tvchannel-98', name: 'Extreme Sports' },
+  { id: 'tvchannel-367', name: 'Auto Motor Sport TV' },
+  { id: 'tvchannel-1', name: 'M1' },
+  { id: 'tvchannel-2', name: 'M2 / Petőfi TV' },
+  { id: 'tvchannel-6', name: 'Duna' },
+  { id: 'tvchannel-103', name: 'Duna World' },
+  { id: 'tvchannel-301', name: 'M5' },
+  { id: 'tvchannel-5', name: 'RTL' },
+  { id: 'tvchannel-241', name: 'RTL Kettő' },
+  { id: 'tvchannel-178', name: 'RTL Három' },
+  { id: 'tvchannel-3', name: 'TV2' },
+  { id: 'tvchannel-244', name: 'SuperTV2' },
+  { id: 'tvchannel-376', name: 'Max4' },
+  { id: 'tvchannel-38', name: 'TV4' },
+  { id: 'tvchannel-189', name: 'Miskolc TV' },
+  { id: 'tvchannel-190', name: 'Szeged Televízió' },
+  { id: 'tvchannel-196', name: 'Kecskeméti Televízió' },
+  { id: 'tvchannel-266', name: 'Fehérvár TV' },
+  { id: 'tvchannel-278', name: 'Gyöngyösi TV' },
+  { id: 'tvchannel-297', name: 'Balaton Televízió' },
+  { id: 'tvchannel-265', name: '9.Tv' },
+  { id: 'tvchannel-188', name: 'Gotthárd TV' },
+  { id: 'tvchannel-300', name: 'Keresztúri Televízió' },
 ];
 
 export interface TvProgram {
@@ -85,12 +114,17 @@ export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
   series?: 'f1' | 'motogp';
+  /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
+  tvSeries?: string;
 }
 
 /** A műsor címéből sportág. Csak egyértelmű kulcsszóra adunk találatot. */
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
+  // Magazin, összefoglaló, felvezető: nem verseny, nem jelenítjük meg.
+  if (/összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó|Preview|Weekly|előzetes|Ez történt/i.test(t)) return null;
   if (/^Biatlon(?=[:\s,]|$)/i.test(t)) return { sport: 'biathlon' };
+  if (/Gyorskorcsolya|Short track/i.test(t)) return { sport: 'speedskating' };
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
@@ -99,14 +133,50 @@ export function classifyProgram(title: string): TvClass | null {
   if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
+  if (/^(Szánkó|Snowboard|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
+  if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
+  if (/Kézilabda/i.test(t)) return { sport: 'handball' };
+  if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
+  if (/Jégkorong/i.test(t)) return { sport: 'hockey' };
+  if (/Amerikai futball|^NFL\b/i.test(t)) return { sport: 'americanfootball' };
+  if (/^Labdarúgás|^OTP Bank Liga|Labdarúgó|^Futsal/i.test(t)) return { sport: 'soccer' };
+  if (/^Rögbi(?=[:\s,]|$)|Six Nations|Hat Nemzet/i.test(t)) return { sport: 'rugby' };
+  if (/^Golf(?=[:\s,]|$)/i.test(t)) return { sport: 'golf' };
+  if (/Kerékpár|Ciklokrossz|Tour de France|Giro d'Italia|Vuelta/i.test(t)) return { sport: 'cycling' };
+  if (/^Vívás(?=[:\s,]|$)/i.test(t)) return { sport: 'fencing' };
+  if (/^Öttusa(?=[:\s,]|$)/i.test(t)) return { sport: 'pentathlon' };
+  if (/^(Küzdősport|Ökölvívás|Box|UFC|MMA|Cselgáncs)(?=[:\s,]|$)/i.test(t)) return { sport: 'combat' };
+  if (/^Darts(?=[:\s,]|$)/i.test(t)) return { sport: 'darts' };
+  if (/^Snooker(?=[:\s,]|$)/i.test(t)) return { sport: 'snooker' };
+  if (/^(Kajak-?kenu|Kajak|Kenu|Gyorsasági kajak)(?=[:\s,-]|$)/i.test(t)) return { sport: 'canoe' };
+  if (/^Asztalitenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tabletennis' };
+  if (/^Evezés(?=[:\s,]|$)/i.test(t)) return { sport: 'rowing' };
   return null;
 }
 
 const TV_ONLY: Partial<Record<SportId, string>> = {
   biathlon: 'biathlon-tv',
   figureskating: 'figureskating-tv',
+  speedskating: 'speedskating-tv',
   athletics: 'athletics-tv',
   waterpolo: 'waterpolo-tv',
+  soccer: 'soccer-tv',
+  handball: 'handball-tv',
+  basketball: 'basketball-tv',
+  volleyball: 'volleyball-tv',
+  hockey: 'hockey-tv',
+  americanfootball: 'americanfootball-tv',
+  rugby: 'rugby-tv',
+  golf: 'golf-tv',
+  cycling: 'cycling-tv',
+  combat: 'combat-tv',
+  darts: 'darts-tv',
+  snooker: 'snooker-tv',
+  fencing: 'fencing-tv',
+  pentathlon: 'pentathlon-tv',
+  canoe: 'canoe-tv',
+  tabletennis: 'tabletennis-tv',
+  rowing: 'rowing-tv',
 };
 
 function hash(s: string): string {
@@ -129,7 +199,7 @@ export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
     if (!p.live || p.repeat) continue;
     const cls = classifyProgram(p.title);
     if (!cls) continue;
-    const series = TV_ONLY[cls.sport];
+    const series = cls.tvSeries ?? TV_ONLY[cls.sport];
     if (!series) continue;
     const name = p.episode ? `${p.title} – ${p.episode}` : p.title;
     const key = `${cls.sport}|${p.start}|${normalizeName(name)}`;
@@ -162,7 +232,7 @@ const GENDER_WORDS: { re: RegExp; g: 'f' | 'n' }[] = [
   { re: /\b(női|nők)\b/i, g: 'n' },
 ];
 
-function genderOf(s: string): 'f' | 'n' | null {
+export function genderOf(s: string): 'f' | 'n' | null {
   const hits = new Set(GENDER_WORDS.filter((w) => w.re.test(s)).map((w) => w.g));
   return hits.size === 1 ? [...hits][0]! : null;
 }
@@ -177,6 +247,26 @@ function distinctiveTokens(ev: SportEvent): string[] {
     .filter((w) => w.length >= 4 && !stop.has(w));
   tokens.push(...words);
   return tokens.filter((t) => t.length >= 3);
+}
+
+/** Válogatottak: a nemzetközi forrás angolul, a TV-műsor magyarul írja. */
+const COUNTRY_HU: Record<string, string> = {
+  hungary: 'magyarorszag', romania: 'romania', spain: 'spanyolorszag', montenegro: 'montenegro', denmark: 'dania', norway: 'norvegia',
+  sweden: 'svedorszag', france: 'franciaorszag', germany: 'nemetorszag', netherlands: 'hollandia', croatia: 'horvatorszag', poland: 'lengyelorszag',
+  serbia: 'szerbia', slovenia: 'szlovenia', slovakia: 'szlovakia', austria: 'ausztria', switzerland: 'svajc', portugal: 'portugalia', italy: 'olaszorszag',
+  iceland: 'izland', czechia: 'csehorszag', 'czech republic': 'csehorszag', ukraine: 'ukrajna', greece: 'gorogorszag', turkey: 'torokorszag', turkiye: 'torokorszag',
+  england: 'anglia', scotland: 'skocia', wales: 'wales', ireland: 'irorszag', belgium: 'belgium', finland: 'finnorszag', faroe: 'feroer', 'faroe islands': 'feroer',
+  'north macedonia': 'eszak macedonia', 'bosnia and herzegovina': 'bosznia', bosnia: 'bosznia', kosovo: 'koszovo', georgia: 'gruzia', israel: 'izrael',
+  usa: 'egyesult allamok', 'united states': 'egyesult allamok', canada: 'kanada', japan: 'japan', brazil: 'brazilia', argentina: 'argentina', egypt: 'egyiptom', tunisia: 'tunezia',
+};
+const TEAM_STOP = new Set(['club', 'city', 'united', 'real', 'sporting', 'athletic', 'atletico', 'borussia', 'the', 'and', 'del', 'calcio', 'football', 'futbol', 'olympique', 'stade', 'fc', 'cf', 'ac', 'sc', 'kc', 'hc', 'bc', 'ssc', 'afc', 'akademia', 'university']);
+/** Egy csapat felismerhető szavai: a teljes (országnál magyar) név és a 4+ betűs, nem általános szavak. */
+export function teamTokens(name: string): string[] {
+  const n = normalizeName(name);
+  const out = new Set<string>([n]);
+  if (COUNTRY_HU[n]) out.add(COUNTRY_HU[n]);
+  for (const w of n.split(' ')) if (w.length >= 4 && !TEAM_STOP.has(w)) out.add(w);
+  return [...out];
 }
 
 /**
@@ -220,7 +310,17 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
           : pStart <= s + 60 * 60_000 && pEnd >= s;
         // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
         const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
-        ok = overlaps && (!needsToken || tokens.some((t) => text.includes(t)));
+        // 22:44 Laachi: egy ökölvívó-gála adását a UFC-hez kötöttük. Küzdősportnál a műsorban szerepelnie kell
+        // a szervezőnek (UFC) vagy valamelyik küzdő nevének, különben az egyidejű másik gála adása ide kerülne.
+        if (ev.sport === 'combat') {
+          const words = normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc');
+          if (!words.some((w) => ` ${text} `.includes(` ${w} `))) continue;
+        }
+        // Csapatsport: mindkét csapatnak szerepelnie kell a műsor szövegében, különben egy másik, egyidejű meccs adását kötnénk ide.
+        const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
+        const padded = ` ${text} `;
+        const teamOk = !teams || teams.every((tk) => tk.some((t) => padded.includes(` ${t} `)));
+        ok = overlaps && teamOk && (!needsToken || tokens.some((t) => text.includes(t)));
       }
       if (!ok) continue;
       out.push({
@@ -243,5 +343,5 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
 function dedupeBroadcasts(list: Broadcast[]): Broadcast[] {
   const m = new Map<string, Broadcast>();
   for (const b of list) m.set(`${b.eventId}|${b.channel}|${b.start}`, b);
-  return [...m.values()].sort((a, b) => a.start.localeCompare(b.start));
+  return dropSimulcasts([...m.values()]).sort((a, b) => a.start.localeCompare(b.start));
 }

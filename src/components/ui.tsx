@@ -1,0 +1,461 @@
+import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
+import { useState, type CSSProperties, type ReactElement, type SyntheticEvent } from 'react';
+import type { SportEvent } from '../../shared/types';
+import { ICONS, type IconName } from '../lib/icons';
+import { artSvg } from '../lib/art';
+import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
+import { kicker as kickerText, titleParts } from '../lib/title';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, place, until } from '../lib/ui';
+import { fmtDayShort, fmtTime } from '../lib/format';
+import { useApp } from '../lib/appContext';
+
+export function Icon({ name, className = 'i' }: { name: IconName; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 256 256" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/** Sportág ikonja (19:59 Laachi: Tabler-stílus, 24-es rács, 2-es vonal; a hiányzók saját rajz). A sorozat pontosít (FIS-szakág, szánkó, curling…). */
+export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'sport' | 'series'>; className?: string }) {
+  const paths = SPORT_ICONS[sportIconKey(e.sport, e.series)] ?? [];
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+export function Art({ sport }: { sport: SportEvent['sport'] }) {
+  return <span className="art-w" aria-hidden="true" dangerouslySetInnerHTML={{ __html: artSvg(sport) }} />;
+}
+
+export function Flag({ country, small = false }: { country: string | null; small?: boolean }) {
+  const src = flagUrl(country);
+  if (!src) return null;
+  return <img className={small ? 'flag sm' : 'flag'} src={src} alt="" width={18} height={18} loading="lazy" decoding="async" />;
+}
+
+/** TV-logó; ahol nincs logónk, a csatorna neve. `onDark`: sötét vagy színes háttérre. */
+/** Rövid csatornanév a jel alá. */
+export function tvShort(c: string): string {
+  return c
+    .replace(/^M2 \/ Petőfi TV$/, 'M2')
+    .replace(/^Spíler(\d) TV$/, 'Spíler$1')
+    .replace(/^Auto Motor Sport TV$/, 'AMS TV');
+}
+
+/** A kártya alsó közvetítés-sávja; ha nincs ismert közvetítés, nem jelenik meg (a részletes lap jelzi). */
+/**
+ * Kártya alsó sávja. 21:43 Laachi: a helyszín is ide kerül — közvetítésnél jobbra, közvetítés nélkül balra.
+ */
+function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; stream: string | undefined; place?: string; className: string }) {
+  if (!chs.length && !stream && !pl) return null;
+  const tv = chs.length > 0 || !!stream;
+  return (
+    <span className={className}>
+      {chs.length ? (
+        chs.slice(0, 2).map((c) => <TvChip key={c} channel={c} />)
+      ) : stream ? (
+        <span className="b-blk-none">
+          <Icon name="play" className="i" />
+          {stream}
+        </span>
+      ) : null}
+      {pl && (
+        <span className={`bb-place${tv ? ' end' : ''}`}>
+          <Icon name="pin" className="i pin" />
+          <span className="ell">{pl}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** TV-jel a kártya alsó sávjában: jel és csatornanév egy sorban. */
+export function TvChip({ channel }: { channel: string }) {
+  const sq = tvSquare(channel, true);
+  const k = TV_LOGO[channel];
+  return (
+    <span className="tvchip">
+      {sq ? (
+        <span className="tvq">
+          <img src={sq} alt="" />
+        </span>
+      ) : k ? (
+        <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-dark.png`} alt="" height={16} />
+      ) : null}
+      <span>{tvShort(channel)}</span>
+    </span>
+  );
+}
+
+export function TvLogo({ channel, onDark, full = false }: { channel: string; onDark: boolean; full?: boolean }) {
+  // 21:16 Laachi: a részletlapon a teljes (széles) hivatalos logó, nagyobban.
+  const sq = full && TV_LOGO[channel] && !TV_SQUARE.has(TV_LOGO[channel]) ? null : tvSquare(channel, onDark);
+  const k = TV_LOGO[channel];
+  if (!sq && !k) return <span className="tvt">{channel}</span>;
+  // A jel alatt apró betűvel a csatorna neve, hogy egyértelmű legyen (Laachi, 2026-12-12).
+  return (
+    <span className="tvc" aria-label={channel}>
+      {sq ? (
+        <span className="tvq">
+          <img src={sq} alt="" />
+        </span>
+      ) : (
+        <img className={`tvl${TV_SQUARE.has(k!) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`} alt="" height={16} />
+      )}
+    </span>
+  );
+}
+
+/**
+ * 23:24 Laachi: bal oldalon a szervező logója, jobbra a sportág ikonja; ha nincs szervezői logó,
+ * a sportág ikonja balra kerül, és jobbra nem ismétlődik.
+ */
+export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
+  return (
+    <span className="sport-tail" aria-hidden="true">
+      <SportGlyph e={e} />
+    </span>
+  );
+}
+
+/** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
+export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
+  const l = orgLogo(e.series);
+  if (!l) return null;
+  const src = onColor ? l.dark : l.light;
+  const { width, height } = orgSize(orgRatio(src), 1);
+  return (
+    <span className="orgbox" aria-hidden="true">
+      <img className={`org${onColor ? ' on-color' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
+    </span>
+  );
+}
+
+/**
+ * 23:39 Laachi: a szervezői logók egységes méretűek legyenek; 23:42: a keskeny logók mellett ne maradjon üres hely.
+ * Optikai méretezés: minden logó azonos területet kap (20×20 px-nek megfelelőt) a képaránya szerint, legfeljebb 40×22 px.
+ * A doboz a logó szélességét veszi fel; a méret az előre tárolt képarányból jön, ezért betöltéskor semmi nem mozdul.
+ */
+export const ORG_AREA = 400;
+export function orgSize(w: number, h: number): { width: number; height: number } {
+  const r = w / h;
+  let height = Math.sqrt(ORG_AREA / r);
+  let width = height * r;
+  if (width > 40) { width = 40; height = width / r; }
+  if (height > 22) { height = 22; width = height * r; }
+  return { width: Math.round(width), height: Math.round(height) };
+}
+
+export const sc = (e: Pick<SportEvent, 'sport'>) => ({ '--sc': FILL[e.sport] }) as CSSProperties;
+
+function channels(bmap: Map<string, { channel: string }[]>, id: string): string[] {
+  return [...new Set((bmap.get(id) ?? []).map((b) => b.channel))];
+}
+
+/** A csapatlogót a saját Workerünkön át kérjük (gyorsítótár, adatvédelem); a statikus előnézet közvetlenül. */
+// Csak a statikus előnézet (512 fájlos keret): a csapatlogók egy közös fájlban, az indítás előtt betöltve.
+const previewLogo = (u: string): string => (window as unknown as { __LOGOS?: Record<string, string> }).__LOGOS?.[u] ?? u;
+const logoSrc = (u: string) => (import.meta.env.VITE_LOGO_DIRECT ? previewLogo(u) : `/api/logo?u=${encodeURIComponent(u)}`);
+
+/** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
+export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['participants'][number]; size?: number; onDark?: boolean }) {
+  const orig = p.logo ? logoSrc(p.logo) : flagUrl(p.country ?? null);
+  if (!orig) return null;
+  const src = p.logo && onDark ? logoSrc(darkLogo(p.logo)) : orig;
+  return (
+    <span className={p.logo ? 'crest' : 'crest fl'} style={{ width: size, height: size }} aria-hidden="true">
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onLoad={p.logo ? opticalSize : undefined}
+        onError={(ev) => {
+          if (ev.currentTarget.src !== new URL(orig, location.href).href) ev.currentTarget.src = orig;
+        }}
+      />
+    </span>
+  );
+}
+
+/**
+ * 21:53 Laachi: a csapatlogók ne lógjanak ki és ne érjenek össze, de a méretek egyensúlya maradjon.
+ * Optikai méretezés: minden logó ugyanakkora felületet kap a fix dobozban (négyzetes 84 %,
+ * a széles hosszabb, de soha nem lóg ki a dobozból). A doboz mérete nem változik, így nincs ugrás.
+ */
+function opticalSize(ev: SyntheticEvent<HTMLImageElement>) {
+  const img = ev.currentTarget;
+  const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+  const base = 0.84;
+  const w = r >= 1 ? Math.min(1, base * Math.sqrt(r)) : Math.min(1, base / Math.sqrt(r)) * r;
+  const h = r >= 1 ? w / r : Math.min(1, base / Math.sqrt(r));
+  img.style.width = `${w * 100}%`;
+  img.style.height = `${h * 100}%`;
+}
+
+const hasCrests = (e: SportEvent) => e.participants.length === 2 && e.participants.every((p) => p.logo || flagUrl(p.country ?? null));
+
+/** Két csapat egymás alatt, jellel: a „Hazai – Vendég” sor helyett, ha mindkettőnek van jele. */
+/** 21:24 Laachi: minden kártyán a sorozat és a sportág, egy sorban: „NBA · Kosárlabda”. */
+export function Kicker({ e, className }: { e: SportEvent; className?: string }) {
+  const t = titleParts(e);
+  return (
+    <span className={`kick${className ? ` ${className}` : ''}`}>
+      {/* 00:02 Laachi: ahol ott a szervező logója, a neve csak felolvasónak marad (nem ismétlődik). */}
+      {t.league && <b className={orgLogo(e.series) ? 'sr-only' : undefined}>{t.league}</b>}
+      {t.league && t.sport && !orgLogo(e.series) && <span aria-hidden="true"> · </span>}
+      {t.sport && <span className="kick-s">{t.sport}</span>}
+    </span>
+  );
+}
+
+export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
+  const t = titleParts(e);
+  // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
+  // válogatottnál zászlóval, egyébként kép nélkül, a nevek egymás alatt.
+  const ps = hasCrests(e) ? e.participants : t.sides ? t.sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) : null;
+  if (!ps) {
+    return (
+      <span className={className}>
+        {t.title}
+        {t.sub && <small className="ttl-sub">{t.sub}</small>}
+      </span>
+    );
+  }
+  const pics = ps.every((p) => ('logo' in p && p.logo) || flagUrl(p.country ?? null));
+  return (
+    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${t.sub ? `, ${t.sub}` : ''}`}>
+      {ps.map((p) => (
+        <span key={p.name} className="team" aria-hidden="true">
+          {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
+          <span>{p.name}</span>
+        </span>
+      ))}
+      {t.sub && (
+        <small className="ttl-sub" aria-hidden="true">
+          {t.sub}
+        </small>
+      )}
+    </span>
+  );
+}
+
+/** Nagy kártya a Ma oldalon: élő vagy ma kezdődő esemény. */
+export function Hero({ e }: { e: SportEvent }) {
+  const app = useApp();
+  const st = liveState(e, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  return (
+    <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
+      <Art sport={e.sport} />
+      <span className="a-hero-top">
+        <OrgMark e={e} onColor />
+        <Kicker e={e} className="a-hero-s" />
+        <SportTail e={e} />
+        {st === 'live' ? (
+          <span className="a-live">
+            <i aria-hidden="true" />
+            Élő
+          </span>
+        ) : (
+          <span className="a-in">{until(e.start, app.now.getTime())}</span>
+        )}
+      </span>
+      <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
+      <Teams e={e} className="a-hero-n" size={32} />
+<BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
+    </button>
+  );
+}
+
+/** Lista sor: idő, sportág, név, első csatorna. */
+export function Row({ e }: { e: SportEvent }) {
+  const app = useApp();
+  const st = liveState(e, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  const p = place(e);
+  const t = titleParts(e);
+  const sub = [kickerText(t), t.sub || (p && !e.name.includes(p) ? p : '')].filter(Boolean).join(' · ');
+  return (
+    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
+      <span className="a-row-t tnum">
+        {fmtTime(e.start)}
+        {st === 'live' && <i className="a-dot" aria-label="élő" />}
+      </span>
+      {hasCrests(e) ? (
+        <span className="a-row-ic crests">
+          <Crest p={e.participants[0]!} size={24} onDark={app.dark} />
+          <Crest p={e.participants[1]!} size={24} onDark={app.dark} />
+        </span>
+      ) : (
+        <span className="a-row-ic">
+          <SportGlyph e={e} />
+        </span>
+      )}
+      <span className="a-row-m">
+        <b className={st === 'cancelled' ? 'strike' : undefined}>
+          {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
+          {t.title}
+        </b>
+        <small>
+          <span className="ell">
+            {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
+            {sub}
+          </span>
+        </small>
+      </span>
+      {chs[0] && (
+        <span className="a-row-tv">
+          <TvLogo channel={chs[0]} onDark={app.dark} />
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Egész napos vagy többnapos verseny chipje. */
+/**
+ * Időpont nélküli (napra pontos) verseny sorként: elöl a zászló, a lekerekítés koncentrikus vele,
+ * a kártya vége a sportág színébe vált, benne a sportág rajza.
+ */
+export function Comp({ e, day }: { e: SportEvent; day?: string }) {
+  const app = useApp();
+  const t = titleParts(e);
+  const one = e.startDate === e.endDate;
+  const total = Math.round((Date.parse(e.endDate) - Date.parse(e.startDate)) / 864e5) + 1;
+  const nth = day ? Math.round((Date.parse(day) - Date.parse(e.startDate)) / 864e5) + 1 : 0;
+  const showNth = !one && nth > 0 && nth <= total;
+  // 21:45 Laachi: szétszedve — dátum, hányadik nap / összes, helyszín; a kártya lehet kicsit magasabb.
+  // 21:52 Laachi: ország a helyszínből is (pl. „Reggio Calabria, Italy” → Olaszország, zászlóval)
+  const pi = placeInfo(e.venue, e.country);
+  const where = [...pi.parts.slice(-2), countryName(pi.country)].filter(Boolean).join(', ');
+  return (
+    <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
+      <span className="a-comp-top">
+        {orgLogo(e.series) && (
+          <span className="a-comp-g has-org" aria-hidden="true">
+            <OrgMark e={e} onColor={app.dark} />
+          </span>
+        )}
+        <Kicker e={e} />
+        <SportTail e={e} />
+      </span>
+      <span className="a-comp-tt">
+        <b className="a-comp-t">{t.title}</b>
+        {t.sub && <small className="a-comp-sub">{t.sub}</small>}
+      </span>
+      {/* 22:20 Laachi: a helyszín a cím alatt, a dátum elválasztója fölött. */}
+      {where && (
+        <span className="a-comp-ln a-comp-where">
+          {pi.country ? <Flag country={pi.country} /> : <Icon name="pin" className="i" />}
+          <span className="ell">{where}</span>
+        </span>
+      )}
+      <span className="a-comp-info">
+        <span className="a-comp-ln">
+          <Icon name="cal" className="i" />
+          <span className="ell tnum">{one ? fmtDayShort(e.startDate) : `${fmtDayShort(e.startDate)} – ${fmtDayShort(e.endDate)}`}</span>
+          {showNth && (
+            <span className="a-comp-nth tnum">
+              {nth}. nap / {total}
+            </span>
+          )}
+        </span>
+        {/* 22:25 Laachi: nincs haladássáv, a „N. nap / összes” címke elég. */}
+      </span>
+    </button>
+  );
+}
+
+/** 21:35 Laachi: a zajló versenyek egy vízszintesen görgethető kártyasáv, nem egymás alatti lista. */
+export function Comps({ list, day }: { list: SportEvent[]; day?: string }) {
+  return (
+    <div className="a-comps" role="list">
+      {list.map((e) => (
+        <div key={e.id} role="listitem" className="a-comp-li">
+          <Comp e={e} day={day} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Napi idősín: az üres órák összecsúsznak, a „most” vonal átvág a napon. */
+export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }) {
+  const app = useApp();
+  const now = app.now.getTime();
+  const [showPast, setShowPast] = useState(false);
+  // 20:44 Laachi: a lezajlott események alapból becsukva, egy sorral nyithatók ki helyben.
+  const past = list.filter((e) => liveState(e, now, app.today) === 'finished');
+  if (!showPast && past.length) list = list.filter((e) => !past.includes(e));
+  const out: ReactElement[] = [];
+  if (past.length)
+    out.push(
+      <button key="past" type="button" className="b-past" aria-expanded={showPast} onClick={() => setShowPast(!showPast)}>
+        <Icon name="caret" className={`i${showPast ? ' up' : ''}`} />
+        {showPast ? 'Lezajlottak elrejtése' : `${past.length} lezajlott esemény`}
+      </button>,
+    );
+  let lastH: number | null = null;
+  let nowDone = !withNow;
+  const nowLine = (
+    <div key="now" className="b-now" role="presentation">
+      <span className="tnum">Most · {fmtTime(app.now.toISOString())}</span>
+    </div>
+  );
+  for (const e of list) {
+    if (!nowDone && Date.parse(e.start) > now) {
+      out.push(nowLine);
+      nowDone = true;
+    }
+    const h = hourOf(e.start);
+    if (lastH !== null && h - lastH >= 3)
+      out.push(
+        <div key={`gap-${e.id}`} className="b-gap">
+          {h - lastH} óra szünet
+        </div>,
+      );
+    lastH = h;
+    out.push(
+      <div key={e.id} className="b-item">
+        <span className="b-time tnum">{fmtTime(e.start)}</span>
+        <Block e={e} />
+      </div>,
+    );
+  }
+  if (!nowDone) out.push(nowLine);
+  return <div className="b-rail">{out}</div>;
+}
+
+function Block({ e }: { e: SportEvent }) {
+  const app = useApp();
+  const st = liveState(e, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  const p = place(e);
+  const stream = streamsFor(e.series, [])[0]?.name;
+  return (
+    <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
+      <Art sport={e.sport} />
+      <span className="b-blk-h">
+        {orgLogo(e.series) && (
+          <span className="b-blk-org">
+            <OrgMark e={e} onColor />
+          </span>
+        )}
+        <Kicker e={e} />
+        {st === 'live' && <span className="b-live">Élő</span>}
+        <SportTail e={e} />
+        {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
+        {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
+      </span>
+      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
+<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
+    </button>
+  );
+}

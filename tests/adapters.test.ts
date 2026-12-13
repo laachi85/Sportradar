@@ -5,6 +5,8 @@ import { espnAtp, espnWta } from '../shared/adapters/tennis';
 import { worldAquatics } from '../shared/adapters/worldAquatics';
 import { worldAthletics, splitVenue } from '../shared/adapters/worldAthletics';
 import { makeFisAdapter, parseFisCalendarHtml, parseIcs, disciplineHu } from '../shared/adapters/fis';
+import { ibu } from '../shared/adapters/ibu';
+import { isu, isuNameHu } from '../shared/adapters/isu';
 import { fixture, fixtureCtx } from './helpers';
 
 describe('Forma–1', () => {
@@ -104,8 +106,10 @@ describe('World Aquatics', () => {
     expect(vb.every((e) => e.featured)).toBe(true);
     const sc = evs.find((e) => e.name === 'World Aquatics Swimming Championships (25m) 2026')!;
     expect(sc).toMatchObject({ startDate: '2026-12-01', endDate: '2026-12-05', venue: 'Beijing', status: 'finished' });
-    // Műugrás/szinkronúszás önálló versenyei nem a követett sportágak közé tartoznak.
-    expect(evs.some((e) => /Diving/.test(e.name))).toBe(false);
+    // Műugrás és szinkronúszás saját sorozatban (Laachi, 2026-12-12: minden vizes sport kell).
+    const dv = evs.filter((e) => /Diving/.test(e.name) && !/Championships - Budapest/.test(e.name));
+    expect(dv.length).toBeGreaterThan(0);
+    expect(dv.every((e) => e.series === 'wa-diving')).toBe(true);
   });
 });
 
@@ -155,5 +159,157 @@ describe('World Athletics', () => {
     expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length); // ugyanaz a mintaválasz négyszer: nincs duplikátum
     const bad = fixtureCtx('2026-12-12T10:00:00Z', []);
     await expect(worldAthletics.run(bad)).rejects.toThrow(/503/);
+  });
+});
+
+describe('IBU biatlon', () => {
+  it('az aktuális állomás futamai percre pontosan, magyar névvel; a többi állomás napra pontosan', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/biathlonworld\.com\/calendar/, 'ibu_calendar.html']]);
+    const evs = await ibu.run(ctx);
+    const races = evs.filter((e) => !e.allDay);
+    expect(races).toHaveLength(6);
+    const pursuit = races.find((e) => e.id === 'ibu:BT2627SWRLCP03SWPU')!;
+    expect(pursuit.name).toBe('Le Grand Bornand: női üldözőverseny');
+    expect(pursuit.start).toBe('2026-12-12T11:15:00.000Z');
+    expect(pursuit.end).toBeNull();
+    expect(evs.some((e) => e.id === 'ibu:BT2627SWRLCP03')).toBe(false); // nincs külön napos esemény a futamok mellett
+    const wch = evs.find((e) => e.series === 'ibu-ch')!;
+    expect(wch.name).toBe('Biatlon-világbajnokság: Otepaa');
+    expect(wch.featured).toBe(true);
+    const pok = evs.find((e) => e.id === 'ibu:BT2627SWRLCP04')!;
+    expect(pok.allDay).toBe(true);
+    expect(pok.endDate).toBe('2027-01-03');
+  });
+  it('hiányzó beágyazott adat formátumhiba', async () => {
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/biathlonworld/, 'porthu_day.json']]);
+    await expect(ibu.run(ctx)).rejects.toThrow(/__NEXT_DATA__/);
+  });
+});
+
+describe('ISU korcsolya', () => {
+  it('felnőtt műkorcsolya, rövidpálya, gyorskorcsolya; junior és szinkron nélkül; magyar név', async () => {
+    const calls: string[] = [];
+    const ctx = fixtureCtx('2026-12-12T12:00:00Z', [[/front-api\.isu\.org\/events\/list/, 'isu_events.json']]);
+    const orig = ctx.fetchText;
+    ctx.fetchText = async (url, init) => {
+      calls.push(init?.method ?? 'GET');
+      return orig(url, init);
+    };
+    const evs = await isu.run(ctx);
+    expect(calls[0]).toBe('POST'); // utána a közeli versenyek menetrendje (GET getschedule), ha nincs, nem hiba
+    expect(evs.some((e) => /junior/i.test(e.name))).toBe(false);
+    expect(evs.some((e) => /szinkron|synchro/i.test(e.name))).toBe(false);
+    const final = evs.find((e) => e.name === 'Grand Prix-döntő')!;
+    expect(final).toMatchObject({ sport: 'figureskating', startDate: '2026-12-10', endDate: '2026-12-12', venue: 'Chongqing', country: 'CHN', featured: true });
+    expect(evs.find((e) => e.name === 'Műkorcsolya: Európa-bajnokság')?.venue).toBe('Lausanne');
+    expect(evs.find((e) => e.series === 'isu-st' && e.name.startsWith('Rövidpálya World Tour 1.'))?.venue).toBe('Vancouver');
+    expect(evs.filter((e) => e.sport === 'speedskating').length).toBeGreaterThan(10);
+  });
+  it('isuNameHu: ismeretlen név változatlan', () => {
+    expect(isuNameHu('ISU Something New 2027', 'Műkorcsolya', null).name).toBe('ISU Something New 2027');
+  });
+});
+
+describe('Tenisz meccsek', () => {
+  it('csak kiírt idejű meccs lesz esemény; a torna alá tartozik; a sávba a negyeddöntőtől minden egyes meccs és a magyar meccs kerül', async () => {
+    const raw = JSON.parse(fixture('espn_wta_matches.json'));
+    const lim = raw.events.find((e: { name: string }) => e.name === 'Open BLS de Limoges');
+    const first = lim.groupings[0].competitions.find((c: { timeValid: boolean }) => c.timeValid);
+    first.competitors[0].athlete.flag.alt = 'Hungary';
+    const ctx = { now: new Date('2026-12-12T19:00:00Z'), fetchText: async () => JSON.stringify(raw) };
+    const evs = await espnWta.run(ctx);
+    const matches = evs.filter((e) => e.id.startsWith('espn-wta:504-2026:m:'));
+    expect(matches).toHaveLength(4); // Limoges: 35 egyes meccsből 4-nek van kiírt ideje
+    expect(matches.every((e) => !e.allDay && e.name.includes(' – '))).toBe(true);
+    const hu = matches.find((e) => e.id.endsWith(`:m:${first.id}`))!;
+    expect(hu).toMatchObject({ featured: true, start: '2026-12-13T09:30:00.000Z' });
+    // 23:10 Laachi: a torna és a kör a név előtagja, a helyszín a valódi helyszín.
+    expect(hu.name.startsWith('Open BLS de Limoges · selejtező: ')).toBe(true);
+    expect(hu.venue).toBe('Limoges');
+    expect(matches.filter((e) => e.featured)).toHaveLength(1);
+    const angersFinal = evs.find((e) => e.name.startsWith('Open Angers Loire Trélazé · döntő: '))!;
+    expect(angersFinal.featured).toBe(true);
+    // 22:36 Laachi: egyes negyeddöntőtől minden meccs a sávba kerül, páros és korai kör nem (ha nincs magyar).
+    for (const e of evs.filter((x) => x.id.includes(':m:') && !x.id.endsWith(`:m:${first.id}`))) {
+      const r = e.name.slice(0, e.name.indexOf(': ')).split(' · ').pop() ?? '';
+      expect(e.featured, e.name).toBe(['negyeddöntő', 'elődöntő', 'döntő'].includes(r));
+    }
+    expect(evs.some((x) => x.featured && /· (negyeddöntő|elődöntő): /.test(x.name))).toBe(true);
+    expect(evs.find((e) => e.id === 'espn-wta:504-2026')!.allDay).toBe(true);
+  });
+});
+
+import { isuItemHu } from '../shared/adapters/isu';
+describe('ISU menetrend magyarul (23:04)', () => {
+  it('gyorskorcsolya: táv, nem, sorszám; B divízió kimarad', () => {
+    const m = new Map<string, number>();
+    expect(isuItemHu('1st 500m Women', 'speedskating', m)).toBe('Női 500 m (1. futam)');
+    expect(isuItemHu('Mass Start Men', 'speedskating', m)).toBe('Férfi tömegrajtos verseny');
+    expect(isuItemHu('1500m Men Division B', 'speedskating', m)).toBeNull();
+  });
+  it('műkorcsolya: első alkalom rövid program / ritmustánc, második szabad / kűr; junior kimarad', () => {
+    const m = new Map<string, number>();
+    expect(isuItemHu('Men', 'figureskating', m)).toBe('Férfi rövid program');
+    expect(isuItemHu('Ice Dance', 'figureskating', m)).toBe('Jégtánc ritmustánc');
+    expect(isuItemHu('Junior Pairs', 'figureskating', m)).toBeNull();
+    expect(isuItemHu('Men', 'figureskating', m)).toBe('Férfi szabad program');
+    expect(isuItemHu('Ice Dance', 'figureskating', m)).toBe('Jégtánc kűr');
+  });
+});
+
+import { phaseHu, waCompHu, waMatches } from '../shared/adapters/worldAquatics';
+describe('23:28 vízilabda-menetrend (World Aquatics)', () => {
+  const items = [
+    { Name: 'Group A Match 1', Date: '2026-12-14', UtcDateTime: '2026-12-14T14:30:00', PhaseName: 'Group A', MatchNo: 1, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: 'AUS', TeamHomeName: 'Australia', TeamAwayCode: 'NED', TeamAwayName: 'Netherlands' },
+    { Name: 'Group B Match 3', Date: '2026-12-14', UtcDateTime: '2026-12-14T16:15:00', PhaseName: 'Group B', MatchNo: 3, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: 'HUN', TeamHomeName: 'Hungary', TeamAwayCode: 'ESP', TeamAwayName: 'Spain' },
+    { Name: 'Final', Date: '2026-12-19', UtcDateTime: '2026-12-19T17:15:00', PhaseName: 'Finals', MatchNo: 20, SportCode: 'WP', ResultStatus: 'START_LIST', TeamHomeCode: '?', TeamHomeName: '?', TeamAwayCode: '?', TeamAwayName: '?' },
+  ];
+  it('meccs a torna alatt, magyar névvel, UTC idővel; ismeretlen pár kimarad', () => {
+    const ms = waMatches(5763, waCompHu("Women's Water Polo World Cup 2027, Division 1"), items, 'Coimbra', 'Portugal', new Date('2026-12-12T23:00:00Z'), 'x');
+    expect(ms).toHaveLength(2);
+    expect(ms[0]).toMatchObject({ id: 'worldaquatics:5763:wp:m:1', start: '2026-12-14T14:30:00.000Z', name: 'Női vízilabda-vk, 1. divízió · A csoport: Ausztrália – Hollandia', featured: false });
+    expect(ms[1]!.featured).toBe(true); // magyar meccs az idősínre
+    expect(ms[1]!.participants.map((p) => p.country)).toEqual(['HUN', 'ESP']);
+  });
+  it('szakasznevek magyarul', () => {
+    expect(['Group C', 'Quarterfinals', 'Semifinals', 'Finals', 'Classification'].map(phaseHu)).toEqual(['C csoport', 'negyeddöntő', 'elődöntő', 'döntő', 'helyosztó']);
+  });
+});
+
+import { pdcMatches, wstMatches } from '../shared/adapters/darts-snooker';
+describe('23:30 darts és snooker meccsidők', () => {
+  const now = new Date('2026-12-13T00:00:00Z');
+  it('PDC: londoni idő → UTC, magyar játékos az idősínre, üres pár kimarad', () => {
+    const ms = pdcMatches('10873', 'Darts-világbajnokság', { stages: [
+      { stage: { name: 'Last 128' }, fixtures: [
+        { fixtureID: '1', status: 'Fixture', startDate: '2026-12-15', startTime: '13:45:00.000000', participant1: { firstName: 'Daryl', lastName: 'Gurney', countryCode: 'GB-NIR' }, participant2: { firstName: 'Andras', lastName: 'Borbely', countryCode: 'HU' } },
+        { fixtureID: '2', status: 'Fixture', startDate: '2026-12-15', startTime: '14:45:00.000000', participant1: { firstName: 'Alan', lastName: 'Soutar', countryCode: 'GB-SCT' }, participant2: { firstName: 'Alexander', lastName: 'Merkx', countryCode: 'NL' } },
+      ] },
+      { stage: { name: 'Final' }, fixtures: [{ fixtureID: '3', status: 'Fixture', startDate: '2027-01-03', startTime: '20:00:00', participant1: null, participant2: null }] },
+    ] }, 'Alexandra Palace, London', 'England', now, 'x');
+    expect(ms).toHaveLength(2);
+    expect(ms[0]).toMatchObject({ id: 'pdc:10873:m:1', start: '2026-12-15T13:45:00.000Z', featured: true, name: 'Darts-világbajnokság · legjobb 128: Daryl Gurney – Andras Borbely' });
+    expect(ms[1]!.featured).toBe(false);
+  });
+  it('WST: nyári időben a londoni 19:00 = 18:00 UTC; negyeddöntőtől az idősínre', () => {
+    const ms = wstMatches('t', 'Snooker: Scottish Open', [
+      { matchID: 'a', startDateTime: '2027-06-10 19:00:00', round: 'Quarter-Finals', status: 'Scheduled', homePlayer: { firstName: 'A', surname: 'B', countryCode: 'gb-eng' }, awayPlayer: { firstName: 'C', surname: 'D', countryCode: 'cn' } },
+    ], 'Venue', 'Scotland', now, 'x');
+    expect(ms[0]).toMatchObject({ start: '2027-06-10T18:00:00.000Z', featured: true });
+  });
+});
+
+import { ijfBlocks } from '../shared/adapters/ijf';
+describe('23:30 cselgáncs napi blokkok (sorsolás után)', () => {
+  it('selejtezők kezdete és döntőblokk; súlycsoportok sorrendben', () => {
+    const ts = (s: string) => String(Date.parse(s));
+    const ev = ijfBlocks('1', 'World Judo Masters · Dushanbe', [
+      { weight: '-57', round_name: 'Round of 32', date_start_ts: ts('2026-12-18T05:00:00Z') },
+      { weight: '-48', round_name: 'Round of 32', date_start_ts: ts('2026-12-18T05:10:00Z'), country_short_white: 'HUN' },
+      { weight: '-60', round_name: 'Final', date_start_ts: ts('2026-12-18T12:30:00Z') },
+      { weight: '-48', round_name: 'Bronze', date_start_ts: ts('2026-12-18T12:00:00Z') },
+    ], 'Dushanbe', 'Tajikistan', new Date('2026-12-13T00:00:00Z'), 'x');
+    expect(ev.map((e) => [e.start, e.featured])).toEqual([['2026-12-18T05:00:00.000Z', true], ['2026-12-18T12:00:00.000Z', true]]);
+    expect(ev[0]!.name).toBe('Selejtezők: női -48 kg, női -57 kg, férfi -60 kg');
   });
 });

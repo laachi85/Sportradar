@@ -61,3 +61,12 @@ CREATE TABLE IF NOT EXISTS source_runs (
   items INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_runs_key ON source_runs (run_key, started_at);
+
+-- 22:47 Laachi: hivatalos csapatlogók név szerint (ESPN csapatlisták + a futások résztvevői), a TV-meccsek klubjaihoz.
+CREATE TABLE IF NOT EXISTS team_logos (
+  sport TEXT NOT NULL,
+  name TEXT NOT NULL,
+  logo TEXT NOT NULL,
+  seen_at TEXT NOT NULL,
+  PRIMARY KEY (sport, name)
+);

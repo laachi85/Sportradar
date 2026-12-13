@@ -1,0 +1,113 @@
+import type { SportEvent, TeamLogo } from '../../shared/types';
+import { titleParts } from './title';
+import { countryFromHu, placeInfo } from './flags';
+import { isSubEvent } from '../../shared/catalog';
+
+const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
+
+function tokens(s: string): string[] {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !/^\d+(st|nd|rd|th)?$/.test(w) && !STOP.has(w));
+}
+
+/** A port.hu adatlap címe az eredeti (angol) címet is tartalmazza: ebből párosítunk. */
+function tvTokens(e: SportEvent): Set<string> {
+  const m = /\/adatlap\/(.+)$/.exec(e.sourceUrl ?? '');
+  return new Set([...tokens(e.name), ...(m ? tokens(m[1]!) : [])]);
+}
+
+/** Ugyanaz a verseny-e: a TV-műsor az egész napos verseny egy közvetítése az adott napon. */
+export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
+  if (!allDay.allDay || tv.allDay || allDay.sport !== tv.sport) return false;
+  if (tv.startDate < allDay.startDate || tv.startDate > allDay.endDate) return false;
+  // Hivatalos futam ugyanazon a helyszínen (pl. FIS-állomás és a futamai).
+  if (tv.source !== 'porthu') {
+    const place = tokens(allDay.venue ?? allDay.name);
+    const at = new Set(tokens(tv.venue ?? ''));
+    return place.length > 0 && place.every((w) => at.has(w));
+  }
+  const have = tvTokens(tv);
+  // 23:17 Laachi: a hivatalos név angol („Cyclo-cross World Cup #3, Glasgow Scotland”), a műsor magyar
+  // („Ciklokrossz: Világkupa Glasgow férfiak”) — ilyenkor a helyszín városa a kapocs (azonos sportág, azonos nap).
+  const city = tokens(placeInfo(allDay.venue, allDay.country).parts.at(-1) ?? '')[0];
+  if (city && city.length >= 4 && have.has(city)) return true;
+  const need = tokens(allDay.name);
+  if (need.length < 2) return false;
+  return need.every((w) => have.has(w));
+}
+
+/**
+ * Egész napos versenyek és a hozzájuk tartozó TV-közvetítések összevonása:
+ * a közvetítés megkapja a verseny helyszínét és országát, a verseny pedig azon a napon,
+ * amikor időponttal is szerepel, nem jelenik meg külön.
+ */
+export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[]; coveredDays: Map<string, Set<string>> } {
+  const allDay = events.filter((e) => e.allDay);
+  const coveredDays = new Map<string, Set<string>>();
+  const out = events.map((e) => {
+    // Torna alá tartozó meccs (tenisz, vízilabda): a torna kártyája marad, az nyitja a napi meccslistát.
+    if (e.allDay || isSubEvent(e.id)) return e;
+    // A tenisztorna kapszulája marad: az nyitja a napi meccslistát.
+    const c = allDay.find((a) => a.sport !== 'tennis' && isSameCompetition(a, e));
+    if (!c) return e;
+    const days = coveredDays.get(c.id) ?? new Set<string>();
+    days.add(e.startDate);
+    coveredDays.set(c.id, days);
+    return { ...e, venue: e.venue ?? c.venue, country: e.country ?? c.country };
+  });
+  return { events: out, coveredDays };
+}
+
+const CLUB_WORDS = new Set(['fc', 'cf', 'sc', 'ac', 'afc', 'sk', 'fk', 'kc', 'hc', 'se', 'tc', 'club', 'de', 'the', 'kk', 'cd', 'ssc', 'vfb', 'vfl', 'tsg', 'sv', 'calcio', 'rc', 'ud', 'sd', 'ca', 'bc', 'csm']);
+function clubKey(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !CLUB_WORDS.has(w))
+    .join(' ');
+}
+
+/**
+ * 22:44 Laachi: a TV-műsorból jövő meccseknél a klub nevéhez a hivatalos logót rendeljük,
+ * ha ugyanaz a csapat egy másik forrás meccsén (ESPN, MLSZ, Euroliga) logóval szerepel.
+ * Csak egyértelmű egyezés számít (azonos sportág; pontos név, vagy egyetlen csapat, amelynek a neve így kezdődik/végződik);
+ * válogatottnál zászló. Ha nem mindkét félhez van kép, nem változtatunk.
+ */
+export function enrichSides(events: SportEvent[], teams: TeamLogo[] = []): SportEvent[] {
+  const idx = new Map<string, Map<string, string>>();
+  const add = (sport: string, name: string, logo: string) => {
+    const m = idx.get(sport) ?? new Map<string, string>();
+    const k = clubKey(name);
+    if (k && !m.has(k)) m.set(k, logo);
+    idx.set(sport, m);
+  };
+  for (const e of events) for (const p of e.participants) if (p.logo) add(e.sport, p.name, p.logo);
+  for (const t of teams) add(t.sport, t.name, t.logo);
+  const find = (sport: string, name: string): string | null => {
+    const m = idx.get(sport);
+    const k = clubKey(name);
+    if (!m || k.length < 3) return null;
+    if (m.has(k)) return m.get(k)!;
+    if (k.length < 4) return null;
+    const c = [...m].filter(([n]) => n.startsWith(`${k} `) || n.endsWith(` ${k}`) || k.startsWith(`${n} `) || k.endsWith(` ${n}`));
+    return new Set(c.map(([, v]) => v)).size === 1 ? c[0]![1] : null;
+  };
+  return events.map((e) => {
+    if (e.participants.length || e.allDay) return e;
+    const sides = titleParts(e).sides;
+    if (!sides) return e;
+    const ps = sides.map((name) => {
+      const country = countryFromHu(name);
+      if (country) return { name, country };
+      const logo = find(e.sport, name);
+      return logo ? { name, logo } : null;
+    });
+    return ps.every(Boolean) ? { ...e, participants: ps as SportEvent['participants'] } : e;
+  });
+}

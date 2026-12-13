@@ -16,8 +16,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f5f6f8',
-        theme_color: '#f5f6f8',
+        background_color: '#0A0B0D',
+        theme_color: '#0A0B0D',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -25,9 +25,17 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Zászlók és logók nem kerülnek az előtöltésbe (sok fájl); használatkor gyorsítótárazzuk őket.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['flags/**', 'logos/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/flags/') || url.pathname.startsWith('/logos/') || url.pathname.startsWith('/api/logo'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'images', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 86400 } },
+          },
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/events'),
             handler: 'NetworkFirst',

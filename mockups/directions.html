@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SportRadar – látványirányok</title>
+<style>
+/* Közös tokenek: az app meglévő színei és sportági színei. */
+:root { --bg:#f5f6f8; --surface:#fff; --surface-2:#eef0f4; --text:#0f172a; --muted:#4b5565; --border:#dde1e8; --live:#c81e1e; --live-bg:#fde8e8; --accent:#1d4ed8; color-scheme: light; }
+:root[data-theme=dark] { --bg:#0b0f17; --surface:#151b26; --surface-2:#1d2532; --text:#e8ecf2; --muted:#a3adbb; --border:#2a3342; --live:#ff8a8a; --live-bg:#3a1518; --accent:#8fb0ff; color-scheme: dark; }
+.s-motorsport{--sport:#c8102e}.s-tennis{--sport:#3d7a00}.s-athletics{--sport:#b45309}.s-swimming{--sport:#0369a1}.s-waterpolo{--sport:#1d4ed8}.s-winter{--sport:#0f766e}.s-biathlon{--sport:#6d28d9}.s-figureskating{--sport:#be185d}
+[data-theme=dark] .s-motorsport{--sport:#ff5a6e}[data-theme=dark] .s-tennis{--sport:#9be15d}[data-theme=dark] .s-athletics{--sport:#fbbf24}[data-theme=dark] .s-swimming{--sport:#38bdf8}[data-theme=dark] .s-waterpolo{--sport:#818cf8}[data-theme=dark] .s-winter{--sport:#5eead4}[data-theme=dark] .s-biathlon{--sport:#c4b5fd}[data-theme=dark] .s-figureskating{--sport:#f9a8d4}
+.s-motorsport{--deep:#a50d26}.s-tennis{--deep:#2f5e00}.s-athletics{--deep:#92400e}.s-swimming{--deep:#075985}.s-waterpolo{--deep:#1e40af}.s-winter{--deep:#0f766e}.s-biathlon{--deep:#5b21b6}.s-figureskating{--deep:#9d174d}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.tnum{font-variant-numeric:tabular-nums} .muted{color:var(--muted)}
+.page{padding:16px 16px 90px;display:flex;flex-direction:column;gap:20px}
+h1{margin:4px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em} h2{margin:0 0 10px;font-size:18px;font-weight:750}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--border);font-size:11px;font-weight:600;color:var(--muted)}
+.nav span{display:flex;align-items:center;justify-content:center} .nav .on{color:var(--accent)}
+.logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;padding:3px 6px;height:24px;border:1px solid rgb(0 0 0 / 8%)} .logo img{height:14px;width:auto;display:block}
+.flag{width:20px;height:14px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgb(0 0 0 / 12%);flex:none}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--live);background:var(--live-bg);border-radius:99px;padding:1px 8px}
+.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--live)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;background:var(--sport)}
+
+/* ---------- A: Sportújság (nagy kiemelt kártya, idő bal oszlopban) ---------- */
+.A .hero{position:relative;border-radius:20px;overflow:hidden;color:#fff;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:linear-gradient(135deg,var(--deep),color-mix(in srgb,var(--deep) 40%,#000))}
+.A .hero.photo{background-size:cover;background-position:center}
+.A .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgb(0 0 0 / 65%))}
+.A .hero>*{position:relative;z-index:1}
+.A .hero .k{font-size:13px;font-weight:700;opacity:.9;display:flex;align-items:center;gap:8px}
+.A .hero .t{font-size:24px;font-weight:800;line-height:1.15;margin:6px 0}
+.A .hero .row{display:flex;align-items:center;gap:10px;font-weight:600}
+.A .hero .big{font-size:34px;font-weight:800}
+.A .row2{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.A .row2 .time{font-weight:800;font-size:17px;text-align:right;padding-top:1px}
+.A .row2 .time small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.A .row2 .name{font-weight:650}
+.A .row2 .meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.A .row2 .bar{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--sport)}
+
+/* ---------- B: Idővonal (függőleges tengely, sűrű sorok, logó jobbra) ---------- */
+.B .day{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 4px}
+.B .tl{position:relative;padding-left:22px}
+.B .tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.B .it{position:relative;display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:start;padding:10px 0}
+.B .it::before{content:'';position:absolute;left:-20px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--sport);box-shadow:0 0 0 3px var(--bg)}
+.B .it.now::before{box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--live) 35%,transparent);background:var(--live)}
+.B .time{font-weight:800}
+.B .name{font-weight:650;line-height:1.25}
+.B .meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--muted)}
+.B .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.B .nowline{display:flex;align-items:center;gap:8px;color:var(--live);font-size:12px;font-weight:800;margin:2px 0 2px -22px}
+.B .nowline::after{content:'';flex:1;height:2px;background:var(--live)}
+.B .summary{display:flex;gap:8px;overflow:hidden}
+.B .pill{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:650}
+.B .pill i{width:8px;height:8px;border-radius:50%;background:var(--sport)}
+
+/* ---------- C: Csempék (élő körhinta + kétoszlopos csemperács) ---------- */
+.C .carousel{display:flex;gap:12px;overflow:hidden;margin:0 -16px;padding:0 16px}
+.C .live-card{flex:none;width:78%;border-radius:18px;padding:14px;background:var(--surface);border:2px solid color-mix(in srgb,var(--sport) 55%,var(--border));display:flex;flex-direction:column;gap:8px}
+.C .live-card .top{display:flex;align-items:center;justify-content:space-between}
+.C .live-card .t{font-size:18px;font-weight:800;line-height:1.2}
+.C .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.C .tile{border-radius:16px;padding:12px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;overflow:hidden}
+.C .tile::before{content:'';position:absolute;inset:0 0 auto 0;height:4px;background:var(--sport)}
+.C .tile .sp{display:flex;align-items:center;justify-content:space-between;color:var(--sport)}
+.C .tile .time{font-size:22px;font-weight:800}
+.C .tile .name{font-size:14px;font-weight:650;line-height:1.25;flex:1}
+.C .tile .foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.C .tile .unk{font-size:11px;color:var(--muted)}
+.C .sec{display:flex;align-items:baseline;justify-content:space-between}
+.C .sec a{font-size:14px;font-weight:650;color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LOGO = { 'M4 Sport':'https://media.port.hu/images/001/746/100x60/803.jpg','M4 Sport+':'https://media.port.hu/images/001/707/100x60/255.jpg','Sport1':'https://media.port.hu/images/001/591/100x60/778.jpg','Sport2':'https://media.port.hu/images/001/707/100x60/295.jpg','Eurosport 1':'https://media.port.hu/images/001/591/100x60/782.jpg','Eurosport 2':'https://media.port.hu/images/001/707/100x60/277.jpg','Arena4':'https://media.port.hu/images/001/848/100x60/460.jpg','Match4':'https://media.port.hu/images/001/848/100x60/452.jpg','Spíler1 TV':'https://media.port.hu/images/001/707/100x60/241.jpg','Spíler2 TV':'https://media.port.hu/images/001/707/100x60/263.jpg' };
+const ICON = { motorsport:'M5 21V4m0 0h12l-2 4 2 4H5M9 4v8m4-8v8', tennis:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-6.4 2.6a9 9 0 0 1 0 12.8m12.8-12.8a9 9 0 0 0 0 12.8', athletics:'M14 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0ZM7 21l3-6 3 2v5m-6-11 4-3 3 2 2 3h3M10 15l1-5', swimming:'M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M6 13l4-3 3 2 3-3m-1-4a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z', waterpolo:'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm-6 6h12M12 3c2 2 2 10 0 12M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5', winter:'M12 2v20M4.5 6.5l15 11m0-11-15 11M9 4l3 2 3-2M9 20l3-2 3 2', biathlon:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z', figureskating:'M4 17h14a2 2 0 0 0 2-2v-1l-6-2V5H8v9l-4 1v2Zm-1 3h17' };
+const SERIES = { 'fis-al':'Alpesi sí Vk','fis-cc':'Sífutás Vk','fis-jp':'Síugrás Vk','fis-nk':'Északi összetett Vk','f1':'Formula–1','motogp':'MotoGP','atp':'ATP','wta':'WTA','grand-slam':'Grand Slam','biathlon-tv':'Biatlon Vk','figureskating-tv':'Műkorcsolya','athletics-tv':'Atlétika','waterpolo-tv':'Vízilabda','wa-waterpolo':'Vízilabda','wa-swimming':'Úszás','diamond-league':'Gyémánt Liga','athletics-champs':'Atlétikai vb/Eb','athletics-road':'Maraton','athletics-other':'Atlétika' };
+const NAME2IOC = { Switzerland:'sui', Italy:'ita', Austria:'aut', France:'fra', Germany:'ger', USA:'usa', Norway:'nor', Thailand:'tha', Spain:'esp', Portugal:'por', Qatar:'qat' };
+const q = new URLSearchParams(location.search); const DIR = q.get('dir') || 'A'; document.documentElement.dataset.theme = q.get('theme') || 'light';
+const tf = new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const t = (iso) => tf.format(new Date(iso));
+const ic = (s) => `<svg class="ic" viewBox="0 0 24 24"><path d="${ICON[s]}"/></svg>`;
+const flag = (c) => { if (!c) return ''; const k = c.length === 3 ? c.toLowerCase() : NAME2IOC[c]; return k ? `<img class="flag" src="https://a.espncdn.com/i/teamlogos/countries/500/${k}.png" alt="">` : ''; };
+const logos = (bs) => [...new Set((bs||[]).filter(b=>b.kind==='tv').map(b=>b.channel))].slice(0,2).map(c => LOGO[c] ? `<span class="logo"><img src="${LOGO[c]}" alt="${c}"></span>` : `<span class="logo">${c}</span>`).join('');
+const firstB = (bs) => (bs||[]).find(b=>b.kind==='tv');
+const shortName = (e) => e.name;
+fetch('/api/events').then(r=>r.json()).then(d => {
+  const bm = {}; for (const b of d.broadcasts) (bm[b.eventId] ||= []).push(b);
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest'}).format(new Date());
+  const ev = d.events.filter(e => e.status !== 'cancelled');
+  const live = ev.filter(e => e.status==='live' && !e.allDay);
+  const todays = ev.filter(e => e.startDate===today && !e.allDay && e.status==='upcoming');
+  const tomorrow = ev.filter(e => !e.allDay && e.startDate > today).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
+  const nav = `<nav class="nav"><span class="on">Áttekintés</span><span>Naptár</span><span>Sportágak</span><span>Kedvencek</span><span>Beállítások</span></nav>`;
+  let h = '';
+  if (DIR === 'A') {
+    const hero = live[0] || todays[0]; const b = firstB(bm[hero.id]);
+    h += `<h1>Áttekintés</h1>`;
+    h += `<section class="hero s-${hero.sport}"><div class="k">${ic(hero.sport)} ${SERIES[hero.series]||''} ${hero.status==='live'?'<span class="live" style="background:#fff">Élő</span>':''}</div>
+      <div class="t">${hero.name}</div><div class="row"><span class="big tnum">${t(hero.start)}</span>${flag(hero.country)}<span>${hero.venue||''}</span><span style="margin-left:auto">${logos(bm[hero.id])}</span></div></section>`;
+    const list = [...live.slice(1), ...todays].slice(0,6);
+    h += `<section><h2>Ma</h2>` + list.map(e => `<div class="row2 s-${e.sport}"><div class="time tnum">${t(e.start)}${e.status==='live'?'<small style="color:var(--live)">élő</small>':''}</div><div><div class="name">${shortName(e)}</div><div class="meta"><span class="bar"></span>${SERIES[e.series]||''} ${flag(e.country)} ${logos(bm[e.id]) || '<span>Közvetítés még nem ismert</span>'}</div></div></div>`).join('') + `</section>`;
+  }
+  if (DIR === 'B') {
+    h += `<h1>Ma</h1><div class="summary">` + ['winter','biathlon','figureskating','tennis'].map(s => `<span class="pill s-${s}"><i></i>${{winter:'Téli',biathlon:'Biatlon',figureskating:'Műkorcsolya',tennis:'Tenisz'}[s]} ${ev.filter(e=>e.sport===s && e.startDate===today).length}</span>`).join('') + `</div>`;
+    const list = [...live, ...todays].sort((a,b)=>a.start.localeCompare(b.start)).slice(0,8);
+    h += `<div class="day">Most</div><div class="tl">`;
+    let placed = false;
+    for (const e of list) {
+      if (!placed && e.status !== 'live') { h += `<div class="nowline tnum">${t(new Date().toISOString())}</div>`; placed = true; }
+      h += `<div class="it s-${e.sport} ${e.status==='live'?'now':''}"><div class="time tnum">${t(e.start)}</div><div><div class="name">${shortName(e)}</div><div class="meta">${flag(e.country)}${SERIES[e.series]||''}</div></div><div class="right">${e.status==='live'?'<span class="live">Élő</span>':''}${logos(bm[e.id]) || '<span class="muted" style="font-size:11px">nincs TV-adat</span>'}</div></div>`;
+    }
+    h += `</div>`;
+  }
+  if (DIR === 'C') {
+    h += `<h1>Áttekintés</h1><div class="sec"><h2><span class="live">Élő</span> most</h2></div><div class="carousel">` + live.slice(0,3).map(e => `<div class="live-card s-${e.sport}"><div class="top"><span style="color:var(--sport);display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px">${ic(e.sport)} ${SERIES[e.series]||''}</span>${logos(bm[e.id])}</div><div class="t">${shortName(e)}</div><div class="muted" style="display:flex;gap:6px;align-items:center">${flag(e.country)} ${e.venue||''} · ${t(e.start)}-kor kezdődött</div></div>`).join('') + `</div>`;
+    h += `<div class="sec"><h2>Ma még</h2><a>Mind a naptárban</a></div><div class="grid">` + todays.slice(0,6).map(e => `<div class="tile s-${e.sport}"><div class="sp">${ic(e.sport)}${flag(e.country)}</div><div class="time tnum">${t(e.start)}</div><div class="name">${shortName(e)}</div><div class="foot">${logos(bm[e.id]).split('</span>')[0] ? logos(bm[e.id]) : '<span class="unk">Közvetítés még nem ismert</span>'}</div></div>`).join('') + `</div>`;
+  }
+  document.getElementById('app').innerHTML = `<div class="page ${DIR}">${h}</div>${nav}`;
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

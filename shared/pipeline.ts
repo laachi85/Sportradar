@@ -4,9 +4,29 @@ import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { worldAquatics } from './adapters/worldAquatics';
+import { ijf } from './adapters/ijf';
+import { uci } from './adapters/uci';
+import { uipm } from './adapters/uipm';
+import { fie } from './adapters/fie';
+import { figAdapter } from './adapters/fig';
+import { worldClimbing } from './adapters/climbing';
+import { cev } from './adapters/cev';
+import { worldSbk } from './adapters/worldsbk';
+import { fiaWec } from './adapters/wec';
+import { uefa } from './adapters/uefa';
+import { uww } from './adapters/uww';
+import { pdc, wst } from './adapters/darts-snooker';
+import { formulaE } from './adapters/formulae';
+import { ibsf } from './adapters/ibsf';
+import { worldCurling } from './adapters/curling';
+import { filLuge, wslSurf } from './adapters/luge-surf';
 import { worldAthletics } from './adapters/worldAthletics';
+import { ibu } from './adapters/ibu';
+import { isu } from './adapters/isu';
 import { makeFisAdapter } from './adapters/fis';
-import { type TvProgram, fetchTvPrograms, matchBroadcasts, tvEvents } from './adapters/porthu';
+import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
+import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
+import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, tvEvents } from './adapters/porthu';
 
 export interface RegisteredAdapter {
   /** Egyedi futtatási kulcs (egy forrásnak több adaptere is lehet, pl. FIS szakáganként). */
@@ -21,15 +41,64 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'espn-atp', adapter: espnAtp },
   { key: 'espn-wta', adapter: espnWta },
   { key: 'worldaquatics', adapter: worldAquatics },
+  { key: 'ijf', adapter: ijf },
   { key: 'worldathletics', adapter: worldAthletics },
   { key: 'fis-al', adapter: makeFisAdapter('AL') },
   { key: 'fis-cc', adapter: makeFisAdapter('CC') },
   { key: 'fis-jp', adapter: makeFisAdapter('JP') },
   { key: 'fis-nk', adapter: makeFisAdapter('NK') },
+  { key: 'fis-fs', adapter: makeFisAdapter('FS') },
+  { key: 'fis-sb', adapter: makeFisAdapter('SB') },
+  { key: 'ibu', adapter: ibu },
+  { key: 'isu', adapter: isu },
+  { key: 'mlsz', adapter: mlszNb1 },
+  { key: 'ehf', adapter: ehf },
+  { key: 'euroleague', adapter: euroleague },
+  ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
+  { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
+  { key: 'espn-golf-eur', adapter: makeEspnGolf('eur') },
+  { key: 'espn-indycar', adapter: makeEspnRacing('irl', 'indycar') },
+  { key: 'espn-nascar', adapter: makeEspnRacing('nascar-premier', 'nascar') },
+  { key: 'uci', adapter: uci },
+  { key: 'uipm', adapter: uipm },
+  { key: 'fie', adapter: fie },
+  { key: 'fig', adapter: figAdapter },
+  { key: 'worldclimbing', adapter: worldClimbing },
+  { key: 'cev', adapter: cev },
+  { key: 'worldsbk', adapter: worldSbk },
+  { key: 'fiawec', adapter: fiaWec },
+  { key: 'uefa', adapter: uefa },
+  { key: 'uww', adapter: uww },
+  { key: 'pdc', adapter: pdc },
+  { key: 'wst', adapter: wst },
+  { key: 'formulae', adapter: formulaE },
+  { key: 'ibsf', adapter: ibsf },
+  { key: 'worldcurling', adapter: worldCurling },
+  { key: 'fil', adapter: filLuge },
+  { key: 'wsl', adapter: wslSurf },
+];
+
+/**
+ * A Cloudflare ingyenes csomagjában egy futás legfeljebb 50 külső lekérést indíthat. Ezért az adaptereket
+ * négy csoportban, óránként váltva futtatjuk (2026-12-12 mérés: A ≈ 38, B ≈ 30 lekérés, C ≈ 30, D ≈ 25, plusz a TV-műsor; 22:55 után lásd lent).
+ * D: a 3. körben bekötött szövetségi források (torna, mászás, röpi, Superbike, WEC, UEFA, birkózás, darts, snooker, Formula E).
+ */
+const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
+const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
+// 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
+const TO_B = new Set(['fis-fs', 'fis-sb']);
+const TO_C = new Set<string>();
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics'];  // 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+const isD = (k: string) => GROUP_D.includes(k);
+export const ADAPTER_GROUPS: string[][] = [
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
 ];
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'fis', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -78,7 +147,11 @@ export function dedupe(events: SportEvent[]): SportEvent[] {
  * Minden adapter lefut, egymástól függetlenül: egy forrás hibája nem akasztja meg a többit.
  * A TV-műsorból készül a biatlon/műkorcsolya/atlétika esemény és minden közvetítés-párosítás.
  */
-export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<PipelineResult> {
+/**
+ * @param context a most nem futó adapterek korábban mentett eseményei: a TV-műsor ezekhez is párosít,
+ *   és ezek mellett sem készül külön TV-esemény. A visszaadott eseménylistába nem kerülnek bele.
+ */
+export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = []): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
   const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
@@ -97,7 +170,21 @@ export async function runPipeline(ctx: FetchContext, only?: string[]): Promise<P
 
   const runKeyOf = new Map<string, string>();
   for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
-  const events = dedupe(runs.flatMap((r) => r.events));
-  const broadcasts = tvRun.run.ok ? matchBroadcasts(events, programs, ctx.now) : [];
+  const merged = dedupe(runs.flatMap((r) => r.events));
+  // A TV-műsorból készült esemény felesleges, ha hivatalos forrás ugyanarra az időre percre pontos versenyt ad.
+  const ctxEvents = context.filter((e) => e.source !== 'porthu' && !runKeyOf.has(e.id));
+  const official = [...merged, ...ctxEvents].filter((e) => e.source !== 'porthu' && !e.allDay);
+  const events = merged.filter(
+    (e) =>
+      e.source !== 'porthu' ||
+      !official.some((o) => {
+        if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
+        // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva).
+        const g1 = genderOf(o.name);
+        const g2 = genderOf(e.name);
+        return !(g1 && g2 && g1 !== g2);
+      }),
+  );
+  const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }

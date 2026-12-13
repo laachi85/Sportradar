@@ -1,7 +1,10 @@
-import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent } from '../shared/types';
-import { runPipeline } from '../shared/pipeline';
+import { isLogoUrl } from '../shared/catalog';
+import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
+import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
+import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
+import { fetchTeamLogos, logosFromEvents } from '../shared/teamlogos';
 
 export interface Env {
   DB: D1Database;
@@ -15,8 +18,13 @@ const UA = 'SportRadar/0.1 (personal sports calendar)';
 function makeCtx(now: Date) {
   return {
     now,
-    async fetchText(url: string): Promise<string> {
-      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20_000) });
+    async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string> {
+      const r = await fetch(url, {
+        method: init?.method ?? 'GET',
+        body: init?.body,
+        headers: { 'user-agent': UA, ...(init?.headers ?? {}) },
+        signal: AbortSignal.timeout(20_000),
+      });
       if (!r.ok) {
         const snippet = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
         throw new Error(`HTTP ${r.status}: ${new URL(url).host} ${snippet}`);
@@ -84,11 +92,13 @@ function publicEvent(e: StoredEvent): SportEvent {
 }
 
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
-export async function refresh(env: Env, now = new Date()): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
-  const result = await runPipeline(makeCtx(now));
-  const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
+export async function refresh(env: Env, now = new Date(), group = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
+  const only = ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
+  const notRun = existing.filter((e) => !only?.includes(e.runKey)).map(publicEvent);
+  const result = await runPipeline(makeCtx(now), only, notRun);
+  const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
 
@@ -127,6 +137,12 @@ export async function refresh(env: Env, now = new Date()): Promise<{ runs: Sourc
       stmts.push(bi.bind(b.eventId, b.channel, b.kind, b.start, b.end, b.live ? 1 : 0, b.link, b.programTitle, b.source, b.checkedAt));
     }
   }
+  // Csapatlogó-katalógus: a futás résztvevői + óránként váltva néhány ESPN csapatlista.
+  // Az A csoport (FIS futamidők) a lekérési korlát közelében van, ezért ott nem kérünk csapatlistát.
+  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(group === 0 ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
+  const tl = env.DB.prepare('INSERT OR REPLACE INTO team_logos (sport, name, logo, seen_at) VALUES (?1, ?2, ?3, ?4)');
+  for (const t of teams) stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
+  stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));
   const rr = env.DB.prepare('INSERT INTO source_runs (run_key, source, started_at, ok, error, items) VALUES (?1, ?2, ?3, ?4, ?5, ?6)');
   for (const r of result.runs) stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
   stmts.push(env.DB.prepare('DELETE FROM source_runs WHERE started_at < ?1').bind(new Date(now.getTime() - 14 * 86400_000).toISOString()));
@@ -197,8 +213,40 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
       }),
     ),
     sources: await latestRuns(env),
+    teams: (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results.map(
+      (t): TeamLogo => ({ sport: t.sport as TeamLogo['sport'], name: t.name, logo: t.logo, seenAt: t.seen_at }),
+    ),
   };
   return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
+}
+
+/** Feliratkozható naptár: /api/feed.ics?sports=soccer,handball&series=hun-nb1 (a szűrők nem kötelezők). */
+async function apiFeed(env: Env, url: URL): Promise<Response> {
+  const list = (k: string) => (url.searchParams.get(k) ?? '').split(',').map((x) => x.trim()).filter((x) => /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60);
+  const today = budapestDate(new Date());
+  const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(addDays(today, -30), addDays(today, 365)).all<EventRow>();
+  const bc = await env.DB.prepare('SELECT b.* FROM broadcasts b').all<BroadcastRow>();
+  const ics = buildIcs(
+    ev.results.map((r) => publicEvent(rowToEvent(r))),
+    bc.results.map((b) => ({ eventId: b.event_id, channel: b.channel, kind: b.kind as Broadcast['kind'], start: b.start, end: b.end, live: b.live === 1, link: b.link, programTitle: b.program_title, source: 'porthu', checkedAt: b.checked_at })),
+    { sports: list('sports'), series: list('series') },
+    new Date(),
+    url.host,
+  );
+  return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportradar.ics"', 'cache-control': 'public, max-age=900' } });
+}
+
+/**
+ * Csapatlogó a saját címünkről: a böngésző így nem a liga képtárához fordul (adatvédelem, hotlink- és ORB-tiltás),
+ * és a Cloudflare egy hétig gyorsítótáraz. Csak a LOGO_HOSTS képtárai engedettek.
+ */
+async function apiLogo(url: URL): Promise<Response> {
+  const u = url.searchParams.get('u') ?? '';
+  if (!isLogoUrl(u)) return new Response('Nem engedett kép.', { status: 400 });
+  const r = await fetch(u, { cf: { cacheTtl: 604800, cacheEverything: true } });
+  const type = r.headers.get('content-type') ?? '';
+  if (!r.ok || !/^image\//.test(type)) return new Response('A kép nem érhető el.', { status: 502 });
+  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
 }
 
 export default {
@@ -206,6 +254,8 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
+      if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
+      if (url.pathname === '/api/logo' && req.method === 'GET') return await apiLogo(url);
       if (url.pathname === '/api/status' && req.method === 'GET') return Response.json({ sources: await latestRuns(env) });
       if (url.pathname === '/api/refresh' && req.method === 'POST') {
         const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');

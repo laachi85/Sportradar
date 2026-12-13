@@ -1,4 +1,4 @@
-import type { SourceId, SportId } from './types';
+import type { Broadcast, SourceId, SportId } from './types';
 
 /**
  * Sportágak és versenysorozatok törzsadata. Új sportág vagy sorozat = új sor itt
@@ -33,11 +33,38 @@ export const SPORTS: SportDef[] = [
   { id: 'winter', name: 'Téli sportok', short: 'Téli', color: { light: '#0f766e', dark: '#5eead4' }, order: 6 },
   { id: 'biathlon', name: 'Biatlon', short: 'Biatlon', color: { light: '#6d28d9', dark: '#c4b5fd' }, order: 7 },
   { id: 'figureskating', name: 'Műkorcsolya', short: 'Műkorcsolya', color: { light: '#be185d', dark: '#f9a8d4' }, order: 8 },
+  { id: 'speedskating', name: 'Gyorskorcsolya és rövidpálya', short: 'Rövidpálya', color: { light: '#0e7490', dark: '#67e8f9' }, order: 9 },
+  { id: 'soccer', name: 'Labdarúgás', short: 'Foci', color: { light: '#15803d', dark: '#4ade80' }, order: 10 },
+  { id: 'handball', name: 'Kézilabda', short: 'Kézi', color: { light: '#b45309', dark: '#fcd34d' }, order: 11 },
+  { id: 'basketball', name: 'Kosárlabda', short: 'Kosár', color: { light: '#9a3412', dark: '#fdba74' }, order: 12 },
+  { id: 'volleyball', name: 'Röplabda', short: 'Röpi', color: { light: '#1e40af', dark: '#93c5fd' }, order: 13 },
+  { id: 'hockey', name: 'Jégkorong', short: 'Hoki', color: { light: '#334155', dark: '#cbd5e1' }, order: 14 },
+  { id: 'americanfootball', name: 'Amerikai foci', short: 'NFL', color: { light: '#7c2d12', dark: '#fca5a5' }, order: 15 },
+  { id: 'rugby', name: 'Rögbi', short: 'Rögbi', color: { light: '#3f6212', dark: '#bef264' }, order: 15.5 },
+  { id: 'baseball', name: 'Baseball', short: 'Baseball', color: { light: '#57534e', dark: '#d6d3d1' }, order: 16 },
+  { id: 'golf', name: 'Golf', short: 'Golf', color: { light: '#166534', dark: '#86efac' }, order: 17 },
+  { id: 'cycling', name: 'Kerékpár', short: 'Bringa', color: { light: '#a16207', dark: '#fde047' }, order: 18 },
+  { id: 'combat', name: 'Küzdősport', short: 'Küzdő', color: { light: '#27272a', dark: '#d4d4d8' }, order: 19 },
+  { id: 'darts', name: 'Darts', short: 'Darts', color: { light: '#9f1239', dark: '#fda4af' }, order: 20 },
+  { id: 'snooker', name: 'Snooker', short: 'Snooker', color: { light: '#065f46', dark: '#6ee7b7' }, order: 21 },
+  { id: 'fencing', name: 'Vívás', short: 'Vívás', color: { light: '#475569', dark: '#cbd5e1' }, order: 23 },
+  { id: 'gymnastics', name: 'Torna', short: 'Torna', color: { light: '#7e22ce', dark: '#d8b4fe' }, order: 24 },
+  { id: 'climbing', name: 'Sportmászás', short: 'Mászás', color: { light: '#9a3412', dark: '#fdba74' }, order: 25 },
+  { id: 'surfing', name: 'Szörf', short: 'Szörf', color: { light: '#0e7490', dark: '#67e8f9' }, order: 26 },
+  { id: 'canoe', name: 'Kajak-kenu', short: 'Kajak-kenu', color: { light: '#1d4ed8', dark: '#93c5fd' }, order: 27 },
+  { id: 'tabletennis', name: 'Asztalitenisz', short: 'Asztalitenisz', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 28 },
+  { id: 'rowing', name: 'Evezés', short: 'Evezés', color: { light: '#0f766e', dark: '#5eead4' }, order: 29 },
+  { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
 export const SERIES: SeriesDef[] = [
   { id: 'f1', sport: 'motorsport', name: 'Formula–1', featured: true, sources: ['espn-f1', 'jolpica'] },
   { id: 'motogp', sport: 'motorsport', name: 'MotoGP', featured: false, sources: ['motogp'] },
+  { id: 'worldsbk', sport: 'motorsport', name: 'Superbike-világbajnokság', featured: false, sources: ['worldsbk'] },
+  { id: 'formulae', sport: 'motorsport', name: 'Formula E', featured: false, sources: ['formulae'] },
+  { id: 'wec', sport: 'motorsport', name: 'Hosszútávú-világbajnokság (WEC)', featured: false, sources: ['fiawec'] },
+  { id: 'indycar', sport: 'motorsport', name: 'IndyCar', featured: false, sources: ['espn'] },
+  { id: 'nascar', sport: 'motorsport', name: 'NASCAR Cup Series', featured: false, sources: ['espn'] },
   { id: 'grand-slam', sport: 'tennis', name: 'Grand Slam', featured: true, sources: ['espn-atp', 'espn-wta'] },
   { id: 'atp', sport: 'tennis', name: 'ATP', featured: false, sources: ['espn-atp'] },
   { id: 'wta', sport: 'tennis', name: 'WTA', featured: false, sources: ['espn-wta'] },
@@ -47,6 +74,9 @@ export const SERIES: SeriesDef[] = [
   { id: 'athletics-other', sport: 'athletics', name: 'Egyéb kiemelt atlétikai versenyek', featured: false, sources: ['worldathletics'] },
   { id: 'athletics-tv', sport: 'athletics', name: 'Atlétika (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'wa-swimming', sport: 'swimming', name: 'Úszóversenyek (World Aquatics)', featured: false, sources: ['worldaquatics'] },
+  { id: 'wa-openwater', sport: 'swimming', name: 'Nyílt vízi úszás (World Aquatics)', featured: false, sources: ['worldaquatics'] },
+  { id: 'wa-diving', sport: 'swimming', name: 'Műugrás és szupertoronyugrás (World Aquatics)', featured: false, sources: ['worldaquatics'] },
+  { id: 'wa-artistic', sport: 'swimming', name: 'Szinkronúszás (World Aquatics)', featured: false, sources: ['worldaquatics'] },
   { id: 'wa-championships', sport: 'swimming', name: 'Vizes világbajnokság', featured: true, sources: ['worldaquatics'] },
   { id: 'wa-waterpolo', sport: 'waterpolo', name: 'Vízilabda (World Aquatics)', featured: false, sources: ['worldaquatics'] },
   { id: 'waterpolo-tv', sport: 'waterpolo', name: 'Vízilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
@@ -54,8 +84,89 @@ export const SERIES: SeriesDef[] = [
   { id: 'fis-cc', sport: 'winter', name: 'Sífutás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-jp', sport: 'winter', name: 'Síugrás Világkupa', featured: false, sources: ['fis'] },
   { id: 'fis-nk', sport: 'winter', name: 'Északi összetett Világkupa', featured: false, sources: ['fis'] },
+  { id: 'fis-fs', sport: 'winter', name: 'Freestyle sí Világkupa', featured: false, sources: ['fis'] },
+  { id: 'fis-sb', sport: 'winter', name: 'Snowboard Világkupa', featured: false, sources: ['fis'] },
+  { id: 'ibu-wc', sport: 'biathlon', name: 'Biatlon Világkupa', featured: false, sources: ['ibu'] },
+  { id: 'ibu-ch', sport: 'biathlon', name: 'Biatlon-világbajnokság', featured: true, sources: ['ibu'] },
   { id: 'biathlon-tv', sport: 'biathlon', name: 'Biatlon (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'isu-fs', sport: 'figureskating', name: 'Műkorcsolya (ISU)', featured: false, sources: ['isu'] },
   { id: 'figureskating-tv', sport: 'figureskating', name: 'Műkorcsolya (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'isu-st', sport: 'speedskating', name: 'Rövidpályás gyorskorcsolya (ISU)', featured: false, sources: ['isu'] },
+  { id: 'isu-ss', sport: 'speedskating', name: 'Gyorskorcsolya (ISU)', featured: false, sources: ['isu'] },
+  { id: 'speedskating-tv', sport: 'speedskating', name: 'Gyorskorcsolya (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'hun-nb1', sport: 'soccer', name: 'NB I', featured: true, sources: ['mlsz'] },
+  { id: 'ucl', sport: 'soccer', name: 'Bajnokok Ligája', featured: true, sources: ['espn'] },
+  { id: 'uel', sport: 'soccer', name: 'Európa-liga', featured: false, sources: ['espn'] },
+  { id: 'uecl', sport: 'soccer', name: 'Konferencialiga', featured: false, sources: ['espn'] },
+  { id: 'unl', sport: 'soccer', name: 'Nemzetek Ligája', featured: true, sources: ['espn'] },
+  { id: 'wc', sport: 'soccer', name: 'Világbajnokság', featured: true, sources: ['espn'] },
+  { id: 'epl', sport: 'soccer', name: 'Premier League', featured: false, sources: ['espn'] },
+  { id: 'laliga', sport: 'soccer', name: 'La Liga', featured: false, sources: ['espn'] },
+  { id: 'bundesliga', sport: 'soccer', name: 'Bundesliga', featured: false, sources: ['espn'] },
+  { id: 'seriea', sport: 'soccer', name: 'Serie A', featured: false, sources: ['espn'] },
+  { id: 'ligue1', sport: 'soccer', name: 'Ligue 1', featured: false, sources: ['espn'] },
+  { id: 'uwcl', sport: 'soccer', name: 'Női Bajnokok Ligája', featured: false, sources: ['uefa'] },
+  { id: 'futsal-cl', sport: 'soccer', name: 'Futsal Bajnokok Ligája', featured: false, sources: ['uefa'] },
+  { id: 'soccer-tv', sport: 'soccer', name: 'Labdarúgás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'ehf', sport: 'handball', name: 'EHF (Eb, vb, BL)', featured: true, sources: ['ehf'] },
+  { id: 'handball-tv', sport: 'handball', name: 'Kézilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'euroleague', sport: 'basketball', name: 'Euroliga', featured: false, sources: ['euroleague'] },
+  { id: 'six-nations', sport: 'rugby', name: 'Hat Nemzet', featured: true, sources: ['espn'] },
+  { id: 'rugby-wc', sport: 'rugby', name: 'Rögbi-világbajnokság', featured: true, sources: ['espn'] },
+  { id: 'rugby-prem', sport: 'rugby', name: 'Premiership Rugby', featured: false, sources: ['espn'] },
+  { id: 'top14', sport: 'rugby', name: 'Top 14', featured: false, sources: ['espn'] },
+  { id: 'urc', sport: 'rugby', name: 'United Rugby Championship', featured: false, sources: ['espn'] },
+  { id: 'rugby-cc', sport: 'rugby', name: 'Rögbi Bajnokok Kupája', featured: false, sources: ['espn'] },
+  { id: 'rugby-chc', sport: 'rugby', name: 'Rögbi Challenge Kupa', featured: false, sources: ['espn'] },
+  { id: 'nba', sport: 'basketball', name: 'NBA', featured: false, sources: ['espn'] },
+  { id: 'basketball-tv', sport: 'basketball', name: 'Kosárlabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'cev-cl', sport: 'volleyball', name: 'Röplabda Bajnokok Ligája (rájátszás, Final Four)', featured: false, sources: ['cev'] },
+  { id: 'cev-cups', sport: 'volleyball', name: 'CEV Kupa, Challenge Kupa (döntők)', featured: false, sources: ['cev'] },
+  { id: 'cev-nt', sport: 'volleyball', name: 'Röplabda Eb, Európa-liga', featured: true, sources: ['cev'] },
+  { id: 'cev-beach', sport: 'volleyball', name: 'Strandröplabda (CEV)', featured: false, sources: ['cev'] },
+  { id: 'volleyball-tv', sport: 'volleyball', name: 'Röplabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'nhl', sport: 'hockey', name: 'NHL', featured: false, sources: ['espn'] },
+  { id: 'hockey-tv', sport: 'hockey', name: 'Jégkorong (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'nfl', sport: 'americanfootball', name: 'NFL', featured: false, sources: ['espn'] },
+  { id: 'americanfootball-tv', sport: 'americanfootball', name: 'Amerikai foci (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'mlb', sport: 'baseball', name: 'MLB', featured: false, sources: ['espn'] },
+  { id: 'pga', sport: 'golf', name: 'PGA Tour', featured: false, sources: ['espn'] },
+  { id: 'dpwt', sport: 'golf', name: 'DP World Tour', featured: false, sources: ['espn'] },
+  { id: 'golf-tv', sport: 'golf', name: 'Golf (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'cycling-tv', sport: 'cycling', name: 'Kerékpár (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'uci-road', sport: 'cycling', name: 'Országúti kerékpár (UCI World Tour, vb)', featured: false, sources: ['uci'] },
+  { id: 'uci-cx', sport: 'cycling', name: 'Ciklokrossz (UCI)', featured: false, sources: ['uci'] },
+  { id: 'uci-track', sport: 'cycling', name: 'Pályakerékpár (UCI)', featured: false, sources: ['uci'] },
+  { id: 'uci-mtb', sport: 'cycling', name: 'Hegyikerékpár (UCI)', featured: false, sources: ['uci'] },
+  { id: 'uci-bmx', sport: 'cycling', name: 'BMX (UCI)', featured: false, sources: ['uci'] },
+  { id: 'uci-gravel', sport: 'cycling', name: 'Gravel (UCI)', featured: false, sources: ['uci'] },
+  { id: 'fie', sport: 'fencing', name: 'Vívás (FIE világkupa, Grand Prix, vb)', featured: false, sources: ['fie'] },
+  { id: 'fig-artistic', sport: 'gymnastics', name: 'Szertorna (FIG vk, vb, Eb)', featured: false, sources: ['fig'] },
+  { id: 'fig-rhythmic', sport: 'gymnastics', name: 'Ritmikus gimnasztika (FIG)', featured: false, sources: ['fig'] },
+  { id: 'fig-trampoline', sport: 'gymnastics', name: 'Gumiasztal (FIG)', featured: false, sources: ['fig'] },
+  { id: 'fig-other', sport: 'gymnastics', name: 'Akrobatikus torna, aerobik, parkour (FIG)', featured: false, sources: ['fig'] },
+  { id: 'climbing-wc', sport: 'climbing', name: 'Sportmászó világkupa', featured: false, sources: ['worldclimbing'] },
+  { id: 'climbing-champs', sport: 'climbing', name: 'Sportmászó vb, Eb, olimpia', featured: true, sources: ['worldclimbing'] },
+  { id: 'uipm', sport: 'pentathlon', name: 'Öttusa (UIPM világkupa, vb, Eb)', featured: false, sources: ['uipm'] },
+  { id: 'ijf', sport: 'combat', name: 'Cselgáncs (IJF World Judo Tour, vb, Eb)', featured: false, sources: ['ijf'] },
+  { id: 'uww', sport: 'combat', name: 'Birkózás (UWW Ranking Series, vb, Eb)', featured: false, sources: ['uww'] },
+  { id: 'ufc', sport: 'combat', name: 'UFC', featured: false, sources: ['espn'] },
+  { id: 'combat-tv', sport: 'combat', name: 'Küzdősport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'pdc', sport: 'darts', name: 'PDC (vb, Premier League, tévés főversenyek)', featured: false, sources: ['pdc'] },
+  { id: 'darts-tv', sport: 'darts', name: 'Darts (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'rugby-tv', sport: 'rugby', name: 'Rögbi (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'fencing-tv', sport: 'fencing', name: 'Vívás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'pentathlon-tv', sport: 'pentathlon', name: 'Öttusa (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'canoe-tv', sport: 'canoe', name: 'Kajak-kenu (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'tabletennis-tv', sport: 'tabletennis', name: 'Asztalitenisz (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'rowing-tv', sport: 'rowing', name: 'Evezés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
+  { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
+  { id: 'fil', sport: 'winter', name: 'Szánkó (FIL világkupa, vb)', featured: false, sources: ['fil'] },
+  { id: 'curling', sport: 'winter', name: 'Curling (vb, Eb)', featured: false, sources: ['worldcurling'] },
+  { id: 'wsl-ct', sport: 'surfing', name: 'Szörf (WSL Championship Tour)', featured: false, sources: ['wsl'] },
+  { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
 ];
 
 export const SOURCE_LABEL: Record<SourceId, string> = {
@@ -65,8 +176,32 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   'espn-atp': 'ESPN',
   'espn-wta': 'ESPN',
   worldaquatics: 'World Aquatics',
+  ijf: 'IJF',
+  uci: 'UCI',
+  uipm: 'UIPM',
+  fie: 'FIE',
+  fig: 'FIG (gymnastics.sport)',
+  worldclimbing: 'World Climbing',
+  cev: 'CEV',
+  worldsbk: 'WorldSBK',
+  fiawec: 'FIA WEC',
+  uefa: 'UEFA',
+  uww: 'UWW',
+  pdc: 'PDC',
+  wst: 'WST',
+  formulae: 'Formula E',
+  ibsf: 'IBSF',
+  worldcurling: 'World Curling',
+  fil: 'FIL',
+  wsl: 'World Surf League',
   worldathletics: 'World Athletics',
   fis: 'FIS',
+  isu: 'ISU',
+  ibu: 'IBU (biathlonworld.com)',
+  espn: 'ESPN',
+  mlsz: 'MLSZ adatbank',
+  ehf: 'EHF (eurohandball.com)',
+  euroleague: 'EuroLeague',
   porthu: 'port.hu TV-műsor',
 };
 
@@ -78,4 +213,47 @@ export function sportById(id: SportId): SportDef {
 
 export function seriesById(id: string): SeriesDef | undefined {
   return SERIES.find((x) => x.id === id);
+}
+
+export interface StreamOpt {
+  name: string;
+  note: string;
+  url: string | null;
+}
+
+/**
+ * Jogdíj alapján ismert stream (nincs meccsenkénti műsor). Laachi 2026-12-12: RTL+ Prémium a BL-, EL- és KL-meccseknél.
+ * BL 2026/27: 203 meccsből 192 élő az RTL+ Prémiumon; EL és KL élőben csak ott.
+ */
+export const SERIES_STREAM: Record<string, StreamOpt> = {
+  ucl: { name: 'RTL+ Prémium', note: 'előfizetéssel, a legtöbb meccs', url: null },
+  uel: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+  uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+};
+
+
+/** Teniszmeccs (torna alá tartozó esemény): az azonosítója „<torna>:m:<meccs>”. */
+export const isSubEvent = (id: string): boolean => id.includes(':m:');
+export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
+
+/** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com'];
+export const isLogoUrl = (u: string): boolean => {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && LOGO_HOSTS.includes(x.hostname);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * 22:16 Laachi: a Duna World sportközvetítéskor M4 Sport+-ként sugároz, a port.hu ilyenkor mindkét csatornán listázza ugyanazt.
+ * Ha ugyanaz az adás (esemény, kezdés ±10 perc) az M4 Sport+-on is szerepel, a Duna World sor kimarad; ha csak a Duna Worldön van, marad.
+ */
+export function dropSimulcasts(list: Broadcast[]): Broadcast[] {
+  const m4 = list.filter((b) => b.channel === 'M4 Sport+');
+  return list.filter(
+    (b) => b.channel !== 'Duna World' || !m4.some((x) => x.eventId === b.eventId && Math.abs(Date.parse(x.start) - Date.parse(b.start)) <= 10 * 60_000),
+  );
 }

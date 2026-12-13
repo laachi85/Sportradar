@@ -4,8 +4,8 @@ import { writeFileSync } from 'node:fs';
 
 const ctx = {
   now: new Date(),
-  async fetchText(url: string) {
-    const r = await fetch(url, { headers: { 'user-agent': 'SportRadar/0.1 (personal calendar)' } });
+  async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }) {
+    const r = await fetch(url, { method: init?.method ?? 'GET', body: init?.body, headers: { 'user-agent': 'SportRadar/0.1 (personal calendar)', ...(init?.headers ?? {}) } });
     if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
     return r.text();
   },

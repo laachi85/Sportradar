@@ -1,0 +1,160 @@
+import { SERIES, SERIES_STREAM, sportById } from '../../shared/catalog';
+import type { SportEvent, SportId } from '../../shared/types';
+import { TZ } from '../../shared/time';
+import { placeInfo } from './flags';
+
+/** Kártyaszín sportáganként: mindegyiken a fehér szöveg legalább 4,5:1. Motorsport grafit (a piros nem jelent mást). */
+export const FILL: Record<SportId, string> = {
+  motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
+  winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
+  handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12', rugby: '#3F6212',
+  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E',
+  multisport: '#3F3F46',
+};
+
+const SHORT: Record<string, string> = {
+  'fis-al': 'Alpesi sí Vk', 'fis-cc': 'Sífutás Vk', 'fis-jp': 'Síugrás Vk', 'fis-nk': 'Északi összetett Vk', 'fis-fs': 'Freestyle sí Vk', 'fis-sb': 'Snowboard Vk',
+  f1: 'Formula–1', 'ibu-wc': 'Biatlon Vk', 'ibu-ch': 'Biatlon-vb', 'isu-fs': 'Műkorcsolya', 'isu-st': 'Rövidpálya',
+  'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-openwater': 'Nyílt vízi úszás', 'wa-diving': 'Műugrás', 'wa-artistic': 'Szinkronúszás', 'wa-championships': 'Vizes vb', ijf: 'IJF', uipm: 'UIPM', fie: 'FIE', 'uci-road': 'Országúti', 'uci-cx': 'Ciklokrossz', 'uci-track': 'Pálya', 'uci-mtb': 'Hegyi', 'uci-bmx': 'BMX', 'uci-gravel': 'Gravel', indycar: 'IndyCar', nascar: 'NASCAR', 'six-nations': 'Hat Nemzet', 'rugby-wc': 'Rögbi-vb', 'rugby-prem': 'Premiership', top14: 'Top 14', urc: 'URC', 'rugby-cc': 'Bajnokok Kupája', 'rugby-chc': 'Challenge Kupa',
+  'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
+  'winter-tv': 'Szánkó, bob, szkeleton',
+};
+
+/** A sorozat rövid neve a kártyákon. TV-műsorból jövő sorozatnál a sportág neve (forrás nem kerül a felületre). */
+export function seriesLabel(e: Pick<SportEvent, 'series' | 'sport'>): string {
+  const short = SHORT[e.series];
+  if (short) return short;
+  const s = SERIES.find((x) => x.id === e.series);
+  if (!s || s.tvOnly) return sportById(e.sport).name;
+  // A zárójeles kiegészítés („(vb, Eb)”) a Követés listának szól, fejlécbe nem való.
+  return s.name.replace(/\s*\([^)]*\)\s*$/, '');
+}
+
+/** Hivatalos szervezői logó sorozatonként (public/logos/org). Ahol nincs hivatalos, friss logó, ott nincs logó. */
+const o = (f: string, dark = f) => ({ light: `/logos/org/${f}`, dark: `/logos/org/${dark}` });
+const FIS = o('fis.svg', 'fis-dark.svg');
+const IBU = o('ibu.svg', 'ibu-dark.svg');
+const ORG_LOGO: Record<string, { light: string; dark: string }> = {
+  'fis-al': FIS, 'fis-cc': FIS, 'fis-jp': FIS, 'fis-nk': FIS, 'fis-fs': FIS, 'fis-sb': FIS,
+  'ibu-wc': IBU, 'ibu-ch': IBU,
+  ehf: o('ehf.svg', 'ehf-dark.svg'),
+  epl: o('premierleague.png', 'premierleague-dark.png'), laliga: o('laliga.png'), bundesliga: o('bundesliga.png'),
+  nba: o('nba.png'), nhl: o('nhl.png', 'nhl-dark.png'), nfl: o('nfl.png'), mlb: o('mlb.png'), pga: o('pgatour.png'), ufc: o('ufc.png'),
+  // 23:22 Laachi: minden várható szervező logója — a szövetség saját oldaláról vagy az ESPN liga-képtárából (a.espncdn.com).
+  f1: o('f1.png', 'f1-dark.png'), indycar: o('indycar.png'), wec: o('wec.png', 'wec-dark.png'),
+  ucl: o('ucl.png', 'ucl-dark.png'), uel: o('uel.png', 'uel-dark.png'), uecl: o('uecl.png', 'uecl-dark.png'), unl: o('unl.png', 'unl-dark.png'),
+  'six-nations': o('six.png', 'six-dark.png'), 'hun-nb1': o('mlsz.png'),
+  ...Object.fromEntries(['isu-fs', 'isu-st', 'isu-ss'].map((k) => [k, o('isu.png', 'isu-dark.png')])),
+  ...Object.fromEntries(['wa-swimming', 'wa-openwater', 'wa-diving', 'wa-artistic', 'wa-championships', 'wa-waterpolo'].map((k) => [k, o('worldaquatics.png', 'worldaquatics-dark.png')])),
+  ...Object.fromEntries(['uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'].map((k) => [k, o('uci.png')])),
+  ...Object.fromEntries(['fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other'].map((k) => [k, o('fig.png')])),
+  ...Object.fromEntries(['climbing-wc', 'climbing-champs'].map((k) => [k, o('worldclimbing.png')])),
+  fie: o('fie.png', 'fie-dark.png'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png'),
+  // 23:45 Laachi „Oké”: World Athletics (media.aws.iaaf.org), Superbike (static.dorna.com), Formula E (images.ctfassets.net; a széles feliratból csak az „E” jel fér el).
+  ...Object.fromEntries(['athletics-champs', 'athletics-road', 'athletics-other'].map((k) => [k, o('worldathletics.png', 'worldathletics-dark.png')])),
+  worldsbk: o('worldsbk.png', 'worldsbk-dark.png'), formulae: o('formulae.png', 'formulae-dark.png'),
+};
+/** A logófájlok képaránya (szélesség/magasság, levágott szélekkel) — a méret így betöltés előtt is ismert, nincs ugrás. */
+export const ORG_RATIO: Record<string, number> = {'bundesliga.png': 1.0, 'ehf-dark.svg': 1.51, 'ehf.svg': 1.0, 'f1-dark.png': 3.89, 'f1.png': 3.98, 'fie-dark.png': 1.01, 'fie.png': 1.01, 'fig.png': 1.01, 'fis-dark.svg': 0.9, 'fis.svg': 0.91, 'ibsf.png': 1.82, 'ibu-dark.svg': 1.17, 'ibu.svg': 1.0, 'indycar.png': 1.39, 'isu-dark.png': 2.66, 'isu.png': 2.66, 'laliga.png': 1.07, 'mlb.png': 1.89, 'mlsz.png': 1.0, 'nba.png': 0.44, 'nfl.png': 0.73, 'nhl-dark.png': 0.88, 'nhl.png': 0.88, 'pgatour.png': 0.73, 'premierleague-dark.png': 0.83, 'premierleague.png': 0.59, 'six-dark.png': 0.59, 'six.png': 0.59, 'uci.png': 2.73, 'ucl-dark.png': 1.03, 'ucl.png': 1.03, 'uecl-dark.png': 0.66, 'uecl.png': 0.66, 'uel-dark.png': 0.71, 'uel.png': 0.7, 'ufc.png': 2.88, 'uipm-dark.png': 3.27, 'uipm.png': 3.27, 'unl-dark.png': 0.64, 'unl.png': 0.64, 'uww.png': 1.0, 'wec-dark.png': 4.33, 'wec.png': 4.33, 'worldaquatics-dark.png': 1.15, 'worldaquatics.png': 1.15, 'worldclimbing.png': 0.98, 'worldathletics.png': 4.49, 'worldathletics-dark.png': 4.49, 'worldsbk.png': 3.79, 'worldsbk-dark.png': 3.79, 'formulae.png': 2.06, 'formulae-dark.png': 2.05};
+export const orgRatio = (src: string): number => ORG_RATIO[src.split('/').pop() ?? ''] ?? 1;
+
+export function orgLogo(series: string): { light: string; dark: string } | null {
+  return ORG_LOGO[series] ?? null;
+}
+
+export const TV_LOGO: Record<string, string> = {
+  'M4 Sport': 'm4-sport', 'M4 Sport+': 'm4-sport-plus', Sport1: 'sport1', Sport2: 'sport2', 'Eurosport 1': 'eurosport-1',
+  'Eurosport 2': 'eurosport-2', Arena4: 'arena4', Match4: 'match4', 'Spíler1 TV': 'spiler-1', 'Spíler2 TV': 'spiler-2',
+};
+export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4']);
+/**
+ * Négyzetbe illő csatornajel. Ahol a hivatalos logó eleve négyzetes, azt használjuk; ahol széles,
+ * a hivatalos logó elemeiből (első betű vagy jel + szám) raktuk össze, Laachi kérésére (2026-12-12).
+ * Az RTL-csatornák hivatalos logója marad (nincs külön jelük).
+ */
+const SQ: Record<string, { light: string; dark: string }> = {};
+const sq = (ch: string, light: string, dark = light) => (SQ[ch] = { light: `/logos/tv-sq/${light}`, dark: `/logos/tv-sq/${dark}` });
+// 22:10 Laachi: rövid jel minden csatornának — az M4 Sport hivatalos logójának köre, az M4 Sport+-nál a hivatalos piros „+” jellel.
+sq('M4 Sport', 'm4-sport-light.png', 'm4-sport-dark.png');
+sq('M4 Sport+', 'm4-sport-plus-light.png', 'm4-sport-plus-dark.png');
+sq('Eurosport 1', 'eurosport-1-light.svg', 'eurosport-1-dark.svg');
+sq('Eurosport 2', 'eurosport-2-light.svg', 'eurosport-2-dark.svg');
+sq('Spíler1 TV', 'spiler-1-light.svg', 'spiler-1-dark.svg');
+sq('Spíler2 TV', 'spiler-2-light.svg', 'spiler-2-dark.svg');
+sq('Sport1', 'sport1-light.svg', 'sport1-dark.svg');
+sq('Sport2', 'sport2-light.svg', 'sport2-dark.svg');
+sq('M2 / Petőfi TV', 'm2-light.png', 'm2-dark.png');
+sq('Duna', 'duna-light.svg', 'duna-dark.svg');
+sq('Duna World', 'dunaworld-light.svg', 'dunaworld-dark.svg');
+sq('M5', 'm5-light.svg', 'm5-dark.svg');
+// Világos háttéren a logó fehér felirata a hivatalos sötét változat szerint sötét.
+sq('RTL Kettő', 'rtl-ketto-light.png', 'rtl-ketto-dark.png');
+sq('RTL Három', 'rtl-harom-light.png', 'rtl-harom-dark.png');
+sq('9.Tv', '9tv-light.png', '9tv-dark.png');
+for (const [ch, f] of [['M1', 'm1.png'], ['TV2', 'tv2.png'], ['Max4', 'max4.png'], ['TV4', 'tv4.png'], ['RTL', 'rtl.png']] as const) sq(ch, f);
+
+export function tvSquare(channel: string, onDark: boolean): string | null {
+  const s = SQ[channel];
+  if (s) return onDark ? s.dark : s.light;
+  const k = TV_LOGO[channel];
+  if (!k) return null;
+  // Az Arena4 és a Match4 felirata a saját színes sávján van, ezért mindig az eredeti, fehér feliratos változat kell.
+  if (k === 'arena4' || k === 'match4') return `/logos/tv/tv-${k}-dark.png`;
+  if (TV_SQUARE.has(k)) return `/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`;
+  return null;
+}
+
+export const STREAM: Record<string, StreamOpt> = {
+  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
+  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
+  Arena4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+  Match4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+};
+
+export type { StreamOpt } from '../../shared/catalog';
+import type { StreamOpt } from '../../shared/catalog';
+
+/** Az esemény streamlehetőségei: a csatornák streamje és a sorozat jogdíj szerinti streamje, ismétlés nélkül. */
+export function streamsFor(series: string, channels: string[]): StreamOpt[] {
+  const all = [...channels.flatMap((c) => (STREAM[c] ? [STREAM[c]!] : [])), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
+  return [...new Map(all.map((s) => [s.name, s])).values()];
+}
+
+export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
+
+const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600 };
+
+/** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
+export function liveState(e: SportEvent, now: number, today: string): LiveState {
+  if (e.status === 'postponed' || e.status === 'cancelled') return e.status;
+  if (e.allDay) return today < e.startDate ? 'upcoming' : today > e.endDate ? 'finished' : 'live';
+  if (e.status === 'finished') return 'finished';
+  const s = Date.parse(e.start);
+  const end = e.end ? Date.parse(e.end) : s + (DEFAULT_MIN[e.sport] ?? 120) * 60000;
+  return now < s ? 'upcoming' : now <= end ? 'live' : 'finished';
+}
+
+export function until(iso: string, now: number): string {
+  const m = Math.round((Date.parse(iso) - now) / 60000);
+  if (m < 1) return 'most';
+  if (m < 60) return `${m} perc múlva`;
+  const h = Math.floor(m / 60);
+  // 00:02: 3 óra fölött a perc nem segít (a nagy idő ott van), és 320 px-en kiszorította a fejlécet.
+  if (h < 3) return `${h} óra ${m % 60 ? `${m % 60} perc ` : ''}múlva`;
+  if (h < 24) return `${h} óra múlva`;
+  return `${Math.round(h / 24)} nap múlva`;
+}
+
+/** A kártyán a név: a sorozat már a fejlécben áll, ezért az előtagot levágjuk. */
+export function shortName(e: SportEvent): string {
+  return e.name.replace(/^Biatlon: Világkupa /, '').replace(/^Műkorcsolya és Jégtánc /, '');
+}
+
+export function place(e: SportEvent): string {
+  return placeInfo(e.venue, e.country).parts[0] ?? '';
+}
+
+export const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('hu-HU', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));
+
+/** Az ESPN saját sötét háttérre szánt változata (…/500-dark/…), hogy sötét kártyán is látsszon. */
+export const darkLogo = (u: string) => (/teamlogos\/(?!countries)/.test(u) ? u.replace('/500/', '/500-dark/') : u);

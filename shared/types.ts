@@ -9,6 +9,28 @@ export type SportId =
   | 'winter'
   | 'biathlon'
   | 'figureskating'
+  | 'speedskating'
+  | 'soccer'
+  | 'handball'
+  | 'basketball'
+  | 'volleyball'
+  | 'hockey'
+  | 'americanfootball'
+  | 'rugby'
+  | 'baseball'
+  | 'golf'
+  | 'cycling'
+  | 'combat'
+  | 'darts'
+  | 'snooker'
+  | 'pentathlon'
+  | 'fencing'
+  | 'gymnastics'
+  | 'climbing'
+  | 'surfing'
+  | 'canoe'
+  | 'tabletennis'
+  | 'rowing'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -21,12 +43,38 @@ export type SourceId =
   | 'espn-wta'
   | 'worldaquatics'
   | 'worldathletics'
+  | 'ijf'
+  | 'uci'
+  | 'uipm'
+  | 'fie'
+  | 'fig'
+  | 'worldclimbing'
+  | 'cev'
+  | 'worldsbk'
+  | 'fiawec'
+  | 'uefa'
+  | 'uww'
+  | 'pdc'
+  | 'wst'
+  | 'formulae'
+  | 'ibsf'
+  | 'worldcurling'
+  | 'fil'
+  | 'wsl'
   | 'fis'
+  | 'isu'
+  | 'ibu'
+  | 'espn'
+  | 'mlsz'
+  | 'ehf'
+  | 'euroleague'
   | 'porthu';
 
 export interface Participant {
   name: string;
   country?: string;
+  /** Hivatalos csapatlogó URL-je (a forrás CDN-jéről), ha a forrás adja. */
+  logo?: string;
 }
 
 export interface SportEvent {
@@ -92,4 +140,13 @@ export interface ApiEventsResponse {
   events: SportEvent[];
   broadcasts: Broadcast[];
   sources: SourceRun[];
+  /** Hivatalos csapatlogók név szerint (a TV-meccsek klubjaihoz). */
+  teams?: TeamLogo[];
+}
+
+export interface TeamLogo {
+  sport: SportId;
+  name: string;
+  logo: string;
+  seenAt: string;
 }

@@ -9,8 +9,8 @@ const q = (v: unknown) => (v === null || v === undefined ? 'NULL' : typeof v ===
 const now = new Date();
 const res = await runPipeline({
   now,
-  async fetchText(url: string) {
-    const r = await fetch(url, { headers: { 'user-agent': 'SportRadar/0.1 (personal sports calendar)' } });
+  async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }) {
+    const r = await fetch(url, { method: init?.method ?? 'GET', body: init?.body, headers: { 'user-agent': 'SportRadar/0.1 (personal sports calendar)', ...(init?.headers ?? {}) } });
     if (!r.ok) throw new Error(`HTTP ${r.status}: ${new URL(url).host}`);
     return r.text();
   },

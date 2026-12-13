@@ -6,8 +6,19 @@ import './styles.css';
 
 registerSW({ immediate: true });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  // Csak az előnézetben: a csapatlogók egy közös fájlból (az 512 fájlos keret miatt). Élesben nincs ilyen fájl.
+  if (import.meta.env.VITE_LOGO_MAP) {
+    try {
+      (window as unknown as { __LOGOS?: Record<string, string> }).__LOGOS = await (await fetch(import.meta.env.VITE_LOGO_MAP)).json();
+    } catch {
+      /* logó nélkül is működik */
+    }
+  }
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+void start();

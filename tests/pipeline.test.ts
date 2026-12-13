@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { classifyProgram, matchBroadcasts, parsePortHu, tvEvents, type TvProgram } from '../shared/adapters/porthu';
-import { dedupe, runPipeline } from '../shared/pipeline';
+import { ADAPTERS, ADAPTER_GROUPS, dedupe, runPipeline } from '../shared/pipeline';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { dayEvent, timedEvent } from '../shared/adapters/common';
 import { fixture, fixtureCtx } from './helpers';
@@ -33,7 +33,7 @@ describe('TV-műsor (port.hu)', () => {
     expect(classifyProgram('Biatlon: Világkupa Le Grand Bornand férfiak')).toEqual({ sport: 'biathlon' });
     expect(classifyProgram('Műkorcsolya és Jégtánc Grand Prix')).toEqual({ sport: 'figureskating' });
     expect(classifyProgram('Forma-1: Abu-dzabi Nagydíj')).toEqual({ sport: 'motorsport', series: 'f1' });
-    expect(classifyProgram('Labdarúgás: Premier League')).toBeNull();
+    expect(classifyProgram('Labdarúgás: Premier League')).toEqual({ sport: 'soccer' }); // 2026-12-12 óta minden sportág kell
     expect(classifyProgram('Sífutóiskola')).toBeNull();
   });
 
@@ -68,6 +68,13 @@ describe('TV-műsor (port.hu)', () => {
     const repeat = prog({ title: 'Sífutás: Világkupa Davos férfiak', start: '2026-12-12T15:00:00.000Z', repeat: true });
     const other = prog({ title: 'Sífutás: Világkupa Trondheim férfiak', start: '2026-12-12T15:00:00.000Z' });
     expect(matchBroadcasts([e], [repeat, other], NOW)).toEqual([]);
+  });
+
+  it('küzdősport: egyidejű ökölvívó-gála adása nem kerül a UFC-gálához (22:44)', () => {
+    const ufc = ev({ id: 'u', sport: 'combat', series: 'ufc', name: 'UFC 335: Oliveira vs. Lopes', venue: 'T-Mobile Arena, Las Vegas', start: '2026-12-12T22:00:00Z' });
+    const box = prog({ title: 'Ökölvívás', episode: 'Callum Simpson - Troy Williamson, Profi gála, Leeds', start: '2026-12-12T22:45:00.000Z' });
+    const ok = prog({ id: 'k', title: 'UFC 335', episode: 'Oliveira - Lopes', start: '2026-12-12T22:30:00.000Z' });
+    expect(matchBroadcasts([ufc], [box, ok], NOW).map((b) => b.programTitle)).toEqual(['UFC 335 – Oliveira - Lopes']);
   });
 
   it('többnapos teniszeseménynél csak a tornanév egyezése számít', () => {
@@ -170,5 +177,46 @@ describe('Teljes adatfolyam hibatűrése', () => {
     expect(byKey.porthu!.ok).toBe(true);
     expect(res.events.some((e) => e.source === 'worldaquatics')).toBe(true);
     expect(res.events.some((e) => e.source === 'porthu')).toBe(true);
+  });
+});
+
+describe('Hivatalos forrás a TV-műsor helyett', () => {
+  it('a biatlonfutamot az IBU adja, a TV-ből készült párja eltűnik, a közvetítés a hivatalos futamhoz kerül', async () => {
+    const ctx = fixtureCtx('2026-12-12T08:00:00Z', [
+      [/biathlonworld\.com/, 'ibu_calendar.html'],
+      [/port\.hu\/tvapi/, 'porthu_day.json'],
+    ]);
+    const res = await runPipeline(ctx, ['ibu']);
+    expect(res.events.some((e) => e.source === 'porthu' && e.sport === 'biathlon')).toBe(false);
+    const ibuIds = new Set(res.events.filter((e) => e.source === 'ibu').map((e) => e.id));
+    const bio = res.broadcasts.filter((b) => ibuIds.has(b.eventId));
+    expect(bio.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Váltott futtatás (Cloudflare lekérési korlát)', () => {
+  it('a két csoport együtt minden adaptert lefed, és egyik sem lépi át a keretet', () => {
+    const all = ADAPTER_GROUPS.flat();
+    expect(new Set(all).size).toBe(ADAPTERS.length);
+    expect(ADAPTER_GROUPS[1]!.length).toBeGreaterThan(10);
+  });
+  it('a most nem futó forrás mentett eseményéhez is párosul a közvetítés, és nem lesz TV-s ikerpárja', async () => {
+    const first = await runPipeline(fixtureCtx('2026-12-12T08:00:00Z', [[/biathlonworld\.com/, 'ibu_calendar.html'], [/port\.hu\/tvapi/, 'porthu_day.json']]), ['ibu']);
+    const stored = first.events.filter((e) => e.source === 'ibu');
+    // Most csak a TV fut (üres adapterlista), az IBU-futamok a korábbi mentésből jönnek.
+    const res = await runPipeline(fixtureCtx('2026-12-12T08:00:00Z', [[/port\.hu\/tvapi/, 'porthu_day.json']]), [], stored);
+    expect(res.events.some((e) => e.source === 'porthu' && e.sport === 'biathlon')).toBe(false);
+    expect(res.events.some((e) => e.source === 'ibu')).toBe(false);
+    const ids = new Set(stored.map((e) => e.id));
+    expect(res.broadcasts.some((b) => ids.has(b.eventId))).toBe(true);
+  });
+});
+
+describe('TV-esemény és hivatalos futam neme (23:58)', () => {
+  it('női futam mellett megmarad a férfi verseny TV-eseménye', async () => {
+    const { genderOf } = await import('../shared/adapters/porthu');
+    expect(genderOf('Női elit verseny')).not.toBeNull();
+    expect(genderOf('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow')).not.toBeNull();
+    expect(genderOf('Női elit verseny')).not.toBe(genderOf('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow'));
   });
 });

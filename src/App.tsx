@@ -1,30 +1,32 @@
+import { enrichSides, mergeCompetitions } from './lib/merge';
+import { Empty } from './components/Empty';
+import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
 import { broadcastsByEvent, useEvents } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
-import { applyTheme, useFavorites, useSettings } from './lib/store';
+import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
+import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
-import { UiIcon, type UiIconName } from './components/Icons';
 import { EventSheet } from './components/EventSheet';
-import { Overview } from './views/Overview';
-import { Calendar } from './views/Calendar';
-import { Sports } from './views/Sports';
-import { Favorites } from './views/Favorites';
+import { Icon } from './components/ui';
+import type { IconName } from './lib/icons';
+import { Today } from './views/Today';
+import { Day } from './views/Day';
+import { Follow } from './views/Follow';
 import { Settings } from './views/Settings';
 
-type Tab = 'attekintes' | 'naptar' | 'sportagak' | 'kedvencek' | 'beallitasok';
-const TABS: { id: Tab; label: string; icon: UiIconName }[] = [
-  { id: 'attekintes', label: 'Áttekintés', icon: 'home' },
-  { id: 'naptar', label: 'Naptár', icon: 'calendar' },
-  { id: 'sportagak', label: 'Sportágak', icon: 'sports' },
-  { id: 'kedvencek', label: 'Kedvencek', icon: 'star' },
-  { id: 'beallitasok', label: 'Beállítások', icon: 'settings' },
+type Tab = 'ma' | 'naptar' | 'koves' | 'beallitasok';
+const TABS: { id: Exclude<Tab, 'beallitasok'>; label: string; icon: IconName; on: IconName }[] = [
+  { id: 'ma', label: 'Ma', icon: 'home', on: 'homeF' },
+  { id: 'naptar', label: 'Naptár', icon: 'cal', on: 'calF' },
+  { id: 'koves', label: 'Követés', icon: 'sliders', on: 'sliders' },
 ];
 
 function tabFromHash(): Tab {
   const h = window.location.hash.replace(/^#\/?/, '');
-  return (TABS.find((t) => t.id === h)?.id ?? 'attekintes') as Tab;
+  return h === 'naptar' || h === 'koves' || h === 'beallitasok' ? h : 'ma';
 }
 
 export function App() {
@@ -32,17 +34,23 @@ export function App() {
   const { state, reload } = useEvents();
   const { fav, toggle } = useFavorites();
   const [settings] = useSettings();
+  const [follow, saveFollow] = useFollow();
+  const [onboard, setOnboard] = useState(() => follow.items === null);
   const [open, setOpen] = useState<SportEvent | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [dark, setDark] = useState(() => isDark(settings.theme));
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(t);
   }, []);
   useEffect(() => {
-    applyTheme(settings.theme);
+    const h = () => {
+      applyTheme(settings.theme);
+      setDark(isDark(settings.theme));
+    };
+    h();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const h = () => applyTheme(settings.theme);
     mq.addEventListener('change', h);
     return () => mq.removeEventListener('change', h);
   }, [settings.theme]);
@@ -53,96 +61,96 @@ export function App() {
   }, []);
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [tab]);
+  }, [tab, onboard]);
 
   const go = (t: Tab) => {
     window.location.hash = `/${t}`;
   };
 
   const data = state.kind === 'ready' ? state.data : null;
+  const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
+    const merged = mergeCompetitions(enrichSides(data.events, data.teams).filter(visible));
+    const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
+    const matches = new Map<string, SportEvent[]>();
+    for (const e of sorted) {
+      const p = parentIdOf(e.id);
+      if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
+    }
     return {
-      events: data.events,
+      events: sorted.filter((e) => !isSubEvent(e.id) || e.featured),
+      matches,
+      covered: merged.coveredDays,
       bmap: broadcastsByEvent(data.broadcasts),
       sources: data.sources,
+      generatedAt: data.generatedAt,
       now,
       today: budapestDate(now),
-      fav,
-      toggleFav: toggle,
+      dark,
+      favs: new Set(fav.events),
+      toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
-      goCalendar: () => go('naptar'),
     };
-  }, [data, now, fav, toggle]);
+  }, [data, visible, now, dark, fav, toggle]);
 
-  const failing = data?.sources.filter((s) => !s.ok) ?? [];
+  if (onboard) {
+    return (
+      <main className="app">
+        <Follow first follow={follow} save={saveFollow} onDone={() => setOnboard(false)} />
+      </main>
+    );
+  }
 
   return (
-    <div className="shell">
-      <nav className="nav" aria-label="Fő navigáció">
-        <span className="nav__brand" aria-hidden="true">
-          SportRadar
-        </span>
-        {TABS.map((t) => (
-          <a key={t.id} href={`#/${t.id}`} className={`nav__item${tab === t.id ? ' is-active' : ''}`} aria-current={tab === t.id ? 'page' : undefined}>
-            <UiIcon name={t.icon} filled={t.id === 'kedvencek' && tab === t.id} />
-            <span>{t.label}</span>
-          </a>
-        ))}
-      </nav>
-
-      <main className="main">
+    <>
+      <main className="app">
         {/* Az állapotsávnak fix helye van, így megjelenése nem tolja el a tartalmat. */}
         <div className="statusbar" role="status" aria-live="polite">
-          {state.kind === 'ready' && state.offline && (
-            <span className="statusbar__item">
-              <UiIcon name="offline" size={16} /> Offline · utolsó adat {fmtAgo(state.data.generatedAt, now)}
-            </span>
-          )}
-          {state.kind === 'ready' && !state.offline && failing.length > 0 && (
-            <span className="statusbar__item">
-              <UiIcon name="warning" size={16} /> {failing.length} adatforrás most nem elérhető
-              <a href="#/beallitasok">Részletek</a>
-            </span>
-          )}
+          {state.kind === 'ready' && state.offline && <span>Offline · utolsó adat {fmtAgo(state.data.generatedAt, now)}</span>}
         </div>
-
         {state.kind === 'loading' && (
-          <div className="view" aria-busy="true">
-            <div className="skeleton" />
-            <div className="skeleton" />
-            <div className="skeleton" />
+          <div aria-busy="true" className="skel">
+            <div className="skel-h" />
+            <div className="skel-hero" />
+            <div className="skel-row" />
+            <div className="skel-row" />
           </div>
         )}
         {state.kind === 'error' && (
-          <div className="view">
-            <div className="empty-state">
-              <p>Nem sikerült betölteni a naptárat.</p>
-              <p className="muted">{state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.</p>
-              <button type="button" className="btn btn--primary" onClick={() => void reload()}>
-                Újrapróbálás
-              </button>
-            </div>
-          </div>
+          <Empty art="offline" full title="Nem érjük el a naptárat" text={`${state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.`} action={{ label: 'Újrapróbálás', onClick: () => void reload() }} />
         )}
+        {tab === 'koves' && <Follow first={false} follow={follow} save={saveFollow} onSettings={() => go('beallitasok')} />}
         {app && (
           <AppCtx.Provider value={app}>
-            {tab === 'attekintes' && <Overview />}
-            {tab === 'naptar' && <Calendar />}
-            {tab === 'sportagak' && <Sports />}
-            {tab === 'kedvencek' && <Favorites />}
-            {tab === 'beallitasok' && <Settings />}
+            {tab === 'ma' && <Today />}
+            {tab === 'naptar' && <Day />}
+            {tab === 'beallitasok' && <Settings follow={follow} onBack={() => go('koves')} />}
             <EventSheet
               ev={open}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
-              favorite={open ? fav.events.includes(open.id) : false}
+              favorite={open ? app.favs.has(open.id) : false}
               now={now}
+              dark={dark}
               onClose={() => setOpen(null)}
               onToggleFavorite={(e) => toggle('events', e.id)}
+              matches={open ? (app.matches.get(open.id) ?? []) : []}
+              onOpen={setOpen}
             />
           </AppCtx.Provider>
         )}
       </main>
-    </div>
+      <nav className="nav" aria-label="Fő navigáció">
+        {TABS.map((t) => {
+          const cur = tab === t.id || (t.id === 'koves' && tab === 'beallitasok');
+          return (
+            <a key={t.id} href={`#/${t.id}`} aria-current={cur ? 'page' : undefined}>
+              <Icon name={cur ? t.on : t.icon} />
+              <span className="lbl">{t.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+    </>
   );
 }

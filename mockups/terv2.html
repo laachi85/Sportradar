@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SportRadar – terv 2</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+
+
+:root{--bg:#0A0D12;--surface:#141922;--surface-2:#1C2230;--text:#EEF1F5;--muted:#A7B0BE;--border:#262E3B;--ink:#EEF1F5;--on-ink:#0A0D12;--live:#F87171;--gold:#FACC15;--now:#F87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#F4F5F7;--surface:#FFFFFF;--surface-2:#EBEDF1;--text:#0B1220;--muted:#4A5568;--border:#D9DDE4;--ink:#0B1220;--on-ink:#FFFFFF;--live:#DC2626;--gold:#A16207;--now:#DC2626;color-scheme:light}
+.s-motorsport{--block:#3F3F46}.s-tennis{--block:#3F6212}.s-athletics{--block:#C2410C}.s-swimming{--block:#0369A1}.s-waterpolo{--block:#1D4ED8}.s-winter{--block:#0F766E}.s-biathlon{--block:#881337}.s-figureskating{--block:#BE185D}
+[data-theme=dark] .s-motorsport{--block:#52525B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.tnum{font-variant-numeric:tabular-nums}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none}
+.page{padding:12px 16px calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px;max-width:640px;margin:0 auto}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 28px/32px 'Barlow Condensed',sans-serif;letter-spacing:.01em;margin:0}
+.brand b{color:var(--live)}
+.iconbtn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);color:var(--text)}
+h2.sec{margin:0 0 10px;font:700 22px/26px 'Barlow Condensed',sans-serif}
+.sub{font-size:14px;font-weight:500;color:var(--muted)}
+
+/* Sorozat-logók sora */
+.series{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.ser{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);text-align:center;line-height:14px}
+.ser .c{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px rgb(0 0 0 / 8%);overflow:hidden}
+.ser .c img{width:42px;height:24px;object-fit:contain}
+.ser .c.ic{background:var(--block);color:#fff}
+.ser .c.ic svg{width:28px;height:28px}
+.ser.on .c{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.ser.on{color:var(--text)}
+.ser .c.all{background:var(--ink);color:var(--on-ink);font:700 15px 'Barlow Condensed',sans-serif}
+
+/* Napi idővonal */
+.day{display:grid;grid-template-columns:44px 1fr;gap:10px}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px}
+.dcol .w{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.dcol .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 20px 'Barlow Condensed',sans-serif;border:1px solid var(--border)}
+.dcol .n.today{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:8px;position:relative}
+.ev{position:relative;background:var(--block);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;display:grid;grid-template-columns:1fr 44px;gap:4px 8px;overflow:hidden}
+.ev .wm{position:absolute;right:-16px;bottom:-22px;width:96px;height:96px;fill:#fff;opacity:.1;pointer-events:none}
+.ev .t{display:flex;align-items:center;gap:8px;font:700 16px/20px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.ev .n{font:700 21px/24px 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.ev .m{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:rgb(255 255 255 / 88%);line-height:20px}
+.ev .tv{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:24px;font-size:13px;font-weight:600;color:rgb(255 255 255 / 88%)}
+.ev .tv img{height:13px;width:auto;display:block}
+.ev .tv img.sq{height:22px}
+.ev .star{grid-column:2;grid-row:1 / span 3;align-self:start;width:44px;height:44px;margin:-6px -6px 0 0;display:grid;place-items:center;border:0;background:none;color:#fff;border-radius:12px}
+.ev.done{background:var(--surface);color:var(--muted)}
+.ev.done .m,.ev.done .tv{color:var(--muted)}
+.ev.done .wm{fill:var(--muted)}
+.ev.done .star{color:var(--muted)}
+.ev.live{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--live)}
+.livechip{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#B91C1C;border-radius:999px;padding:0 8px;font:700 12px/20px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.livechip::before{content:'';width:7px;height:7px;border-radius:50%;background:#DC2626}
+.flag{width:20px;height:14px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgb(0 0 0 / 18%);flex:none}
+.nowline{display:flex;align-items:center;gap:6px;color:var(--now);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;margin:2px 0}
+.nowline::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--now);margin-left:-4px}
+.nowline::after{content:'';flex:1;height:2px;background:var(--now)}
+.more{font-size:14px;font-weight:500;color:var(--muted);padding:4px 2px}
+
+/* Zajló versenyek */
+.multi{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.mt{flex:none;width:200px;min-height:116px;border-radius:18px;background:var(--surface);border:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:6px}
+.mt .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.mt .dot{width:28px;height:28px;border-radius:8px;background:var(--block);color:#fff;display:grid;place-items:center}
+.mt .dot svg{width:18px;height:18px}
+.mt .n{font:700 18px/21px 'Barlow Condensed',sans-serif}
+.mt .d{margin-top:auto;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+/* Hétsáv */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
+.seg span{height:40px;display:grid;place-items:center;font-weight:600;font-size:14px;border-radius:999px;color:var(--muted)}
+.seg .on{background:var(--ink);color:var(--on-ink)}
+
+/* Lebegő navigáció */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);box-shadow:0 8px 24px rgb(0 0 0 / 35%)}
+.nav span{height:52px;min-width:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-weight:600;font-size:15px}
+.nav svg{width:24px;height:24px}
+.nav .on{background:var(--ink);color:var(--on-ink);padding:0 16px 0 14px}
+
+/* Esemény lap */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / 60%)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:24px 24px 0 0;overflow:hidden;max-width:640px;margin:0 auto}
+.sheet .head{background:var(--block);color:#fff;padding:10px 16px 18px;position:relative;overflow:hidden}
+.grab{width:40px;height:4px;border-radius:2px;background:rgb(255 255 255 / 55%);margin:0 auto 12px}
+.sheet .head .wm{position:absolute;right:-14px;bottom:-24px;width:130px;height:130px;fill:#fff;opacity:.1}
+.sheet .close{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#fff;background:rgb(0 0 0 / 22%)}
+.sheet .org{height:22px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.sheet .org img{height:18px;width:auto;filter:brightness(0) invert(1)}
+.sheet h2{font:700 30px/32px 'Barlow Condensed',sans-serif;margin:10px 0 6px;max-width:88%}
+.sheet .when{display:flex;align-items:center;gap:10px;font-weight:600}
+.sheet .when .big{font:700 36px/36px 'Barlow Condensed',sans-serif}
+.body{overflow:auto;padding:8px 16px 16px}
+.info{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.info svg{color:var(--muted);margin-top:2px}
+.info b{display:block;font-weight:600}
+.info span{color:var(--muted);font-size:14px;font-weight:500}
+.bci{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:var(--surface-2);border-radius:14px;padding:12px;margin-top:8px}
+.bci .lg{height:32px;display:flex;align-items:center}
+.bci .lg img{max-height:28px;max-width:72px}
+.bci .pt{font-size:13px;color:var(--muted);line-height:18px}
+.bci .tm{font:700 18px/20px 'Barlow Condensed',sans-serif}
+.foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
+.btn{width:100%;height:52px;border-radius:999px;border:0;background:var(--ink);color:var(--on-ink);font:600 16px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.src{font-size:13px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const P={"motorsport":"M227.32,48.75A8,8,0,0,0,218.76,50c-28,24.22-51.72,12.48-79.21-1.13C111.07,34.76,78.78,18.79,42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,28.49,14.09,60.77,30.06,96.79-1.13a8,8,0,0,0,2.76-6V56A8,8,0,0,0,227.32,48.75ZM216,71.6v40.65c-14,11.06-27,13.22-40,10.88V79.34A60.05,60.05,0,0,0,216,71.6Zm-56,3.76v43c-6.66-2.67-13.43-6-20.45-9.48-8.82-4.37-18-8.91-27.55-12.18v-43c6.66,2.66,13.43,6,20.45,9.48C141.27,67.55,150.46,72.09,160,75.36ZM96,48.91V92.69a60.06,60.06,0,0,0-40,7.75V59.78C70,48.72,83,46.57,96,48.91ZM86.58,152A60.06,60.06,0,0,0,56,160.43V119.78c14-11.06,27-13.22,40-10.88v43.8A65.61,65.61,0,0,0,86.58,152ZM112,156.67v-43c6.66,2.66,13.43,6,20.45,9.48,8.82,4.37,18,8.9,27.55,12.17v43c-6.66-2.67-13.43-6-20.45-9.48C130.73,164.47,121.54,159.94,112,156.67Zm64,26.45v-43.8a65.61,65.61,0,0,0,9.42.72A60.11,60.11,0,0,0,216,131.57v40.68C202,183.31,189,185.46,176,183.12Z","motogp":"M216,120a41,41,0,0,0-6.6.55l-5.82-15.14A55.64,55.64,0,0,1,216,104a8,8,0,0,0,0-16H196.88L183.47,53.13A8,8,0,0,0,176,48H144a8,8,0,0,0,0,16h26.51l9.23,24H152c-18.5,0-33.5,4.31-43.37,12.46a16,16,0,0,1-16.76,2.07C81.29,97.72,31.13,77.33,26.71,75.6L21,73.36A17.74,17.74,0,0,0,16,72a8,8,0,0,0-2.87,15.46h0c.46.18,47.19,18.3,72.13,29.63a32.15,32.15,0,0,0,33.56-4.29c4.86-4,14.57-8.8,33.19-8.8h18.82a71.74,71.74,0,0,0-24.17,36.59A15.86,15.86,0,0,1,131.32,152H79.2a40,40,0,1,0,0,16h52.12a31.91,31.91,0,0,0,30.74-23.1,56,56,0,0,1,26.59-33.72l5.82,15.13A40,40,0,1,0,216,120ZM40,168H62.62a24,24,0,1,1,0-16H40a8,8,0,0,0,0,16Zm176,16a24,24,0,0,1-15.58-42.23l8.11,21.1a8,8,0,1,0,14.94-5.74L215.35,136l.65,0a24,24,0,0,1,0,48Z","tennis":"M201.57,54.46a104,104,0,1,0,0,147.08A103.4,103.4,0,0,0,201.57,54.46ZM65.75,65.77a87.63,87.63,0,0,1,53.66-25.31A87.31,87.31,0,0,1,94,94.06a87.42,87.42,0,0,1-53.62,25.35A87.58,87.58,0,0,1,65.75,65.77ZM40.33,135.48a103.29,103.29,0,0,0,65-30.11,103.24,103.24,0,0,0,30.13-65,87.78,87.78,0,0,1,80.18,80.14,104,104,0,0,0-95.16,95.1,87.78,87.78,0,0,1-80.18-80.14Zm149.92,54.75a87.69,87.69,0,0,1-53.66,25.31,88,88,0,0,1,79-78.95A87.58,87.58,0,0,1,190.25,190.23Z","athletics":"M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z","swimming":"M176,104a32,32,0,1,0-32-32A32,32,0,0,0,176,104Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,176,56Zm46.16,129.24a8,8,0,0,1-1,11.26c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.65-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.29,70.32-16.93,96.93-2.49,25.35,13.77,47.24,25.65,79.07-.74A8,8,0,0,1,222.16,185.24ZM34.89,147.42a8,8,0,1,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31,75.79,75.79,0,0,1-19.28,12.06l-53.84-53.82A103.34,103.34,0,0,0,64.24,72H40a8,8,0,0,0,0,16H64.24a87.66,87.66,0,0,1,41.88,10.56L76.49,128.17C63.82,129.35,50.07,134.84,34.89,147.42Zm91.57-33.67,46.13,46.12c-14-.43-26.88-7.39-40.77-14.93-10.75-5.84-22.09-12-34.42-15.05l22.26-22.26A87.14,87.14,0,0,1,126.46,113.75Z","waterpolo":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm81.74,136.58a88,88,0,0,1-93.49,3.78L132.62,136h83A87.16,87.16,0,0,1,209.74,160.58ZM91.12,48.11a87.57,87.57,0,0,1,24.22-7.2,88,88,0,0,1,50,79.09H132.62ZM215.63,120H181.37a104.18,104.18,0,0,0-35.78-78.23A88.18,88.18,0,0,1,215.63,120ZM77.27,56.13,94.39,85.78a104.14,104.14,0,0,0-49.86,70.09A87.95,87.95,0,0,1,77.27,56.13ZM58.9,182.43a88,88,0,0,1,43.49-82.79L118.76,128,77.27,199.87A88.62,88.62,0,0,1,58.9,182.43ZM128,216a87.5,87.5,0,0,1-36.88-8.11l17.13-29.67a104.23,104.23,0,0,0,85.53,8.17A87.81,87.81,0,0,1,128,216Z","winter":"M172,88a28,28,0,1,0-28-28A28,28,0,0,0,172,88Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,172,48ZM32.32,77.76a8,8,0,0,1,9.92-5.44L112,92.67l10.32-10.33a8,8,0,0,1,11.32,0L163.31,112H200a8,8,0,0,1,0,16H160a8,8,0,0,1-5.66-2.34L148.73,120l-111-32.36A8,8,0,0,1,32.32,77.76ZM236.44,204.24a69.78,69.78,0,0,1-58.37,8.95L21.77,167.67a8,8,0,1,1,4.47-15.36l76,22.13L128.73,148,85.8,135.69a8,8,0,0,1,4.4-15.39l56,16a8,8,0,0,1,3.46,13.35l-29.9,29.9,62.79,18.28a53.78,53.78,0,0,0,45-6.9,8,8,0,1,1,8.88,13.31Z","biathlon":"M232,120h-8.34A96.14,96.14,0,0,0,136,32.34V24a8,8,0,0,0-16,0v8.34A96.14,96.14,0,0,0,32.34,120H24a8,8,0,0,0,0,16h8.34A96.14,96.14,0,0,0,120,223.66V232a8,8,0,0,0,16,0v-8.34A96.14,96.14,0,0,0,223.66,136H232a8,8,0,0,0,0-16Zm-96,87.6V200a8,8,0,0,0-16,0v7.6A80.15,80.15,0,0,1,48.4,136H56a8,8,0,0,0,0-16H48.4A80.15,80.15,0,0,1,120,48.4V56a8,8,0,0,0,16,0V48.4A80.15,80.15,0,0,1,207.6,120H200a8,8,0,0,0,0,16h7.6A80.15,80.15,0,0,1,136,207.6ZM128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Z","figureskating":"M160,40a32,32,0,1,0-32,32A32,32,0,0,0,160,40ZM128,56a16,16,0,1,1,16-16A16,16,0,0,1,128,56ZM231.5,87.71A19.62,19.62,0,0,0,212,72H44a20,20,0,0,0-8.38,38.16l.13,0,50.75,22.35-21,79.72A20,20,0,0,0,102,228.8l26-44.87,26,44.87a20,20,0,0,0,36.4-16.52l-21-79.72,50.75-22.35.13,0A19.64,19.64,0,0,0,231.5,87.71Zm-17.8,7.9-56.93,25.06a8,8,0,0,0-4.51,9.36L175.13,217a7,7,0,0,0,.49,1.35,4,4,0,0,1-5,5.45,4,4,0,0,1-2.25-2.07,6.31,6.31,0,0,0-.34-.63L134.92,164a8,8,0,0,0-13.84,0L88,221.05a6.31,6.31,0,0,0-.34.63,4,4,0,0,1-2.25,2.07,4,4,0,0,1-5-5.45,7,7,0,0,0,.49-1.35L103.74,130a8,8,0,0,0-4.51-9.36L42.3,95.61A4,4,0,0,1,44,88H212a4,4,0,0,1,1.73,7.61Z","home":"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z","homeF":"M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z","cal":"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z","calF":"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z","grid":"M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z","gridF":"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z","star":"M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z","starF":"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z","gear":"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z","gearF":"M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","tv":"M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200Z","pin":"M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z","clock":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z","bell":"M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z","caret":"M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z","x":"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z","trophy":"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"};
+const TV={'M4 Sport':'m4-sport','M4 Sport+':'m4-sport-plus','Sport1':'sport1','Sport2':'sport2','Eurosport 1':'eurosport-1','Eurosport 2':'eurosport-2','Arena4':'arena4','Match4':'match4','Spíler1 TV':'spiler-1','Spíler2 TV':'spiler-2'};
+const SQ=new Set(['m4-sport','m4-sport-plus','arena4','match4']);
+const ORG={'f1':'f1','wta':'wta','fis-al':'fis','fis-cc':'fis','fis-jp':'fis','fis-nk':'fis','athletics-champs':'worldathletics','diamond-league':'worldathletics','athletics-road':'worldathletics','athletics-other':'worldathletics'};
+const SERIES={'fis-al':'Alpesi sí Vk','fis-cc':'Sífutás Vk','fis-jp':'Síugrás Vk','fis-nk':'Északi összetett Vk','f1':'Formula–1','motogp':'MotoGP','atp':'ATP','wta':'WTA','grand-slam':'Grand Slam','biathlon-tv':'Biatlon Vk','figureskating-tv':'Műkorcsolya','athletics-tv':'Atlétika','waterpolo-tv':'Vízilabda','wa-waterpolo':'Vízilabda','wa-swimming':'Úszás','wa-championships':'Vizes vb','diamond-league':'Gyémánt Liga','athletics-champs':'Atlétikai vb/Eb','athletics-road':'Országúti futás','athletics-other':'Atlétika'};
+const SPORT={motorsport:'Motorsport',tennis:'Tenisz',athletics:'Atlétika',swimming:'Úszás',waterpolo:'Vízilabda',winter:'Téli',biathlon:'Biatlon',figureskating:'Műkorcsolya'};
+const N2IOC={Switzerland:'sui',Italy:'ita',Austria:'aut',France:'fra',Germany:'ger',USA:'usa',Norway:'nor',Spain:'esp',Portugal:'por',Qatar:'qat',Australia:'aus',Japan:'jpn',China:'chn',Sweden:'swe',Finland:'fin',Canada:'can'};
+const q=new URLSearchParams(location.search);const SCREEN=q.get('screen')||'overview';const THEME=q.get('theme')||'dark';document.documentElement.dataset.theme=THEME;
+const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 256 256" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const tf=new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const t=s=>tf.format(new Date(s));
+const bpDate=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest'}).format(d);
+const longDate=new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',weekday:'long'});
+const flagOf=e=>{let k=e.country&&e.country.length===3?e.country.toLowerCase():null;if(!k&&e.venue){k=N2IOC[e.venue.split(',').pop().trim()]}if(!k&&e.country)k=N2IOC[e.country];return k?`<img class="flag" src="https://a.espncdn.com/i/teamlogos/countries/500/${k}.png" alt="" width="20" height="14">`:''};
+const place=e=>{if(!e.venue)return '';const v=e.venue.split(',')[0];return e.name.includes(v)?'':v};
+// Színes blokkon mindig a fehér (sötét) változat; felületen a témához illő.
+const tvImg=(c,onColor)=>{const k=TV[c];if(!k)return `<span>${c}</span>`;const v=onColor||THEME==='dark'?'dark':'light';return `<img class="${SQ.has(k)?'sq':''}" src="logos/tv-${k}-${v}.png" alt="${c}">`};
+const now=Date.now();
+const status=e=>{if(e.status==='cancelled')return 'cancelled';const s=Date.parse(e.start);if(e.allDay){const td=bpDate(new Date());return td<e.startDate?'upcoming':td>e.endDate?'finished':'live'}const end=e.end?Date.parse(e.end):s+120*60000;return now<s?'upcoming':now<=end?'live':'finished'};
+const shortName=e=>e.name.replace(/^Biatlon: Világkupa /,'').replace(/^Műkorcsolya és Jégtánc /,'');
+fetch('/api/events').then(r=>r.json()).then(d=>{
+  const bm={};for(const b of d.broadcasts)if(b.kind==='tv'&&!b.repeat)(bm[b.eventId]||=[]).push(b);
+  const today=bpDate(new Date());
+  const ev=d.events.map(e=>({...e,st:status(e)})).filter(e=>e.st!=='cancelled');
+  const timed=ev.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
+  const chans=e=>[...new Set((bm[e.id]||[]).map(b=>b.channel))];
+  const card=(e,fav)=>{const c=chans(e);return `<article class="ev s-${e.sport} ${e.st==='live'?'live':''} ${e.st==='finished'?'done':''}">${ic(e.sport,'wm')}
+    <div class="t tnum">${t(e.start)}${e.st==='live'?'<span class="livechip">Élő</span>':''}</div>
+    <div class="n">${shortName(e)}</div>
+    <div class="m">${flagOf(e)}<span>${[place(e),SERIES[e.series]].filter(Boolean).join(' · ')}</span></div>
+    <div class="tv">${c.length?c.slice(0,2).map(x=>tvImg(x,e.st!=='finished')).join(''):'<span>Közvetítés még nem ismert</span>'}</div>
+    <button class="star" aria-label="${fav?'Kedvencekben':'Kedvencekhez'}" aria-pressed="${!!fav}">${ic(fav?'starF':'star')}</button></article>`};
+  const dayBlock=(date,list,withNow)=>{const dt=new Date(date+'T12:00:00Z');const wd=['V','H','K','SZE','CS','P','SZO'][dt.getUTCDay()];let inner='',placed=!withNow;
+    for(const e of list){if(!placed&&Date.parse(e.start)>now){inner+=`<div class="nowline tnum">${t(new Date().toISOString())}</div>`;placed=true}inner+=card(e,e.id.endsWith('3')&&false)}
+    return `<section class="day"><div class="dcol"><span class="w">${wd}</span><span class="n tnum ${date===today?'today':''}">${+date.slice(8)}</span></div><div class="stack">${inner}</div></section>`};
+  const nav=on=>`<nav class="nav" aria-label="Fő navigáció">${[['home','Ma'],['cal','Naptár'],['grid','Sportágak'],['star','Kedvencek'],['gear','Beállítások']].map(([k,l],i)=>`<span class="${i===on?'on':''}" aria-label="${l}">${ic(i===on?k+'F':k)}${i===on?l:''}</span>`).join('')}</nav>`;
+  const seriesRow=`<div class="series" role="list">
+    <span class="ser on"><span class="c all">Mind</span>Mind</span>
+    <span class="ser"><span class="c"><img src="logos/org-f1.svg" alt=""></span>Formula–1</span>
+    <span class="ser"><span class="c"><img src="logos/org-fis.svg" alt=""></span>Sí Vk</span>
+    <span class="ser s-biathlon"><span class="c ic">${ic('biathlon')}</span>Biatlon</span>
+    <span class="ser"><span class="c"><img src="logos/org-wta.svg" alt=""></span>WTA</span>
+    <span class="ser"><span class="c"><img src="logos/org-worldathletics.svg" alt=""></span>Atlétika</span>
+    <span class="ser s-figureskating"><span class="c ic">${ic('figureskating')}</span>Műkorcsolya</span></div>`;
+  let h='';
+  if(SCREEN==='overview'||SCREEN==='sheet'){
+    const todays=timed.filter(e=>e.startDate===today);
+    const done=todays.filter(e=>e.st==='finished');
+    const rest=todays.filter(e=>e.st!=='finished');
+    const multi=ev.filter(e=>e.allDay&&e.st==='live').slice(0,4);
+    h+=`<header class="top"><h1 class="brand">Sport<b>Radar</b></h1><span class="iconbtn" aria-label="Értesítések">${ic('bell')}</span></header>`;
+    h+=seriesRow;
+    h+=`<div><h2 class="sec">Ma, ${longDate.format(new Date()).split(', ')[0]}</h2><div class="more">Már lezajlott ${done.length} esemény · Megnézem</div></div>`;
+    h+=dayBlock(today,rest.slice(0,5),true);
+    if(multi.length)h+=`<section><h2 class="sec">Zajló versenyek</h2><div class="multi">${multi.map(e=>`<div class="mt s-${e.sport}"><div class="h"><span class="dot">${ic(e.sport)}</span>${SERIES[e.series]||SPORT[e.sport]}</div><div class="n">${e.name}</div><div class="d">${flagOf(e)}${(e.venue||'').split(',')[0]} · ${e.startDate.slice(5).replace('-','.')}–${e.endDate.slice(5).replace('-','.')}</div></div>`).join('')}</div></section>`;
+    h=`<div class="page">${h}</div>${nav(0)}`;
+  }
+  if(SCREEN==='sheet'){
+    const e=timed.find(x=>x.st==='live'&&bm[x.id])||timed.find(x=>x.st==='upcoming');const c=bm[e.id]||[];const org=ORG[e.series];
+    h+=`<div class="scrim"></div><div class="sheet s-${e.sport}" role="dialog" aria-label="${e.name}"><div class="head"><div class="grab"></div>${ic(e.sport,'wm')}<span class="close" aria-label="Bezárás">${ic('x')}</span>
+      <div class="org">${org?`<img src="logos/org-${org}.svg" alt="">`:ic(e.sport)}<span>${SERIES[e.series]||''}</span></div>
+      <h2>${e.name}</h2><div class="when"><span class="big tnum">${t(e.start)}</span>${e.st==='live'?'<span class="livechip">Élő</span>':''}<span>${flagOf(e)} ${e.venue?e.venue.split(',')[0]:''}</span></div></div>
+      <div class="body">
+        <div class="info">${ic('clock')}<div><b>${longDate.format(new Date(e.start))}</b><span>magyar idő szerint</span></div></div>
+        <div class="info" style="border:0">${ic('tv')}<div><b>Közvetítés</b>${c.length?c.map(b=>`<div class="bci"><span class="lg">${tvImg(b.channel,false)}</span><div><div class="pt">${b.programTitle||''}</div></div><div class="tm tnum">${t(b.start)}${b.end?'–'+t(b.end):''}</div></div>`).join(''):'<span>Közvetítés még nem ismert</span>'}</div></div>
+        <div class="src">Forrás: FIS · Műsor: port.hu</div>
+      </div><div class="foot"><button class="btn">${ic('star')} Kedvencekhez</button></div></div>`;
+  }
+  if(SCREEN==='calendar'){
+    const base=new Date(today+'T12:00:00Z');
+    const days=[0,1,2].map(i=>{const x=new Date(base);x.setUTCDate(base.getUTCDate()+i);return x.toISOString().slice(0,10)});
+    h+=`<header class="top"><h1 class="brand">Naptár</h1><span class="iconbtn" aria-label="Ugrás a mai napra">${ic('cal')}</span></header>`;
+    h+=`<div class="seg"><span class="on">Lista</span><span>Hét</span><span>Hónap</span></div>`;
+    h+=seriesRow;
+    for(const dd of days){const list=timed.filter(e=>e.startDate===dd&&(dd!==today||e.st!=='finished')).slice(0,dd===today?3:4);if(list.length)h+=dayBlock(dd,list,dd===today)}
+    h=`<div class="page">${h}</div>${nav(1)}`;
+  }
+  document.getElementById('app').innerHTML=h;
+  Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.fonts.ready).then(()=>document.body.dataset.ready='1');
+});
+</script>
+</body>
+</html>

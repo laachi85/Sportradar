@@ -1,0 +1,284 @@
+import { titleParts } from '../src/lib/title';
+import { describe, expect, it } from 'vitest';
+import type { SportEvent } from '../shared/types';
+import { pickToday } from '../src/lib/today';
+import { makeVisible, toggleItem, toggleLeague, followedSeries } from '../src/lib/follow';
+import { flagCode } from '../src/lib/flags';
+
+const ev = (p: Partial<SportEvent>): SportEvent => ({
+  id: p.id ?? 'x', sport: 'figureskating', series: 'isu-fs', name: 'Gála', start: '2026-12-13T18:50:00Z', end: null, allDay: false,
+  startDate: '2026-12-13', endDate: '2026-12-13', venue: null, country: null, participants: [], status: 'upcoming', featured: false,
+  source: 'isu', sourceUrl: null, fetchedAt: '2026-12-12T00:00:00Z', dedupeKey: 'k', ...p,
+});
+
+describe('Ma oldal', () => {
+  const now = Date.parse('2026-12-12T18:12:00Z');
+  it('a holnapi esemény nem kerül a nagy kártyákra, csak a következő napok közé', () => {
+    const gala = ev({ id: 'gala' });
+    const r = pickToday([gala], now, '2026-12-12');
+    expect(r.heroes).toEqual([]);
+    expect(r.days).toEqual([{ d: '2026-12-13', list: [gala] }]);
+  });
+  it('élő és ma kezdődő esemény a nagy kártyákon', () => {
+    const live = ev({ id: 'l', start: '2026-12-12T17:30:00Z', startDate: '2026-12-12', endDate: '2026-12-12' });
+    const later = ev({ id: 'm', start: '2026-12-12T20:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12' });
+    expect(pickToday([live, later, ev({ id: 'h' })], now, '2026-12-12').heroes.map((e) => e.id)).toEqual(['l', 'm']);
+  });
+});
+
+describe('követés', () => {
+  it('csak a követett sportág látszik; F1 és MotoGP külön', () => {
+    let f = toggleItem({ items: null, leagues: {} }, 'f1');
+    const vis = makeVisible(f);
+    expect(vis(ev({ sport: 'motorsport', series: 'f1' }))).toBe(true);
+    expect(vis(ev({ sport: 'motorsport', series: 'motogp' }))).toBe(false);
+    expect(vis(ev({}))).toBe(false);
+    f = toggleItem(f, 'f1');
+    expect(f.items).toEqual([]);
+  });
+  it('versenyszűrés: a TV-műsorból jövő sorozat megmarad, az utolsó verseny nem vehető ki', () => {
+    let f = toggleItem({ items: null, leagues: {} }, 'soccer');
+    for (const l of ['Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1']) f = toggleLeague(f, 'soccer', l);
+    expect(f.leagues.soccer).toEqual(['NB I']);
+    expect(toggleLeague(f, 'soccer', 'NB I')).toBe(f);
+    const vis = makeVisible(f);
+    expect(vis(ev({ sport: 'soccer', series: 'hun-nb1' }))).toBe(true);
+    expect(vis(ev({ sport: 'soccer', series: 'epl' }))).toBe(false);
+    expect(vis(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
+    expect(followedSeries(f).sort()).toEqual(['hun-nb1', 'soccer-tv']);
+  });
+});
+
+describe('zászló', () => {
+  it('NOB-kód, angol név és különleges eset', () => {
+    expect(flagCode('GER')).toBe('de');
+    expect(flagCode('SUI')).toBe('ch');
+    expect(flagCode('Spain')).toBe('es');
+    expect(flagCode('England')).toBe('gb-eng');
+    expect(flagCode('Türkiye')).toBe('tr');
+    expect(flagCode("People's Republic of China")).toBe('cn');
+    expect(flagCode('FIS')).toBeNull();
+  });
+});
+
+import { streamsFor } from '../src/lib/ui';
+describe('stream', () => {
+  it('BL, EL, KL: RTL+ Prémium jogdíj alapján; M4: m4sport.hu; ismétlés nélkül', () => {
+    expect(streamsFor('ucl', []).map((s) => s.name)).toEqual(['RTL+ Prémium']);
+    expect(streamsFor('uecl', []).map((s) => s.name)).toEqual(['RTL+ Prémium']);
+    expect(streamsFor('hun-nb1', ['M4 Sport', 'M4 Sport+']).map((s) => s.name)).toEqual(['m4sport.hu']);
+    expect(streamsFor('epl', [])).toEqual([]);
+  });
+});
+
+import { mergeCompetitions } from '../src/lib/merge';
+describe('verseny + TV-közvetítés összevonása', () => {
+  const xc = ev({ id: 'wa', sport: 'athletics', series: 'athletics-other', name: '32nd SPAR European Cross Country Championships', allDay: true,
+    start: '2026-12-12T23:00:00Z', venue: 'Park of Friendship, Beograd', country: 'SRB', source: 'worldathletics' });
+  const tv = ev({ id: 'tv', sport: 'athletics', series: 'athletics-tv', name: 'Atlétikai Mezei futó Európa-bajnokság', start: '2026-12-13T09:50:00Z',
+    source: 'porthu', sourceUrl: 'https://port.hu/adatlap/film/tv/atletikai-mezei-futo-europa-bajnoksag-spar-european-cross-country-championships/event-tv-1-290/movie-265993' });
+  it('a mezei futó Eb kapszulája eltűnik azon a napon, a TV-kártya megkapja a helyszínt', () => {
+    const r = mergeCompetitions([xc, tv]);
+    expect(r.coveredDays.get('wa')).toEqual(new Set(['2026-12-13']));
+    expect(r.events.find((e) => e.id === 'tv')).toMatchObject({ venue: 'Park of Friendship, Beograd', country: 'SRB' });
+    const now = Date.parse('2026-12-13T08:00:00Z');
+    expect(pickToday(r.events, now, '2026-12-13', r.coveredDays).multi).toEqual([]);
+  });
+  it('másik verseny ugyanazon a napon nem vonódik össze', () => {
+    const other = { ...xc, id: 'o', name: 'Cross Internacional de Itálica' };
+    expect(mergeCompetitions([other, tv]).coveredDays.size).toBe(0);
+  });
+});
+
+describe('23:17 angol versenynév, magyar műsorcím', () => {
+  it('a ciklokrossz-vk Glasgow kártyája a műsorhoz kapcsolódik a város alapján', () => {
+    const cx = ev({ id: 'cx', sport: 'cycling', series: 'uci-cx', name: 'Cyclo-cross World Cup #3, Glasgow Scotland', allDay: true, startDate: '2026-12-13', endDate: '2026-12-13', venue: 'Glasgow Scotland', country: 'GBR', source: 'uci' });
+    const tv = ev({ id: 'tv', sport: 'cycling', series: 'cycling-tv', name: 'Ciklokrossz: Világkupa Glasgow férfiak', start: '2026-12-13T14:20:00Z', startDate: '2026-12-13', endDate: '2026-12-13', source: 'porthu' });
+    const rugby = ev({ id: 'rg', sport: 'rugby', series: 'rugby-tv', name: 'Glasgow Warriors – Pau', start: '2026-12-13T20:00:00Z', startDate: '2026-12-13', endDate: '2026-12-13', source: 'porthu' });
+    const r = mergeCompetitions([cx, tv, rugby]);
+    expect(r.coveredDays.get('cx')).toEqual(new Set(['2026-12-13']));
+    expect(r.events.find((e) => e.id === 'rg')!.venue ?? null).toBeNull();
+    const t = titleParts(r.events.find((e) => e.id === 'tv')!);
+    expect(t.title).toBe('Világkupa férfiak');
+    const t2 = titleParts({ ...r.events.find((e) => e.id === 'tv')!, name: 'Terepkerékpár világkupa-sorozat – Női verseny - Glasgow' });
+    expect(t2.sub).toBe('Női verseny');
+  });
+});
+
+describe('kapszula csak időpont nélkül', () => {
+  it('FIS-állomás eltűnik azon a napon, amikor futamideje van; a műkorcsolya-döntő a TV-ből', () => {
+    const ramsau = ev({ id: 'r', sport: 'winter', series: 'fis-nk', name: 'Ramsau', venue: 'Ramsau', allDay: true, startDate: '2026-12-17', endDate: '2026-12-20', source: 'fis' });
+    const race = ev({ id: 'rr', sport: 'winter', series: 'fis-nk', name: 'Ramsau: férfi normálsánc', venue: 'Ramsau', start: '2026-12-18T10:00:00Z', startDate: '2026-12-18', endDate: '2026-12-18', source: 'fis' });
+    const gp = ev({ id: 'gp', name: 'Grand Prix-döntő', allDay: true, startDate: '2026-12-10', endDate: '2026-12-12' });
+    const tv = ev({ id: 't', name: 'Műkorcsolya és Jégtánc Grand Prix – Döntő: Páros szabadprogram', start: '2026-12-12T12:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12', source: 'porthu',
+      sourceUrl: 'https://port.hu/adatlap/sorozat/tv/isu-grand-prix-of-figure-skating-chongqing/donto-paros-szabadprogram/event-tv-2317300291-290/episode-4401035' });
+    const r = mergeCompetitions([ramsau, race, gp, tv]);
+    expect(r.coveredDays.get('r')).toEqual(new Set(['2026-12-18']));
+    expect(r.coveredDays.get('gp')).toEqual(new Set(['2026-12-12']));
+  });
+  it('a tenisztorna kapszulája marad TV-közvetítés mellett is', () => {
+    const t = ev({ id: 'lim', sport: 'tennis', series: 'wta', name: 'Open BLS de Limoges', allDay: true, startDate: '2026-12-13', endDate: '2026-12-20', source: 'espn-wta' });
+    const tv = ev({ id: 'tv', sport: 'tennis', name: 'Tenisz: Open BLS de Limoges', start: '2026-12-14T12:00:00Z', startDate: '2026-12-14', endDate: '2026-12-14', source: 'porthu' });
+    expect(mergeCompetitions([t, tv]).coveredDays.size).toBe(0);
+  });
+});
+
+import { isLogoUrl } from '../shared/catalog';
+describe('logó-proxy', () => {
+  it('csak a ligák képtáraiból enged', () => {
+    expect(isLogoUrl('https://a.espncdn.com/i/teamlogos/soccer/500/359.png')).toBe(true);
+    expect(isLogoUrl('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png')).toBe(true);
+    expect(isLogoUrl('http://a.espncdn.com/x.png')).toBe(false);
+    expect(isLogoUrl('https://a.espncdn.com.evil.io/x.png')).toBe(false);
+    expect(isLogoUrl('nem url')).toBe(false);
+  });
+});
+
+describe('darkLogo', () => {
+  it('az ESPN csapatlogónál a sötét háttérre szánt változatot kéri', async () => {
+    const { darkLogo } = await import('../src/lib/ui');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/nhl/500/wsh.png')).toBe('https://a.espncdn.com/i/teamlogos/nhl/500-dark/wsh.png');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/rugby/teams/500/25898.png')).toBe('https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25898.png');
+    expect(darkLogo('https://a.espncdn.com/i/teamlogos/countries/500/hun.png')).toBe('https://a.espncdn.com/i/teamlogos/countries/500/hun.png');
+    expect(darkLogo('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png')).toBe('https://adatbank.mlsz.hu/img/EgyesuletLogo/Logo/12/11494.png');
+  });
+});
+
+describe('countryName', () => {
+  it('magyar országnév kódból, angol névből és alrégióból', async () => {
+    const { countryName } = await import('../src/lib/flags');
+    expect(countryName('Canada')).toBe('Kanada');
+    expect(countryName('NOR')).toBe('Norvégia');
+    expect(countryName('England')).toBe('Anglia');
+    expect(countryName(null)).toBeNull();
+  });
+});
+
+import { placeInfo } from '../src/lib/flags';
+describe('placeInfo', () => {
+  it('az országot a helyszínből veszi, ha a forrás nem adta', () => {
+    expect(placeInfo('Centre Court, Reggio Calabria, Italy', null)).toEqual({ parts: ['Centre Court', 'Reggio Calabria'], country: 'Italy' });
+  });
+  it('helykitöltő és államkód kimarad, „Glasgow Scotland” szétválik', () => {
+    expect(placeInfo('A DETERMINER', 'BEL')).toEqual({ parts: [], country: 'BEL' });
+    expect(placeInfo('Chicago, IL', 'USA').parts).toEqual(['Chicago']);
+    expect(placeInfo('Glasgow Scotland', null)).toEqual({ parts: ['Glasgow'], country: 'Scotland' });
+  });
+});
+
+import { countryFromHu } from '../src/lib/flags';
+describe('countryFromHu', () => {
+  it('magyar országnév → kód, klubnév → null', () => {
+    expect(countryFromHu('Horvátország')).toBe('hr');
+    expect(countryFromHu('Magyarország')).toBe('hu');
+    expect(countryFromHu('Hollandia')).toBe('nl');
+    expect(countryFromHu('Anglia')).toBe('gb-eng');
+    expect(countryFromHu('Hertha')).toBeNull();
+  });
+});
+
+import { enrichSides } from '../src/lib/merge';
+describe('enrichSides (22:44): TV-meccs klubjához a másik forrás hivatalos logója', () => {
+  const mk = (o: Partial<SportEvent>) => ({ id: 'x', sport: 'soccer', series: 'soccer-tv', name: '', venue: null, participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T19:00:00Z', source: 'porthu', ...o }) as unknown as SportEvent;
+  const espn = mk({ id: 'e', series: 'epl', source: 'espn', participants: [{ name: 'Liverpool', logo: 'https://a.espncdn.com/l.png' }, { name: 'AFC Bournemouth', logo: 'https://a.espncdn.com/b.png' }] });
+  it('mindkét félhez van logó → résztvevők logóval', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Liverpool - Bournemouth' });
+    const out = enrichSides([espn, tv])[1]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/l.png', 'https://a.espncdn.com/b.png']);
+  });
+  it('ha az egyik félhez nincs, nem változik', () => {
+    const tv = mk({ name: 'Labdarúgás: Angol Ligakupa – Negyeddöntő: Manchester City - Bradford' });
+    expect(enrichSides([espn, tv])[1]!.participants).toEqual([]);
+  });
+  it('válogatott → zászló', () => {
+    const tv = mk({ sport: 'handball', series: 'handball-tv', name: 'Női kézilabda Európa-bajnokság – Magyarország - Dánia középdöntő mérkőzés' });
+    expect(enrichSides([tv])[0]!.participants.map((p) => p.country)).toEqual(['hu', 'dk']);
+  });
+});
+
+import { parseEspnTeams } from '../shared/teamlogos';
+describe('csapatlogó-katalógus (22:47)', () => {
+  const raw = { sports: [{ leagues: [{ teams: [
+    { team: { displayName: 'Hertha Berlin', shortDisplayName: 'Hertha', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/129.png' }] } },
+    { team: { displayName: 'SV Darmstadt 98', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png' }] } },
+    { team: { displayName: 'Hamis FC', logos: [{ href: 'https://example.com/x.png' }] } },
+  ] }] }] };
+  it('csak engedélyezett logó-host; rövid név is', () => {
+    const t = parseEspnTeams('soccer', raw, 'now');
+    expect(t.map((x) => x.name)).toEqual(['Hertha Berlin', 'Hertha', 'SV Darmstadt 98']);
+  });
+  it('a katalógusból a TV-meccs mindkét klubja logót kap', () => {
+    const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Bundesliga 2 – Hertha - Darmstadt', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    const out = enrichSides([tv], parseEspnTeams('soccer', raw, 'now'))[0]!;
+    expect(out.participants.map((p) => p.logo)).toEqual(['https://a.espncdn.com/i/teamlogos/soccer/500/129.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/2775.png']);
+  });
+});
+
+describe('23:09–23:10 helyszín nem cím', () => {
+  it('ISU: a város a helyszínsávba kerül, nem a címbe', () => {
+    const t = titleParts({ name: 'Stavanger: Női 500 m (2. futam)', series: 'isu-ss', sport: 'speedskating', venue: 'Stavanger', country: 'NOR', participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13' } as never);
+    expect(t.title).toBe('Női 500 m (2. futam)');
+  });
+  it('tenisz: a torna és a kör alcím, a cím a párosítás', () => {
+    const t = titleParts({ name: 'Next Gen ATP Finals · elődöntő: Darwin Blanch – Jan Kumstat', series: 'atp', sport: 'tennis', venue: 'Centre Court, Reggio Calabria, Italy', participants: [{ name: 'Darwin Blanch' }, { name: 'Jan Kumstat' }], allDay: false } as never);
+    expect(t.title).toBe('Darwin Blanch – Jan Kumstat');
+    expect(t.sub).toBe('Next Gen ATP Finals · elődöntő');
+  });
+});
+
+import { orgSize } from '../src/components/ui';
+describe('23:39 egységes szervezői logóméret', () => {
+  it('négyzetes 20×20, széles azonos területű és a dobozon belül', () => {
+    expect(orgSize(1, 1)).toEqual({ width: 20, height: 20 });
+    const w = orgSize(2.66, 1); // ISU
+    expect(w.width).toBeLessThanOrEqual(40); expect(w.height).toBeLessThanOrEqual(22);
+    expect(Math.abs(w.width * w.height - 400)).toBeLessThan(40);
+    expect(orgSize(500, 60).width).toBe(40); // nagyon széles: a doboz szélessége a korlát
+  });
+});
+
+import { parseMlszTeams, parseHunbasketTeams } from '../shared/teamlogos';
+import { fixture } from './helpers';
+describe('magyar klublogók (23:45)', () => {
+  it('NB II: egy forduló oldalából mind a 16 klub, MLSZ-logóval', () => {
+    const t = parseMlszTeams(fixture('mlsz_nb2_r1.html'), 'now');
+    expect(t).toHaveLength(16);
+    expect(t.every((x) => x.logo.startsWith('https://adatbank.mlsz.hu/img/'))).toBe(true);
+    expect(t.map((x) => x.name)).toContain('DVTK');
+  });
+  it('NB II TV-meccs mindkét klubja logót kap', () => {
+    const cat = parseMlszTeams(fixture('mlsz_nb2_r1.html'), 'now');
+    const tv = { id: 't', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Merkantil Bank Liga – Nagykanizsa - DVTK', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    expect(enrichSides([tv], cat)[0]!.participants.every((p) => !!p.logo)).toBe(true);
+  });
+  it('kosár NB I: csapatlista névvel és hunbasket-logóval', () => {
+    const t = parseHunbasketTeams(fixture('hunbasket_csapatok.html'), 'now');
+    expect(t.length).toBeGreaterThan(20);
+    expect(t.map((x) => x.name)).toContain('BKG-PRIMA Szigetszentmiklós');
+    expect(t.every((x) => x.sport === 'basketball')).toBe(true);
+  });
+});
+
+import { until } from '../src/lib/ui';
+describe('visszaszámláló felirat (00:02)', () => {
+  const now = Date.parse('2026-12-13T00:00:00Z');
+  it('3 óra alatt percre, fölötte csak óra', () => {
+    expect(until('2026-12-13T02:11:00Z', now)).toBe('2 óra 11 perc múlva');
+    expect(until('2026-12-13T08:11:00Z', now)).toBe('8 óra múlva');
+    expect(until('2026-12-13T00:25:00Z', now)).toBe('25 perc múlva');
+  });
+});
+
+import { parseDataprojectTeams } from '../shared/teamlogos';
+describe('röplabda klublogók (00:02)', () => {
+  it('Extraliga oldal: csapatnév + DataProject-logó', () => {
+    const t = parseDataprojectTeams('volleyball', fixture('dataproject_68.html'), 'now');
+    expect(t.map((x) => x.name)).toContain('Vasas Óbuda');
+    expect(t.every((x) => x.logo.startsWith('https://images.dataproject.com/hvf/TeamLogo/'))).toBe(true);
+  });
+  it('röpi TV-meccs mindkét klubja logót kap', () => {
+    const cat = parseDataprojectTeams('volleyball', fixture('dataproject_68.html'), 'now');
+    const tv = { id: 't', sport: 'volleyball', series: 'volleyball-tv', name: 'Röplabda: Női Extraliga – Vasas Óbuda - UTE', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    expect(enrichSides([tv], cat)[0]!.participants.every((p) => !!p.logo)).toBe(true);
+  });
+});

@@ -1,349 +1,604 @@
-/* SportRadar – tokenek, téma, elrendezés. 4/8 px-es rács, WCAG AA mindkét témában. */
-:root {
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --surface-2: #eef0f4;
-  --text: #0f172a;
-  --muted: #4b5565;
-  --border: #dde1e8;
-  --accent: #1d4ed8;
-  --accent-text: #ffffff;
-  --live: #c81e1e;
-  --live-bg: #fde8e8;
-  --warn: #92400e;
-  --warn-bg: #fef3c7;
-  --featured: #6b4e00;
-  --featured-bg: #fbf1d0;
-  --star: #b45309;
-  --focus: #1d4ed8;
-  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 1px 1px rgb(15 23 42 / 4%);
-  --radius: 14px;
-  --nav-h: 64px;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color-scheme: light;
-}
+/* SportRadar – „Reflektor” (A irány). Betűk: OFL, saját tárhelyen. */
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/big-shoulders-display-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/big-shoulders-display-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-tight-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-tight-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-tight-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-tight-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-tight-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-tight-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/inter-tight-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/inter-tight-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
 
-:root[data-theme='dark'] {
-  --bg: #0b0f17;
-  --surface: #151b26;
-  --surface-2: #1d2532;
-  --text: #e8ecf2;
-  --muted: #a3adbb;
-  --border: #2a3342;
-  --accent: #8fb0ff;
-  --accent-text: #0b0f17;
-  --live: #ff8a8a;
-  --live-bg: #3a1518;
-  --warn: #fcd34d;
-  --warn-bg: #3a2c0b;
-  --featured: #f5d06b;
-  --featured-bg: #33290c;
-  --star: #fbbf24;
-  --focus: #8fb0ff;
-  --shadow: none;
-  color-scheme: dark;
-}
+:root,[data-theme='dark']{--bg:#0A0B0D;--ink:#F4F4F5;--muted:#A1A1AA;--card:#16181C;--chip:#1C1F24;--line:#26292F;--ring:rgba(255,255,255,.55);--focus:#C6F432;--live:#C6F432;--lime:#C6F432;--navbg:#1C1F24;--navmuted:#A1A1AA;--sw-off:#3F434A;--sw-knob:#D4D4D8;color-scheme:dark}
+[data-theme='light']{--bg:#F4F4F1;--ink:#0A0B0D;--muted:#52525B;--card:#FFFFFF;--chip:#E7E7E2;--line:#DCDCD6;--ring:rgba(10,11,13,.28);--focus:#0A0B0D;--live:#3F6212;--navbg:#0A0B0D;--navmuted:#B4B4BB;--sw-off:#C9C9C3;--sw-knob:#FFFFFF;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:15px/1.4 'Inter Tight',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+.strike{text-decoration:line-through}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.i{width:20px;height:20px;fill:currentColor;flex:none}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:8px}
+.app{max-width:480px;margin:0 auto;padding:0 16px calc(112px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top);position:relative}
+.statusbar{min-height:20px;font-size:12px;color:var(--muted);padding-top:4px}
+.statusbar:empty{min-height:0;padding:0}
 
-/* Sportági színek (a catalog.ts-szel egyezően). */
-.sport-motorsport { --sport: #c8102e; }
-.sport-tennis { --sport: #3d7a00; }
-.sport-athletics { --sport: #b45309; }
-.sport-swimming { --sport: #0369a1; }
-.sport-waterpolo { --sport: #1d4ed8; }
-.sport-winter { --sport: #0f766e; }
-.sport-biathlon { --sport: #6d28d9; }
-.sport-figureskating { --sport: #be185d; }
-:root[data-theme='dark'] .sport-motorsport { --sport: #ff5a6e; }
-:root[data-theme='dark'] .sport-tennis { --sport: #9be15d; }
-:root[data-theme='dark'] .sport-athletics { --sport: #fbbf24; }
-:root[data-theme='dark'] .sport-swimming { --sport: #38bdf8; }
-:root[data-theme='dark'] .sport-waterpolo { --sport: #818cf8; }
-:root[data-theme='dark'] .sport-winter { --sport: #5eead4; }
-:root[data-theme='dark'] .sport-biathlon { --sport: #c4b5fd; }
-:root[data-theme='dark'] .sport-figureskating { --sport: #f9a8d4; }
+/* Apró közös elemek */
+.flag{width:18px;height:18px;border-radius:50%;flex:none;vertical-align:-4px;box-shadow:0 0 0 1.5px var(--ring)}
+.flag.sm{width:14px;height:14px}
+.tvl{height:16px;width:auto;max-width:76px;object-fit:contain;display:block}
+.tvl.sq{height:22px}
+.tvq{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(0,0,0,.28)}
+.tvq img{max-width:26px;max-height:26px;object-fit:contain}
+.a-row-tv .tvq,.sh-tv .tvq{background:var(--chip)}
+.tvt{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.org{height:16px;width:auto;max-width:48px;object-fit:contain}
+.art-w{position:absolute;inset:0;pointer-events:none}
+.art{position:absolute;inset:0;width:100%;height:100%;color:#fff;opacity:.16}
+.a-dot,.a-live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px color-mix(in srgb,var(--live) 30%,transparent)}
+.a-live i{background:var(--lime)}
+@media (prefers-reduced-motion:no-preference){.a-live i,.a-dot,.b-live::before{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip);flex:none}
 
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.45 var(--font);
-  -webkit-font-smoothing: antialiased;
-}
-h1, h2, h3 { margin: 0; line-height: 1.2; }
-a { color: var(--accent); }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
-.tnum { font-variant-numeric: tabular-nums; }
-.muted { color: var(--muted); }
-.small { font-size: 0.875rem; }
-.strike { text-decoration: line-through; }
+/* Lebegő navigáció */
+.nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--navbg);box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:20}
+.nav a{display:flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:999px;color:var(--navmuted);font-weight:600;font-size:14px;text-decoration:none}
+.nav a[aria-current='page']{background:var(--lime);color:#0A0B0D}
+.nav .lbl{display:none}
+.nav a[aria-current='page'] .lbl{display:inline}
+@media (min-width:360px){.nav .lbl{display:inline}}
 
-/* ---------- Váz ---------- */
-.shell { min-height: 100dvh; }
-.main {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 16px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
-}
-.view { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
-.view__head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-top: calc(8px + env(safe-area-inset-top));
-}
-.view__head h1 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.01em; }
-.lead { margin: -12px 0 0; }
-.section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 12px; }
+/* Fejléc */
+.a-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 0 16px}
+.a-top>div{min-width:0;flex:1}
+.a-date{color:var(--muted);font-size:14px}
+.a-top h1{font:900 clamp(36px,11vw,56px)/.9 'Big Shoulders Display',sans-serif;letter-spacing:-.01em;margin-top:4px;text-transform:uppercase}
 
-/* Állapotsáv: mindig 0 vagy fix magasságú, a tartalom alatta nem ugrik. */
-.statusbar { min-height: 0; }
-.statusbar__item {
-  display: flex; align-items: center; gap: 8px; margin-top: 12px;
-  padding: 8px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 0.875rem;
-}
-.statusbar__item a { margin-left: auto; color: inherit; font-weight: 600; }
+/* Ma: hero sáv */
+.a-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.a-rail::-webkit-scrollbar{display:none}
+.a-hero{position:relative;overflow:hidden;flex:0 0 84%;scroll-snap-align:start;min-height:236px;border-radius:24px;padding:16px;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--sc) 70%,#fff 10%),var(--sc) 55%,color-mix(in srgb,var(--sc) 60%,#000));color:#fff;--ring:rgba(255,255,255,.7)}
+.a-rail .a-hero:only-child{flex-basis:100%}
+.a-hero .art{opacity:.2}
+.a-hero>span:not(.art-w){position:relative}
+.a-hero-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-width:0}
+.a-hero-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.org.on-color{background:#fff;border-radius:6px;padding:2px 4px;height:20px;max-width:56px}
+.a-live,.a-in{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-weight:700;font-size:12px;white-space:nowrap;flex:none}
+.a-live{background:#0A0B0D;color:var(--lime)}
+.a-hero-t{font:900 64px/1 'Big Shoulders Display',sans-serif;margin-top:auto}
+.a-hero-n{font:700 20px/1.15 'Barlow Condensed',sans-serif;margin-top:4px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a-hero-f{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;min-height:22px;min-width:0}
+.a-hero-p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.a-hero-tv{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.a-hero-tv small{opacity:.9}
+.a-h2{font:800 22px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:28px 0 10px}
+.a-list{display:flex;flex-direction:column;gap:6px}
+.a-row{display:grid;grid-template-columns:52px 40px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;padding:8px 12px 8px 10px;border-radius:16px;background:var(--card);width:100%}
+.a-row-t{font:700 18px/1 'Barlow Condensed',sans-serif;display:flex;align-items:center;gap:5px}
+.a-row-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sc);color:#fff}
+.a-row-m{min-width:0;display:flex;flex-direction:column;gap:2px}
+.a-row-m b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-row-m small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.a-row-tv .tvl{height:14px}
+.a-row-tv .tvl.sq{height:20px}
+.a-row.finished,.b-blk.finished{filter:grayscale(1);opacity:.62}
+.a-done{color:var(--muted);font-size:13px;margin-top:12px}
+.a-comps{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+/* Koncentrikus lekerekítés: sugár = ikon sugara (14) + belső margó (10). Elöl a sportág, a végén a helyszín zászlója. */
+.a-comp{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);text-align:left;color:inherit}
+.a-comp-f{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
+.a-comp-g{display:grid;place-items:center;background:var(--sc);color:#fff;box-shadow:none}
+.a-comp-g .i{width:16px;height:16px}
+.a-comp-m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.a-comp-m b{font-weight:600;line-height:1.25}
+.a-comp-m small{color:var(--muted);font-size:12px;margin-left:4px}
+.a-comps-more{min-height:44px;padding:0 12px;text-align:left;font-size:14px;font-weight:600;color:var(--muted)}
+.a-later{margin:36px 0 -14px;padding-top:16px;border-top:1px solid var(--line);font:600 13px/1.2 'Inter Tight',sans-serif;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.a-empty{color:var(--muted);padding:24px 0}
 
-/* ---------- Navigáció: mobilon alul, desktopon oldalt ---------- */
-.nav {
-  position: fixed; inset: auto 0 0 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
-}
-.nav__brand { display: none; }
-.nav__item {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 44px; color: var(--muted); text-decoration: none; font-size: 0.6875rem; font-weight: 600;
-}
-.nav__item.is-active { color: var(--accent); }
+/* Naptár */
+.a-days{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+.a-days::-webkit-scrollbar{display:none}
+.a-day{flex:0 0 52px;height:76px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.a-day small{font-size:11px;color:var(--muted);text-transform:uppercase}
+.a-day b{font:800 22px/1 'Big Shoulders Display',sans-serif}
+.a-day span{display:flex;gap:3px;height:6px}
+.a-day i{width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 1px var(--ring)}
+.a-day.on{background:var(--lime);color:#0A0B0D}
+.a-day.on small{color:#0A0B0D}
+.a-past{width:100%;min-height:44px;margin-bottom:12px;border-radius:14px;background:var(--card);color:var(--muted);font-size:14px;font-weight:600;text-align:center}
+.b-rail{position:relative;display:flex;flex-direction:column;gap:10px}
+.b-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start}
+.b-time{font:700 18px/1 'Barlow Condensed',sans-serif;padding-top:14px}
+.b-blk{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;border-radius:20px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--sc) 70%,#fff 10%),var(--sc) 55%,color-mix(in srgb,var(--sc) 60%,#000));color:#fff;min-height:96px;--ring:rgba(255,255,255,.7)}
+.b-blk>span:not(.art-w){position:relative}
+.b-blk-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.b-blk-h .org{height:18px}
+.b-live,.b-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;background:#0A0B0D;color:var(--lime);padding:3px 9px;border-radius:999px}
+.b-tag{color:#fff;background:rgba(0,0,0,.4)}
+.b-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.b-blk-n{font:700 21px/1.1 'Barlow Condensed',sans-serif;text-wrap:balance}
+.b-blk-f{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:auto;min-width:0}
+.b-blk-tv{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.b-blk-tv small{opacity:.9}
+.b-now{position:relative;height:28px;display:flex;align-items:center;margin-left:58px}
+.b-now::before{content:"";position:absolute;left:-6px;right:0;top:50%;height:2px;background:var(--lime)}
+.b-now::after{content:"";position:absolute;left:-10px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--lime)}
+.b-now span{position:relative;margin-left:auto;background:var(--lime);color:#0A0B0D;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px}
+[data-theme='light'] .b-now::before,[data-theme='light'] .b-now::after{background:var(--ink)}
+.b-gap{margin-left:58px;padding:6px 0 6px 12px;color:var(--muted);font-size:13px;border-left:2px dotted var(--line)}
 
-@media (min-width: 900px) {
-  .nav {
-    inset: 0 auto 0 0; width: 220px; height: auto; display: flex; flex-direction: column; gap: 4px;
-    padding: 24px 12px; border-top: 0; border-right: 1px solid var(--border);
-  }
-  .nav__brand { display: block; font-weight: 800; font-size: 1.25rem; padding: 0 12px 16px; letter-spacing: -0.02em; }
-  .nav__item { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9375rem; }
-  .nav__item.is-active { background: var(--surface-2); }
-  .main { margin-left: 220px; margin-right: 0; padding-bottom: 48px; max-width: 820px; padding-left: 40px; }
-}
-@media (min-width: 1280px) { .main { margin-left: max(220px, calc((100vw - 820px) / 2)); } }
+/* Esemény lap */
+.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:88dvh;padding:0;border:0;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;overflow:hidden}
+.sheet[open]{display:flex;flex-direction:column}
+.sheet::backdrop{background:rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:no-preference){.sheet[open]{animation:up .24s cubic-bezier(.2,.8,.2,1)}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet-in{display:flex;flex-direction:column;min-height:0;flex:1}
+.sh-head{position:relative;padding:12px 20px 20px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--sc) 70%,#fff 10%),var(--sc) 55%,color-mix(in srgb,var(--sc) 60%,#000));color:#fff;overflow:hidden;flex:none;--ring:rgba(255,255,255,.7)}
+.sh-head>*:not(.art-w){position:relative;z-index:1}
+.grab{width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.55);margin:0 auto 8px}
+.sh-x{position:absolute!important;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.28)}
+.sh-org{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-top:4px}
+.sh-head h2{font:800 26px/1.08 'Barlow Condensed',sans-serif;margin:8px 0 10px;padding-right:36px;text-wrap:balance}
+.sh-when{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sh-when b{font:800 34px/1 'Barlow Condensed',sans-serif}
+.livetag,.soon{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.3)}
+.livetag{background:#0A0B0D;color:var(--lime)}
+.livetag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px;vertical-align:1px}
+.sh-place{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.sh-body{padding:16px 20px;overflow:auto;flex:1;min-height:0}
+.sh-line{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:16px}
+.sh-line::first-letter{text-transform:uppercase}
+.sh-body h3{font:700 13px/1 'Inter Tight',sans-serif;color:var(--muted);margin:0 0 8px}
+.sh-bc{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.sh-pt{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-pt small{color:var(--muted)}
+.sh-none{padding:12px 0;color:var(--muted)}
+.sh-stream{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px}
+.sh-stream a,.sh-stream span{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600}
+.sh-stream small{color:var(--muted);font-weight:500}
+.sh-foot{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+.sh-btn{width:100%;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;background:var(--ink);color:var(--bg)}
+.sh-btn .i{color:#EAB308}
 
-/* ---------- Kártya ---------- */
-.cards { display: flex; flex-direction: column; gap: 8px; }
-.card {
-  position: relative; display: flex; align-items: stretch;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.card::before { content: ''; width: 4px; flex: none; background: var(--sport); }
-.card--muted .card__title, .card--muted .card__when { color: var(--muted); }
-.card__main {
-  flex: 1; min-width: 0; display: flex; gap: 12px; padding: 12px 4px 12px 12px;
-  background: none; border: 0; text-align: left; cursor: pointer;
-}
-.card__main:active { transform: scale(0.995); }
-.card__icon {
-  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  color: var(--sport); background: color-mix(in srgb, var(--sport) 12%, transparent);
-}
-.card__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.card__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.card__when { font-weight: 700; font-size: 0.9375rem; }
-.card__title { font-weight: 600; overflow-wrap: anywhere; }
-.card__meta { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
-.bc { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.875rem; font-weight: 600; }
-.bc__meta { font-weight: 400; color: var(--muted); }
-.bc--unknown { font-weight: 400; color: var(--muted); }
+/* Követés */
+.f2{padding-top:0}
+.f2.first{padding-top:20px;padding-bottom:96px}
+.f2 h1{font:900 clamp(36px,11vw,56px)/.9 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.fw-sub{color:var(--muted);margin:0 0 16px}
+.f2-q{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:16px;background:var(--card);color:var(--muted);margin-bottom:12px}
+.f2-q:focus-within{outline:2.5px solid var(--focus)}
+.f2-q input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:500 16px 'Inter Tight',sans-serif;outline:0}
+.f2-q input::placeholder{color:var(--muted)}
+.f2-jump{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.f2-jump::-webkit-scrollbar{display:none}
+.f2-jump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--chip);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.f2-g{scroll-margin-top:12px}
+.f2-g h2{font:800 22px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:24px 0 10px}
+.f2-it{border-radius:18px;background:var(--card);margin-bottom:6px;overflow:hidden}
+.f2-it.on{box-shadow:inset 0 0 0 1.5px var(--sc)}
+.f2-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:10px 14px 10px 10px}
+.f2-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--chip);color:var(--muted)}
+.f2-it.on .f2-ic{background:var(--sc);color:#fff}
+.f2-m{min-width:0;display:flex;flex-direction:column;gap:2px}
+.f2-m b{font:700 18px/1.1 'Barlow Condensed',sans-serif}
+.f2-m small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f2-sw{width:48px;height:28px;border-radius:999px;background:var(--sw-off);position:relative;flex:none}
+.f2-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sw-knob)}
+@media (prefers-reduced-motion:no-preference){.f2-sw i{transition:transform .15s}}
+.f2-it.on .f2-sw{background:var(--lime)}
+.f2-it.on .f2-sw i{transform:translateX(20px);background:#0A0B0D}
+.f2-more{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;padding:0 14px 0 66px;color:var(--muted);font-size:13.5px;font-weight:600;border-top:1px solid var(--line)}
+.f2-more .i{width:14px;height:14px;transform:rotate(90deg)}
+.f2-more[aria-expanded='true'] .i{transform:rotate(-90deg)}
+.f2-lg{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 14px 66px}
+.f2-l{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--chip);font-size:13.5px;font-weight:600;color:var(--muted)}
+.f2-l .i{width:14px;height:14px;opacity:0}
+.f2-l.on{background:var(--lime);color:#0A0B0D}
+.f2-l.on .i{opacity:1}
+.f2-saved{color:var(--muted);font-size:13px;text-align:center;padding:16px 0}
+.f2-foot{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10}
+.fw-go{width:100%;height:52px;border-radius:14px;font-weight:700;display:grid;place-items:center;text-align:center;background:var(--lime);color:#0A0B0D;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.fw-go:disabled{background:var(--chip);color:var(--muted);cursor:default}
+@media (max-width:359px){.f2-more,.f2-lg{padding-left:14px}}
 
-.star {
-  flex: none; width: 48px; min-height: 48px; display: grid; place-items: center;
-  background: none; border: 0; color: var(--muted); cursor: pointer;
-}
-.star--on { color: var(--star); }
-.star--small { width: 44px; min-height: 44px; }
+/* Beállítások */
+.set .a-top{align-items:center}
+.set-s{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
+.set-s h2{font:800 20px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-bottom:12px}
+.set-note{color:var(--muted);font-size:13.5px;margin-top:10px}
+.set-s h2+.set-note{margin-top:0;margin-bottom:12px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--chip);border-radius:14px}
+.seg button{flex:1;height:44px;border-radius:11px;font-weight:600;font-size:14px;text-align:center;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.set-act{display:flex;flex-direction:column;gap:8px}
+.btn-main,.btn-sec{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;font-weight:700;text-decoration:none;width:100%}
+.btn-main{background:var(--lime);color:#0A0B0D}
+.btn-sec{background:var(--chip)}
+.src-g h3{font:600 12px/1 'Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.src-g:first-of-type h3{margin-top:0}
+.src-g ul{list-style:none;margin:0;padding:0}
+.src-g li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.src-g li:last-child{border-bottom:0}
+.src-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:#B91C1C}
+.src-dot.ok{background:var(--live)}
+.src-m{display:flex;flex-direction:column;gap:2px;min-width:0}
+.src-m b{font-weight:600}
+.src-m small{color:var(--muted);font-size:12.5px}
 
-.badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px;
-  font-size: 0.75rem; font-weight: 700; line-height: 1.5;
-}
-.badge--live { color: var(--live); background: var(--live-bg); }
-.badge--warn { color: var(--warn); background: var(--warn-bg); }
-.badge--featured { color: var(--featured); background: var(--featured-bg); }
-.badge--plain { color: var(--muted); background: var(--surface-2); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); display: inline-block; }
-@media (prefers-reduced-motion: no-preference) {
-  .badge--live .dot, .focus--live h2 .dot { animation: pulse 1.6s ease-in-out infinite; }
-}
-@keyframes pulse { 50% { opacity: 0.35; } }
+/* Töltés és hiba */
+.skel>div{background:var(--card);border-radius:20px;margin-bottom:10px}
+.skel-h{height:64px;width:60%;margin-top:20px}
+.skel-hero{height:236px}
+.skel-row{height:60px}
+@media (prefers-reduced-motion:no-preference){.skel>div{animation:sk 1.2s ease-in-out infinite alternate}}
+@keyframes sk{to{opacity:.5}}
+.err{padding:40px 0;display:flex;flex-direction:column;gap:8px}
+.a-row-m b .fav{width:14px;height:14px;color:#EAB308;vertical-align:-2px;margin-right:4px}
+.sh-day{margin-bottom:16px}
+.sh-dayh{font-size:13px;font-weight:600;margin:0 0 4px}
+.sh-dayh::first-letter{text-transform:uppercase}
+.sh-m{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font-size:14px}
+.sh-mn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+.sh-mp{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.sh-mn small{flex-basis:100%;color:var(--muted);font-size:12px}
 
-/* ---------- Fókusz (áttekintő oldal fő eleme) ---------- */
-.focus h2 { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; font-weight: 750; margin-bottom: 12px; }
-.focus__rel { margin-left: auto; font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
-.focus .card { border-width: 2px; border-color: color-mix(in srgb, var(--sport) 45%, var(--border)); }
-.focus .card__title { font-size: 1.125rem; }
+/* Csapatjelek: fehér kör, a logó benne arányosan; zászló kitölti. */
+.crest{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ring);overflow:hidden}
+.crest img{width:72%;height:72%;object-fit:contain}
+.crest.fl img{width:100%;height:100%;object-fit:cover}
+.teams{display:flex;flex-direction:column;gap:6px}
+.team{display:flex;align-items:center;gap:10px;min-width:0}
+.team>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-row-ic.crests{position:relative;background:none}
+.a-row-ic.crests .crest:first-child{position:absolute;left:0;top:0}
+.a-row-ic.crests .crest:last-child{position:absolute;right:0;bottom:0}
+.a-comp-flag{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--ring)}
+/* A csatornanév a jel alatt lebeg: nem szélesíti és nem tolja el a sor végén álló logót. */
+.tvc{position:relative;display:inline-flex;flex:none}
+.tvc small{position:absolute;top:calc(100% + 2px);right:0;font-size:9.5px;line-height:1;font-weight:600;opacity:.8;white-space:nowrap;pointer-events:none}
+.b-now{scroll-margin-top:96px}
+.a-over{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:132px;padding:16px 16px 16px 18px;border-radius:24px;background:var(--card)}
+.a-over-art{position:absolute;right:-4px;top:8px;width:min(130px,30%);color:var(--muted);opacity:.55;pointer-events:none}
+.a-over-art svg{display:block;width:100%;height:auto}
+.a-over-m{position:relative;display:flex;flex-direction:column;gap:6px;max-width:68%}
+.a-over-m h2{margin:0;font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.a-over-m p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.35}
+.a-over-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:4px;padding:0 14px;border-radius:999px;white-space:nowrap;background:var(--lime);color:#0A0B0D;font-size:14px;font-weight:700}
+.a-over-btn .i{width:14px;height:14px}
 
-/* ---------- Napok ---------- */
-.day { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
-.day__head { display: flex; align-items: baseline; gap: 8px; font-size: 1rem; font-weight: 700; }
-.day__count { color: var(--muted); font-weight: 500; font-size: 0.875rem; }
-.empty { margin: 0; color: var(--muted); }
-.empty-state {
-  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
-  padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius);
-}
-.empty-state p { margin: 0; }
-
-/* ---------- Szűrők ---------- */
-.filters { display: flex; flex-direction: column; gap: 8px; margin: -8px -16px 0; }
-.chips {
-  display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; scrollbar-width: none;
-  scroll-snap-type: x proximity;
-}
-.chips::-webkit-scrollbar { display: none; }
-.chips__sep { flex: none; width: 1px; background: var(--border); margin: 6px 2px; }
-.chip {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
-  border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 0.875rem; font-weight: 600;
-  cursor: pointer; scroll-snap-align: start; position: relative;
-}
-.chip::after { content: ''; position: absolute; inset: -2px 0; } /* 44 px érintési cél */
-.chip.sport-motorsport svg, .chip[class*='sport-'] svg { color: var(--sport); }
-.chip--on { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chip--on[class*='sport-'] svg { color: currentColor; }
-.chips--sub .chip { min-height: 36px; font-weight: 500; }
-
-/* ---------- Szegmentált vezérlő, lapozó, gombok ---------- */
-.seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); }
-.seg--wide { display: flex; }
-.seg--wide .seg__btn { flex: 1; }
-.seg__btn {
-  min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--muted);
-  font-weight: 600; font-size: 0.875rem; cursor: pointer;
-}
-.seg__btn--on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
-.pager { display: flex; align-items: center; gap: 4px; }
-.pager__title { flex: 1; text-align: center; font-weight: 700; }
-.icon-btn {
-  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
-  border: 0; border-radius: 12px; background: none; color: var(--text); cursor: pointer;
-}
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
-  border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-weight: 650; cursor: pointer;
-}
-.btn:disabled { opacity: 0.45; cursor: default; }
-.btn--small { min-height: 36px; padding: 0 12px; font-size: 0.875rem; position: relative; }
-.btn--small::after { content: ''; position: absolute; inset: -4px 0; }
-.btn--primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-.btn--primary.btn--on { background: var(--surface); color: var(--text); border-color: var(--border); }
-.btn--primary.btn--on svg { color: var(--star); }
-.btn--ghost { background: none; align-self: flex-start; color: var(--accent); border-color: transparent; padding: 0 4px; }
-@media (hover: hover) {
-  .card__main:hover .card__title { text-decoration: underline; text-underline-offset: 3px; }
-  .chip:hover { border-color: var(--muted); }
-  .icon-btn:hover, .star:hover { background: var(--surface-2); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .card__main, .chip, .seg__btn, .btn { transition: transform 120ms ease, opacity 120ms ease; }
-}
-
-/* ---------- Heti sáv és havi rács ---------- */
-.weekstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.weekstrip__day {
-  display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 0; min-height: 44px;
-  border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none;
-}
-.weekstrip__day.is-today { border-color: var(--accent); }
-.weekstrip__wd { font-size: 0.75rem; color: var(--muted); }
-.weekstrip__num { font-weight: 700; }
-.weekstrip__count { font-size: 0.75rem; color: var(--muted); }
-
-.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.month__wd { text-align: center; font-size: 0.75rem; color: var(--muted); padding-bottom: 4px; }
-.month__cell {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
-  min-height: 52px; padding: 6px 0; border-radius: 10px; border: 1px solid transparent; background: var(--surface); cursor: pointer;
-}
-.month__cell.is-out { background: transparent; color: var(--muted); }
-.month__cell.is-today .month__num { color: var(--accent); font-weight: 800; }
-.month__cell.is-picked { border-color: var(--text); }
-.month__num { font-size: 0.875rem; font-weight: 600; }
-.month__dots { display: flex; gap: 3px; min-height: 6px; }
-.mdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sport); }
-
-/* ---------- Sportágak ---------- */
-.sports { display: flex; flex-direction: column; gap: 12px; }
-.sport-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 4px 8px 16px; }
-.sport-card__head { display: flex; align-items: center; gap: 12px; }
-.sport-card__head h2 { font-size: 1.0625rem; font-weight: 700; flex: 1; }
-.sport-card__icon {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  color: var(--sport); background: color-mix(in srgb, var(--sport) 12%, transparent);
-}
-.sport-card__count { color: var(--muted); font-size: 0.875rem; }
-.sport-card__note { margin: 4px 12px 8px 0; }
-.series-list { list-style: none; margin: 4px 0 0; padding: 0; }
-.series-list li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-left: 48px; }
-.series-list__main { flex: 1; display: flex; flex-direction: column; padding: 8px 0; }
-.notice { display: flex; align-items: center; gap: 6px; margin: 8px 12px 0 0; padding: 6px 10px; border-radius: 8px; }
-.notice--warn { background: var(--warn-bg); color: var(--warn); }
-
-/* ---------- Beállítások ---------- */
-.panel { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-.panel h2 { font-size: 1.0625rem; font-weight: 700; }
-.panel p { margin: 0; }
-.src-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.src-list li { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
-.src-list li:first-child { border-top: 0; }
-.src-list__main { display: flex; flex-direction: column; }
-.status-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; flex: none; }
-.status-dot.is-ok { background: #15803d; }
-.status-dot.is-bad { background: var(--live); }
-
-/* ---------- Alsó lap (eseményrészlet) ---------- */
-.sheet {
-  border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 640px; max-height: 88dvh;
-  border-radius: 20px 20px 0 0; background: var(--surface); color: var(--text);
-}
-.sheet::backdrop { background: rgb(0 0 0 / 45%); }
-@media (min-width: 700px) { .sheet { margin: auto; border-radius: 20px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] { animation: sheet-in 220ms ease-out; }
-}
-@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
-.sheet__inner { display: flex; flex-direction: column; max-height: 88dvh; }
-.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--border); }
-.sheet__sport { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--sport); }
-.sheet__body { overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-.sheet__body h2 { font-size: 1.375rem; font-weight: 750; }
-.sheet__body h3 { font-size: 1rem; font-weight: 700; margin-top: 8px; }
-.sheet__body p { margin: 0; }
-.sheet__status { display: flex; gap: 8px; }
-.sheet__foot { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
-.sheet__foot .btn { width: 100%; }
-.facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.facts div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
-.facts dt { color: var(--muted); font-size: 0.875rem; padding-top: 1px; }
-.facts dd { margin: 0; font-weight: 600; }
-.facts__hint { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
-.bc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.bc-list li { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
-.bc-list li > svg { margin-top: 2px; flex: none; }
-.bc-list__main { flex: 1; display: flex; flex-direction: column; }
-
-/* ---------- Töltés ---------- */
-.skeleton { height: 92px; border-radius: var(--radius); background: var(--surface-2); }
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton { animation: pulse 1.4s ease-in-out infinite; }
-}
-
-/* ---------- Lezajlott események (összecsukva) ---------- */
-.done summary {
-  display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.9375rem;
-}
-.done[open] summary { margin-bottom: 8px; }
+/* Pár a listasorban: két címer egymás mellett */
+.a-row-ic.crests{display:flex;gap:0;width:44px;background:none;place-items:initial;align-items:center}
+.a-row-ic.crests .crest{position:static!important}
+.a-row-ic.crests .crest+.crest{margin-left:-4px}
+.a-row{grid-template-columns:52px 44px minmax(0,1fr) auto}
+/* Halkabb sportrajz: csak a kártya jobb alsó sarkában, elhalványulva */
+.art-w{-webkit-mask-image:radial-gradient(70% 90% at 100% 100%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 90% at 100% 100%,#000 0%,transparent 75%)}
+.a-hero .art,.b-blk .art,.art{opacity:.08}
+.b-blk-p,.a-row-m small .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-blk-tv{flex:none}
+/* Naptár-kártya: az első terv, kisebb betűvel; a kis képek egy 20 px-es oszlopban; alul közvetítés-sáv */
+.b-blk{gap:7px;padding:12px 14px 0;min-height:0}
+.b-blk .art{opacity:.16}
+.b-blk-h{font-size:12px;font-weight:600;gap:10px}
+.b-blk-org{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:6px;background:#fff;overflow:hidden}
+.b-blk-org .org.on-color{height:16px;max-width:18px;padding:0;background:none;border-radius:0}
+.b-blk-org svg{width:14px;height:14px;fill:#0A0B0D}
+.b-blk-n{font:600 16px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.01em}
+.b-blk .teams{gap:6px}
+.b-blk .team{gap:10px}
+.b-blk .crest{width:20px!important;height:20px!important}
+.b-blk-f{font-size:12px;gap:10px;opacity:.92;margin-top:0}
+.b-blk-f .flag{width:20px;height:20px}
+.b-blk-bar{position:relative;display:flex;align-items:center;gap:12px;margin:4px -14px 0;padding:7px 14px;min-height:38px;background:rgba(0,0,0,.24);font-size:12px;font-weight:600}
+.b-blk-none{display:flex;align-items:center;gap:8px;opacity:.85;font-weight:500}
+.b-blk-none .i{width:16px;height:16px}
+.tvchip{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tvchip .tvq{width:24px;height:24px;border-radius:7px;background:rgba(0,0,0,.3)}
+.tvchip .tvq img{max-width:20px;max-height:20px}
+.tvchip .tvl{height:14px}
+.a-hero .art{opacity:.16}
+.a-hero{padding-bottom:0}
+.a-hero-bar{margin:12px -16px 0;padding:8px 16px;min-height:42px}
+.a-row-tv .tvq{width:36px;height:36px;border-radius:10px}
+.a-row-tv .tvq img{max-width:30px;max-height:30px}
+.a-row-tv .tvl{height:18px}
+.b-blk:not(:has(.b-blk-bar)){padding-bottom:12px}
+.a-hero:not(:has(.a-hero-bar)){padding-bottom:16px}
+/* 12-12 20:29: kevesebb fehér csempe; helyszín pinnel (zászló csak a részletlapon); a szervező sor elválik a csapatoktól */
+.org.on-color{background:none;padding:0;border-radius:0}
+.b-blk-org{background:none;border-radius:0;width:auto;max-width:44px}
+.b-blk-org .org.on-color{height:20px;max-width:44px}
+.b-blk-org svg{fill:#fff}
+.b-blk-h{padding-bottom:8px;margin-bottom:3px;border-bottom:1px solid rgba(255,255,255,.18)}
+.crest{background:none;box-shadow:none}
+.crest img{width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}
+.crest.fl{box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.crest.fl img{filter:none}
+.i.pin{width:16px;height:16px;flex:none;opacity:.85}
+.b-blk-f .i.pin{margin-left:2px}
+/* 20:37 Laachi: a csapatok nagyobbak lehetnek a kártyán */
+.b-blk .crest{width:28px!important;height:28px!important}
+.b-blk-n{font-size:19px}
+.b-blk-n.teams{gap:8px}
+.b-blk .team{gap:12px}
+.b-blk-f .i.pin{margin-left:6px;margin-right:4px}
+/* 20:42 Laachi: az X nehezen zárt (a szervező sor rálógott: elementFromPoint = .sh-org); háttér elmosva */
+.sh-x{z-index:3!important}
+.sh-org{padding-right:48px}
+.sheet::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* 20:43 Laachi: a sportrajzok látszódjanak jobban */
+.art-w{-webkit-mask-image:radial-gradient(95% 120% at 100% 100%,#000 20%,transparent 85%);mask-image:radial-gradient(95% 120% at 100% 100%,#000 20%,transparent 85%)}
+.a-hero .art,.b-blk .art{opacity:.34}
+.b-past{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:58px;padding:0 12px;border-radius:14px;background:var(--card);color:var(--muted);font-size:14px;font-weight:600;width:calc(100% - 58px);margin-bottom:6px}
+.b-past .i{width:16px;height:16px;transition:transform .2s}
+.b-past .i.up{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.b-past .i{transition:none}}
+.b-past{scroll-margin-top:96px}
+/* 20:45 Laachi: nyitott lap alatt ne görögjön az oldal */
+html:has(dialog.sheet[open]){overflow:hidden}
+.sh-body{overscroll-behavior:contain}
+/* 21:05 Laachi: izgalmasabb részletlap, csapatlogókkal */
+.sh-head{padding-bottom:22px}
+.sh-head .art{opacity:.4}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sh-duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin:18px 0 14px}
+.sh-team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.sh-team b{font:700 18px/1.1 'Barlow Condensed',sans-serif;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-team .crest{width:64px!important;height:64px!important;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.sh-mid{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px}
+.sh-mid b{font:900 40px/1 'Big Shoulders Display',sans-serif}
+.sh-mid small{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.sheet[open] .sh-team.t0{animation:inl .36s cubic-bezier(.2,.8,.2,1)}.sheet[open] .sh-team.t1{animation:inr .36s cubic-bezier(.2,.8,.2,1)}}
+@keyframes inl{from{transform:translateX(-16px);opacity:0}}
+@keyframes inr{from{transform:translateX(16px);opacity:0}}
+.sh-team.t0{grid-column:1;grid-row:1}.sh-mid{grid-column:2;grid-row:1}.sh-team.t1{grid-column:3;grid-row:1}
+.sh-mid small{white-space:normal;text-align:center;max-width:104px}
+.sheet{overflow-x:hidden}
+/* 21:10 Laachi: egységes részletlap: minden eseménynek látványos fejléc, rendezett alsó rész, neonzöld lekerekített gomb */
+.sh-head h2:not(.vh){font:800 24px/1.1 'Barlow Condensed',sans-serif;margin:14px 0 6px;padding-right:0}
+.sh-when{gap:12px;margin-bottom:2px}
+.sh-when b{font:900 56px/1 'Big Shoulders Display',sans-serif}
+.sh-when.days b{font-size:36px}
+.sh-when .soon,.sh-when .livetag{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3)}
+.sh-when .livetag{background:#0A0B0D;color:var(--lime)}
+.sh-body{padding:20px 20px 8px;display:flex;flex-direction:column;gap:12px}
+.sh-body h3{margin:12px 0 0;font:800 13px/1 'Inter Tight',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sh-info{display:flex;flex-direction:column;border-radius:20px;background:var(--chip);overflow:hidden}
+.sh-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;font-size:15px;font-weight:600}
+.sh-row+.sh-row{border-top:1px solid var(--line)}
+.sh-row>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sh-row small{font-size:13px;font-weight:500;color:var(--muted)}
+.sh-row .muted{color:var(--muted);font-weight:500}
+.sh-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--card)}
+.sh-ic .i,.sh-ic svg{width:20px;height:20px}
+.sh-ic .flag{width:22px;height:22px}
+.sh-bc{border-bottom:0;background:var(--chip);border-radius:16px;padding:6px 14px;margin-bottom:6px}
+.sh-foot{border-top:0;padding-top:8px}
+.sh-btn{height:56px;border-radius:999px;background:var(--lime);color:#0A0B0D;font-size:16px}
+.sh-btn .i{color:#0A0B0D}
+.sh-btn.on{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.sh-btn.on .i{color:#EAB308}
+.sh-bc{grid-template-columns:44px minmax(0,1fr) auto;min-height:56px;border-radius:20px;padding:8px 14px}
+.sh-tv{display:grid;place-items:center;width:44px;height:36px}
+.sh-tv .tvq{width:36px;height:36px;border-radius:12px;background:var(--card)}
+.sh-tv .tvl{max-width:44px;height:auto;max-height:18px}
+.sh-pt{text-align:left;font-weight:600}
+/* 21:11 Laachi: összes kapcsoló kikapcsolása, visszavonással */
+.f2-sub{display:flex;align-items:center;gap:12px}
+.f2-sub .fw-sub{flex:1;margin:0}
+.f2-clear{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--chip);font-size:14px;font-weight:700}
+.f2-clear .i{width:16px;height:16px}
+.f2-sub{margin:0 0 16px}
+/* 21:13 Laachi: a csapatlogókat ne vágja körbe a kör alak (a zászló marad kerek) */
+.crest:not(.fl){border-radius:0;overflow:visible}
+.crest:not(.fl) img{object-fit:contain}
+/* 21:15 Laachi: a helyszín (pin) sora vonallal elválasztva a kártyákon */
+.b-blk-f,.a-hero-f{border-top:1px solid rgba(255,255,255,.18);padding-top:9px;margin-top:3px}
+.sh-bc{grid-template-columns:96px minmax(0,1fr) auto}
+.sh-tv{width:96px;height:40px;justify-items:start}
+.sh-tv .tvl{max-width:96px;max-height:28px;height:28px;width:auto;object-fit:contain}
+.sh-tv .tvq{width:40px;height:40px}
+/* rövid dátum az időpont mellett */
+.sh-mid em,.sh-when em{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.9;line-height:1.2}
+.sh-when{flex-wrap:wrap}
+.sh-when em{flex-basis:100%;margin-bottom:-6px}
+/* napi meccslista: ugyanaz a kártya, mint az infósorok */
+.sh-day{margin:0}
+.sh-dayh{font-size:13px;font-weight:700;margin:0 0 6px;opacity:.85}
+.sh-day .sh-info{padding:0 14px}
+.sh-m{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;font-size:15px}
+.sh-m:last-child{border-bottom:0}
+.sh-mt{font-size:15px}
+.sh-mn{display:grid;gap:4px;min-width:0}
+.sh-mp{display:flex;align-items:center;gap:8px;min-width:0}
+.sh-mp>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-mn small{font-size:12px;opacity:.75}
+.sh-mc{width:16px;height:16px;opacity:.6}
+.sh-m.done{opacity:.55}
+.sh-m:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:12px}
+.sh-body>*{flex-shrink:0}
+/* 21:24 egységes cím: fejléc „Liga · Sportág”, cím, alcím */
+.kick{display:inline-flex;align-items:baseline;gap:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kick b{font-weight:700}
+.kick .kick-s{font-weight:500;opacity:.82}
+.kick>span[aria-hidden]{opacity:.6;white-space:pre}
+.ttl-sub{display:block;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;opacity:.85;margin-top:2px;line-height:1.25}
+.b-blk-n .ttl-sub,.a-hero-n .ttl-sub{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none}
+.sh-sub{margin:4px 0 0;font-size:15px;font-weight:600;opacity:.9}
+/* 21:26 Ma: lezajlottak becsukva, következő napok napválasztóval */
+.a-past{margin-top:20px}
+.a-next{margin-top:8px}
+.a-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px}
+.a-days::-webkit-scrollbar{display:none}
+.a-dchip{flex:0 0 auto;display:grid;justify-items:start;gap:2px;min-height:52px;min-width:88px;padding:8px 16px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);text-align:left}
+.a-dchip b{font-size:15px;font-weight:700}
+.a-dchip small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.a-dchip[aria-selected=true]{background:var(--lime);color:#0A0B0D}
+.a-dchip[aria-selected=true] small{color:#0A0B0D;opacity:.75}
+.a-dchip:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.a-more{margin-top:12px;width:100%;justify-content:center}
+.a-more{background:var(--chip);color:var(--ink)}
+/* 21:28 Laachi (megjegyzés): a listasorban is saját, leválasztott hely a TV-logónak a sor végén */
+.a-row{overflow:hidden}
+.a-row.has-tv{padding-right:0;padding-top:0;padding-bottom:0}
+.a-row-tv{align-self:stretch;display:grid;place-items:center;width:64px;min-height:60px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
+[data-theme='light'] .a-row-tv{background:rgba(0,0,0,.035)}
+.a-row-tv .tvq{background:none!important}
+.a-days{margin:0 -16px 12px;padding:0 16px}
+.b-past.a-past{margin-left:0;width:100%;margin-top:20px}
+/* 21:35 Laachi: zajló versenyek vízszintes kártyasávban */
+.a-comps{flex-direction:row;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px 4px}
+.a-comps::-webkit-scrollbar{display:none}
+.a-comp-li{flex:0 0 auto;display:flex;scroll-snap-align:start}
+.a-comp{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;width:236px;min-height:128px;padding:14px 16px;border-radius:24px}
+.a-comp-top{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;color:var(--muted)}
+.a-comp-top .a-comp-g{width:28px;height:28px;border-radius:50%;flex:none}
+.a-comp-top .kick b{color:var(--ink)}
+.a-comp-t{font-size:16px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.a-comp-d{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:12.5px;color:var(--muted);min-width:0;font-variant-numeric:tabular-nums}
+.a-comp-d .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-comp-d img{width:18px;height:18px}
+.a-comp:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.a-list + .a-list,.a-past + .a-list{margin-top:6px}
+.b-past.a-past{margin-top:0;margin-bottom:6px}
+/* 21:43 Laachi: nincs sötétítés a TV-logó körül; helyszín a sávban (közvetítésnél jobbra) */
+.tvchip .tvq,.b-blk-bar .tvq{background:none!important}
+.bb-place{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:500;opacity:.92}
+.bb-place.end{margin-left:auto;max-width:50%}
+.bb-place .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-place .i.pin{width:14px;height:14px;flex:none}
+/* 21:45 Laachi: versenykártya szétszedve — dátum, nap / összes (sáv), helyszín */
+.a-comp{width:252px;min-height:168px;gap:10px}
+.a-comp-info{display:grid;gap:7px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.a-comp-ln{display:flex;align-items:center;gap:8px;min-width:0}
+.a-comp-ln .i{width:16px;height:16px;flex:none}
+.a-comp-ln .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-comp-ln img,.a-comp-ln .fl{width:16px;height:16px;flex:none}
+.a-comp-nth{margin-left:auto;flex:none;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;font-weight:700}
+.a-comp-prog{height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.a-comp-prog i{display:block;height:100%;border-radius:2px;background:var(--lime)}
+[data-theme='light'] .a-comp-prog i{background:var(--live)}
+.a-comp-tt{display:grid;gap:3px;min-height:44px}
+.a-comp-tt .a-comp-t{min-height:0}
+.a-comp-sub{font-size:13px;font-weight:600;color:var(--muted)}
+/* 21:53 Laachi: csapatlogók egységes dobozban, optikai méretezéssel; a sorban nem érnek össze */
+.crest:not(.fl) img{max-width:100%;max-height:100%;width:84%;height:84%}
+.a-row{grid-template-columns:52px 52px minmax(0,1fr) auto}
+.a-row-ic.crests{width:52px;gap:4px;justify-content:center}
+.a-row-ic.crests .crest+.crest{margin-left:0}
+.a-row-ic.crests .crest{width:24px!important;height:24px!important}
+/* 21:55 Laachi: Hol nézhető? — logó fent saját helyen, alatta cím és időpont; online lehetőségek ugyanitt */
+.sh-watch{gap:0}
+.sh-w{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.sh-w:last-child{border-bottom:0}
+.sh-w-logo{display:flex;align-items:center;height:36px}
+.sh-w-logo .tvl{height:30px;max-width:160px;width:auto;object-fit:contain}
+.sh-w-logo .tvq{width:36px;height:36px;background:none!important}
+.sh-w-logo .tvq img{max-width:36px;max-height:36px}
+.sh-w-stream{gap:8px;font-size:17px}
+.sh-w-stream .i{width:22px;height:22px;color:var(--lime)}
+[data-theme='light'] .sh-w-stream .i{color:var(--live)}
+.sh-w-t{font-size:15px;font-weight:600;line-height:1.3}
+.sh-w-m{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.sh-w-tag{padding:2px 8px;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
+.sh-w-tag.live{background:var(--lime);color:#0A0B0D}
+.sh-w-ext{width:14px;height:14px}
+a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-radius:20px}
+@media (hover:hover){a.sh-w:hover .sh-w-t{text-decoration:underline}}
+.sh-w-logo{height:44px}
+.sh-w-logo .tvq{width:44px;height:44px;border-radius:12px}
+.sh-w-logo .tvq img{width:44px;height:44px;max-width:44px;max-height:44px;object-fit:contain}
+.sh-w-logo .tvl{height:36px;max-width:180px}
+/* 22:06 Laachi: a részletlapon is dedikált, vonallal leválasztott sáv elöl — TV-logónak és zászlónak; háttércsempe nélkül */
+.sh-w{grid-template-columns:76px minmax(0,1fr);gap:0;padding:0;align-items:stretch}
+.sh-w-logo{height:auto;min-height:72px;display:grid;place-items:center;border-right:1px solid var(--line);padding:10px 8px}
+.sh-w-logo .tvl{height:auto;max-height:36px;max-width:60px}
+.sh-w-logo .tvq{width:48px;height:48px}
+.sh-w-logo .tvq img{width:48px;height:48px;max-width:48px;max-height:48px}
+.sh-w-b{display:grid;align-content:center;gap:6px;padding:12px 14px;min-width:0}
+.sh-w-stream .i{width:26px;height:26px}
+.sh-info>.sh-row{padding:0 14px 0 0;gap:14px;align-items:stretch}
+.sh-info>.sh-row>span:last-child{justify-content:center;padding:8px 0}
+.sh-ic{width:76px;height:auto;min-height:56px;border-radius:0;background:none;border-right:1px solid var(--line)}
+.sh-ic .flag,.sh-ic .fl{width:28px;height:28px}
+.sh-ic .i,.sh-ic svg{width:22px;height:22px}
+/* 22:13 Laachi: X helyett lehúzás; állapot a jobb felső sarokban */
+.sh-x.vh-f{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;background:none}
+.sh-x.vh-f:focus-visible{width:auto;height:44px;clip:auto;top:6px;left:12px;padding:0 14px;border-radius:999px;background:#0A0B0D;color:#fff;outline:2px solid var(--lime);z-index:4!important}
+.sh-head{touch-action:none;cursor:grab;user-select:none}
+.sh-head .grab{margin-bottom:4px}
+.sh-st{position:absolute!important;top:16px;right:16px;z-index:2!important;font-size:12px!important;font-weight:700;line-height:1.2;padding:5px 10px!important;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
+.sh-st.livetag{background:#0A0B0D;color:var(--lime)}
+.sh-org{padding-right:104px;min-height:28px}
+/* 22:12 Laachi: meccssor ugyanúgy, mint a többi sor: idő saját, vonallal leválasztott sávban, a szöveg a közös vonalon kezdődik */
+.sh-day .sh-info{padding:0}
+.sh-m{grid-template-columns:76px minmax(0,1fr) auto;gap:0;padding:0;min-height:64px}
+.sh-mt{align-self:stretch;display:grid;place-items:center;border-right:1px solid var(--line);font-size:16px}
+.sh-mn{padding:10px 8px 10px 14px}
+.sh-m>.livetag,.sh-m>.sh-mc{margin-right:14px}
+.sh-m:focus-visible{outline-offset:-2px}
+.a-comp-where{font-size:13px;color:var(--muted);margin-top:-4px}
+/* 22:22 Laachi: napokra bontott haladássáv; a dátumsor magassága egységes */
+.a-comp-info>.a-comp-ln:first-child{min-height:24px}
+.a-comp-prog.seg{display:flex;gap:3px;height:5px;background:none;border-radius:0;overflow:visible}
+.a-comp-prog.seg i{flex:1 1 0;display:block;height:5px;min-width:0;border-radius:2px;background:var(--chip)}
+.a-comp-prog.seg i.on{background:var(--lime)}
+[data-theme='light'] .a-comp-prog.seg i.on{background:var(--live)}
+/* 22:27 Laachi: nincs kék koppintás-kocka (Android tap highlight) a linkeken és gombokon; helyette finom lenyomás-visszajelzés */
+html,a,button,[role='button'],label{-webkit-tap-highlight-color:transparent}
+a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
+@media (prefers-reduced-motion:no-preference){a,button,[role='button']{transition:opacity .12s ease-out}}
+/* 22:30 Laachi: két fél a címből — kép nélkül is egymás alatt, mint a csapatoknál; az alcím alattuk */
+.teams>.ttl-sub{margin-top:2px}
+.teams.plain .team{min-height:28px}
+/* 22:52 Laachi: egységes üres állapot — rajz, cím, szöveg, egy lépés, középre igazítva */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 24px;text-align:center}
+.empty.full{min-height:calc(100dvh - 260px)}
+.empty-art{width:148px;color:var(--muted);opacity:.7;margin-bottom:4px}
+.empty-art svg{display:block;width:100%;height:auto}
+.empty h2{margin:0;font:800 26px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.empty p{margin:0;max-width:30ch;color:var(--muted);font-size:14px;line-height:1.4;text-wrap:pretty}
+.empty .a-over-btn{align-self:center;margin-top:8px}
+/* 22:52 Laachi: a napválasztón egy jelzés, ha aznap van esemény a követett sportágakban */
+.a-day i.has{box-shadow:none;display:block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0}
+.a-day i.has.on{opacity:.8}
+.a-day.on i.has.on{opacity:1}
+/* 23:24 Laachi: szervező logója balra, sportág ikonja jobbra (csak ha van szervezői logó) */
+.sport-tail{margin-left:auto;flex:none;display:grid;place-items:center;width:20px;height:20px;opacity:.9}
+.sport-tail .i{width:18px;height:18px}
+.sport-tail+*{margin-left:8px!important}
+.a-comp-top .a-comp-g.has-org{width:auto;min-width:28px;max-width:56px;border-radius:0;background:none}
+.a-comp-top .a-comp-g.has-org .org{height:22px;max-width:56px;width:auto;padding:0;background:none;border-radius:0}
+.a-comp-top .sport-tail{color:var(--muted)}
+.sh-org{padding-right:120px}
+/* 23:39 Laachi: egységes szervezői logó — fix 40×22 doboz, a kép optikai méretét a sizeOrg adja */
+.orgbox{height:22px;flex:none;display:flex;align-items:center}
+.orgbox .org,.orgbox .org.on-color,.b-blk-org .orgbox .org.on-color,.a-comp-top .a-comp-g.has-org .orgbox .org{height:auto;width:auto;max-width:none;max-height:none;padding:0;background:none;border-radius:0}
+.b-blk-org:has(.orgbox),.a-comp-top .a-comp-g.has-org{width:auto;max-width:40px;height:22px;min-width:0}
+/* 23:51 Laachi: a páros logók/zászlók a sportág-csempe helyén (40×40) férjenek el: átlósan, 24 px-es párban, a második elöl. */
+.a-row-ic.crests{width:40px;height:40px;display:block;position:relative;gap:0}
+.a-row-ic.crests .crest{position:absolute!important;width:24px!important;height:24px!important;margin:0!important}
+.a-row-ic.crests .crest:first-child{left:0;top:0}
+.a-row-ic.crests .crest:last-child{right:0;bottom:0}
+.a-row-ic.crests .crest.fl:last-child{box-shadow:0 0 0 2px var(--card)}
+.a-row{grid-template-columns:52px 40px minmax(0,1fr) auto}
+/* Sportág-ikon: vonalas (Tabler-stílus), nem kitöltött. */
+.i.si{fill:none;stroke:currentColor}
+/* A fejléc-kicker vágása „…”-tal (flex konténeren az ellipszis nem működött: „UCI · Cikl”). */
+.kick{display:block;flex:0 1 auto}

@@ -2,13 +2,15 @@ import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, timedEvent } from './common';
 import { addDays, budapestDate, parseFisDateRange } from '../time';
 
-export type FisSector = 'AL' | 'CC' | 'JP' | 'NK';
+export type FisSector = 'AL' | 'CC' | 'JP' | 'NK' | 'FS' | 'SB';
 
 const SECTOR: Record<FisSector, { series: string; hu: string }> = {
   AL: { series: 'fis-al', hu: 'Alpesi sí' },
   CC: { series: 'fis-cc', hu: 'Sífutás' },
   JP: { series: 'fis-jp', hu: 'Síugrás' },
   NK: { series: 'fis-nk', hu: 'Északi összetett' },
+  FS: { series: 'fis-fs', hu: 'Freestyle sí' },
+  SB: { series: 'fis-sb', hu: 'Snowboard' },
 };
 
 /** Versenyszám-nevek magyarul; ami nincs a listában, angolul marad (nem találunk ki fordítást). */
@@ -18,7 +20,17 @@ const DISCIPLINE_HU: [RegExp, string][] = [
   [/^Giant Slalom$/i, 'óriás-műlesiklás'],
   [/^Slalom$/i, 'műlesiklás'],
   [/^(Alpine|Team) Combined$/i, 'kombináció'],
+  [/^Parallel Giant Slalom/i, 'párhuzamos óriás-műlesiklás'],
+  [/^Parallel Slalom/i, 'párhuzamos műlesiklás'],
   [/^Parallel/i, 'párhuzamos verseny'],
+  [/^Big Air/i, 'big air'],
+  [/^Slopestyle/i, 'slopestyle'],
+  [/^Halfpipe/i, 'félcső'],
+  [/^Dual Moguls/i, 'páros mogul'],
+  [/^Moguls/i, 'mogul'],
+  [/^Aerials/i, 'akrobatika'],
+  [/^Ski Cross/i, 'skicross'],
+  [/^Snowboard Cross/i, 'snowboard cross'],
   [/Sprint Qualification/i, 'sprint selejtező'],
   [/Team Sprint/i, 'csapatsprint'],
   [/Sprint/i, 'sprint'],
@@ -138,7 +150,8 @@ function seasonCode(now: Date): number {
 }
 
 /** Ennyi napon belüli állomásoknál kérjük le a futamonkénti pontos időket. */
-const DETAIL_DAYS = 10;
+// 22:55 Laachi: a Bormio (2 hét múlva) futamideje hiányzott. A FIS már közli; 10 helyett 18 napra előre kérjük le (+~4 lekérés az A csoportban).
+const DETAIL_DAYS = 18;
 
 export function makeFisAdapter(sector: FisSector): Adapter {
   const def = SECTOR[sector];
