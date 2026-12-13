@@ -662,3 +662,6 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 [data-theme='light'] :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:1px solid rgba(10,11,13,.1);outline-offset:-1px}
 :is(.a-hero,.b-blk,.sh-head) :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:none;box-shadow:none}
 .a-row-ic.crests .crest.fl:last-child{box-shadow:0 0 0 2px var(--card)}
+/* 12-13 Laachi: részletlap a kártya sorrendjében: nap + idő a szervezősor alatt, alatta cím és leírás. */
+.sh-when{margin-top:18px}
+.sh-when+h2:not(.vh){margin-top:14px}

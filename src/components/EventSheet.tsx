@@ -108,10 +108,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <div className="sh-org hd">
               <HeadRow e={ev} onColor card mid={duel ? null : statusTag} />
             </div>
-            <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
-              {tp.title}
-            </h2>
-            {tp.sub && <p className="sh-sub">{tp.sub}</p>}
+            {/* 12-13 Laachi: a részletlap felépítése a kártyáé: nap, nagy idő, alatta cím és leírás (meccsnél is). */}
             {duel && (
               // 21:05 Laachi: izgalmasabb fejléc, csapatlogókkal: a két csapat egymással szemben, középen az idő.
               <div className={`sh-duel${duelPics ? '' : ' plain'}`} aria-hidden="true">
@@ -136,6 +133,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 </b>
               </div>
             )}
+            <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
+              {tp.title}
+            </h2>
+            {tp.sub && <p className="sh-sub">{tp.sub}</p>}
           </header>
           <div className="sh-body">
             {/* 21:10 Laachi: rendezettebb alsó rész: egységes infósorok ikonnal, egy kártyában. */}
