@@ -129,16 +129,17 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> & { n
  * KÖZÉPEN (ha van) az állapot: Élő / visszaszámláló. A konténer a `.hd` rácsot kapja.
  */
 export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor: boolean; mid?: ReactNode; kickClass?: string }) {
-  // 09:41 Laachi: ha nincs szervezői logó, az állapot a jobb szélre kerül.
-  const org = !!orgLogo(e.series, e.name);
+  // 09:53 Laachi: az állapot MINDIG a jobb szélen; ha van szervező, a logója is jobbra kerül, az állapot elé.
   return (
     <>
       <span className="hd-l">
         <SportGlyph e={e} className="i si hd-ic" />
         <Kicker e={e} className={kickClass} />
       </span>
-      <span className="hd-m">{org && mid}</span>
-      <span className="hd-r">{org ? <OrgMark e={e} onColor={onColor} /> : mid}</span>
+      <span className="hd-r">
+        <OrgMark e={e} onColor={onColor} />
+        {mid}
+      </span>
     </>
   );
 }
