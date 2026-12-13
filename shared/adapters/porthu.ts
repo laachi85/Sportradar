@@ -3,6 +3,7 @@ import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEv
 import { addDays, budapestDate } from '../time';
 import { dropSimulcasts } from '../catalog';
 import { eventDiscipline, winterDiscipline } from '../winter';
+import { tvTitlePlace } from '../places';
 
 /**
  * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
@@ -283,6 +284,8 @@ export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
           name,
           start: p.start,
           end: p.end,
+          // 12-13 Laachi: a címben álló város („Világkupa Val d'Isere férfiak”) a helyszínsávba kerül.
+          venue: tvTitlePlace(name)?.place ?? null,
           source: 'porthu',
           sourceUrl: p.url,
           fetchedAt,

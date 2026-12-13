@@ -45,3 +45,28 @@ export function countryOfPlace(venue: string | null | undefined): string | null 
   }
   return null;
 }
+
+/**
+ * 12-13 Laachi: a TV-műsor címében álló város („Alpesi sí: Világkupa Val d'Isere férfiak – Műlesiklás”) a kártya helyszínsávjába
+ * való, nem a címbe. A port.hu ezt nem adja külön mezőben, ezért a cím szerkezetéből vesszük ki: versenytípus után álló
+ * nagybetűs szavak, amelyeket a nem („férfiak”, „nők”, „vegyes”) vagy a „ – ” követ; illetve a „Férfi verseny - Glasgow” vége.
+ * A név az adatbázisban változatlan marad (a TV-összevonás a városra is támaszkodik), csak a kártya címe és a helyszín változik.
+ */
+const KIND = String.raw`(?:Világkupa|World Masters|Grand Slam|X2O|Superprestige|Exact Cross)`;
+const WORD = String.raw`\p{Lu}[\p{L}'’.-]*`;
+const PLACE_RE = String.raw`${WORD}(?:\s+(?:${WORD}|d['’]\p{Lu}[\p{L}-]*|di|de|del|da|la|le|am|an|im))*`;
+/** Ezek nem helynevek, ha a versenytípus után állnak. */
+const NOT_PLACE = /^(Döntő|Szuperdöntő|Final|Finals|Gála|Selejtező|Csapat|Egyéni|Páros|Sprint|Futam)$/i;
+const AFTER_KIND = new RegExp(String.raw`(?<![\p{L}])(${KIND})\s+(${PLACE_RE})(?=\s+(?:férfiak|férfi|nők|női|vegyes)(?![\p{L}])|\s+[–-]\s|$)`, 'u');
+const TRAILING = new RegExp(String.raw`^(.+?(?:verseny|futam))\s+-\s+(${PLACE_RE})$`, 'iu');
+
+export function tvTitlePlace(name: string): { place: string; name: string } | null {
+  const m = AFTER_KIND.exec(name);
+  if (m && !NOT_PLACE.test(m[2]!.split(/\s+/)[0]!)) {
+    const rest = (name.slice(0, m.index) + m[1] + name.slice(m.index + m[0].length)).replace(/\s{2,}/g, ' ').trim();
+    return { place: m[2]!, name: rest };
+  }
+  const t = TRAILING.exec(name);
+  if (t && !NOT_PLACE.test(t[2]!)) return { place: t[2]!, name: t[1]!.trim() };
+  return null;
+}
