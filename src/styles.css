@@ -602,3 +602,10 @@ a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 .i.si{fill:none;stroke:currentColor}
 /* A fejléc-kicker vágása „…”-tal (flex konténeren az ellipszis nem működött: „UCI · Cikl”). */
 .kick{display:block;flex:0 1 auto}
+
+/* 07:25 Laachi: élesben oldalra ki lehetett görgetni az oldalt (fekete sáv). Az oldal soha ne görgessen vízszintesen;
+   a vízszintes sávok (napválasztó, versenykártyák) a saját dobozukban görgetnek, és nem adják tovább a mozdulatot. */
+html,body{overflow-x:clip;overscroll-behavior-x:none}
+#root{max-width:100%;overflow-x:clip}
+.a-rail,.a-days,.f2-jump,.a-comps{overscroll-behavior-x:contain}
+h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
