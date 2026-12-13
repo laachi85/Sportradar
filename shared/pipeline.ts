@@ -1,5 +1,5 @@
 import type { Broadcast, SourceId, SourceRun, SportEvent } from './types';
-import type { Adapter, FetchContext } from './adapters/common';
+import { type Adapter, type FetchContext, normalizeName } from './adapters/common';
 import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
@@ -44,6 +44,7 @@ import { fisCalendar } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
 import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, tvEvents } from './adapters/porthu';
+import { eventDiscipline, sledKind } from './winter';
 
 export interface RegisteredAdapter {
   /** Egyedi futtatási kulcs (egy forrásnak több adaptere is lehet, pl. FIS szakáganként). */
@@ -120,7 +121,8 @@ const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) |
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
 const TO_B = new Set(['apisports-hb']);
 const TO_C = new Set<string>();
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+// 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 const isD = (k: string) => GROUP_D.includes(k);
 /**
  * Élesben (Cloudflare) 403-mal tiltott források. Jelenleg egy sincs:
@@ -221,7 +223,19 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
         // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva).
         const g1 = genderOf(o.name);
         const g2 = genderOf(e.name);
-        return !(g1 && g2 && g1 !== g2);
+        if (g1 && g2 && g1 !== g2) return false;
+        // Téli sportban egy időben több szakág fut (bobfutam mellett szánkó- vagy síadás): a szakág is egyezzen.
+        if (o.sport === 'winter') {
+          const d1 = eventDiscipline(o.series, o.name);
+          const d2 = eventDiscipline(e.series, e.name);
+          if (!d1 || !d2 || d1 !== d2) return false;
+          // Bobon belül: szkeleton és bob külön (a TV-cím „Bob: …” vagy „Szkeleton: …”).
+          if (d1 === 'bob' && sledKind(o.name) && sledKind(e.name) && sledKind(o.name) !== sledKind(e.name)) return false;
+          // Csak ha az adás címe a helyszínt is mondja (egy időben két állomás is lehet); különben a TV-esemény marad.
+          const words = ` ${normalizeName(e.name)} `;
+          if (!normalizeName(o.venue ?? '').split(' ').some((w) => w.length >= 4 && words.includes(` ${w} `))) return false;
+        }
+        return true;
       }),
   );
   const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
