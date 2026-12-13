@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, followedSeries, ITEMS } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -27,18 +27,19 @@ describe('Ma oldal', () => {
 });
 
 describe('követés', () => {
-  it('csak a követett sportág látszik; F1 és MotoGP külön', () => {
-    let f = toggleItem({ items: null, leagues: {} }, 'f1');
+  it('csak a követett sportág látszik; autó- és motorverseny külön', () => {
+    let f = toggleItem({ items: null, leagues: {} }, 'autosport');
     const vis = makeVisible(f);
     expect(vis(ev({ sport: 'motorsport', series: 'f1' }))).toBe(true);
+    expect(vis(ev({ sport: 'motorsport', series: 'f3' }))).toBe(true);
     expect(vis(ev({ sport: 'motorsport', series: 'motogp' }))).toBe(false);
     expect(vis(ev({}))).toBe(false);
-    f = toggleItem(f, 'f1');
+    f = toggleItem(f, 'autosport');
     expect(f.items).toEqual([]);
   });
   it('versenyszűrés: a TV-műsorból jövő sorozat megmarad, az utolsó verseny nem vehető ki', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
-    for (const l of ['Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1']) f = toggleLeague(f, 'soccer', l);
+    for (const l of ['Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája']) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
     expect(toggleLeague(f, 'soccer', 'NB I')).toBe(f);
     const vis = makeVisible(f);
@@ -374,9 +375,9 @@ describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
     const soccer = item('soccer');
     expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.png');
     expect(leagueMark(soccer, ['wc']).logo).toBeNull();
-    const winter = item('winter');
-    expect(leagueMark(winter, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
-    expect(leagueMark(winter, ['fil', 'ibsf', 'winter-tv']).logo).not.toBeNull();
+    const ski = item('ski');
+    expect(leagueMark(ski, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
+    expect(leagueMark(item('swimming'), ['wa-diving']).logo).toBeNull();
   });
 });
 
@@ -391,5 +392,48 @@ describe('Kiegészítő csapatlogók (08:44 Laachi: sportsdataverse + football-l
     const official = { sport: 'soccer' as const, name: 'Real Betis', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/244.png', seenAt: '' };
     const [e] = enrichSides([tv], [official, ...extra.map((t) => ({ ...t, seenAt: '' }))]);
     expect(e!.participants.map((p) => p.logo)).toEqual([expect.stringContaining('a.espncdn.com'), official.logo]);
+  });
+});
+
+describe('Követés: rendszer (13-12 09:22 Laachi: rend a listában)', () => {
+  const tvOnly = new Set(SERIES.filter((s) => s.tvOnly).map((s) => s.id));
+  it('csoporton belül ábécérend, a TV-gyűjtő a végén', () => {
+    for (const g of FOLLOW_CATALOG) {
+      const names = g.items.filter((i) => i.id !== 'othersport').map((i) => i.name);
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'hu')));
+    }
+    expect(FOLLOW_CATALOG.at(-1)!.items.at(-1)!.id).toBe('othersport');
+  });
+  it('egy tétel = egy sportág; ha legalább két saját versenye van, mind a Versenyek alatt van', () => {
+    const missing: string[] = [];
+    for (const it of ITEMS) {
+      const own = SERIES.filter((s) => s.sport === it.sport && !tvOnly.has(s.id) && (!it.only || it.only.includes(s.id))).map((s) => s.id);
+      const listed = new Set(it.lg.flatMap((l) => l.series));
+      if (own.length >= 2) missing.push(...own.filter((x) => !listed.has(x)).map((x) => `${it.id}:${x}`));
+      else expect(it.lg.length, it.id).toBe(0);
+    }
+    expect(missing).toEqual([]);
+    // nincs sorozat két tételben (a vegyes TV-sorozatot cím szerint osztjuk)
+    const seen = new Map<string, string>();
+    for (const it of ITEMS) for (const s of it.only ?? []) if (!tvOnly.has(s)) {
+      expect(seen.get(s), s).toBeUndefined();
+      seen.set(s, it.id);
+    }
+  });
+  it('vegyes TV-sorozat: a cím dönti el, melyik sportághoz tartozik', () => {
+    const only = (id: string) => makeVisible({ items: [id], leagues: {} });
+    const sled = ev({ sport: 'winter', series: 'winter-tv', name: 'Szánkó: Világkupa Innsbruck' });
+    const sb = ev({ sport: 'winter', series: 'winter-tv', name: 'Snowboard: Világkupa' });
+    expect([only('luge')(sled), only('ski')(sled), only('bob')(sled)]).toEqual([true, false, false]);
+    expect([only('luge')(sb), only('ski')(sb)]).toEqual([false, true]);
+    const mx = ev({ sport: 'motorsport', series: 'motorsport-tv', name: 'Motokrossz: vb' });
+    expect([only('motorbike')(mx), only('autosport')(mx)]).toEqual([true, false]);
+  });
+  it('a régi követés átíródik az új tételekre', () => {
+    expect(migrate({ items: ['f1', 'motogp', 'soccer'], leagues: {} })).toEqual({ items: ['soccer', 'autosport', 'motorbike'], leagues: { autosport: ['Forma–1'], motorbike: ['MotoGP'] } });
+    expect(migrate({ items: ['f1', 'f2f3'], leagues: { f2f3: ['Formula 2'] } })).toEqual({ items: ['autosport'], leagues: { autosport: ['Forma–1', 'Formula 2'] } });
+    expect(migrate({ items: ['winter'], leagues: { winter: ['Alpesi sí', 'Curling'] } })).toEqual({ items: ['curling', 'ski'], leagues: { ski: ['Alpesi sí'] } });
+    const ok = { items: ['soccer'], leagues: {} };
+    expect(migrate(ok)).toBe(ok);
   });
 });
