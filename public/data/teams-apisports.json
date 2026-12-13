@@ -1178,5 +1178,115 @@
 "sport": "volleyball",
 "name": "GKS Katowice",
 "logo": "/logos/teams-as/volley-900.svg"
+},
+{
+"sport": "basketball",
+"name": "Samsunspor",
+"logo": "/logos/teams-as/basketball-3009.svg"
+},
+{
+"sport": "basketball",
+"name": "Ludwigsburg",
+"logo": "/logos/teams-as/basketball-530.svg"
+},
+{
+"sport": "basketball",
+"name": "Budapesti Honved Se",
+"logo": "/logos/teams-as/basketball-5565.png"
+},
+{
+"sport": "handball",
+"name": "Nantes",
+"logo": "/logos/teams-as/handball-257.png"
+},
+{
+"sport": "handball",
+"name": "Podravka Vegeta",
+"logo": "/logos/teams-as/handball-97.svg"
+},
+{
+"sport": "handball",
+"name": "Elverum",
+"logo": "/logos/teams-as/handball-636.png"
+},
+{
+"sport": "handball",
+"name": "HC Kriens",
+"logo": "/logos/teams-as/handball-1063.svg"
+},
+{
+"sport": "handball",
+"name": "Izvidac",
+"logo": "/logos/teams-as/handball-54.png"
+},
+{
+"sport": "handball",
+"name": "Kadetten Schaffhausen",
+"logo": "/logos/teams-as/handball-4178.svg"
+},
+{
+"sport": "handball",
+"name": "Karvina",
+"logo": "/logos/teams-as/handball-110.png"
+},
+{
+"sport": "handball",
+"name": "Kiel",
+"logo": "/logos/teams-as/handball-321.svg"
+},
+{
+"sport": "handball",
+"name": "Vojvodina",
+"logo": "/logos/teams-as/handball-899.png"
+},
+{
+"sport": "handball",
+"name": "Zurich",
+"logo": "/logos/teams-as/handball-1070.svg"
+},
+{
+"sport": "handball",
+"name": "Dunaujvarosi",
+"logo": "/logos/teams-as/handball-424.png"
+},
+{
+"sport": "hockey",
+"name": "Bremerhaven",
+"logo": "/logos/teams-as/hockey-245.svg"
+},
+{
+"sport": "hockey",
+"name": "Grizzly Wolfsburg",
+"logo": "/logos/teams-as/hockey-249.svg"
+},
+{
+"sport": "hockey",
+"name": "Gyergyoi",
+"logo": "/logos/teams-as/hockey-277.png"
+},
+{
+"sport": "hockey",
+"name": "Vorarlberg",
+"logo": "/logos/teams-as/hockey-2046.png"
+},
+{
+"sport": "volleyball",
+"name": "Projekt Warszawa",
+"logo": "/logos/teams-as/volley-2099.png"
+},
+{
+"sport": "volleyball",
+"name": "Ceske Budejovice",
+"logo": "/logos/teams-as/volley-279.png"
+},
+{
+"sport": "volleyball",
+"name": "Cisterna",
+"logo": "/logos/teams-as/volley-741.png"
+},
+{
+"sport": "volleyball",
+"name": "Grottazzolina",
+"logo": "/logos/teams-as/volley-1794.png"
 }
 ]
