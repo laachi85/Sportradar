@@ -47,6 +47,7 @@ import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './ad
 import { MLSZ_LEAGUES, ehf, euroleague, makeMlszLeague } from './adapters/handball-basket-hun';
 import { hunbasket } from './adapters/hunbasket';
 import { ersteLiga } from './adapters/ersteliga';
+import { mvlsz } from './adapters/mvlsz';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
 
@@ -71,6 +72,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   ...MLSZ_LEAGUES.map((l) => ({ key: l.key, adapter: makeMlszLeague(l) })),
   { key: 'hunbasket', adapter: hunbasket },
   { key: 'ersteliga', adapter: ersteLiga },
+  { key: 'mvlsz', adapter: mvlsz },
   { key: 'ehf', adapter: ehf },
   { key: 'euroleague', adapter: euroleague },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
@@ -145,7 +147,8 @@ export const CF_BLOCKED = new Set<string>();
  * 12-13 11:47 Laachi „Igen, 5. csoport”: az Erste Liga 10 csapatnaptára (10 lekérés) saját, ötödik csoportba kerül, és a
  * B csoportból (élőben 49/50) ide jön a röpi-menetrend (DataProject, 4 lekérés). Így minden csoport 5 óránként fut (UTC óra % 5).
  */
-const GROUP_E = ['ersteliga', 'dataproject'];
+// 12-13: a vízilabda OB I és Magyar Kupa (waterpolo.hu, 2 lekérés) is ide jön (E ≈ 17 lekérés).
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz'];
 const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
@@ -157,7 +160,7 @@ const ALL_GROUPS: string[][] = [
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;

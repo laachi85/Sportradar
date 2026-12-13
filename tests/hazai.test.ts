@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hunbasket, parseHunbasket } from '../shared/adapters/hunbasket';
 import { ersteLiga, parseCalovo } from '../shared/adapters/ersteliga';
+import { mvlsz, pickCompetitions } from '../shared/adapters/mvlsz';
 import { MLSZ_LEAGUES, makeMlszLeague } from '../shared/adapters/handball-basket-hun';
 import { ADAPTER_GROUPS, tvEventRedundant } from '../shared/pipeline';
 import { fixture, fixtureCtx } from './helpers';
@@ -122,6 +123,72 @@ describe('Jégkorong Erste Liga (Calovo-csapatnaptárak)', () => {
     await expect(ersteLiga.run(fixtureCtx('2026-12-13T08:30:00Z', []))).rejects.toThrow();
   });
   it('saját, 5. csoport a röpi-menetrenddel', () => {
-    expect([...ADAPTER_GROUPS[4]!].sort()).toEqual(['dataproject', 'ersteliga']);
+    expect([...ADAPTER_GROUPS[4]!].sort()).toEqual(['dataproject', 'ersteliga', 'mvlsz']);
+  });
+});
+
+describe('Vízilabda OB I, Magyar Kupa (waterpolo.hu nyilvános API)', () => {
+  // Valódi válaszok (2026-12-13): az idény versenyei és a férfi + női OB I meccsei 11-20-tól, mezőkre szűkítve.
+  const wpCtx = (now: string) =>
+    fixtureCtx(now, [
+      [/ivr\.waterpolo\.hu\/api\/public\/competitions\?/, 'waterpolo_competitions.json'],
+      [/ivr\.waterpolo\.hu\/api\/public\/games\?/, 'waterpolo_games.json'],
+    ]);
+  it('a versenylistából csak a férfi/női OB I és Magyar Kupa (az OB I/B és OB II nem)', () => {
+    const list = JSON.parse(fixture('waterpolo_competitions.json')).data;
+    expect(pickCompetitions(list)).toEqual([
+      { id: 2203, series: 'hun-wp-men', label: 'Férfi OB I', cup: false },
+      { id: 2205, series: 'hun-wp-cup-men', label: 'Férfi Magyar Kupa', cup: true },
+      { id: 2207, series: 'hun-wp-women', label: 'Női OB I', cup: false },
+      { id: 2209, series: 'hun-wp-cup-women', label: 'Női Magyar Kupa', cup: true },
+    ]);
+  });
+  it('2 lekérés; a 4 verseny meccsei egyben, a -3 naptól', async () => {
+    const ctx = wpCtx('2026-11-24T08:00:00Z');
+    await mvlsz.run(ctx);
+    expect(ctx.calls).toHaveLength(2);
+    const q = new URL(ctx.calls[1]!).searchParams;
+    expect(q.get('filter[competition_id]')).toBe('2203,2205,2207,2209');
+    expect(q.get('filter[start_date_time_is_later_than_equal]')).toBe('2026-11-21 00:00:00');
+  });
+  it('meccs: név, UTC kezdés, uszoda, meccslap; csak az ablakon belül', async () => {
+    const ev = await mvlsz.run(wpCtx('2026-11-24T08:00:00Z'));
+    expect(ev.every((e) => e.startDate >= '2026-11-21' && e.startDate <= '2027-01-08')).toBe(true);
+    const w = ev.filter((e) => e.series === 'hun-wp-women');
+    expect(w).toHaveLength(5);
+    expect(ev.find((e) => e.id === 'mvlsz:311339')).toBeUndefined();
+    const one = ev.find((e) => e.series === 'hun-wp-men')!;
+    expect(one).toMatchObject({ sport: 'waterpolo', country: 'HUN', source: 'mvlsz', allDay: false });
+    expect(one.name).toMatch(/^Férfi OB I: .+ – .+$/);
+    expect(one.sourceUrl).toMatch(/^https:\/\/www\.waterpolo\.hu\/adatbank\/meccs\/\d+$/);
+    expect(one.participants).toHaveLength(2);
+    expect(one.participants.every((p) => !p.logo)).toBe(true);
+  });
+  it('halasztott és időpont nélküli meccs kimarad', async () => {
+    const games = JSON.parse(fixture('waterpolo_games.json'));
+    games.data[games.data.length - 1].is_postponed = true;
+    games.data[games.data.length - 2].is_without_start_time = true;
+    const ctx = fixtureCtx('2026-12-10T08:00:00Z', [[/competitions\?/, 'waterpolo_competitions.json']]);
+    const base = ctx.fetchText.bind(ctx);
+    ctx.fetchText = async (u: string) => (/games\?/.test(u) ? (ctx.calls.push(u), JSON.stringify(games)) : base(u));
+    const ids = (await mvlsz.run(ctx)).map((e) => e.id);
+    expect(ids).not.toContain(`mvlsz:${games.data[games.data.length - 1].id}`);
+    expect(ids).not.toContain(`mvlsz:${games.data[games.data.length - 2].id}`);
+    expect(ids.length).toBeGreaterThan(0);
+  });
+  it('ha nincs OB I az idény versenyei között, hiba (ne ürüljön csendben)', async () => {
+    const ctx = fixtureCtx('2026-12-10T08:00:00Z', []);
+    ctx.fetchText = async () => JSON.stringify({ data: [{ id: 1, name: 'Budapesti Baby Bajnokság' }] });
+    await expect(mvlsz.run(ctx)).rejects.toThrow();
+  });
+  it('az E csoportban fut', () => {
+    expect(ADAPTER_GROUPS[4]).toContain('mvlsz');
+  });
+  it('a hazai vízilabdameccs a TV-ben ugyanazt a párosítást elviszi, a BL-adást nem', () => {
+    const o = { sport: 'waterpolo', series: 'hun-wp-men', name: 'Férfi OB I: FTC Telekom – BVSC', start: '2027-02-07T17:00:00.000Z', venue: null, participants: [{ name: 'FTC Telekom' }, { name: 'BVSC' }] } as never;
+    const tv = (name: string) => ({ sport: 'waterpolo', series: 'waterpolo-tv', name, start: '2027-02-07T17:00:00.000Z', participants: [] }) as never;
+    expect(tvEventRedundant(o, tv('Vízilabda: E.ON férfi OB I – FTC Telekom - BVSC mérkőzés'))).toBe(true);
+    expect(tvEventRedundant(o, tv('Vízilabda Bajnokok Ligája – Pro Recco - Olympiakosz mérkőzés'))).toBe(false);
+    expect(tvEventRedundant(o, tv('Női vízilabda OB I – UVSE - Dunaújváros mérkőzés'))).toBe(false);
   });
 });

@@ -1,0 +1,77 @@
+{
+"current_page": 1,
+"first_page_url": "https://ivr.waterpolo.hu/api/public/competitions?page=1",
+"from": 1,
+"last_page": 1,
+"last_page_url": "https://ivr.waterpolo.hu/api/public/competitions?page=1",
+"links": [
+{
+"url": null,
+"label": "&laquo; Previous",
+"page": null,
+"active": false
+},
+{
+"url": "https://ivr.waterpolo.hu/api/public/competitions?page=1",
+"label": "1",
+"page": 1,
+"active": true
+},
+{
+"url": null,
+"label": "Next &raquo;",
+"page": null,
+"active": false
+}
+],
+"next_page_url": null,
+"path": "https://ivr.waterpolo.hu/api/public/competitions",
+"per_page": 500,
+"prev_page_url": null,
+"to": 48,
+"total": 48,
+"data": [
+{
+"id": 2203,
+"season_id": 27,
+"gender": "male",
+"name": "E.ON Férfi OB I. Bajnokság"
+},
+{
+"id": 2205,
+"season_id": 27,
+"gender": "male",
+"name": "BENU Férfi Magyar Kupa"
+},
+{
+"id": 2207,
+"season_id": 27,
+"gender": "female",
+"name": "MOL Női OB I. Bajnokság"
+},
+{
+"id": 2209,
+"season_id": 27,
+"gender": "female",
+"name": "BENU Női Magyar Kupa"
+},
+{
+"id": 2211,
+"season_id": 27,
+"gender": "female",
+"name": "Női OB I/B. Bajnokság"
+},
+{
+"id": 2213,
+"season_id": 27,
+"gender": "male",
+"name": "Férfi OB I/B. Bajnokság"
+},
+{
+"id": 2215,
+"season_id": 27,
+"gender": "male",
+"name": "Férfi OB II. Bajnokság"
+}
+]
+}
