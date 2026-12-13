@@ -1,0 +1,7 @@
+{"status":"success","data":[
+{"event_id":190001,"event_title":"2027 World Triathlon Championship Series Abu Dhabi","event_date":"2027-03-27","event_finish_date":"2027-03-28","event_venue":"Abu Dhabi","event_country":"United Arab Emirates","event_country_isoa2":"AE","event_country_noc":"UAE"},
+{"event_id":190002,"event_title":"2027 World Triathlon Championship Finals Hamburg","event_date":"2027-09-08","event_finish_date":"2027-09-12","event_venue":"Hamburg","event_country":"Germany","event_country_isoa2":"DE","event_country_noc":"GER"},
+{"event_id":190003,"event_title":"2027 World Triathlon Age-Group Championships Hamburg","event_date":"2027-09-08","event_finish_date":"2027-09-12","event_venue":"Hamburg","event_country":"Germany","event_country_isoa2":"DE","event_country_noc":"GER"},
+{"event_id":190004,"event_title":"2027 Tiszaujvaros World Triathlon Cup","event_date":"2027-07-10","event_finish_date":"2027-07-11","event_venue":"Tiszaujvaros","event_country":"Hungary","event_country_isoa2":"HU","event_country_noc":"HUN"},
+{"event_id":190005,"event_title":"2027 Europe Triathlon Junior Cup Kitzbuehel","event_date":"2027-06-05","event_finish_date":null,"event_venue":"Kitzbuehel","event_country":"Austria","event_country_isoa2":"AT","event_country_noc":"AUT"}
+]}
