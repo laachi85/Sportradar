@@ -65,3 +65,13 @@ npm run shots              # képernyőképek 320/390 px, világos/sötét
 
 Ismert kockázat: helyi `wrangler dev` alatt a FIS 403-at adott a Worker kérésére (Node-ból és curl-lel 200). Élesben
 a telepítés után ellenőrizni kell. 2026-12-13: élesben a FIS és a MotoGP API is 403. A FIS azóta az api.fis-ski.com-ról jön, a MotoGP a hivatalos API-ból átvett 2027-es táblából (0 lekérés); a TV-adás a hétvégéhez kötődik.
+
+## Értesítések (Web Push)
+
+- Mire jön: csillagos esemény kezdése előtt (5/15/30/60 perc), változás a csillagos eseménynél (időpont, TV, elmarad), reggeli összefoglaló 8:00-kor, csendes éjszaka 23–7. Logika: `shared/notify.ts`, teszt: `tests/notify.test.ts`.
+- Küldés: `shared/webpush.ts` (RFC 8291 + VAPID, külső csomag nélkül), külön cron `*/5 * * * *` (`worker/push.ts`), futásonként legfeljebb 40 értesítés.
+- Beállítás élesítéskor egyszer:
+  1. Táblák: `npx wrangler d1 execute sportradar --remote --file worker/schema.sql` (csak `IF NOT EXISTS`).
+  2. VAPID-kulcs: `node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey)).then(j=>console.log(JSON.stringify({kty:j.kty,crv:j.crv,d:j.d,x:j.x,y:j.y})))" | npx wrangler secret put VAPID_PRIVATE_JWK`. A kulcs cseréje után minden telefonon újra be kell kapcsolni.
+- iPhone-on csak a kezdőképernyőre tett app kaphat értesítést (iOS 16.4+).
+- Képernyőképek: `node scripts/push-shots.mjs /tmp/nt` (wrangler dev mellett).

@@ -25,6 +25,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Értesítések (push és koppintás) kezelése: public/push-sw.js
+        importScripts: ['/push-sw.js'],
         // Zászlók és logók nem kerülnek az előtöltésbe (sok fájl); használatkor gyorsítótárazzuk őket.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: ['flags/**', 'logos/**'],

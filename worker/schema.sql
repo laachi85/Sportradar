@@ -70,3 +70,23 @@ CREATE TABLE IF NOT EXISTS team_logos (
   seen_at TEXT NOT NULL,
   PRIMARY KEY (sport, name)
 );
+
+-- 12-13 Laachi: értesítések (Web Push). Fiók nincs: a feliratkozás végpontja az azonosító.
+-- prefs/follow/favs JSON; csak változáskor íródik.
+CREATE TABLE IF NOT EXISTS push_subs (
+  endpoint TEXT PRIMARY KEY,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  prefs TEXT NOT NULL,
+  follow TEXT NOT NULL,
+  favs TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+-- Elküldött értesítések és a csillagozáskor ismert állapot (shared/notify.ts kulcsai); 30 nap után törlődik.
+CREATE TABLE IF NOT EXISTS push_sent (
+  endpoint TEXT NOT NULL,
+  key TEXT NOT NULL,
+  at TEXT NOT NULL,
+  PRIMARY KEY (endpoint, key)
+);

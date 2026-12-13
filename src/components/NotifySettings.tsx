@@ -1,15 +1,9 @@
+import { useState } from 'react';
 import { Icon } from './ui';
+import { disablePush, enablePush, testPush, usePush, type PushMode, type PushPrefs } from '../lib/push';
 
 /** Értesítések a Beállításokban. A kapcsolók a Követés oldal sorait (f2-it/f2-row/f2-sw) használják, az előidő a téma-választó szegmensét. */
-export type PushMode = 'off' | 'on' | 'ios-install' | 'denied' | 'unsupported';
-export interface PushPrefs {
-  lead: 5 | 15 | 30 | 60;
-  favStart: boolean;
-  favChange: boolean;
-  digest: boolean;
-  quiet: boolean;
-}
-export const DEFAULT_PUSH: PushPrefs = { lead: 15, favStart: true, favChange: true, digest: true, quiet: true };
+type Busy = 'idle' | 'busy' | 'done' | 'error';
 
 function Sw({ on, title, sub, onToggle, children }: { on: boolean; title: string; sub: string; onToggle: () => void; children?: React.ReactNode }) {
   return (
@@ -28,16 +22,56 @@ function Sw({ on, title, sub, onToggle, children }: { on: boolean; title: string
   );
 }
 
-export function NotifySettings({ mode, prefs, onEnable, onChange, onTest, onDisable }: { mode: PushMode; prefs: PushPrefs; onEnable: () => void; onChange: (p: PushPrefs) => void; onTest: () => void; onDisable: () => void }) {
+export function NotifySettings() {
+  const push = usePush();
+  const [en, setEn] = useState<Busy>('idle');
+  const [ts, setTs] = useState<Busy>('idle');
+  return (
+    <NotifyView
+      mode={push.mode}
+      prefs={push.prefs}
+      enable={en}
+      test={ts}
+      onChange={push.setPrefs}
+      onEnable={async () => {
+        if (en === 'busy') return;
+        setEn('busy');
+        try {
+          await enablePush();
+          setEn('idle');
+        } catch {
+          setEn('error');
+        }
+      }}
+      onTest={async () => {
+        if (ts === 'busy') return;
+        setTs('busy');
+        try {
+          await testPush();
+          setTs('done');
+        } catch {
+          setTs('error');
+        }
+        window.setTimeout(() => setTs('idle'), 4000);
+      }}
+      onDisable={() => {
+        setTs('idle');
+        void disablePush();
+      }}
+    />
+  );
+}
+
+export function NotifyView({ mode, prefs, enable, test, onEnable, onChange, onTest, onDisable }: { mode: PushMode; prefs: PushPrefs; enable: Busy; test: Busy; onEnable: () => void; onChange: (p: PushPrefs) => void; onTest: () => void; onDisable: () => void }) {
   return (
     <section className="set-s" aria-labelledby="set-push">
       <h2 id="set-push">Értesítések</h2>
       {mode === 'off' && (
         <>
           <p className="set-note">Szólunk, mielőtt a kedvenc eseményeid kezdődnek, és reggel összefoglaljuk a napot.</p>
-          <button type="button" className="btn-main" onClick={onEnable}>
+          <button type="button" className="btn-main" onClick={onEnable} aria-busy={enable === 'busy'}>
             <Icon name="bell" />
-            Értesítések bekapcsolása
+            <span aria-live="polite">{enable === 'busy' ? 'Bekapcsolás…' : enable === 'error' ? 'Nem sikerült, próbáld újra' : 'Értesítések bekapcsolása'}</span>
           </button>
         </>
       )}
@@ -65,9 +99,9 @@ export function NotifySettings({ mode, prefs, onEnable, onChange, onTest, onDisa
           <Sw on={prefs.digest} title="Reggeli összefoglaló" sub="8:00-kor a követett sportágak mai műsora." onToggle={() => onChange({ ...prefs, digest: !prefs.digest })} />
           <Sw on={prefs.quiet} title="Csendes éjszaka" sub="23:00 és 7:00 között nem szólunk." onToggle={() => onChange({ ...prefs, quiet: !prefs.quiet })} />
           <div className="set-act">
-            <button type="button" className="btn-sec" onClick={onTest}>
+            <button type="button" className="btn-sec" onClick={onTest} aria-busy={test === 'busy'}>
               <Icon name="bell" />
-              Próbaértesítés
+              <span aria-live="polite">{test === 'busy' ? 'Küldés…' : test === 'done' ? 'Elküldve, nézd meg a telefont' : test === 'error' ? 'Nem sikerült elküldeni' : 'Próbaértesítés'}</span>
             </button>
             <button type="button" className="nt-off" onClick={onDisable}>
               Kikapcsolás ezen a telefonon

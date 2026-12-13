@@ -7,6 +7,8 @@ import { addDays, budapestDate } from '../shared/time';
 import { fetchTeamLogos, logosFromEvents } from '../shared/teamlogos';
 import { hideTvCoveredFisRaces } from '../shared/fiscover';
 
+import { rowToEvent, publicEvent, type EventRow, type BroadcastRow } from './rows';
+import { apiPush, runNotify } from './push';
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -18,6 +20,8 @@ export interface Env {
   APISPORTS_KEY?: string;
   /** football-data.org kulcs a bajnoki foci fordulóihoz (ingyenes csomag); nélküle a forduló kimarad. */
   FOOTBALL_DATA_KEY?: string;
+  /** Web Push VAPID kulcspár JWK-ként (d, x, y): `wrangler secret put VAPID_PRIVATE_JWK`. Nélküle nincs értesítés. */
+  VAPID_PRIVATE_JWK?: string;
 }
 
 const UA = 'SportRadar/0.1 (personal sports calendar)';
@@ -45,63 +49,6 @@ function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY
       return r.arrayBuffer();
     },
   };
-}
-
-interface EventRow {
-  id: string;
-  sport: string;
-  series: string;
-  name: string;
-  start: string;
-  end: string | null;
-  all_day: number;
-  start_date: string;
-  end_date: string;
-  venue: string | null;
-  country: string | null;
-  participants: string;
-  status: string;
-  featured: number;
-  source: string;
-  source_url: string | null;
-  run_key: string;
-  dedupe_key: string;
-  fetched_at: string;
-  first_seen: string;
-  updated_at: string;
-  miss_count: number;
-}
-
-function rowToEvent(r: EventRow): StoredEvent {
-  return {
-    id: r.id,
-    sport: r.sport as SportEvent['sport'],
-    series: r.series,
-    name: r.name,
-    start: r.start,
-    end: r.end,
-    allDay: r.all_day === 1,
-    startDate: r.start_date,
-    endDate: r.end_date,
-    venue: r.venue,
-    country: r.country,
-    participants: JSON.parse(r.participants) as SportEvent['participants'],
-    status: r.status as SportEvent['status'],
-    featured: r.featured === 1,
-    source: r.source as SportEvent['source'],
-    sourceUrl: r.source_url,
-    fetchedAt: r.fetched_at,
-    dedupeKey: r.dedupe_key,
-    runKey: r.run_key,
-    firstSeen: r.first_seen,
-    updatedAt: r.updated_at,
-    missCount: r.miss_count,
-  };
-}
-
-function publicEvent(e: StoredEvent): SportEvent {
-  const { runKey: _r, firstSeen: _f, updatedAt: _u, missCount: _m, ...rest } = e;
-  return rest;
 }
 
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
@@ -201,18 +148,6 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
   return { runs: result.runs.map((r) => r.run), upserts: upserts.length, changes: changes.length };
 }
 
-interface BroadcastRow {
-  event_id: string;
-  channel: string;
-  kind: string;
-  start: string;
-  end: string | null;
-  live: number;
-  link: string | null;
-  program_title: string;
-  source: string;
-  checked_at: string;
-}
 
 async function latestRuns(env: Env): Promise<SourceRun[]> {
   const rows = await env.DB.prepare(
@@ -299,6 +234,9 @@ async function apiLogo(url: URL): Promise<Response> {
   return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
 }
 
+/** wrangler.jsonc triggers.crons második eleme. */
+const NOTIFY_CRON = '*/5 * * * *';
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -312,6 +250,10 @@ export default {
         if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return Response.json({ error: 'Nincs jogosultság.' }, { status: 401 });
         return Response.json(await refresh(env));
       }
+      if (url.pathname.startsWith('/api/push')) {
+        const r = await apiPush(req, env, url);
+        if (r) return r;
+      }
       if (url.pathname.startsWith('/api/')) return Response.json({ error: 'Nincs ilyen végpont.' }, { status: 404 });
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -320,7 +262,9 @@ export default {
     return env.ASSETS.fetch(req);
   },
 
-  async scheduled(_ctrl: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(refresh(env).then(() => undefined));
+  async scheduled(ctrl: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    // Az értesítések külön cronon futnak, hogy a frissítés CPU-ideje és lekérés-kerete ne vesszen el miattuk.
+    if (ctrl.cron === NOTIFY_CRON) ctx.waitUntil(runNotify(env).then((s) => console.log('notify', JSON.stringify(s))));
+    else ctx.waitUntil(refresh(env).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;
