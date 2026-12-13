@@ -105,7 +105,7 @@ export async function fetchTvPrograms(ctx: FetchContext, days = 14): Promise<TvP
 export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
-  series?: 'f1' | 'motogp';
+  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf';
   /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
   tvSeries?: string;
 }
@@ -116,7 +116,7 @@ const FIS_TV: [RegExp, string][] = [
   [/^Sífutás(?=[:\s,]|$)/i, 'fis-cc'],
   [/^Síugrás(?=[:\s,]|$)/i, 'fis-jp'],
   [/^Északi összetett(?=[:\s,]|$)/i, 'fis-nk'],
-  [/^(Freestyle sí|Síakrobatika|Akrobatikus sí)(?=[:\s,]|$)/i, 'fis-fs'],
+  [/^(Freestyle sí|Szabadstílusú sí|Síakrobatika|Akrobatikus sí)(?=[:\s,]|$)/i, 'fis-fs'],
   [/^Snowboard(?=[:\s,]|$)/i, 'fis-sb'],
 ];
 
@@ -134,9 +134,19 @@ export function classifyProgram(title: string): TvClass | null {
   // a hivatalos FIS-sorozat azonosítójával (követés, logó, fejléc így ugyanaz).
   const fis = FIS_TV.find(([re]) => re.test(t));
   if (fis) return { sport: 'winter', tvSeries: fis[1] };
+  if (/^Curling(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', series: 'curling' };
+  if (/Forma[-–]?2\b|Formula[-– ]?2\b|\bF2\b/i.test(t)) return { sport: 'motorsport', series: 'f2' };
+  if (/Forma[-–]?3\b|Formula[-– ]?3\b|\bF3\b/i.test(t)) return { sport: 'motorsport', series: 'f3' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
   // MotoGP: a pulselive API a Cloudflare-ről 403, ezért a TV-műsor ad eseményt is (sorozat: motogp).
   if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' };
+  if (/Superbike|\bWSBK\b/i.test(t)) return { sport: 'motorsport', series: 'worldsbk' };
+  if (/\bWEC\b|Le Mans|Hosszútávú autó/i.test(t)) return { sport: 'motorsport', series: 'wec' };
+  if (/Formula[-– ]?E\b|Forma[-– ]?E\b/i.test(t)) return { sport: 'motorsport', series: 'formulae' };
+  if (/IndyCar|Indy 500/i.test(t)) return { sport: 'motorsport', series: 'indycar' };
+  if (/NASCAR/i.test(t)) return { sport: 'motorsport', series: 'nascar' };
+  if (/^(WRC|Rali-?vb)\b|Rali[-– ]?világbajnokság/i.test(t)) return { sport: 'motorsport', series: 'wrc' };
+  if (/^(Rali|Rally|WRC|Dakar|Autósport|Motorsport|Túraautó|Motokrossz|Motocross|Superstock|Speedway|Salakmotor)(?=[:\s,-]|$)|Rali[-– ]?vb|Rally Raid/i.test(t)) return { sport: 'motorsport', tvSeries: 'motorsport-tv' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
   if (/^(Szánkó|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
@@ -157,6 +167,28 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^(Kajak-?kenu|Kajak|Kenu|Gyorsasági kajak)(?=[:\s,-]|$)/i.test(t)) return { sport: 'canoe' };
   if (/^Asztalitenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tabletennis' };
   if (/^Evezés(?=[:\s,]|$)/i.test(t)) return { sport: 'rowing' };
+  if (/^(Torna|Szertorna|Ritmikus gimnasztika|Tornász)(?=[:\s,-]|$)|Torna[-– ]?(vb|Eb|világ|Európa)/i.test(t)) return { sport: 'gymnastics' };
+  if (/^(Sportmászás|Falmászás|Mászás)(?=[:\s,-]|$)/i.test(t)) return { sport: 'climbing' };
+  if (/^Szörf(?=[:\s,-]|$)|World Surf League/i.test(t)) return { sport: 'surfing' };
+  if (/^Íjászat(?=[:\s,-]|$)/i.test(t)) return { sport: 'archery' };
+  if (/^Sportlövészet(?=[:\s,-]|$)/i.test(t)) return { sport: 'shooting' };
+  if (/^Súlyemelés(?=[:\s,-]|$)/i.test(t)) return { sport: 'weightlifting' };
+  if (/^Triatlon(?=[:\s,-]|$)/i.test(t)) return { sport: 'triathlon' };
+  if (/^(Lovassport|Díjugratás|Díjugrató|Díjlovaglás|Lovastusa|Fogathajtás|Fogathajtó)(?=[:\s,-]|$)/i.test(t)) return { sport: 'equestrian' };
+  if (/^(Vitorlázás|Vitorlás|SailGP)(?=[:\s,-]|$)|America's Cup|Amerika Kupa/i.test(t)) return { sport: 'sailing' };
+  if (/^Tollaslabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'badminton' };
+  if (/^Squash(?=[:\s,-]|$)/i.test(t)) return { sport: 'squash' };
+  if (/^Taekwondo(?=[:\s,-]|$)/i.test(t)) return { sport: 'taekwondo' };
+  if (/^(Baseball|MLB)(?=[:\s,-]|$)/i.test(t)) return { sport: 'baseball' };
+  if (/^(Birkózás|Karate|Kick-?box|Muay thai|Szumó|Ökölvívó)(?=[:\s,-]|$)/i.test(t)) return { sport: 'combat' };
+  if (/^Strandröplabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'volleyball' };
+  if (/^Strandkézilabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'handball' };
+  if (/^Softball(?=[:\s,-]|$)/i.test(t)) return { sport: 'baseball' };
+  if (/^Padel(?=[:\s,-]|$)|Premier Padel/i.test(t)) return { sport: 'padel' };
+  if (/^(Krikett|Cricket)(?=[:\s,-]|$)/i.test(t)) return { sport: 'cricket' };
+  if (/^(Gyeplabda|Gyephoki|Teremhoki|Hoki: FIH)(?=[:\s,-]|$)|FIH Pro League/i.test(t)) return { sport: 'fieldhockey' };
+  if (/^(Lóverseny|Galopp|Ügető|Ügetőverseny|Galoppverseny)(?=[:\s,-]|$)/i.test(t)) return { sport: 'horseracing' };
+  if (/^(Floorball|Bowling|Lacrosse|Sakk|E-?sport|Esport|Biliárd|Pool|Kerekesszékes|Ultrafutás|Hegyi futás|Rodeó|Lovaspóló|Kézi-?labda strand|Teke|Curling-?vb)(?=[:\s,-]|$)/i.test(t)) return { sport: 'othersport' };
   return null;
 }
 
@@ -183,7 +215,37 @@ const TV_ONLY: Partial<Record<SportId, string>> = {
   canoe: 'canoe-tv',
   tabletennis: 'tabletennis-tv',
   rowing: 'rowing-tv',
+  gymnastics: 'gymnastics-tv',
+  climbing: 'climbing-tv',
+  surfing: 'surfing-tv',
+  archery: 'archery-tv',
+  shooting: 'shooting-tv',
+  weightlifting: 'weightlifting-tv',
+  triathlon: 'triathlon-tv',
+  equestrian: 'equestrian-tv',
+  sailing: 'sailing-tv',
+  badminton: 'badminton-tv',
+  squash: 'squash-tv',
+  taekwondo: 'taekwondo-tv',
+  baseball: 'baseball-tv',
+  padel: 'padel-tv',
+  cricket: 'cricket-tv',
+  fieldhockey: 'fieldhockey-tv',
+  horseracing: 'horseracing-tv',
+  othersport: 'othersport-tv',
 };
+
+/** Sportcsatornák: itt minden „Sportág: …” című élő adás sportközvetítés, akkor is, ha a sportágat nem ismerjük fel. */
+const SPORT_CHANNELS = new Set(['M4 Sport', 'M4 Sport+', 'Sport1', 'Sport2', 'Eurosport 1', 'Eurosport 2', 'Arena4', 'Match4', 'Spíler1', 'Spíler2']);
+const NOT_SPORT = /összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó|Preview|Weekly|előzetes|Ez történt|Híradó|Talk|Póker|Poker|Kvíz|Lottó|Dokumentum|film\b/i;
+
+/** Ismeretlen sportág a sportcsatornán: „Valami: …” formájú élő cím → Egyéb sportok. */
+export function catchAllSport(p: Pick<TvProgram, 'channel' | 'title'>): TvClass | null {
+  if (!SPORT_CHANNELS.has(p.channel)) return null;
+  const t = p.title.trim();
+  if (NOT_SPORT.test(t)) return null;
+  return /^[A-ZÁÉÍÓÖŐÚÜŰ][\p{L} .'’-]{2,30}:\s+\S/u.test(t) ? { sport: 'othersport' } : null;
+}
 
 function hash(s: string): string {
   let h = 2166136261;
@@ -203,7 +265,7 @@ export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
   const byKey = new Map<string, SportEvent>();
   for (const p of programs) {
     if (!p.live || p.repeat) continue;
-    const cls = classifyProgram(p.title);
+    const cls = classifyProgram(p.title) ?? catchAllSport(p);
     if (!cls) continue;
     const series = cls.tvSeries ?? TV_ONLY[cls.sport];
     if (!series) continue;
