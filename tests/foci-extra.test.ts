@@ -44,7 +44,7 @@ describe('TV-ben látható további foci', () => {
       expect(soccer.lg.some((l) => l.series.includes(s))).toBe(true);
       expect(ESPN_LEAGUES.find((l) => l.series === s)).toBeTruthy();
     }
-    expect(TV_TO_OWN.flatMap((m) => m.labels).every((l) => soccer.lg.some((x) => x.label === l))).toBe(true);
+    expect(TV_TO_OWN.filter((m) => m.item === 'soccer').flatMap((m) => m.labels).every((l) => soccer.lg.some((x) => x.label === l))).toBe(true);
   });
   it('aki szűkítette a versenyeit, de a TV-sort bekapcsolva hagyta, továbbra is látja ezeket a meccseket', () => {
     const before: FollowState = { items: ['soccer'], leagues: { soccer: ['NB I', 'Premier League'] } };
