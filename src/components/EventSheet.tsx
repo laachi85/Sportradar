@@ -4,7 +4,7 @@ import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { streamsFor, liveState, until, untilShort } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
-import { Art, Crest, Flag, Icon, Kicker, OrgMark, SportTail, TvLogo, sc } from './ui';
+import { Art, Crest, Flag, HeadRow, Icon, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 
 interface Props {
@@ -101,10 +101,9 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <button type="button" className="sh-x vh-f" onClick={onClose}>
               Bezárás
             </button>
-            <div className="sh-org">
-              <OrgMark e={ev} onColor />
-              <Kicker e={ev} />
-              <SportTail e={ev} />
+            {/* 09:40 Laachi: sportág balra, szervező jobbra; egyéni elrendezésnél az állapot felül középen, mint a kártyán. */}
+            <div className="sh-org hd">
+              <HeadRow e={ev} onColor mid={duel ? null : statusTag} />
             </div>
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
@@ -132,7 +131,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 <b className="tnum">
                   {ev.allDay ? `${fmtDayShort(ev.startDate)}${ev.endDate !== ev.startDate ? ` – ${fmtDayShort(ev.endDate)}` : ''}` : fmtTime(ev.start)}
                 </b>
-                {statusTag}
               </div>
             )}
           </header>

@@ -1,5 +1,5 @@
 import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
-import { useState, type CSSProperties, type ReactElement, type SyntheticEvent } from 'react';
+import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
@@ -121,6 +121,25 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> & { n
     <span className="sport-tail" aria-hidden="true">
       <SportGlyph e={e} />
     </span>
+  );
+}
+
+/**
+ * 13-12 09:40 Laachi: fejléc-sor mindenhol: BALRA a sportág ikonja a sportág nevével, JOBBRA a szervező logója,
+ * KÖZÉPEN (ha van) az állapot: Élő / visszaszámláló. A konténer a `.hd` rácsot kapja.
+ */
+export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor: boolean; mid?: ReactNode; kickClass?: string }) {
+  // 09:41 Laachi: ha nincs szervezői logó, az állapot a jobb szélre kerül.
+  const org = !!orgLogo(e.series, e.name);
+  return (
+    <>
+      <span className="hd-l">
+        <SportGlyph e={e} className="i si hd-ic" />
+        <Kicker e={e} className={kickClass} />
+      </span>
+      <span className="hd-m">{org && mid}</span>
+      <span className="hd-r">{org ? <OrgMark e={e} onColor={onColor} /> : mid}</span>
+    </>
   );
 }
 
@@ -258,25 +277,27 @@ export function Hero({ e }: { e: SportEvent }) {
   return (
     <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
       <Art sport={e.sport} />
-      <span className="a-hero-top">
-        <OrgMark e={e} onColor />
-        <Kicker e={e} className="a-hero-s" />
-        <SportTail e={e} />
+      {/* 09:40 Laachi: az Élő / visszaszámláló felül, középen; a nagy idő alatta egyedül. */}
+      <span className="a-hero-top hd">
+        <HeadRow
+          e={e}
+          onColor
+          kickClass="a-hero-s"
+          mid={
+            st === 'live' ? (
+              <span className="a-live">
+                <i aria-hidden="true" />
+                Élő
+              </span>
+            ) : st === 'upcoming' ? (
+              <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
+                {untilShort(e.start, app.now.getTime())}
+              </span>
+            ) : null
+          }
+        />
       </span>
-      {/* 13-12 09:26 Laachi: az Élő / visszaszámláló az időpont mellé került, a sportág ikonja így a jobb szélen marad. */}
-      <span className="a-hero-when">
-        <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
-        {st === 'live' ? (
-          <span className="a-live">
-            <i aria-hidden="true" />
-            Élő
-          </span>
-        ) : (
-          <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
-            {untilShort(e.start, app.now.getTime())}
-          </span>
-        )}
-      </span>
+      <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
 <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
@@ -346,14 +367,8 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   const where = [...pi.parts.slice(-2), countryName(pi.country)].filter(Boolean).join(', ');
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <span className="a-comp-top">
-        {orgLogo(e.series, e.name) && (
-          <span className="a-comp-g has-org" aria-hidden="true">
-            <OrgMark e={e} onColor={app.dark} />
-          </span>
-        )}
-        <Kicker e={e} />
-        <SportTail e={e} />
+      <span className="a-comp-top hd">
+        <HeadRow e={e} onColor={app.dark} />
       </span>
       <span className="a-comp-tt">
         <b className="a-comp-t">{t.title}</b>
@@ -455,16 +470,12 @@ function Block({ e }: { e: SportEvent }) {
   return (
     <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <Art sport={e.sport} />
-      <span className="b-blk-h">
-        {orgLogo(e.series, e.name) && (
-          <span className="b-blk-org">
-            <OrgMark e={e} onColor />
-          </span>
-        )}
-        <Kicker e={e} />
-        <SportTail e={e} />
-        {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
-        {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
+      <span className="b-blk-h hd">
+        <HeadRow
+          e={e}
+          onColor
+          mid={st === 'cancelled' ? <span className="b-tag">Elmarad</span> : st === 'postponed' ? <span className="b-tag">Elhalasztva</span> : null}
+        />
       </span>
       <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
 <BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
