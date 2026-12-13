@@ -61,6 +61,7 @@ export const SPORTS: SportDef[] = [
   { id: 'equestrian', name: 'Lovassport', short: 'Lovas', color: { light: '#78350f', dark: '#fcd34d' }, order: 34 },
   { id: 'sailing', name: 'Vitorlázás', short: 'Vitorla', color: { light: '#1e40af', dark: '#93c5fd' }, order: 35 },
   { id: 'badminton', name: 'Tollaslabda', short: 'Tollas', color: { light: '#4d7c0f', dark: '#bef264' }, order: 36 },
+  { id: 'squash', name: 'Squash', short: 'Squash', color: { light: '#9d174d', dark: '#f9a8d4' }, order: 37 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -188,6 +189,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'bwf-champs', sport: 'badminton', name: 'Tollaslabda vb, Sudirman-kupa, World Tour Finals', featured: true, sources: ['bwf'] },
   { id: 'bwf-tour', sport: 'badminton', name: 'BWF World Tour (Super 300–1000)', featured: false, sources: ['bwf'] },
   { id: 'bwf-hun', sport: 'badminton', name: 'Magyar rendezésű nemzetközi tollaslabda', featured: true, sources: ['bwf'] },
+  { id: 'psa-champs', sport: 'squash', name: 'Squash vb, PSA World Tour Finals', featured: true, sources: ['psa'] },
+  { id: 'psa-tour', sport: 'squash', name: 'PSA World Tour (Diamond, Platinum, Gold)', featured: false, sources: ['psa'] },
   { id: 'iwf-qual', sport: 'weightlifting', name: 'Súlyemelő olimpiai kvalifikációs versenyek', featured: false, sources: ['iwf'] },
   { id: 'issf-wc', sport: 'shooting', name: 'Sportlövő-világkupa, Grand Prix', featured: false, sources: ['issf'] },
   { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
@@ -236,6 +239,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   fei: 'FEI',
   sailgp: 'SailGP',
   bwf: 'BWF',
+  psa: 'PSA',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
