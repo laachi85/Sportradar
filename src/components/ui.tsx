@@ -78,20 +78,21 @@ function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; st
   );
 }
 
-/** TV-jel a kártya alsó sávjában: jel és csatornanév egy sorban. */
+/** TV-jel a kártya alsó sávjában: 12-13 12:17 Laachi: csak a (nagyobb) jel, név nélkül — a részletlapon ott a teljes név. Jel nélkül a rövid név. */
 export function TvChip({ channel }: { channel: string }) {
   const sq = tvSquare(channel, true);
   const k = TV_LOGO[channel];
   return (
-    <span className="tvchip">
+    <span className="tvchip" title={channel} aria-label={channel} role="img">
       {sq ? (
         <span className="tvq">
           <img src={sq} alt="" />
         </span>
       ) : k ? (
         <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-dark.png`} alt="" height={16} />
-      ) : null}
-      <span>{tvShort(channel)}</span>
+      ) : (
+        <span>{tvShort(channel)}</span>
+      )}
     </span>
   );
 }
