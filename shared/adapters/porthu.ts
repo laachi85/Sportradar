@@ -151,7 +151,13 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
   if (/^(Szánkó|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
+  // 12-13: a nagy nemzetközi tornák adása a hivatalos sorozatba kerül (Követés: „Bajnokok Ligája”, „EHF”), nem az
+  // „Egyéb TV-közvetítések” közé, akkor is, ha a hivatalos forrás az adott meccset még nem adja (CEV BL-csoportkör,
+  // Eb-elődöntő ismeretlen párosítással).
+  if (/Röplabda/i.test(t) && /Bajnokok Ligája|Champions League/i.test(t)) return { sport: 'volleyball', tvSeries: 'cev-cl' };
+  if (/Röplabda/i.test(t) && /CEV[- ]Kupa|Challenge[- ]Kupa/i.test(t)) return { sport: 'volleyball', tvSeries: 'cev-cups' };
   if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
+  if (/Kézilabda/i.test(t) && /Európa-bajnokság|világbajnokság|\bEb\b|\bvb\b|Bajnokok Ligája|Európa-liga|\bEHF\b/i.test(t)) return { sport: 'handball', tvSeries: 'ehf' };
   if (/Kézilabda/i.test(t)) return { sport: 'handball' };
   if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
   if (/Jégkorong/i.test(t)) return { sport: 'hockey' };
@@ -401,7 +407,10 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
         const placeOk = ev.sport !== 'winter' || !venue || text.includes(venue);
         // Egy motorsport-sorozatnak egy hétvégén egy versenye van: ha a műsor sorozata egyezik, a magyar cím („Katari Nagydíj”) nem kell egyezzen.
         const seriesOk = ev.sport === 'motorsport' && !!cls.series && cls.series === ev.series;
-        ok = d >= ev.startDate && d <= ev.endDate && placeOk && (seriesOk || tokens.some((t) => text.includes(t)));
+        // 12-13: időpont nélküli meccsnél (Eb-elődöntő „MR 1. I – MR 2. II”, ki nem írt NB I-kezdés) a nap és a tornanév
+        // kevés: az adás mindkét elődöntőhöz (és az 5. helyért vívott meccshez is) kötődött. Itt mindkét csapat neve kell.
+        if (teams) ok = d >= ev.startDate && d <= ev.endDate && teams.every((tk) => tk.some((t) => padded.includes(` ${t} `)));
+        else ok = d >= ev.startDate && d <= ev.endDate && placeOk && (seriesOk || tokens.some((t) => text.includes(t)));
       } else {
         const s = evStart;
         // Ismert végidőnél átfedés kell; ismeretlennél az adásnak legkésőbb 1 órával a kezdés után el kell indulnia,

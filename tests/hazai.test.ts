@@ -62,7 +62,7 @@ const futsal = MLSZ_LEAGUES.find((l) => l.key === 'mlsz-futsal')!;
 const futsalCtx = () =>
   fixtureCtx(NOW2, [
     [/33930\/1\.html$/, 'mlsz_futsal_r1.html'],
-    [/33930\/14\.html$/, 'mlsz_futsal_r14.html'],
+    [/33930\/1[3-5]\.html$/, 'mlsz_futsal_r14.html'],
   ]);
 
 describe('MLSZ adatbank: további hazai bajnokságok', () => {
@@ -74,12 +74,13 @@ describe('MLSZ adatbank: további hazai bajnokságok', () => {
     expect(MLSZ_LEAGUES.filter((x) => x.key !== 'mlsz-futsal-women').reduce((n, x) => n + 1 + x.maxRounds, 0)).toBeLessThanOrEqual(16);
     expect(ADAPTER_GROUPS[0]).toContain('hunbasket');
   });
-  it('futsal: az 1. forduló lapjáról a 45 napon belüli fordulók, legfeljebb maxRounds (+1) lekérés', async () => {
+  it('futsal: az 1. forduló lapjáról a 45 napon belüli fordulók (előttük az épp zajló, dátum nélküli), legfeljebb maxRounds (+1) lekérés', async () => {
     const ctx = futsalCtx();
     const ev = await makeMlszLeague(futsal).run(ctx).catch(() => null);
     // A 15–18. forduló lapja nincs a mintában: a teszt csak a hívott URL-eket és a 14. forduló eseményeit nézi.
     expect(ctx.calls[0]).toBe('https://adatbank.mlsz.hu/league/67/0/33930/1.html');
-    expect(ctx.calls.slice(1)).toEqual(['https://adatbank.mlsz.hu/league/67/0/33930/14.html', 'https://adatbank.mlsz.hu/league/67/0/33930/15.html']);
+    // 12-13: a 13. forduló dátuma hiányzik (az első csapat már lejátszotta), de a többi meccse még hátravan, ezért az is kell.
+    expect(ctx.calls.slice(1)).toEqual([13, 14, 15, 16].map((r) => `https://adatbank.mlsz.hu/league/67/0/33930/${r}.html`));
     expect(futsal.maxRounds).toBe(3);
     expect(ev).toBeNull();
   });
