@@ -1,5 +1,5 @@
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
-export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "triathlon"] as const;
+export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon", "padel", "cricket", "fieldhockey"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
  "surfing": [
   "M5 16.5c3 -1 10 -7 14 -13.5c-6.5 3 -13 9 -14 13.5z",
@@ -212,6 +212,26 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M15 3v12.4",
   "M5 5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0"
  ],
+ "taekwondo": [
+  "M7 4m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "M7.5 8l1.5 6l-2 7",
+  "M9 14l11 -5",
+  "M4 12l4 -3l4 1"
+ ],
+ "padel": [
+  "M14 2.5a6.5 6.5 0 0 1 6.5 6.5c0 3.6 -2.9 6.5 -6.5 6.5c-1.6 0 -3.1 -.6 -4.2 -1.6l-.6 -.7a6.5 6.5 0 0 1 4.8 -10.7z",
+  "M9.8 14.2l-5.8 5.8",
+  "M12 8h.01", "M16 8h.01", "M14 11h.01", "M14 5h.01"
+ ],
+ "cricket": [
+  "M13 7l4 4l-9 9a1 1 0 0 1 -1.4 0l-2.6 -2.6a1 1 0 0 1 0 -1.4z",
+  "M15 9l5 -5",
+  "M18 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
+ ],
+ "fieldhockey": [
+  "M17 3l-10 12a3 3 0 0 0 4.5 4l1.5 -2",
+  "M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
+ ],
  "shooting": [
   "M12 12m-.5 0a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0",
   "M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
@@ -329,7 +349,7 @@ const BY_SERIES: Record<string, string> = {
   motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'alpine',
   fil: 'sled', ibsf: 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
 };
-const BY_SPORT: Record<string, string> = { winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
+const BY_SPORT: Record<string, string> = { horseracing: 'equestrian', winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
 export function sportIconKey(sport: string, series?: string): string {
   const k = (series && BY_SERIES[series]) || BY_SPORT[sport] || sport;
   return SPORT_ICONS[k] ? k : 'multisport';
