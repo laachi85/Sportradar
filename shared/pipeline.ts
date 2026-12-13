@@ -34,6 +34,7 @@ import { bwf } from './adapters/bwf';
 import { psa } from './adapters/psa';
 import { wrc } from './adapters/wrc';
 import { fih } from './adapters/fih';
+import { dataproject, isApiSportsHunVolleyDuplicate } from './adapters/dataproject';
 import { f2f3 } from './adapters/f2f3';
 import { espnCricket } from './adapters/cricket';
 import { wt } from './adapters/wt';
@@ -107,6 +108,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'f2f3', adapter: f2f3 },
   { key: 'apisports-hb', adapter: apiSportsHandball },
   { key: 'apisports-vb', adapter: apiSportsVolleyball },
+  { key: 'dataproject', adapter: dataproject },
 ];
 
 /**
@@ -119,7 +121,8 @@ const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
 const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
-const TO_B = new Set(['apisports-hb']);
+// 12-13: a szövetségi röpi-menetrend (DataProject, 4 lekérés) a B-be (B ≈ 44 → ≈ 48).
+const TO_B = new Set(['apisports-hb', 'dataproject']);
 const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
@@ -139,7 +142,7 @@ const ALL_GROUPS: string[][] = [
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'apisports', 'euroleague', 'espn', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'dataproject', 'apisports', 'euroleague', 'espn', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -215,9 +218,13 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   // A TV-műsorból készült esemény felesleges, ha hivatalos forrás ugyanarra az időre percre pontos versenyt ad.
   const ctxEvents = context.filter((e) => e.source !== 'porthu' && !runKeyOf.has(e.id));
   const official = [...merged, ...ctxEvents].filter((e) => e.source !== 'porthu' && !e.allDay);
+  // A magyar röpiben a szövetségi menetrend (DataProject) mellett az API-Sports meccse felesleges; a nyers azonosító
+  // a rawIds-ben marad, így a korábban tárolt API-Sports-változat törlődik.
+  const vbOfficial = [...merged, ...ctxEvents].filter((e) => e.source === 'dataproject');
   const events = merged.filter(
     (e) =>
-      e.source !== 'porthu' ||
+      !isApiSportsHunVolleyDuplicate(e, vbOfficial) &&
+      (e.source !== 'porthu' ||
       !official.some((o) => {
         if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
         // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva).
@@ -236,7 +243,7 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
           if (!normalizeName(o.venue ?? '').split(' ').some((w) => w.length >= 4 && words.includes(` ${w} `))) return false;
         }
         return true;
-      }),
+      })),
   );
   const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
