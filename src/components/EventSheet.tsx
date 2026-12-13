@@ -103,7 +103,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             </button>
             {/* 09:40 Laachi: sportág balra, szervező jobbra; egyéni elrendezésnél az állapot felül középen, mint a kártyán. */}
             <div className="sh-org hd">
-              <HeadRow e={ev} onColor mid={duel ? null : statusTag} />
+              <HeadRow e={ev} onColor card mid={duel ? null : statusTag} />
             </div>
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
