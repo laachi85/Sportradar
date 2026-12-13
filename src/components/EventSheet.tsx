@@ -1,3 +1,4 @@
+import { usePush } from '../lib/push';
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
@@ -29,6 +30,8 @@ function shortDay(d: string, today: string): string {
 
 /** Esemény alsó lapon: a fejléc a sportág színében, a közepe görget, egy művelet a láblécben. */
 export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen }: Props) {
+  const push = usePush();
+  const notify = push.on && push.prefs.favStart;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -246,7 +249,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
           <footer className="sh-foot">
             <button type="button" className={`sh-btn${favorite ? ' on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>
               <Icon name={favorite ? 'starF' : 'star'} />
-              {favorite ? 'Kedvencekben' : 'Kedvencekhez'}
+              {favorite ? (notify ? 'Kedvenc · értesítést kapsz' : 'Kedvencekben') : 'Kedvencekhez'}
             </button>
           </footer>
         </div>

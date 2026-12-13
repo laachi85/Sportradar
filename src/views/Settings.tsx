@@ -5,6 +5,7 @@ import { useSettings, type ThemePref } from '../lib/store';
 import { fmtAgo } from '../lib/format';
 import { followedSeries, followedSports, type FollowState } from '../lib/follow';
 import { Icon } from '../components/ui';
+import { NotifySettings } from '../components/NotifySettings';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -98,6 +99,8 @@ export function Settings({ follow, onBack }: { follow: FollowState; onBack: () =
         </div>
         <p className="set-note">Minden időpont magyar idő szerint látszik.</p>
       </section>
+
+      <NotifySettings />
 
       <section className="set-s" aria-labelledby="set-cal">
         <h2 id="set-cal">Naptár-feliratkozás</h2>

@@ -674,3 +674,11 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 /* 12-13 Laachi: részletlap a kártya sorrendjében: nap + idő a szervezősor alatt, alatta cím és leírás. */
 .sh-when{margin-top:18px}
 .sh-when+h2:not(.vh){margin-top:14px}
+/* Értesítések a Beállításokban: a Követés kapcsolósorai, kártyán belül vonallal elválasztva */
+.set-s .nt-it{background:none;border-radius:0;margin:0;border-top:1px solid var(--line);overflow:visible}
+.set-s .nt-it.on{box-shadow:none}
+.set-s .nt-it:first-of-type{border-top:0}
+.nt-row{grid-template-columns:minmax(0,1fr) auto;padding:12px 0;min-height:64px}
+.nt-lead{padding:0 0 14px}
+.nt-off{min-height:44px;width:100%;color:var(--muted);font-size:14px;font-weight:600}
+.set-s .nt-it:last-of-type{border-bottom:1px solid var(--line);margin-bottom:12px}

@@ -100,7 +100,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
         )}
       </header>
       <div className="f2-sub">
-        <p className="fw-sub">Csak ezek jelennek meg a naptárban és az értesítésekben.</p>
+        <p className="fw-sub">Csak ezek jelennek meg a naptárban és a reggeli összefoglalóban.</p>
         {undo ? (
           <button
             type="button"

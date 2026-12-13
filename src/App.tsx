@@ -8,6 +8,7 @@ import { addTvStages } from './lib/title';
 import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
+import { usePushSync } from './lib/push';
 import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
 import { EventSheet } from './components/EventSheet';
@@ -36,6 +37,7 @@ export function App() {
   const { fav, toggle } = useFavorites();
   const [settings] = useSettings();
   const [follow, saveFollow] = useFollow();
+  usePushSync(follow, fav.events);
   const [onboard, setOnboard] = useState(() => follow.items === null);
   const [open, setOpen] = useState<SportEvent | null>(null);
   const [now, setNow] = useState(() => new Date());
