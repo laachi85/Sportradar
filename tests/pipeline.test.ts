@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { classifyProgram, matchBroadcasts, parsePortHu, tvEvents, type TvProgram } from '../shared/adapters/porthu';
+import { motoGp } from '../shared/adapters/motogp';
 import { ADAPTERS, ADAPTER_GROUPS, CF_BLOCKED, dedupe, runPipeline } from '../shared/pipeline';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { dayEvent, timedEvent } from '../shared/adapters/common';
@@ -47,16 +48,24 @@ describe('TV-műsor (port.hu)', () => {
     for (const r of repeats) expect(evs.some((e) => e.start === r.start && e.name.startsWith(r.title))).toBe(false);
   });
 
-  it('a FIS és a MotoGP a TV-műsorból jön, a hivatalos sorozat azonosítójával (élesben 403)', () => {
+  it('a FIS a TV-műsorból is jön, a hivatalos sorozat azonosítójával', () => {
     expect(classifyProgram('Snowboard: Világkupa Cervinia')).toEqual({ sport: 'winter', tvSeries: 'fis-sb' });
     expect(classifyProgram('Síugrás: Világkupa Klingenthal')).toEqual({ sport: 'winter', tvSeries: 'fis-jp' });
-    expect(classifyProgram('MotoGP: Katari Nagydíj')).toEqual({ sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' });
     const al = prog({ id: 'a', title: "Alpesi sí: Világkupa Val d'Isere férfiak", episode: 'Óriás-műlesiklás, 1. futam', start: '2026-12-12T09:30:00.000Z' });
-    const moto = prog({ id: 'm', channelId: 'tvchannel-290', channel: 'M4 Sport', title: 'MotoGP: Katari Nagydíj', episode: 'Futam', start: '2027-03-08T16:00:00.000Z' });
     const rep = prog({ id: 'r', title: 'Sífutás: Világkupa Davos', start: '2026-12-12T20:00:00.000Z', repeat: true });
-    const evs = tvEvents([al, moto, rep], NOW);
-    expect(evs.map((e) => [e.sport, e.series]).sort()).toEqual([['motorsport', 'motogp'], ['winter', 'fis-al']]);
-    expect(matchBroadcasts(evs, [al, moto], NOW)).toHaveLength(2);
+    const evs = tvEvents([al, rep], NOW);
+    expect(evs.map((e) => [e.sport, e.series])).toEqual([['winter', 'fis-al']]);
+    expect(matchBroadcasts(evs, [al], NOW)).toHaveLength(1);
+  });
+
+  it('a MotoGP-adás nem külön esemény, hanem a naptártábla hétvégéjéhez kötődik (magyar címmel is)', async () => {
+    expect(classifyProgram('MotoGP: Katari Nagydíj')).toEqual({ sport: 'motorsport', series: 'motogp' });
+    const moto = prog({ id: 'm', channelId: 'tvchannel-290', channel: 'M4 Sport', title: 'MotoGP: Katari Nagydíj', episode: 'Futam', start: '2027-03-14T16:00:00.000Z' });
+    expect(tvEvents([moto], NOW)).toHaveLength(0);
+    const evs = await motoGp.run(fixtureCtx('2026-12-13T10:00:00Z', []));
+    const bc = matchBroadcasts(evs, [moto], NOW);
+    expect(bc).toHaveLength(1);
+    expect(evs.find((e) => e.id === bc[0]!.eventId)!.name).toBe('Katari Nagydíj');
   });
 
   it('azonos cím és kezdés két csatornán egy esemény, két közvetítés', () => {
@@ -194,13 +203,13 @@ describe('Teljes adatfolyam hibatűrése', () => {
     const ctx = fixtureCtx('2026-12-12T08:00:00Z', [
       [/worldaquatics/, 'worldaquatics.json'],
       [/port\.hu\/tvapi/, 'porthu_day.json'],
-      // a MotoGP-hez nincs mintaválasz → 503
+      // a Superbike-hoz nincs mintaválasz → 503
     ]);
-    const res = await runPipeline(ctx, ['worldaquatics', 'motogp']);
+    const res = await runPipeline(ctx, ['worldaquatics', 'worldsbk']);
     const byKey = Object.fromEntries(res.runs.map((r) => [r.key, r.run]));
     expect(byKey.worldaquatics!.ok).toBe(true);
-    expect(byKey.motogp!.ok).toBe(false);
-    expect(byKey.motogp!.error).toMatch(/503/);
+    expect(byKey.worldsbk!.ok).toBe(false);
+    expect(byKey.worldsbk!.error).toMatch(/503/);
     expect(byKey.porthu!.ok).toBe(true);
     expect(res.events.some((e) => e.source === 'worldaquatics')).toBe(true);
     expect(res.events.some((e) => e.source === 'porthu')).toBe(true);

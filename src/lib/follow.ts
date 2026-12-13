@@ -46,7 +46,7 @@ const RAW: FollowGroup[] = [
     items: [
       { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [] },
       { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [] },
-      { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH', lg: [] },
+      { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [L('FIH Pro League', 'fih-pro-league'), L('Eb, Pánamerikai Játékok', 'fih-champs'), L('Euro Hockey League', 'fih-club')] },
       { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'NHL', lg: [] },
       { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · EHF', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('EHF (Eb, vb, BL)', 'ehf')] },
       { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'Euroleague · NBA', lg: [L('Euroliga', 'euroleague'), L('NBA', 'nba')] },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { espnF1, gpNameHu, jolpicaF1 } from '../shared/adapters/f1';
-import { motoGp, motoGpName } from '../shared/adapters/motogp';
+import { MOTOGP_2027, motoGp, motoGpFromApi, motoGpName } from '../shared/adapters/motogp';
 import { espnAtp, espnWta } from '../shared/adapters/tennis';
 import { worldAquatics } from '../shared/adapters/worldAquatics';
 import { worldAthletics, splitVenue } from '../shared/adapters/worldAthletics';
@@ -69,17 +69,25 @@ describe('Forma–1', () => {
 
 describe('MotoGP', () => {
   it('olvasható név', () => {
-    expect(motoGpName({ name: 'GRAND PRIX OF THE NETHERLANDS ', kind: 'GP' })).toBe('Grand Prix of the Netherlands');
+    expect(motoGpName({ name: 'GRAND PRIX OF THE NETHERLANDS ', kind: 'GP' })).toBe('Holland Nagydíj');
+    expect(motoGpName({ name: 'GRAND PRIX OF NOWHERE', kind: 'GP' })).toBe('Grand Prix of Nowhere');
     expect(motoGpName({ name: 'SEPANG TEST', kind: 'TEST' })).toBe('Teszt: Sepang');
+    expect(motoGpName({ name: 'SHAKEDOWN TEST', kind: 'TEST' })).toBe('Teszt: shakedown');
   });
-  it('2026 és 2027 naptára, helyszínnel', async () => {
-    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [
-      [/seasonYear=2026/, 'motogp_events_2026.json'],
-      [/seasonYear=2027/, 'motogp_events_2027.json'],
-    ]);
-    const evs = await motoGp.run(ctx);
-    const thai = evs.find((e) => e.name === 'Grand Prix of Thailand' && e.startDate.startsWith('2027'))!;
+  it('az API-válaszból 2026 és 2027 naptára, helyszínnel', () => {
+    const now = new Date('2026-12-12T10:00:00Z');
+    const evs = [2026, 2027].flatMap((y) => motoGpFromApi(JSON.parse(fixture(`motogp_events_${y}.json`)), now));
+    const thai = evs.find((e) => e.name === 'Thaiföldi Nagydíj' && e.startDate.startsWith('2027'))!;
     expect(thai).toMatchObject({ allDay: true, startDate: '2027-03-05', endDate: '2027-03-07', venue: 'Chang International Circuit', status: 'upcoming' });
+  });
+  it('2027 táblából, lekérés nélkül: 22 nagydíj + 5 teszt, a lezajlott kimarad', async () => {
+    const evs = await motoGp.run(fixtureCtx('2026-12-13T10:00:00Z', []));
+    expect(evs).toHaveLength(27);
+    expect(evs.filter((e) => e.name.endsWith('Nagydíj'))).toHaveLength(22);
+    expect(evs.find((e) => e.name === 'Valenciai Nagydíj')).toMatchObject({ startDate: '2027-11-26', endDate: '2027-11-28', country: 'Spain', id: 'motogp:' + MOTOGP_2027.at(-1)!.id });
+    expect(evs.find((e) => e.name === 'Teszt: Sepang')).toMatchObject({ startDate: '2027-01-31', venue: 'Petronas Sepang International Circuit' });
+    const later = await motoGp.run(fixtureCtx('2027-06-01T10:00:00Z', []));
+    expect(later.some((e) => e.name === 'Thaiföldi Nagydíj')).toBe(false);
   });
 });
 

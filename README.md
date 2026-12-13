@@ -19,7 +19,7 @@ magyar TV-közvetítésekkel, ahol azok megerősítettek. Regisztráció nincs; 
 | Sportág | Forrás | Típus | Pontosság |
 | --- | --- | --- | --- |
 | Forma–1 | ESPN (naptár + szakaszidők), Jolpica (ha az évre már van menetrend) | nyilvános JSON | szakaszonként percre, távoli GP napra |
-| MotoGP | motogp.com (`api.motogp.pulselive.com`) | nyilvános JSON | napra (hétvége) |
+| MotoGP | motogp.com (`api.motogp.pulselive.com`), Cloudflare-ről 403 → 2027-es tábla (`shared/adapters/motogp.ts`) | kézi átvétel a hivatalos API-ból | napra (hétvége) |
 | Tenisz | ESPN ATP/WTA scoreboard | nyilvános JSON | tornaszint, napra |
 | Atlétika | World Athletics naptár (a lapba ágyazott JSON) | strukturált | napra |
 | Úszás, vízilabda | World Aquatics versenylista | nyilvános JSON | napra |
@@ -64,4 +64,4 @@ npm run shots              # képernyőképek 320/390 px, világos/sötét
 5. `npm run deploy` – a Cron óránként (minden óra 7. percében) frissít.
 
 Ismert kockázat: helyi `wrangler dev` alatt a FIS 403-at adott a Worker kérésére (Node-ból és curl-lel 200). Élesben
-a telepítés után ellenőrizni kell. 2026-12-13: élesben a FIS és a MotoGP API is 403 → ezek nem futnak (pipeline.ts CF_BLOCKED), a sorozataik a TV-műsorból jönnek.
+a telepítés után ellenőrizni kell. 2026-12-13: élesben a FIS és a MotoGP API is 403. A FIS azóta az api.fis-ski.com-ról jön, a MotoGP a hivatalos API-ból átvett 2027-es táblából (0 lekérés); a TV-adás a hétvégéhez kötődik.
