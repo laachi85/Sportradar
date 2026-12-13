@@ -87,6 +87,7 @@ export type SourceId =
   | 'bwf'
   | 'psa'
   | 'wt'
+  | 'wrc'
   | 'fis'
   | 'isu'
   | 'ibu'

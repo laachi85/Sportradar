@@ -49,6 +49,8 @@ describe('Minden appbeli sportág felismerése a TV-műsorban (12-13)', () => {
     expect(classifyProgram('Autósport: WEC, Le Mans-i 24 órás')).toMatchObject({ sport: 'motorsport', series: 'wec' });
     expect(classifyProgram('Formula E: Monaco')).toMatchObject({ sport: 'motorsport', series: 'formulae' });
     expect(classifyProgram('Rali: WRC, Monte-Carlo')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
+    expect(classifyProgram('WRC: Rallye Monte-Carlo')).toMatchObject({ sport: 'motorsport', series: 'wrc' });
+    expect(classifyProgram('Rali-világbajnokság: Svéd rali')).toMatchObject({ sport: 'motorsport', series: 'wrc' });
     expect(classifyProgram('Dakar-rali')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
     expect(classifyProgram('Szabadstílusú sí: Világkupa Copper Mountain')?.sport).toBe('winter');
     expect(classifyProgram('Curling: Európa-bajnokság')).toMatchObject({ sport: 'winter', series: 'curling' });

@@ -74,6 +74,7 @@ export const SPORTS: SportDef[] = [
 export const SERIES: SeriesDef[] = [
   { id: 'f1', sport: 'motorsport', name: 'Formula–1', featured: true, sources: ['espn-f1', 'jolpica'] },
   { id: 'motogp', sport: 'motorsport', name: 'MotoGP', featured: false, sources: ['motogp'] },
+  { id: 'wrc', sport: 'motorsport', name: 'Rali-világbajnokság (WRC)', featured: true, sources: ['wrc'] },
   { id: 'worldsbk', sport: 'motorsport', name: 'Superbike-világbajnokság', featured: false, sources: ['worldsbk'] },
   { id: 'formulae', sport: 'motorsport', name: 'Formula E', featured: false, sources: ['formulae'] },
   { id: 'wec', sport: 'motorsport', name: 'Hosszútávú-világbajnokság (WEC)', featured: false, sources: ['fiawec'] },
@@ -270,6 +271,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   bwf: 'BWF',
   psa: 'PSA',
   wt: 'World Taekwondo',
+  wrc: 'WRC',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',

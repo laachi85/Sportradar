@@ -56,6 +56,7 @@ export const CATALOG: FollowGroup[] = [
       { id: 'formulae', name: 'Formula E', sport: 'motorsport', only: ['formulae'], org: 'FIA', lg: [] },
       { id: 'wec', name: 'Hosszútávú-vb (WEC)', sport: 'motorsport', only: ['wec'], org: 'FIA · ACO', lg: [] },
       { id: 'worldsbk', name: 'Superbike-vb', sport: 'motorsport', only: ['worldsbk'], org: 'FIM', lg: [] },
+      { id: 'wrc', name: 'Rali-vb (WRC)', sport: 'motorsport', only: ['wrc'], org: 'FIA', lg: [] },
       { id: 'motorsport-other', name: 'Rali és egyéb motorsport', sport: 'motorsport', only: ['motorsport-tv'], org: 'FIA · FIM', lg: [] },
     ],
   },
