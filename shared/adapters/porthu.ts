@@ -103,7 +103,7 @@ export async function fetchTvPrograms(ctx: FetchContext, days = 8): Promise<TvPr
 export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
-  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'curling' | 'fil' | 'ibsf';
+  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf';
   /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
   tvSeries?: string;
 }
@@ -120,6 +120,8 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
   if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett|Szabadstílusú sí|Síakrobatika|Freestyle sí)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
   if (/^Curling(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', series: 'curling' };
+  if (/Forma[-–]?2\b|Formula[-– ]?2\b|\bF2\b/i.test(t)) return { sport: 'motorsport', series: 'f2' };
+  if (/Forma[-–]?3\b|Formula[-– ]?3\b|\bF3\b/i.test(t)) return { sport: 'motorsport', series: 'f3' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
   if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
   if (/Superbike|\bWSBK\b/i.test(t)) return { sport: 'motorsport', series: 'worldsbk' };
