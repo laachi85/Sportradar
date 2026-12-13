@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="45.044594mm"
+   height="29.800898mm"
+   viewBox="0 0 45.044593 29.800898"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="EHF.svg"
+   inkscape:version="1.0.2 (e86c870879, 2021-01-15, custom)">
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     id="namedview69"
+     showgrid="false"
+     inkscape:zoom="3.9418965"
+     inkscape:cx="128.49145"
+     inkscape:cy="82.533528"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <defs
+     id="defs2">
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath40">
+      <path
+         d="M 0,841.89 H 595.276 V 0 H 0 Z"
+         id="path38" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath154">
+      <path
+         d="M 0,0 H 595.276 V 841.89 H 0 Z"
+         id="path152" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath162">
+      <path
+         d="M 47.6929,592.633 H 216.874 V 329.012 H 47.6929 Z"
+         id="path160" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath250">
+      <path
+         d="M 56.693,622.488 H 207.874 V 745.512 H 56.693 Z"
+         id="path248" />
+    </clipPath>
+  </defs>
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     id="g236"
+     transform="matrix(0.58177606,0,0,-0.58177606,45.044593,0)">
+    <path
+       d="m 0,0 -19.255,-4.793 1.067,-1.346 v -21.253 l -1.067,-1.878 8.151,2.029 -0.002,9.235 7.662,1.908 v 5.05 l -7.662,-1.899 v 4.844 L 0,-5.332 Z m -33.223,-8.271 1.063,-1.343 v -8.026 l -9.479,-2.36 0.001,8.026 v 1.608 l -8.206,-2.043 1.067,-1.342 v -21.252 l -1.072,-1.884 8.211,2.046 v 1.615 l -0.001,8.174 9.478,2.36 0.001,-8.174 -1.07,-1.883 8.15,2.028 v 1.618 21.251 1.608 z m -40.47,-10.076 1.067,-1.346 v -21.253 l -1.067,-1.878 18.964,4.722 v 5.175 l -3.096,-0.772 -7.718,-1.921 v 4.613 l 7.715,1.922 v 5.059 l -7.715,-1.921 0.128,4.295 9.137,2.309 1.549,0.385 v 5.332 z m -3.733,-31.631 0.405,-1.246 73.781,10.554 3.24,9.969 z"
+       style="fill:#001d43;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       id="path238" />
+  </g>
+</svg>
