@@ -37,7 +37,8 @@ function cleanFollow(f: unknown): FollowState {
   const items = Array.isArray(v.items) ? v.items.filter((x): x is string => typeof x === 'string' && ids.has(x)) : [];
   const leagues: Record<string, string[]> = {};
   for (const [k, l] of Object.entries(v.leagues ?? {})) if (ids.has(k) && Array.isArray(l)) leagues[k] = l.filter((x): x is string => typeof x === 'string').slice(0, 40);
-  return { items, leagues };
+  const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x): x is string => typeof x === 'string' && ids.has(x)) : [];
+  return { items, leagues, ...(tvOff.length ? { tvOff } : {}) };
 }
 
 const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });

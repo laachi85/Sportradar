@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BY_ID, ITEMS, makeVisible, type FollowState } from '../../shared/follow';
+import { BY_ID, ITEMS, makeVisible, tvSeriesOf, type FollowState } from '../../shared/follow';
 import { SERIES } from '../../shared/catalog';
 import type { SportEvent, SportId } from '../../shared/types';
 export * from '../../shared/follow';
@@ -71,7 +71,8 @@ function read(): FollowState {
     if (raw) {
       const v = JSON.parse(raw) as Partial<FollowState>;
       const m = migrate({ items: Array.isArray(v.items) ? v.items : null, leagues: v.leagues ?? {} });
-      return { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues };
+      const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x) => BY_ID.has(x)) : [];
+      return { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}) };
     }
   } catch {
     /* sérült tároló: kezdjük elölről */
@@ -127,7 +128,20 @@ export function setAllLeagues(f: FollowState, id: string, on: boolean): FollowSt
   const leagues = { ...f.leagues };
   if (on) delete leagues[id];
   else leagues[id] = [];
-  return { ...f, leagues };
+  return withTv({ ...f, leagues }, id, on);
+}
+
+/** Az „Egyéb TV-közvetítések” sor be/ki. */
+export function toggleTv(f: FollowState, id: string): FollowState {
+  return withTv(f, id, !!f.tvOff?.includes(id));
+}
+function withTv(f: FollowState, id: string, on: boolean): FollowState {
+  const off = new Set(f.tvOff ?? []);
+  if (on) off.delete(id);
+  else off.add(id);
+  const next: FollowState = { ...f, tvOff: [...off] };
+  if (!off.size) delete next.tvOff;
+  return next;
 }
 
 /** Csoportszintű kapcsoló: a csoport minden tétele be vagy ki (a többi csoport érintetlen). */
@@ -139,7 +153,7 @@ export function setGroup(f: FollowState, ids: string[], on: boolean): FollowStat
 
 /** A követett sportágak listája (az iCal-hivatkozáshoz). */
 export function followedSports(f: FollowState): SportId[] {
-  const empty = (id: string) => (BY_ID.get(id)?.lg.length ?? 0) > 1 && f.leagues[id]?.length === 0;
+  const empty = (id: string) => (BY_ID.get(id)?.lg.length ?? 0) > 1 && f.leagues[id]?.length === 0 && (!!f.tvOff?.includes(id) || !tvSeriesOf(BY_ID.get(id)!).length);
   return [...new Set((f.items ?? []).filter((id) => !empty(id)).map((id) => BY_ID.get(id)?.sport).filter((x): x is SportId => !!x))];
 }
 
@@ -149,7 +163,7 @@ export function followedSeries(f: FollowState): string[] {
   for (const id of f.items ?? []) {
     const it = BY_ID.get(id);
     if (!it) continue;
-    const vis = makeVisible({ items: [id], leagues: f.leagues });
+    const vis = makeVisible({ items: [id], leagues: f.leagues, tvOff: f.tvOff });
     for (const s of SERIES) if (s.sport === it.sport && vis({ sport: s.sport, series: s.id } as SportEvent)) out.add(s.id);
   }
   return [...out];

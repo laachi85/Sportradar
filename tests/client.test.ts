@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, toggleTv, tvSeriesOf, BY_ID, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -65,6 +65,25 @@ describe('követés', () => {
     expect(g.items).toContain('tennis');
     expect(ids.every((id) => g.items!.includes(id))).toBe(true);
     expect(setGroup(g, ids, false).items).toEqual(['tennis']);
+  });
+  it('Egyéb TV-közvetítések: alapból be (régi követés változatlan), külön kikapcsolható, Mind be visszakapcsolja', () => {
+    const f0 = toggleItem({ items: null, leagues: {} }, 'soccer');
+    expect(makeVisible(f0)(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
+    const f1 = toggleTv(f0, 'soccer');
+    expect(f1.tvOff).toEqual(['soccer']);
+    const vis = makeVisible(f1);
+    expect(vis(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(false);
+    expect(vis(ev({ sport: 'soccer', series: 'epl' }))).toBe(true);
+    expect(followedSeries(f1)).not.toContain('soccer-tv');
+    expect(setAllLeagues(f1, 'soccer', true).tvOff).toBeUndefined();
+    // csak a TV marad: Mind ki után a TV sor visszakapcsolva
+    const f2 = toggleTv(setAllLeagues(f0, 'soccer', false), 'soccer');
+    expect(makeVisible(f2)(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
+    expect(makeVisible(f2)(ev({ sport: 'soccer', series: 'wc' }))).toBe(false);
+    // ahol nincs versenylista, nincs TV sor
+    expect(tvSeriesOf(BY_ID.get('padel')!)).toEqual([]);
+    expect(tvSeriesOf(BY_ID.get('soccer')!)).toEqual(['soccer-tv']);
+    expect(tvSeriesOf(BY_ID.get('autosport')!)).toEqual(['motorsport-tv']);
   });
 });
 

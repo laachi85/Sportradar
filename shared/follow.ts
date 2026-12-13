@@ -176,6 +176,33 @@ export interface FollowState {
   items: string[] | null;
   /** Tételenként a kiválasztott versenyek címkéi; ha hiányzik, mind. */
   leagues: Record<string, string[]>;
+  /** 12-13 Laachi: tételek, ahol az „Egyéb TV-közvetítések” ki van kapcsolva (alapból be, így a régi követés nem változik). */
+  tvOff?: string[];
+}
+
+/**
+ * Az „Egyéb TV-közvetítések” sor: a sportág TV-műsorból jövő, egyik fenti versenyhez sem köthető közvetítései.
+ * Csak ott van, ahol a versenylista látszik (legalább két verseny) és a tételhez tartozik TV-sorozat.
+ */
+export const TV_LABEL = 'Egyéb TV-közvetítések';
+export function tvSeriesOf(it: FollowItem): string[] {
+  if (it.lg.length < 2) return [];
+  const mapped = new Set(it.lg.flatMap((l) => l.series));
+  return SERIES.filter((s) => s.sport === it.sport && s.tvOnly && !mapped.has(s.id) && (!it.only || it.only.includes(s.id))).map((s) => s.id);
+}
+/** Rövid magyarázat a sor alatt: nagyjából mit kapcsol ki (a 12-13-i TV-műsor alapján). */
+const TV_EXAMPLES: Record<string, string> = {
+  soccer: 'pl. spanyol, olasz és angol kupák, Bundesliga 2, angol másodosztály, török, portugál, szaúdi bajnokság',
+  handball: 'pl. német bajnokság',
+  hockey: 'pl. Spengler-kupa, felkészülési tornák',
+  cycling: 'pl. ciklokrossz-versenyek (Superprestige, X2O)',
+  combat: 'pl. ONE Championship-gálák',
+  autosport: 'pl. Dakar, túraautó- és hegyi versenyek',
+  motorbike: 'pl. motokrossz, salakmotor',
+};
+export function tvNote(it: FollowItem): string {
+  const ex = TV_EXAMPLES[it.id];
+  return `Magyar TV-közvetítések, amelyek nem tartoznak a fenti versenyekhez${ex ? `, ${ex}` : ''}.`;
 }
 
 /** Az esemény látszik-e a követés alapján. */
@@ -186,13 +213,14 @@ export function makeVisible(f: FollowState): (e: SportEvent) => boolean {
     if (!it) continue;
     let series: Set<string> | null = null;
     const chosen = f.leagues[id];
-    // 12-13 Laachi: „Mind ki” a versenyeknél → üres választás = a tételből semmi nem látszik
-    if (it.lg.length > 1 && chosen && !chosen.length) continue;
-    if (it.lg.length > 1 && chosen && chosen.length) {
+    const tvOn = !f.tvOff?.includes(id);
+    // 12-13 Laachi: a versenyek üresre is kapcsolhatók, és az „Egyéb TV-közvetítések” is kikapcsolható
+    if (it.lg.length > 1 && (chosen || !tvOn)) {
       const mapped = new Set(it.lg.flatMap((l) => l.series));
-      series = new Set(it.lg.filter((l) => chosen.includes(l.label)).flatMap((l) => l.series));
-      // A TV-műsorból jövő sorozat, ha nem önálló verseny, mindig marad.
-      for (const s of SERIES) if (s.sport === it.sport && s.tvOnly && !mapped.has(s.id)) series.add(s.id);
+      series = new Set(it.lg.filter((l) => !chosen || chosen.includes(l.label)).flatMap((l) => l.series));
+      // A TV-műsorból jövő sorozat, ha nem önálló verseny, a „Egyéb TV-közvetítések” sorral jár.
+      if (tvOn) for (const s of SERIES) if (s.sport === it.sport && s.tvOnly && !mapped.has(s.id)) series.add(s.id);
+      if (!series.size) continue;
     }
     const arr = allowed.get(it.sport) ?? [];
     arr.push({ only: it.only ? new Set(it.only) : null, series, tv: it.tv ?? null });

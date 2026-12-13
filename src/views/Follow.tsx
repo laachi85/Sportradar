@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Empty } from '../components/Empty';
-import { CATALOG, type FollowItem, type FollowState, setAllLeagues, setGroup, toggleItem, toggleLeague } from '../lib/follow';
+import { CATALOG, type FollowItem, type FollowState, setAllLeagues, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Icon, SportGlyph, orgSize } from '../components/ui';
 
@@ -30,6 +30,10 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
     const isOn = on.has(s.id);
     const sel = follow.leagues[s.id] ?? s.lg.map((l) => l.label);
     const exp = open === s.id && s.lg.length > 1;
+    const hasTv = tvSeriesOf(s).length > 0;
+    const tvOn = hasTv && !follow.tvOff?.includes(s.id);
+    const nSel = sel.length + (tvOn ? 1 : 0);
+    const nAll = s.lg.length + (hasTv ? 1 : 0);
     return (
       <div key={s.id} className={`f2-it${isOn ? ' on' : ''}`} style={{ ['--sc' as string]: FILL[s.sport] }}>
         <button
@@ -56,7 +60,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
         </button>
         {isOn && s.lg.length > 1 && (
           <button type="button" className="f2-more" aria-expanded={exp} onClick={() => setOpen(exp ? null : s.id)}>
-            {exp ? 'Kész' : !sel.length ? 'Nincs kiválasztott verseny' : sel.length < s.lg.length ? `Versenyek: ${sel.length} / ${s.lg.length}` : 'Versenyek kiválasztása'}
+            {exp ? 'Kész' : !nSel ? 'Nincs kiválasztott verseny' : nSel < nAll ? `Versenyek: ${nSel} / ${nAll}` : 'Versenyek kiválasztása'}
             <Icon name="caret" />
           </button>
         )}
@@ -65,10 +69,10 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
             {/* 12-13 Laachi: összes ki/be a versenyeknél is (pl. fociban csak vb és Eb) */}
             <div className="f2-lgh">
               <span className="f2-lgn" aria-live="polite">
-                {`${sel.length} / ${s.lg.length} verseny`}
+                {`${nSel} / ${nAll} kiválasztva`}
               </span>
-              <button type="button" className="f2-all" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, sel.length < s.lg.length)); }}>
-                {sel.length < s.lg.length ? 'Mind be' : 'Mind ki'}
+              <button type="button" className="f2-all" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, nSel < nAll)); }}>
+                {nSel < nAll ? 'Mind be' : 'Mind ki'}
               </button>
             </div>
             {s.lg.map((l) => {
@@ -90,6 +94,20 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
                 </button>
               );
             })}
+            {hasTv && (
+              <button type="button" className={`f2-l f2-ltv${tvOn ? ' on' : ''}`} aria-pressed={tvOn} onClick={() => save(toggleTv(follow, s.id))}>
+                <span className="f2-lm" aria-hidden="true">
+                  <Icon name="tv" />
+                </span>
+                <span className="f2-lt">
+                  {TV_LABEL}
+                  <small>{tvNote(s)}</small>
+                </span>
+                <span className="f2-lc" aria-hidden="true">
+                  <Icon name="check" />
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>
