@@ -2,7 +2,7 @@ import { SERIES, sportById } from '../../shared/catalog';
 import type { Broadcast, SportEvent } from '../../shared/types';
 import { HAS_STAGE } from '../../shared/stage';
 import { seriesLabel } from './ui';
-import { flagCode, placeInfo } from './flags';
+import { countryFromHu, flagCode, placeInfo } from './flags';
 import { tvTitlePlace } from '../../shared/places';
 
 /**
@@ -185,7 +185,67 @@ function matchup(s: string): { match: string; stage: string } | null {
   return { match: sides.map((x) => x.trim()).join(' – '), stage };
 }
 
-export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'> & Partial<Pick<SportEvent, 'country' | 'allDay' | 'startDate' | 'endDate' | 'source'>>): TitleParts {
+type TitleInput = Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'> & Partial<Pick<SportEvent, 'country' | 'allDay' | 'startDate' | 'endDate' | 'source'>>;
+
+/**
+ * 12-13 16:31 Laachi (általános szabály, minden forrásra): ugyanaz az adat egy kártyán vagy lapon csak egyszer látszik.
+ * Ami a fejlécben (szervező, sportág) vagy a helyszínsorban (város, csarnok, ország) már ott áll, illetve a dátum,
+ * amit a kártya úgyis mutat, az a cím és az alcím önálló tagjaként („Titisee-Neustadt: …”, „… · Glasgow”, „…, vb”) kimarad.
+ * Csak önálló tagot veszünk ki (elválasztó: „ · ”, „: ”, „, ”, „ – ”, „ - ”): „Open BLS de Limoges” vagy „Real Madrid” marad,
+ * a két fél neve (A – B) érintetlen, és a cím sosem ürül ki.
+ */
+export function titleParts(e: TitleInput): TitleParts {
+  return dedupeParts(titlePartsRaw(e), e);
+}
+
+const MONTHS = 'jan(?:uár)?|febr?(?:uár)?|márc(?:ius)?|ápr(?:ilis)?|máj(?:us)?|jún(?:ius)?|júl(?:ius)?|aug(?:usztus)?|szept(?:ember)?|okt(?:óber)?|nov(?:ember)?|dec(?:ember)?';
+const DATE_SEG = new RegExp(`^(?:\\d{4}[.-]\\s?)?(?:(?:${MONTHS})\\.?\\s*\\d{1,2}\\.?(?:\\s*[–-]\\s*\\d{1,2}\\.?)?|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\.\\s?\\d{1,2}\\.)$`, 'i');
+const SEP = /(\s+·\s+|:\s+|,\s+|\s+–\s+|\s+-\s+)/;
+/** A címben a kötőjel a két felet választja el („India – Srí Lanka”), ott nem bontunk. */
+const SEP_TITLE = /(\s+·\s+|:\s+|,\s+)/;
+
+function dedupeParts(t: TitleParts, e: TitleInput): TitleParts {
+  const pi = placeInfo(e.venue, e.country ?? null);
+  const shown = new Set([...pi.parts, ...(e.venue ? [e.venue.trim()] : [])].filter(Boolean).map(fold));
+  const country = pi.country ? flagCode(pi.country) : null;
+  const head = new Set([t.league, t.sport, kicker(t)].filter(Boolean).map(fold));
+  /** Fejlécben álló szó (szervező, sportág) vagy dátum: tagonként is kimaradhat. */
+  const inHead = (x: string) => !x.trim() || head.has(fold(x.trim())) || DATE_SEG.test(x.trim());
+  /** Helyszín vagy ország: csak ha az egész felsorolás az („Belgium, Svédország, Finnország, Litvánia” nem fogy el félig). */
+  const inPlace = (x: string) => {
+    const y = x.trim();
+    if (shown.has(fold(y))) return true;
+    return !!country && /^\p{Lu}/u.test(y) && (flagCode(y) === country || countryFromHu(y) === country);
+  };
+  const clean = (s: string, isTitle: boolean) => {
+    if (!s) return s;
+    const bits = s.split(isTitle ? SEP_TITLE : SEP);
+    const tags: { sep: string; text: string }[] = [];
+    for (let i = 0; i < bits.length; i += 2) tags.push({ sep: i ? bits[i - 1]! : '', text: bits[i]! });
+    // „, ”-vel összefűzött tagok egy csoport (felsorolás)
+    const groups: { sep: string; items: { sep: string; text: string }[] }[] = [];
+    for (const tg of tags) {
+      if (groups.length && /^,/.test(tg.sep)) groups.at(-1)!.items.push(tg);
+      else groups.push({ sep: tg.sep, items: [tg] });
+    }
+    const out: { sep: string; text: string }[] = [];
+    for (const g of groups) {
+      if (g.items.every((x) => inHead(x.text) || inPlace(x.text))) continue;
+      const kept = g.items.filter((x) => !inHead(x.text));
+      kept.forEach((x, i) => out.push({ sep: i === 0 ? g.sep : x.sep, text: x.text }));
+    }
+    if (out.length === tags.length) return s;
+    if (!out.length) return isTitle ? s : '';
+    return cap(out.map((x, i) => (i ? x.sep : '') + x.text).join('').trim());
+  };
+  const title = t.sides || e.participants.length === 2 ? t.title : clean(t.title, true);
+  let sub = clean(t.sub, false);
+  if (fold(sub) === fold(title)) sub = '';
+  if (title === t.title && sub === t.sub) return t;
+  return { ...t, title, sub };
+}
+
+function titlePartsRaw(e: TitleInput): TitleParts {
   // 12-13 Laachi: a TV-cím városa („Világkupa Davos férfiak”) a helyszínsávban áll, a címből kimarad.
   const tvp = e.source === 'porthu' ? tvTitlePlace(e.name) : null;
   if (tvp) e = { ...e, name: tvp.name };

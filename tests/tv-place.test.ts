@@ -46,3 +46,25 @@ describe('napra pontos FIS-futam címe', () => {
     expect([t.title, t.sub]).toEqual(['Női szuper-G', 'Világbajnokság']);
   });
 });
+
+describe('egy adat csak egyszer (minden forrásra)', () => {
+  const ev = (series: string, sport: string, name: string, venue: string | null, extra: Record<string, unknown> = {}) =>
+    ({ series, sport, name, venue, participants: [], ...extra }) as never;
+  it('a fejléc sportága nem ismétlődik a címben', () => {
+    expect(titleParts(ev('psa-champs', 'squash', 'Squash, Európa Játékok', 'Isztambul', { allDay: true, startDate: '2027-06-20', endDate: '2027-06-30' })).title).toBe('Európa Játékok');
+  });
+  it('a helyszínsor országa nem ismétlődik', () => {
+    const t = titleParts(ev('majors', 'handball', 'Női kézilabda-világbajnokság · Magyarország', 'Budapest, Debrecen', { country: 'HUN', allDay: true, startDate: '2027-12-01', endDate: '2027-12-19' }));
+    expect(t.title).toBe('Női kézilabda-világbajnokság');
+  });
+  it('felsorolás nem fogy el félig, a csapatnevek maradnak', () => {
+    const t = titleParts(ev('majors', 'basketball', 'Női kosárlabda Európa-bajnokság · Belgium, Svédország, Finnország, Litvánia', 'Antwerpen, Vilnius', { allDay: true, startDate: '2027-06-01', endDate: '2027-06-20' }));
+    expect(t.title).toContain('Litvánia');
+    const m = titleParts(ev('cricket-intl', 'cricket', 'India – Srí Lanka', 'Colombo', { country: 'LKA', participants: [{ name: 'India' }, { name: 'Srí Lanka' }] }));
+    expect(m.title).toBe('India – Srí Lanka');
+  });
+  it('a cím szóközepi helyneve marad', () => {
+    const t = titleParts(ev('wta', 'tennis', 'Open BLS de Limoges', 'Limoges', { allDay: true, startDate: '2026-12-14', endDate: '2026-12-20' }));
+    expect(t.title).toContain('Limoges');
+  });
+});
