@@ -26,7 +26,8 @@ export function seriesLabel(e: Pick<SportEvent, 'series' | 'sport'>): string {
   if (short) return short;
   const s = SERIES.find((x) => x.id === e.series);
   if (!s || s.tvOnly) return sportById(e.sport).name;
-  return s.name;
+  // A zárójeles kiegészítés („(vb, Eb)”) a Követés listának szól, fejlécbe nem való.
+  return s.name.replace(/\s*\([^)]*\)\s*$/, '');
 }
 
 /** Hivatalos szervezői logó sorozatonként (public/logos/org). Ahol nincs hivatalos, friss logó, ott nincs logó. */

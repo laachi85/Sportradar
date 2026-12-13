@@ -23,6 +23,13 @@ const KICK: Record<string, [string, string]> = {
   'uci-road': ['UCI', 'Országúti kerékpár'], 'uci-cx': ['UCI', 'Ciklokrossz'], 'uci-track': ['UCI', 'Pályakerékpár'], 'uci-mtb': ['UCI', 'Hegyikerékpár'],
   'uci-bmx': ['UCI', 'BMX'], 'uci-gravel': ['UCI', 'Gravel'], 'athletics-champs': ['World Athletics', 'Atlétika'], 'athletics-other': ['World Athletics', 'Atlétika'],
   'athletics-road': ['World Athletics', 'Országúti futás'], 'diamond-league': ['Gyémánt Liga', 'Atlétika'],
+  // 00:13 Laachi: a követési lista hosszú neve („PDC (vb, Premier League, tévés…)”) nem fejléc — rövid szervező + szakág.
+  pdc: ['PDC', 'Darts'], wst: ['WST', 'Snooker'], ehf: ['EHF', 'Kézilabda'], fie: ['FIE', 'Vívás'], uipm: ['UIPM', 'Öttusa'],
+  ijf: ['IJF', 'Cselgáncs'], uww: ['UWW', 'Birkózás'], ibsf: ['IBSF', 'Bob, szkeleton'], fil: ['FIL', 'Szánkó'], curling: ['World Curling', 'Curling'],
+  'wsl-ct': ['WSL', 'Szörf'], wec: ['FIA WEC', 'Hosszútávú autóverseny'], worldsbk: ['WorldSBK', 'Superbike'],
+  'cev-cl': ['CEV', 'Röplabda'], 'cev-cups': ['CEV', 'Röplabda'], 'cev-nt': ['CEV', 'Röplabda'], 'cev-beach': ['CEV', 'Strandröplabda'],
+  'fig-artistic': ['FIG', 'Szertorna'], 'fig-rhythmic': ['FIG', 'Ritmikus gimnasztika'], 'fig-trampoline': ['FIG', 'Gumiasztal'], 'fig-other': ['FIG', 'Torna'],
+  'climbing-wc': ['World Climbing', 'Sportmászás'], 'climbing-champs': ['World Climbing', 'Sportmászás'],
 };
 /** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
 const DEFAULT_TYPE: Record<string, string> = {
@@ -181,7 +188,9 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
     const vPlace = (e.venue?.split(',')[0] ?? '').trim();
     const isRace = !e.allDay && (/:\s+\p{Ll}/u.test(e.name) || (!!pre0 && !!vPlace && fold(pre0) === fold(vPlace)));
     if (!isRace) {
-      const c = compName({ name: e.name, series: e.series, venue: e.venue, country: e.country ?? null });
+      // „Snooker: Scottish Open” a „WST · Snooker” fejléc alatt: a szakág nem ismétlődik a címben
+      const nm = pre0 && (fold(pre0) === fold(sport) || fold(pre0) === fold(sportName)) ? e.name.replace(/^[^:]+:\s+/, '') : e.name;
+      const c = compName({ name: nm, series: e.series, venue: e.venue, country: e.country ?? null });
       return { league, sport, title: c.title, sub: c.sub };
     }
   }
@@ -204,6 +213,9 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
     } else if (place && fold(place) === fp) {
       // FIS: „Alta Badia: férfi műlesiklás” → cím a szám, a helyszín a pin sorban
       name = cap(rest);
+    } else if (fold(pre) === fold(KICK[e.series]?.[1] ?? '') || fold(pre) === fold(sportName)) {
+      // „Snooker: Scottish Open” a „WST · Snooker” fejléc alatt
+      name = rest;
     } else if (fold(league).split(' ')[0] && fp.startsWith(fold(league).split(' ')[0]!)) {
       // „Biatlon Világkupa: Hochfilzen” a „Biatlon Vk” fejléc alatt
       name = rest;

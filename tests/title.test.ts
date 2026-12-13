@@ -110,3 +110,19 @@ describe('22:30 két fél a címben', () => {
     expect(t.sides).toBeUndefined();
   });
 });
+
+import { SERIES } from '../shared/catalog';
+describe('rövid fejléc minden sorozatnál (00:13)', () => {
+  const ev = (series: string, sport: string, name: string) => ({ id: 'x', series, sport, name, venue: null, country: null, participants: [], allDay: true, source: 'x', startDate: '2026-12-20', endDate: '2026-12-20', start: '2026-12-20T00:00:00Z' }) as unknown as SportEvent;
+  it('PDC és WST: rövid szervező, a szakág-előtag nem ismétlődik a címben', () => {
+    expect(titleParts(ev('pdc', 'darts', 'Darts-világbajnokság'))).toMatchObject({ league: 'PDC', sport: 'Darts', title: 'Darts-világbajnokság' });
+    expect(titleParts(ev('wst', 'snooker', 'Snooker: Scottish Open'))).toMatchObject({ league: 'WST', sport: 'Snooker', title: 'Scottish Open' });
+  });
+  it('egyik sorozat fejléce sem zárójeles és nem hosszú', () => {
+    for (const s of SERIES.filter((x) => !x.tvOnly)) {
+      const t = titleParts(ev(s.id, s.sport, 'Verseny'));
+      expect(t.league, s.id).not.toMatch(/\(/);
+      expect(t.league.length, s.id).toBeLessThanOrEqual(26);
+    }
+  });
+});
