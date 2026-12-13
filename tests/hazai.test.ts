@@ -114,8 +114,8 @@ describe('Jégkorong Erste Liga (Calovo-csapatnaptárak)', () => {
     const ids = ev.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ev.filter((e) => e.id === 'mjsz:mk-13')).toHaveLength(1);
-    expect(ev.find((e) => e.id === 'mjsz:mk-13')).toMatchObject({ sport: 'hockey', series: 'hun-hockey', name: 'Magyar Kupa, 4. forduló: FEHA19 – UTE', country: 'HUN' });
-    expect(ev.find((e) => e.id === 'mjsz:el-114')).toMatchObject({ name: 'Erste Liga: UTE – DVTK Jegesmedvék', start: '2026-12-18T17:00:00.000Z' });
+    expect(ev.find((e) => e.id === 'mjsz:mk-13')).toMatchObject({ sport: 'hockey', series: 'hun-hockey-cup', name: 'Magyar Kupa, 4. forduló: FEHA19 – UTE', country: 'HUN' });
+    expect(ev.find((e) => e.id === 'mjsz:el-114')).toMatchObject({ series: 'hun-hockey', name: 'Erste Liga: UTE – DVTK Jegesmedvék', start: '2026-12-18T17:00:00.000Z' });
     expect(ev.some((e) => e.country === 'ROU')).toBe(true);
   });
   it('ha egyik csapatlap sem jön, hiba', async () => {
