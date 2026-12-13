@@ -139,22 +139,58 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
   for (const c of changes) stmts.push(ch.bind(c.eventId, c.field, c.oldValue, c.newValue, nowIso));
 
   if (result.tvOk) {
-    // A TV-műsor ablakán belül a közvetítéseket teljesen újraírjuk; a régebbiek maradnak.
-    stmts.push(env.DB.prepare('DELETE FROM broadcasts WHERE start >= ?1').bind(new Date(now.getTime() - 6 * 3600_000).toISOString()));
+    // A TV-műsor ablakán belül a közvetítéseket a mostani állapotra hozzuk, de csak az eltérő sorokat írjuk
+    // (12-13: a teljes óránkénti újraírás a D1 napi írási keretének jó részét vitte el).
+    const cutoff = new Date(now.getTime() - 6 * 3600_000).toISOString();
+    const bKey = (eventId: string, channel: string, start: string) => `${eventId}\u0000${channel}\u0000${start}`;
+    const bSig = (kind: string, end: string | null, live: number, link: string | null, title: string, source: string) => JSON.stringify([kind, end, live, link, title, source]);
+    const oldB = new Map(
+      (await env.DB.prepare('SELECT * FROM broadcasts WHERE start >= ?1').bind(cutoff).all<BroadcastRow>()).results.map((b) => [
+        bKey(b.event_id, b.channel, b.start),
+        bSig(b.kind, b.end, b.live, b.link, b.program_title, b.source),
+      ]),
+    );
     const bi = env.DB.prepare(
       `INSERT OR REPLACE INTO broadcasts (event_id, channel, kind, start, end, live, link, program_title, source, checked_at)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
     );
+    const newKeys = new Set<string>();
     for (const b of result.broadcasts) {
       if (Date.parse(b.start) < now.getTime() - 6 * 3600_000) continue;
+      const k = bKey(b.eventId, b.channel, b.start);
+      if (newKeys.has(k)) continue;
+      newKeys.add(k);
+      if (oldB.get(k) === bSig(b.kind, b.end, b.live ? 1 : 0, b.link, b.programTitle, b.source)) continue;
       stmts.push(bi.bind(b.eventId, b.channel, b.kind, b.start, b.end, b.live ? 1 : 0, b.link, b.programTitle, b.source, b.checkedAt));
+    }
+    const delOne = env.DB.prepare('DELETE FROM broadcasts WHERE event_id = ?1 AND channel = ?2 AND start = ?3');
+    for (const k of oldB.keys()) {
+      if (newKeys.has(k)) continue;
+      const [eventId, channel, start] = k.split('\u0000') as [string, string, string];
+      stmts.push(delOne.bind(eventId, channel, start));
     }
   }
   // Csapatlogó-katalógus: a futás résztvevői + óránként váltva néhány ESPN csapatlista.
   // Az A csoport (FIS futamidők) a lekérési korlát közelében van, ezért ott nem kérünk csapatlistát.
   const teams = [...logosFromEvents(result.events, now.toISOString()), ...(group === 0 ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
+  // Csak az új vagy megváltozott logót írjuk, és a látás idejét legfeljebb hetente frissítjük (a törlés 120 nap után jön).
+  const oldTl = new Map(
+    (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results.map((t) => [
+      `${t.sport}\u0000${t.name}`,
+      t,
+    ]),
+  );
+  const weekAgo = new Date(now.getTime() - 7 * 86400_000).toISOString();
   const tl = env.DB.prepare('INSERT OR REPLACE INTO team_logos (sport, name, logo, seen_at) VALUES (?1, ?2, ?3, ?4)');
-  for (const t of teams) stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
+  const tlDone = new Set<string>();
+  for (const t of teams) {
+    const k = `${t.sport}\u0000${t.name}`;
+    if (tlDone.has(k)) continue;
+    tlDone.add(k);
+    const o = oldTl.get(k);
+    if (o && o.logo === t.logo && o.seen_at >= weekAgo) continue;
+    stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
+  }
   stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));
   const rr = env.DB.prepare('INSERT INTO source_runs (run_key, source, started_at, ok, error, items) VALUES (?1, ?2, ?3, ?4, ?5, ?6)');
   for (const r of result.runs) stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
