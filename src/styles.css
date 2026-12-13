@@ -631,3 +631,8 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-when{align-items:center;column-gap:12px}
 .sh-when .sh-st{transform:translateY(2px)}
 .sh-org{padding-right:0}
+.a-hero-when{flex-wrap:wrap;row-gap:6px}
+/* 09:33 Laachi: a Naptárban az Élő elveszett → kitöltött neonzöld kapszula, az időpont is neonzöld. */
+.b-item:has(.b-time .b-live) .b-time{color:var(--live)}
+.b-time .b-live{background:var(--lime);color:#0A0B0D;font-size:12px;font-weight:800;padding:4px 8px 4px 7px;gap:5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 25%,transparent)}
+.b-time .b-live::before{background:#0A0B0D;width:7px;height:7px}
