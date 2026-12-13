@@ -52,3 +52,11 @@ describe('Világesemények táblája (vb, Eb, olimpia)', () => {
     expect(dropCoveredMajors([...ev, dl]).some((e) => e.id === 'majors:la2028-athletics')).toBe(true);
   });
 });
+
+describe('Six Nations előre (Laachi 12-13 „5 igen”)', () => {
+  it('a férfi és a női 2027-es Six Nations a táblában van, Hat Nemzet sorozatban', () => {
+    const m = MAJORS.find((r) => r.id === 'six-nations-m-2027')!;
+    expect(m).toMatchObject({ sport: 'rugby', series: 'six-nations', start: '2027-02-05', end: '2027-03-13' });
+    expect(MAJORS.find((r) => r.id === 'six-nations-w-2027')).toMatchObject({ start: '2027-04-10', end: '2027-05-15' });
+  });
+});
