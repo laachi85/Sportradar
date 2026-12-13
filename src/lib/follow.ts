@@ -104,9 +104,20 @@ export const CATALOG: FollowGroup[] = [
       { id: 'shooting', name: 'Sportlövészet', sport: 'shooting', org: 'ISSF', lg: [] },
       { id: 'weightlifting', name: 'Súlyemelés', sport: 'weightlifting', org: 'IWF', lg: [] },
       { id: 'equestrian', name: 'Lovassport', sport: 'equestrian', org: 'FEI', lg: [] },
+      { id: 'taekwondo', name: 'Taekwondo', sport: 'taekwondo', org: 'World Taekwondo', lg: [] },
       { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', lg: [], only: ['ijf'] },
       { id: 'wrestling', name: 'Birkózás', sport: 'combat', org: 'UWW', lg: [], only: ['uww'] },
       { id: 'combat', name: 'Küzdősport', sport: 'combat', org: 'UFC', lg: [], only: ['ufc', 'combat-tv'] },
+    ],
+  },
+  {
+    g: 'Egyéb sportok',
+    items: [
+      { id: 'padel', name: 'Padel', sport: 'padel', org: 'Premier Padel', lg: [] },
+      { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC', lg: [] },
+      { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH', lg: [] },
+      { id: 'horseracing', name: 'Lóverseny', sport: 'horseracing', org: 'TV-műsor', lg: [] },
+      { id: 'othersport', name: 'Egyéb sportok a TV-ben', sport: 'othersport', org: 'TV-műsor', lg: [] },
     ],
   },
 ];
