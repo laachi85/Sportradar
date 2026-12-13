@@ -65,14 +65,50 @@ export function migrate(v: FollowState): FollowState {
   return { items: ITEMS.filter((i) => items.has(i.id)).map((i) => i.id), leagues };
 }
 
+/**
+ * 12-13: új, saját menetrendű versenyek, amelyek eddig az „Egyéb TV-közvetítések” sorban látszottak (német 2. liga, portugál,
+ * török… foci). Aki szűkítette a versenyeit, de a TV-sort bekapcsolva hagyta, eddig is látta ezeket a meccseket: a frissítés
+ * után se tűnjenek el. Egyszer fut (a „tvlg” jelzőig), utána a felhasználó szabadon ki-be kapcsolhatja őket.
+ */
+export const TV_TO_OWN: { v: number; item: string; labels: string[] }[] = [
+  {
+    v: 1,
+    item: 'soccer',
+    labels: ['Bundesliga 2', 'Német Kupa', 'Angol másodosztály', 'FA-kupa', 'Angol Ligakupa', 'Spanyol Kupa', 'Spanyol Szuperkupa', 'Olasz Kupa', 'Olasz Szuperkupa', 'Portugál bajnokság', 'Portugál Kupa', 'Török bajnokság', 'Skót bajnokság', 'Szaúdi bajnokság'],
+  },
+];
+export function keepTvLeagues(f: FollowState, done: number): FollowState {
+  let leagues = f.leagues;
+  for (const m of TV_TO_OWN) {
+    if (m.v <= done) continue;
+    const cur = leagues[m.item];
+    if (!cur || f.tvOff?.includes(m.item)) continue;
+    const it = BY_ID.get(m.item);
+    if (!it) continue;
+    const set = new Set([...cur, ...m.labels]);
+    leagues = { ...leagues, [m.item]: it.lg.filter((l) => set.has(l.label)).map((l) => l.label) };
+  }
+  return leagues === f.leagues ? f : { ...f, leagues };
+}
+const TVLG_DONE = Math.max(...TV_TO_OWN.map((m) => m.v));
+
 function read(): FollowState {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const v = JSON.parse(raw) as Partial<FollowState>;
+      const v = JSON.parse(raw) as Partial<FollowState> & { tvlg?: number };
       const m = migrate({ items: Array.isArray(v.items) ? v.items : null, leagues: v.leagues ?? {} });
       const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x) => BY_ID.has(x)) : [];
-      return { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}) };
+      const base: FollowState = { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}) };
+      const done = typeof v.tvlg === 'number' ? v.tvlg : 0;
+      if (done >= TVLG_DONE) return base;
+      const next = keepTvLeagues(base, done);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...next, tvlg: TVLG_DONE }));
+      } catch {
+        /* a következő betöltéskor újra lefut, ugyanazzal az eredménnyel */
+      }
+      return next;
     }
   } catch {
     /* sérült tároló: kezdjük elölről */
@@ -96,7 +132,7 @@ export function useFollow() {
   }, []);
   const save = useCallback((next: FollowState) => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, tvlg: TVLG_DONE }));
     } catch {
       /* a változás a munkamenetben így is él */
     }

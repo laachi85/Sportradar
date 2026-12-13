@@ -162,14 +162,24 @@ export const CF_BLOCKED = new Set<string>();
 // 12-13: a European Aquatics (4 lekérés: token, klubmenetrend, két naptárév) is ide (E ≈ 41).
 const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'europeanaquatics', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
 const isE = (k: string) => GROUP_E.includes(k);
+/**
+ * 12-13 Laachi („menjünk utána”): a TV-ben látható további foci (német 2. liga és kupa, portugál, török, szaúdi, skót bajnokság,
+ * angol másodosztály, spanyol/olasz/angol kupák és szuperkupák) az ESPN-ből. 14 liga × 2 hónap + 2 forduló-lista ≈ 30 lekérés,
+ * ami egyik csoportba sem fér (A 43, B 40, C 36, D 44, E 30 + 5 élőben). Ezért külön csoport, saját cronnal
+ * (EXTRA_SOCCER_CRON, kétóránként :37-kor), hogy a többi forrás 5 órás frissítése ne lassuljon.
+ */
+export const GROUP_F: string[] = ESPN_LEAGUES.filter((l) => /^espn-(bundesliga2|dfb-pokal|liga-portugal|taca-portugal|super-lig|saudi-pro|championship|scottish-prem|copa-del-rey|supercopa|coppa-italia|supercoppa|efl-cup|fa-cup)$/.test(l.key)).map((l) => l.key);
+const isF = (k: string) => GROUP_F.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
-  ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isE(a.key)).map((a) => a.key),
 ];
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
+/** A külön cronon futó foci-csoport (GROUP_F); nem része az óránkénti forgásnak. */
+export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
 const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];

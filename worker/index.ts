@@ -1,6 +1,6 @@
 import { isLogoUrl } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
-import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUP, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -52,11 +52,12 @@ function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY
 }
 
 /** Csoportok, ahol nem kérünk ESPN csapatlistát (0 = A, 3 = D). */
-const NO_TEAM_LISTS = new Set([0, 3]);
+const NO_TEAM_LISTS = new Set<number | 'F'>([0, 3, 'F']);
 
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
-export async function refresh(env: Env, now = new Date(), group = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
-  const only = ADAPTER_GROUPS[group];
+/** 'F' = a külön cronon futó foci-csoport (EXTRA_SOCCER_GROUP); a számok az óránkénti forgás csoportjai. */
+export async function refresh(env: Env, now = new Date(), group: number | 'F' = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
+  const only = group === 'F' ? EXTRA_SOCCER_GROUP : ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
   // 12-13: a most futó forrás korábban tárolt, de most nem visszaadott (a reconcile által még megtartott) eseményei is
@@ -243,6 +244,8 @@ async function apiLogo(url: URL): Promise<Response> {
 
 /** wrangler.jsonc triggers.crons második eleme. */
 const NOTIFY_CRON = '*/5 * * * *';
+/** 12-13: a TV-ben látható további foci (GROUP_F) kétóránként, a fő frissítéstől fél órával eltolva. */
+const EXTRA_SOCCER_CRON = '37 */2 * * *';
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -272,6 +275,7 @@ export default {
   async scheduled(ctrl: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // Az értesítések külön cronon futnak, hogy a frissítés CPU-ideje és lekérés-kerete ne vesszen el miattuk.
     if (ctrl.cron === NOTIFY_CRON) ctx.waitUntil(runNotify(env).then((s) => console.log('notify', JSON.stringify(s))));
+    else if (ctrl.cron === EXTRA_SOCCER_CRON) ctx.waitUntil(refresh(env, new Date(), 'F').then(() => undefined));
     else ctx.waitUntil(refresh(env).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;
