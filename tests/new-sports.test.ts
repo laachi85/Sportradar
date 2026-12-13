@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fie } from '../shared/adapters/fie';
+import { fie, fieKind, fieNameHu, groupFie } from '../shared/adapters/fie';
 import { uipm } from '../shared/adapters/uipm';
 import { parseUciDates, uci } from '../shared/adapters/uci';
 import { ESPN_LEAGUES, makeEspnLeague, makeEspnRacing } from '../shared/adapters/espn';
@@ -195,14 +195,37 @@ describe('Öttusa (UIPM)', () => {
 });
 
 describe('Vívás (FIE)', () => {
-  it('csak felnőtt verseny, magyar név fegyvernemmel, a hazai kiemelt', async () => {
-    const ev = await fie.run(fixtureCtx('2026-12-12T10:00:00Z', [[/fie\.org\/events/, 'fie_events.html']]));
+  it('JSON-API: teljes szezon, csak felnőtt vk/GP/Eb/vb, helyszínenként egy verseny, magyar név', async () => {
+    const ctx = fixtureCtx('2026-12-13T10:00:00Z', [[/fie\.org\/api\/fie\/competitions\?/, 'fie_competitions.json']]);
+    const ev = await fie.run(ctx);
+    expect(ctx.calls).toEqual(['https://fie.org/api/fie/competitions?level=S&fromDate=2026-11-29&pageSize=500']);
     const names = ev.map((e) => e.name);
-    expect(names).toContain('Tőr világkupa · Shanghai');
-    expect(names).toContain('Kard Grand Prix · Tunis');
+    expect(ev).toHaveLength(23);
     expect(names).toContain('Tőr világkupa, női · Singapore');
-    expect(names.some((n) => /Budapest/.test(n))).toBe(false); // a budapesti decemberi vk junior/kadet
-    expect(ev.find((e) => e.name === 'Kard Grand Prix · Tunis')).toMatchObject({ sport: 'fencing', series: 'fie', startDate: '2027-01-15', endDate: '2027-01-17', country: 'TUN' });
+    expect(names).toContain('Párbajtőr Grand Prix · Budapest');
+    expect(names).toContain('Vívó-Európa-bajnokság');
+    expect(names.some((n) => /Medellín|Astana|Cairo/.test(n) && !/világkupa|Grand Prix/.test(n))).toBe(false); // más kontinensbajnokság nem kell
+    expect(ev.find((e) => e.name === 'Kard világkupa, férfi · Budapest')).toMatchObject({
+      sport: 'fencing', series: 'fie', startDate: '2027-03-19', endDate: '2027-03-21', venue: 'Budapest', country: 'HUN', featured: true,
+      sourceUrl: 'https://fie.org/competitions/2027/827',
+    });
+    expect(ev.find((e) => e.name === 'Vívó-világbajnokság · Tashkent')).toMatchObject({ startDate: '2027-07-20', endDate: '2027-07-28', featured: true });
+    expect(ev.find((e) => e.name === 'Vívó-Európa-bajnokság')).toMatchObject({ venue: null, country: null, featured: true });
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+  });
+  it('junior, kadet, szatellit és nem európai kontinensbajnokság kimarad; egyéni + csapat egy verseny', () => {
+    const base = { competitionId: 1, season: 2027, type: 'I', category: 'S', location: 'Budapest', federation: 'HUN', country: 'Hungary', startDate: '2027-03-19', endDate: '2027-03-20', weapon: 'S', gender: 'M' };
+    expect(fieKind({ ...base, id: 1, name: 'Coupe du Monde', competitionCategory: 'A', category: 'J' })).toBeNull();
+    expect(fieKind({ ...base, id: 1, name: 'Tournoi Satellite', competitionCategory: 'SA' })).toBeNull();
+    expect(fieKind({ ...base, id: 1, name: 'Championnats Asiatiques', competitionCategory: 'CHZ' })).toBeNull();
+    expect(fieKind({ ...base, id: 1, name: "Championnats d'Europe", competitionCategory: 'CHZ' })).toBe('ech');
+    const g = groupFie([
+      { ...base, id: 2, name: 'Coupe du Monde par équipes', competitionCategory: 'A', type: 'E', startDate: '2027-03-21', endDate: '2027-03-21' },
+      { ...base, id: 1, name: 'Coupe du Monde', competitionCategory: 'A' },
+    ]);
+    expect(g).toHaveLength(1);
+    expect(g[0]).toMatchObject({ start: '2027-03-19', end: '2027-03-21' });
+    expect(fieNameHu(g[0]!)).toBe('Kard világkupa, férfi · Budapest');
   });
   it('TV-műsor: vívás és öttusa felismerve', () => {
     expect(classifyProgram('Vívás: Világkupa, Budapest')?.sport).toBe('fencing');

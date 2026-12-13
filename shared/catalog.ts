@@ -161,7 +161,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'uci-mtb', sport: 'cycling', name: 'Hegyikerékpár (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-bmx', sport: 'cycling', name: 'BMX (UCI)', featured: false, sources: ['uci'] },
   { id: 'uci-gravel', sport: 'cycling', name: 'Gravel (UCI)', featured: false, sources: ['uci'] },
-  { id: 'fie', sport: 'fencing', name: 'Vívás (FIE világkupa, Grand Prix, vb)', featured: false, sources: ['fie'] },
+  { id: 'fie', sport: 'fencing', name: 'Vívás (FIE világkupa, Grand Prix, Eb, vb)', featured: false, sources: ['fie'] },
   { id: 'fig-artistic', sport: 'gymnastics', name: 'Szertorna (FIG vk, vb, Eb)', featured: false, sources: ['fig'] },
   { id: 'fig-rhythmic', sport: 'gymnastics', name: 'Ritmikus gimnasztika (FIG)', featured: false, sources: ['fig'] },
   { id: 'fig-trampoline', sport: 'gymnastics', name: 'Gumiasztal (FIG)', featured: false, sources: ['fig'] },

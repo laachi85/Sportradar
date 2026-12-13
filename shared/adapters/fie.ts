@@ -1,82 +1,140 @@
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent } from './common';
 
-const MON: Record<string, string> = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
-const iso = (s: string) => {
-  const m = s.match(/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/);
-  return m && MON[m[1]!] ? `${m[3]}-${MON[m[1]!]}-${m[2]!.padStart(2, '0')}` : null;
-};
-const unesc = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+/**
+ * Nemzetközi Vívószövetség (FIE) versenynaptára: fie.org/api/fie/competitions (JSON, kulcs nélkül).
+ * Ugyanezt a végpontot hívja a fie.org/events „Download calendar” gombja (…/competitions/download?format=xls).
+ * Egy kérés a teljes hátralévő szezont adja (level=S: csak felnőtt), nem csak a weboldal kb. egyhónapos ablakát.
+ * Egy tétel = egy fegyvernem + nem + egyéni/csapat; ezeket helyszínenként egy versennyé vonjuk össze.
+ */
+export const FIE_API = 'https://fie.org/api/fie/competitions';
 
-export interface FieCard {
-  path: string;
-  start: string;
-  end: string;
-  city: string | null;
-  country: string | null;
+export interface FieItem {
+  id: number;
+  competitionId: number;
+  season: number;
   name: string;
-  tags: string[];
+  /** I = egyéni, E = csapat. */
+  type: string;
+  /** Korosztály: S felnőtt, J junior, C kadet. */
+  category: string;
+  /** A világkupa, GP Grand Prix, CHM vb, CHZ kontinensbajnokság, JO olimpia, SA szatellit, OF olimpiai kvalifikáció. */
+  competitionCategory: string;
+  location: string | null;
+  federation: string | null;
+  country: string | null;
+  startDate: string;
+  endDate: string | null;
+  /** E párbajtőr, F tőr, S kard. */
+  weapon: string;
+  /** M férfi, F női. */
+  gender: string;
 }
 
-/** A fie.org/events szerveroldali HTML-jének versenykártyái (kb. egy hónap előre és vissza). */
-export function parseFieEvents(html: string): FieCard[] {
-  const parts = html.split(/<a href="(\/tournaments\/\d{4}\/\d+)"/);
-  const out: FieCard[] = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    const body = parts[i + 1]!.split('</a>')[0]!;
-    const t = [...body.matchAll(/>([^<]+)</g)].map((m) => unesc(m[1]!)).filter((x) => x && x !== 'Watch on');
-    const start = iso(t[0] ?? '');
-    const end = iso(t[1] ?? '');
-    if (!start || !t[3]) continue;
-    const place = t[2]?.match(/^(.*), ([A-Z]{3})$/);
-    out.push({ path: parts[i]!, start, end: end ?? start, city: place?.[1] ?? null, country: place?.[2] ?? null, name: t[3], tags: t.slice(4) });
+type Kind = 'wc' | 'gp' | 'wch' | 'ech' | 'og';
+
+/** Csak a felnőtt vk, GP, vb, Eb és olimpia kell; a többi kontinensbajnokság, a szatellit és a kvalifikáció nem. */
+export function fieKind(i: FieItem): Kind | null {
+  if (i.category !== 'S') return null;
+  switch (i.competitionCategory) {
+    case 'A': return 'wc';
+    case 'GP': return 'gp';
+    case 'CHM': return 'wch';
+    case 'JO': return 'og';
+    case 'CHZ': return /europ/i.test(i.name) && !/junior|cadet/i.test(i.name) ? 'ech' : null;
+    default: return null;
+  }
+}
+
+const WEAPON: Record<string, string> = { F: 'tőr', E: 'párbajtőr', S: 'kard' };
+const WEAPON_ORDER = ['F', 'E', 'S'];
+const KIND: Record<Kind, string> = { wc: 'világkupa', gp: 'Grand Prix', wch: 'világbajnokság', ech: 'Európa-bajnokság', og: 'olimpia' };
+
+export interface FieGroup {
+  kind: Kind;
+  season: number;
+  city: string | null;
+  country: string | null;
+  start: string;
+  end: string;
+  items: FieItem[];
+}
+
+const cityOf = (i: FieItem) => {
+  const c = i.location?.trim();
+  return c && !/^(tbd|tba|fie)$/i.test(c) ? c : null;
+};
+const countryOf = (i: FieItem) => (i.federation && /^[A-Z]{3}$/.test(i.federation) && i.federation !== 'FIE' ? i.federation : null);
+
+/** Ugyanaz a verseny (típus, szezon, helyszín), ha a napjai legfeljebb 2 nappal érnek el egymástól: egyéni + csapat, több fegyvernem. */
+export function groupFie(items: FieItem[]): FieGroup[] {
+  const rows = items
+    .map((i) => ({ i, kind: fieKind(i) }))
+    .filter((x): x is { i: FieItem; kind: Kind } => x.kind !== null && /^\d{4}-\d{2}-\d{2}$/.test(x.i.startDate))
+    .sort((a, b) => a.i.startDate.localeCompare(b.i.startDate) || a.i.id - b.i.id);
+  const out: FieGroup[] = [];
+  const open = new Map<string, FieGroup>();
+  for (const { i, kind } of rows) {
+    const end = i.endDate && i.endDate >= i.startDate ? i.endDate : i.startDate;
+    const key = `${kind}|${i.season}|${(cityOf(i) ?? countryOf(i) ?? '').toLowerCase()}`;
+    const g = open.get(key);
+    if (g && daysBetween(g.end, i.startDate) <= 2) {
+      g.items.push(i);
+      if (end > g.end) g.end = end;
+      continue;
+    }
+    const ng: FieGroup = { kind, season: i.season, city: cityOf(i), country: countryOf(i), start: i.startDate, end, items: [i] };
+    open.set(key, ng);
+    out.push(ng);
   }
   return out;
 }
 
-const WEAPON: Record<string, string> = { Foil: 'Tőr', Epee: 'Párbajtőr', Sabre: 'Kard' };
-const TYPE: Record<string, string> = { 'World Cup': 'világkupa', 'Grand Prix': 'Grand Prix', 'World Championships': 'világbajnokság', 'Zonal Championships': 'kontinensbajnokság', 'Olympic Games': 'olimpia' };
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400_000);
 
-export function fieNameHu(c: FieCard): string {
-  const weapons = c.tags.filter((x) => WEAPON[x]).map((x) => WEAPON[x]!);
-  const type = c.tags.find((x) => TYPE[x]);
-  const men = c.tags.includes('Men');
-  const women = c.tags.includes('Women');
-  const g = men && women ? '' : men ? ', férfi' : women ? ', női' : '';
-  const w = weapons.length ? weapons.join(', ') : 'Vívás';
-  const kind = type ? TYPE[type] : c.name.replace(/\s*\d{4}$/, '');
-  return `${w} ${kind}${g}${c.city ? ` · ${c.city}` : ''}`.replace(/^(\S)/, (x) => x.toUpperCase());
+export function fieNameHu(g: FieGroup): string {
+  const weapons = WEAPON_ORDER.filter((w) => g.items.some((i) => i.weapon === w));
+  const men = g.items.some((i) => i.gender === 'M');
+  const women = g.items.some((i) => i.gender === 'F');
+  const gender = men && women ? '' : men ? ', férfi' : women ? ', női' : '';
+  const city = g.city ? ` · ${g.city}` : '';
+  let base: string;
+  if (g.kind === 'og') base = 'Olimpiai vívótorna';
+  else if (weapons.length === 3 || weapons.length === 0) base = g.kind === 'wc' || g.kind === 'gp' ? `Vívó ${KIND[g.kind]}` : `Vívó-${KIND[g.kind]}`;
+  else base = `${weapons.map((w) => WEAPON[w]).join(' és ')} ${KIND[g.kind]}`;
+  return `${base.charAt(0).toUpperCase()}${base.slice(1)}${gender}${city}`;
 }
 
-/** Nemzetközi Vívószövetség (FIE): felnőtt világkupa, Grand Prix, vb, kontinensbajnokság. */
+/** Nemzetközi Vívószövetség (FIE): felnőtt világkupa, Grand Prix, Európa-bajnokság, vb, olimpia, a teljes szezonra. */
 export const fie: Adapter = {
   source: 'fie',
   label: 'Vívás (FIE)',
   async run(ctx: FetchContext): Promise<SportEvent[]> {
     const fetchedAt = ctx.now.toISOString();
-    const cards = parseFieEvents(await ctx.fetchText('https://fie.org/events'));
-    if (!cards.length) throw new SourceFormatError('fie', 'nincs versenykártya');
     const from = new Date(ctx.now.getTime() - 14 * 86400_000).toISOString().slice(0, 10);
-    return cards
-      .filter((c) => c.tags.includes('Senior') && c.end >= from)
-      .map((c) =>
-        dayEvent(
-          {
-            id: `fie:${c.path.split('/').slice(-2).join('-')}`,
-            sport: 'fencing',
-            series: 'fie',
-            name: fieNameHu(c),
-            startDate: c.start,
-            endDate: c.end < c.start ? c.start : c.end,
-            venue: c.city,
-            country: c.country,
-            featured: c.country === 'HUN' || c.tags.includes('World Championships') || c.tags.includes('Olympic Games'),
-            source: 'fie',
-            sourceUrl: `https://fie.org${c.path}`,
-            fetchedAt,
-          },
-          ctx.now,
-        ),
+    const raw = JSON.parse(await ctx.fetchText(`${FIE_API}?level=S&fromDate=${from}&pageSize=500`)) as { items?: FieItem[] };
+    if (!Array.isArray(raw.items)) throw new SourceFormatError('fie', 'nincs items tömb');
+    const groups = groupFie(raw.items).filter((g) => g.end >= from);
+    if (!groups.length && raw.items.length) throw new SourceFormatError('fie', 'egy felnőtt verseny sem ismerhető fel');
+    return groups.map((g) => {
+      const first = g.items.reduce((a, b) => (a.id <= b.id ? a : b));
+      return dayEvent(
+        {
+          id: `fie:${g.season}-${first.id}`,
+          sport: 'fencing',
+          series: 'fie',
+          name: fieNameHu(g),
+          startDate: g.start,
+          endDate: g.end,
+          venue: g.city,
+          country: g.country,
+          featured: g.country === 'HUN' || g.kind === 'wch' || g.kind === 'ech' || g.kind === 'og',
+          source: 'fie',
+          sourceUrl: `https://fie.org/competitions/${g.season}/${first.competitionId}`,
+          fetchedAt,
+        },
+        ctx.now,
       );
+    });
   },
 };
