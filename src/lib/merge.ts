@@ -2,6 +2,7 @@ import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
 import { countryFromHu, placeInfo } from './flags';
 import { isSubEvent } from '../../shared/catalog';
+import { eventDiscipline } from '../../shared/winter';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -24,6 +25,12 @@ function tvTokens(e: SportEvent): Set<string> {
 export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
   if (!allDay.allDay || tv.allDay || allDay.sport !== tv.sport) return false;
   if (tv.startDate < allDay.startDate || tv.startDate > allDay.endDate) return false;
+  // 07:49 Laachi: téli sportban egy helyszínen több szakág is lehet (Innsbruck: bob és szánkó) — a szakág egyezzen.
+  if (allDay.sport === 'winter') {
+    const a = eventDiscipline(allDay.series, allDay.name);
+    const b = eventDiscipline(tv.series, tv.name);
+    if (a && b && a !== b) return false;
+  }
   // Hivatalos futam ugyanazon a helyszínen (pl. FIS-állomás és a futamai).
   if (tv.source !== 'porthu') {
     const place = tokens(allDay.venue ?? allDay.name);

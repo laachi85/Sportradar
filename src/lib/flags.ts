@@ -4,6 +4,7 @@
  * Ha nem ismerjük fel, nincs zászló: inkább semmi, mint rossz zászló.
  */
 import { IOC } from '../../shared/ioc';
+import { countryOfPlace } from '../../shared/places';
 
 const NAMES: Record<string, string> = {
   england: 'gb-eng', scotland: 'gb-sct', wales: 'gb-wls', 'northern ireland': 'gb-nir',
@@ -12,8 +13,10 @@ const NAMES: Record<string, string> = {
   'south korea': 'kr', 'korea republic': 'kr', 'republic of korea': 'kr', russia: 'ru', 'ivory coast': 'ci',
   "côte d'ivoire": 'ci', netherlands: 'nl', holland: 'nl', iran: 'ir', vietnam: 'vn', taiwan: 'tw', 'chinese taipei': 'tw',
   bosnia: 'ba', 'bosnia and herzegovina': 'ba', 'north macedonia': 'mk', kosovo: 'xk', moldova: 'md',
-  'united arab emirates': 'ae', uae: 'ae', 'saudi arabia': 'sa',
+  'united arab emirates': 'ae', uae: 'ae', 'saudi arabia': 'sa', 'hong kong': 'hk', 'hong kong, china': 'hk',
 };
+/** Brit nemzetek NOB-on kívüli háromjegyű kódja (UEFA: ENG, SCO…). */
+const UK3: Record<string, string> = { ENG: 'gb-eng', SCO: 'gb-sct', WAL: 'gb-wls', NIR: 'gb-nir' };
 
 let english: Map<string, string> | null = null;
 function englishNames(): Map<string, string> {
@@ -41,7 +44,7 @@ const ISO2 = new Set(
 export function flagCode(country: string | null | undefined): string | null {
   if (!country) return null;
   const c = country.trim();
-  if (/^[A-Z]{3}$/.test(c)) return IOC[c] ?? null;
+  if (/^[A-Z]{3}$/.test(c)) return IOC[c] ?? UK3[c] ?? null;
   const low = c.toLowerCase();
   if (/^[a-z]{2}$/.test(low) && ISO2.has(low)) return low;
   if (/^gb-(eng|sct|wls|nir)$/.test(low)) return low;
@@ -92,7 +95,8 @@ export function placeInfo(venue: string | null | undefined, country: string | nu
     }
     if (!parts.some((x) => x.toLowerCase() === p.toLowerCase())) parts.push(p);
   }
-  return { parts, country: c };
+  // 07:54 Laachi: általános szabály — ha a forrás nem adott országot, a városból vagy a csarnokból ismerjük fel.
+  return { parts, country: c ?? countryOfPlace(venue) };
 }
 
 let hungarian: Map<string, string> | null = null;

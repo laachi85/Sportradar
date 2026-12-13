@@ -18,8 +18,8 @@ export function Icon({ name, className = 'i' }: { name: IconName; className?: st
 }
 
 /** Sportág ikonja (19:59 Laachi: Tabler-stílus, 24-es rács, 2-es vonal; a hiányzók saját rajz). A sorozat pontosít (FIS-szakág, szánkó, curling…). */
-export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'sport' | 'series'>; className?: string }) {
-  const paths = SPORT_ICONS[sportIconKey(e.sport, e.series)] ?? [];
+export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; className?: string }) {
+  const paths = SPORT_ICONS[sportIconKey(e.sport, e.series, e.name)] ?? [];
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths.map((d, i) => (
@@ -116,7 +116,7 @@ export function TvLogo({ channel, onDark, full = false }: { channel: string; onD
  * 23:24 Laachi: bal oldalon a szervező logója, jobbra a sportág ikonja; ha nincs szervezői logó,
  * a sportág ikonja balra kerül, és jobbra nem ismétlődik.
  */
-export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
+export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string } }) {
   return (
     <span className="sport-tail" aria-hidden="true">
       <SportGlyph e={e} />

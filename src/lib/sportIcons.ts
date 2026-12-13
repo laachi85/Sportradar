@@ -1,3 +1,4 @@
+import { type WinterDiscipline, winterDiscipline } from '../../shared/winter';
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
 export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon", "padel", "cricket", "fieldhockey"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
@@ -350,7 +351,12 @@ const BY_SERIES: Record<string, string> = {
   fil: 'sled', ibsf: 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
 };
 const BY_SPORT: Record<string, string> = { horseracing: 'equestrian', winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
-export function sportIconKey(sport: string, series?: string): string {
-  const k = (series && BY_SERIES[series]) || BY_SPORT[sport] || sport;
+/** 07:49 Laachi: a TV-ből jött téli adás (szánkó, sífutás…) a címe szerinti szakág ikonját kapja, nem az alpesi síelőt. */
+const BY_DISCIPLINE: Record<WinterDiscipline, string> = {
+  alpine: 'alpine', crosscountry: 'crosscountry', skijump: 'skijump', nordic: 'skijump', luge: 'sled', bob: 'sled', snowboard: 'snowboard', freestyle: 'alpine',
+};
+export function sportIconKey(sport: string, series?: string, name?: string): string {
+  const disc = sport === 'winter' && name ? winterDiscipline(name) : null;
+  const k = (series && BY_SERIES[series]) || (disc && BY_DISCIPLINE[disc]) || BY_SPORT[sport] || sport;
   return SPORT_ICONS[k] ? k : 'multisport';
 }
