@@ -1,7 +1,7 @@
 import { type WinterDiscipline, winterDiscipline } from '../../shared/winter';
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
-/** 12-13 15:00 Laachi: a saját rajzok Tabler-stílusban újrarajzolva; motorsport (helmet) és krikett (cricket) azóta Tabler-ikon. */
-export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon", "padel", "fieldhockey"] as const;
+/** 12-13 15:00 Laachi: a saját rajzok Tabler-stílusban újrarajzolva; motorsport (helmet), krikett (cricket) és öttusa (pentagon-number-5) azóta Tabler-ikon. */
+export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon", "padel", "fieldhockey"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
  "surfing": [
   "M13 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
@@ -340,10 +340,8 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M3 14h3"
  ],
  "pentathlon": [
-  "M3 21l9 -9",
-  "M9 10l5 5",
-  "M2 18l4 4",
-  "M13 4h8v3.5h-3l-1 3.5h-2.5l1 -3.5h-2.5z"
+  "M13.163 2.168l8.021 5.828c.694 .504 .984 1.397 .719 2.212l-3.064 9.43a1.978 1.978 0 0 1 -1.881 1.367h-9.916a1.978 1.978 0 0 1 -1.881 -1.367l-3.064 -9.43a1.978 1.978 0 0 1 .719 -2.212l8.021 -5.828a1.978 1.978 0 0 1 2.326 0",
+  "M10 15a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-3v-4h4"
  ],
  "rowing": [
   "M8 4.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
