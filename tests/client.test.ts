@@ -259,7 +259,7 @@ describe('magyar klublogók (23:45)', () => {
   });
 });
 
-import { until } from '../src/lib/ui';
+import { until, orgSeries, orgLogo } from '../src/lib/ui';
 describe('visszaszámláló felirat (00:02)', () => {
   const now = Date.parse('2026-12-13T00:00:00Z');
   it('3 óra alatt percre, fölötte csak óra', () => {
@@ -280,5 +280,16 @@ describe('röplabda klublogók (00:02)', () => {
     const cat = parseDataprojectTeams('volleyball', fixture('dataproject_68.html'), 'now');
     const tv = { id: 't', sport: 'volleyball', series: 'volleyball-tv', name: 'Röplabda: Női Extraliga – Vasas Óbuda - UTE', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
     expect(enrichSides([tv], cat)[0]!.participants.every((p) => !!p.logo)).toBe(true);
+  });
+});
+
+describe('szervezői logó TV-műsorból jött eseménynél', () => {
+  it('darts csak PDC-címmel, snooker WST, szenior nem', () => {
+    expect(orgSeries('darts-tv', 'Darts: PDC Világbajnokság – 3. nap')).toBe('pdc');
+    expect(orgSeries('darts-tv', 'Darts: WDF világbajnokság')).toBe('darts-tv');
+    expect(orgSeries('snooker-tv', 'Snooker: Skót Open – 1. forduló')).toBe('wst');
+    expect(orgSeries('snooker-tv', 'Snooker: World Seniors Championship')).toBe('snooker-tv');
+    expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.png');
+    expect(orgLogo('wta')?.dark).toBe('/logos/org/wta-dark.png');
   });
 });
