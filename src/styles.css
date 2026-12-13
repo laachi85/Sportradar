@@ -552,9 +552,7 @@ a.sh-w:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;border-ra
 .sh-x.vh-f:focus-visible{width:auto;height:44px;clip:auto;top:6px;left:12px;padding:0 14px;border-radius:999px;background:#0A0B0D;color:#fff;outline:2px solid var(--lime);z-index:4!important}
 .sh-head{touch-action:none;cursor:grab;user-select:none}
 .sh-head .grab{margin-bottom:4px}
-.sh-st{position:absolute!important;top:16px;right:16px;z-index:2!important;font-size:12px!important;font-weight:700;line-height:1.2;padding:5px 10px!important;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
-.sh-st.livetag{background:#0A0B0D;color:var(--lime)}
-.sh-org{padding-right:104px;min-height:28px}
+.sh-org{min-height:28px}
 /* 22:12 Laachi: meccssor ugyanúgy, mint a többi sor: idő saját, vonallal leválasztott sávban, a szöveg a közös vonalon kezdődik */
 .sh-day .sh-info{padding:0}
 .sh-m{grid-template-columns:76px minmax(0,1fr) auto;gap:0;padding:0;min-height:64px}
@@ -618,3 +616,18 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}
 #root{max-width:100%;overflow-x:clip}
 .a-rail,.a-days,.f2-jump,.a-comps{overscroll-behavior-x:contain}
 h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
+
+/* 13-12 09:26 Laachi: az Élő / visszaszámláló az időpont mellett vagy alatt, a sportág ikonja a jobb szélen marad. */
+.a-hero-when{display:flex;align-items:center;gap:12px;margin-top:auto;min-width:0}
+.a-hero-when .a-hero-t{margin-top:0}
+.a-hero-when .a-live,.a-hero-when .a-in{margin-left:0;align-self:center;transform:translateY(2px)}
+.b-time{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.b-time .b-live{margin-left:0;font-size:11px;padding:3px 7px 3px 6px;gap:4px;font-family:'Inter Tight',system-ui,sans-serif}
+.b-time .b-live::before{width:6px;height:6px}
+.sh-st{display:inline-flex;align-items:center;font-size:12px;font-weight:700;line-height:1.2;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
+.sh-st.livetag{background:#0A0B0D;color:var(--lime)}
+.sh-mid .sh-st{margin-top:2px}
+.sh-when{flex-direction:column;align-items:flex-start;gap:6px}
+.sh-when em{margin-bottom:0}
+.sh-when .sh-st{margin-top:4px}
+.sh-org{padding-right:0}
