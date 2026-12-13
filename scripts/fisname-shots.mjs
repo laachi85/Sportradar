@@ -1,0 +1,25 @@
+// Napra pontos FIS-futam: a város nincs a címben (Naptár + részletlap), 390 px, sötét.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const out = process.argv[2];
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', serviceWorkers: 'block' });
+const p = await ctx.newPage();
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:8787/#/naptar');
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('sr.follow.v2', JSON.stringify({ items: ['winter'], leagues: {} })); });
+await p.reload();
+await p.waitForSelector('h1');
+await p.waitForTimeout(1000);
+const t = p.getByText(/^Női egyéni verseny$/).first();
+await t.scrollIntoViewIfNeeded();
+await p.evaluate(() => window.scrollBy(0, -200));
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/naptar-390-sotet.png` });
+await t.click();
+await p.waitForTimeout(700);
+await p.screenshot({ path: `${out}/lap-390-sotet.png` });
+await b.close();
+console.log(errs.join('\n') || 'nincs hiba');
