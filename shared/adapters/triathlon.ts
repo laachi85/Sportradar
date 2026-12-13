@@ -89,7 +89,7 @@ export const triathlon: Adapter = {
             id: `triathlon:${e.event_id}`,
             sport: 'triathlon',
             series: k.series,
-            name: k.name,
+                  name: venue ? `${k.name} · ${venue}` : k.name,
             startDate: start,
             endDate: end,
             venue,

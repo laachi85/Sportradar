@@ -58,6 +58,7 @@ export const SPORTS: SportDef[] = [
   { id: 'shooting', name: 'Sportlövészet', short: 'Lövészet', color: { light: '#57534e', dark: '#d6d3d1' }, order: 31 },
   { id: 'weightlifting', name: 'Súlyemelés', short: 'Súlyemelés', color: { light: '#7c2d12', dark: '#fdba74' }, order: 32 },
   { id: 'triathlon', name: 'Triatlon', short: 'Triatlon', color: { light: '#0369a1', dark: '#7dd3fc' }, order: 33 },
+  { id: 'equestrian', name: 'Lovassport', short: 'Lovas', color: { light: '#78350f', dark: '#fcd34d' }, order: 34 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -179,6 +180,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'tri-wtcs', sport: 'triathlon', name: 'Triatlon T50 vb-sorozat (volt WTCS)', featured: true, sources: ['triathlon'] },
   { id: 'tri-t100', sport: 'triathlon', name: 'T100 triatlon-vb (hosszú táv)', featured: false, sources: ['triathlon'] },
   { id: 'tri-wc', sport: 'triathlon', name: 'Triatlon-világkupa, hazai Európa-kupa', featured: false, sources: ['triathlon'] },
+  { id: 'fei-champs', sport: 'equestrian', name: 'Lovas vb, Eb', featured: true, sources: ['fei'] },
+  { id: 'fei-wc', sport: 'equestrian', name: 'Lovas világkupa-döntők', featured: true, sources: ['fei'] },
   { id: 'iwf-qual', sport: 'weightlifting', name: 'Súlyemelő olimpiai kvalifikációs versenyek', featured: false, sources: ['iwf'] },
   { id: 'issf-wc', sport: 'shooting', name: 'Sportlövő-világkupa, Grand Prix', featured: false, sources: ['issf'] },
   { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
@@ -224,6 +227,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   issf: 'ISSF',
   iwf: 'IWF',
   triathlon: 'World Triathlon',
+  fei: 'FEI',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',

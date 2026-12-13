@@ -37,6 +37,6 @@ describe('Triatlon (World Triathlon API)', () => {
     expect(ev.find((e) => e.venue === 'Tata')).toMatchObject({ series: 'tri-wc', featured: true, country: 'HUN' });
     expect(ev.filter((e) => e.venue === 'Hamburg')).toHaveLength(1);
     expect(ev.some((e) => e.venue === 'Tiszaujvaros')).toBe(false);
-    expect(ev.find((e) => e.venue === 'Kitzbühel')?.name).toBe('Triatlon Európa-bajnokság');
+    expect(ev.find((e) => e.venue === 'Kitzbühel')?.name).toBe('Triatlon Európa-bajnokság · Kitzbühel');
   });
 });
