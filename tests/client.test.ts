@@ -290,7 +290,7 @@ describe('szervezői logó TV-műsorból jött eseménynél', () => {
     expect(orgSeries('darts-tv', 'Darts: WDF világbajnokság')).toBe('darts-tv');
     expect(orgSeries('snooker-tv', 'Snooker: Skót Open – 1. forduló')).toBe('wst');
     expect(orgSeries('snooker-tv', 'Snooker: World Seniors Championship')).toBe('snooker-tv');
-    expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.png');
+    expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.svg');
     expect(orgLogo('wta')?.dark).toBe('/logos/org/wta-dark.png');
   });
 });
@@ -363,7 +363,7 @@ describe('Szervezői logók fájljai (08:00)', () => {
   it('minden logó és sötét változata létezik; IBSF, WT, Bundesliga fehér feliratú változatot kap színes kártyán', () => {
     const missing = Object.values(ORG_LOGO).flatMap((l) => [l.light, l.dark]).filter((f) => !existsSync(`public${f}`));
     expect(missing).toEqual([]);
-    for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.png$/);
+    for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.(png|svg)$/);
   });
 });
 
@@ -373,7 +373,7 @@ describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
   const item = (id: string) => CATALOG.flatMap((g) => g.items).find((i) => i.id === id)!;
   it('saját logó ahol van; ismétlődő vagy hiányzó logó helyett a szakág ikonja', () => {
     const soccer = item('soccer');
-    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.png');
+    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.svg');
     expect(leagueMark(soccer, ['wc']).logo).toBeNull();
     const ski = item('ski');
     expect(leagueMark(ski, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
