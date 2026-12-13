@@ -7,10 +7,14 @@ import type { SportEvent, SportId, TeamLogo } from './types';
  * site.api.espn.com) azokat a ligákat is lefedik, amelyek meccseit nem töltjük le, de a magyar TV közvetíti.
  * Futásonként 2 ligát kérünk le (a Cloudflare 50 lekérés/futás korlátja miatt), óránként váltva.
  */
-export const TEAM_LEAGUES: { sport: SportId; path: string; kind?: 'mlsz' | 'hunbasket' }[] = [
+export const TEAM_LEAGUES: { sport: SportId; path: string; kind?: 'mlsz' | 'hunbasket' | 'dataproject' }[] = [
   // 23:45 Laachi „Oké”: NB II (MLSZ adatbank, egy forduló oldala mind a 16 klub logóját adja) és a kosaras NB I-ek (hunbasket.hu csapatlista).
   { sport: 'soccer', path: 'https://adatbank.mlsz.hu/league/67/0/33587/1.html', kind: 'mlsz' },
   { sport: 'basketball', path: 'https://hunbasket.hu/csapatok', kind: 'hunbasket' },
+  // 00:02 Laachi „okés”: röplabda Extraliga (férfi 64, női 68) a szövetség adatszolgáltatójától; a nyitóoldal a legutóbbi és következő
+  // meccsek csapatait adja logóval, a katalógus 120 napig gyűjti, így az idény alatt összeáll.
+  { sport: 'volleyball', path: 'https://hvf-web.dataproject.com/CompetitionHome.aspx?ID=64', kind: 'dataproject' },
+  { sport: 'volleyball', path: 'https://hvf-web.dataproject.com/CompetitionHome.aspx?ID=68', kind: 'dataproject' },
   ...['ger.2', 'esp.2', 'ita.2', 'fra.2', 'eng.2', 'eng.3', 'eng.4', 'ksa.1', 'por.1', 'ned.1', 'tur.1', 'sco.1', 'bel.1', 'aut.1', 'sui.1', 'gre.1', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'eng.league_cup', 'eng.fa', 'fra.coupe_de_france'].map(
     (l) => ({ sport: 'soccer' as SportId, path: `soccer/${l}` }),
   ),
@@ -55,6 +59,16 @@ export function parseHunbasketTeams(html: string, seenAt: string): TeamLogo[] {
   return [...out.values()];
 }
 
+/** DataProject (hvf-web.dataproject.com) versenyoldal: a meccsek csapatképei (title = csapatnév). */
+export function parseDataprojectTeams(sport: SportId, html: string, seenAt: string): TeamLogo[] {
+  const out = new Map<string, TeamLogo>();
+  for (const m of html.matchAll(/<img[^>]*title="([^"]+)"[^>]*src="(https:\/\/images\.dataproject\.com\/hvf\/TeamLogo\/[^"]+)"/g)) {
+    const name = m[1]!.replace(/&amp;/g, '&').trim();
+    if (isLogoUrl(m[2]!)) out.set(name, { sport, name, logo: m[2]!, seenAt });
+  }
+  return [...out.values()];
+}
+
 /** A futás eseményeinek résztvevői, amelyeknél a forrás hivatalos logót adott (pl. az EHF klubok, ha épp játszanak). */
 export function logosFromEvents(events: SportEvent[], seenAt: string): TeamLogo[] {
   const out: TeamLogo[] = [];
@@ -70,6 +84,7 @@ export async function fetchTeamLogos(ctx: { now: Date; fetchText(url: string): P
     pick.map(async (l) => {
       try {
         if (l.kind === 'mlsz') return parseMlszTeams(await ctx.fetchText(l.path), seenAt);
+        if (l.kind === 'dataproject') return parseDataprojectTeams(l.sport, await ctx.fetchText(l.path), seenAt);
         if (l.kind === 'hunbasket') return parseHunbasketTeams(await ctx.fetchText(l.path), seenAt);
         return parseEspnTeams(l.sport, JSON.parse(await ctx.fetchText(`https://site.api.espn.com/apis/site/v2/sports/${l.path}/teams`)) as EspnTeams, seenAt);
       } catch {

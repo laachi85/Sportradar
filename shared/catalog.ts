@@ -237,7 +237,7 @@ export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
 
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
-export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com'];
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com'];
 export const isLogoUrl = (u: string): boolean => {
   try {
     const x = new URL(u);

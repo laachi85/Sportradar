@@ -268,3 +268,17 @@ describe('visszaszámláló felirat (00:02)', () => {
     expect(until('2026-12-13T00:25:00Z', now)).toBe('25 perc múlva');
   });
 });
+
+import { parseDataprojectTeams } from '../shared/teamlogos';
+describe('röplabda klublogók (00:02)', () => {
+  it('Extraliga oldal: csapatnév + DataProject-logó', () => {
+    const t = parseDataprojectTeams('volleyball', fixture('dataproject_68.html'), 'now');
+    expect(t.map((x) => x.name)).toContain('Vasas Óbuda');
+    expect(t.every((x) => x.logo.startsWith('https://images.dataproject.com/hvf/TeamLogo/'))).toBe(true);
+  });
+  it('röpi TV-meccs mindkét klubja logót kap', () => {
+    const cat = parseDataprojectTeams('volleyball', fixture('dataproject_68.html'), 'now');
+    const tv = { id: 't', sport: 'volleyball', series: 'volleyball-tv', name: 'Röplabda: Női Extraliga – Vasas Óbuda - UTE', venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-12', endDate: '2026-12-12', start: '2026-12-12T12:00:00Z' } as unknown as SportEvent;
+    expect(enrichSides([tv], cat)[0]!.participants.every((p) => !!p.logo)).toBe(true);
+  });
+});
