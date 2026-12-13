@@ -118,14 +118,13 @@ const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) |
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
 const TO_B = new Set(['apisports-hb']);
 const TO_C = new Set<string>();
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 const isD = (k: string) => GROUP_D.includes(k);
 /**
- * Élesben (Cloudflare) 403-mal tiltott források, 2026-12-13 mérés: a MotoGP API.
- * Nem kerüljük meg; ez a sorozat a TV-műsorból jön (porthu.ts), a lekéréskeret pedig felszabadul.
- * A FIS 12-13 óta a hivatalos api.fis-ski.com-ról jön (egy ZIP, egy lekérés), az a Cloudflare-ről is elérhető.
+ * Élesben (Cloudflare) 403-mal tiltott források. Jelenleg egy sincs:
+ * a FIS 12-13 óta a hivatalos api.fis-ski.com-ról jön (egy ZIP, egy lekérés), a MotoGP pedig táblából (motogp.ts, 0 lekérés).
  */
-export const CF_BLOCKED = new Set(['motogp']);
+export const CF_BLOCKED = new Set<string>();
 
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
