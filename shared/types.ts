@@ -40,6 +40,11 @@ export type SportId =
   | 'badminton'
   | 'squash'
   | 'taekwondo'
+  | 'padel'
+  | 'cricket'
+  | 'fieldhockey'
+  | 'horseracing'
+  | 'othersport'
   | 'multisport';
 
 export type EventStatus = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';

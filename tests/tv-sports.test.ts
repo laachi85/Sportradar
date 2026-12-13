@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyProgram } from '../shared/adapters/porthu';
+import { catchAllSport, classifyProgram } from '../shared/adapters/porthu';
 import { SERIES, SPORTS } from '../shared/catalog';
 
 describe('Kajak-kenu, asztalitenisz, evezés a TV-műsorból', () => {
@@ -55,12 +55,34 @@ describe('Minden appbeli sportág felismerése a TV-műsorban (12-13)', () => {
   });
   it('nem vesz fel tévesen', () => {
     expect(classifyProgram('Agytorna')).toBeNull();
-    expect(classifyProgram('Lóverseny: Kincsem+ Tuti')).toBeNull();
+    expect(classifyProgram('Lóverseny: Kincsem+ Tuti')?.sport).toBe('horseracing');
     expect(classifyProgram('Hosszútávú úszás: Eb')?.sport).not.toBe('motorsport');
     expect(classifyProgram('Tornádó – természetfilm')).toBeNull();
   });
   it('minden TV-ből jövő sportágnak van követhető TV-sorozata a katalógusban', () => {
     for (const id of ['gymnastics', 'climbing', 'surfing', 'archery', 'shooting', 'weightlifting', 'triathlon', 'equestrian', 'sailing', 'badminton', 'squash', 'taekwondo', 'baseball', 'motorsport'] as const)
+      expect(SERIES.some((s) => s.id === `${id}-tv` && s.tvOnly && s.sport === id), id).toBe(true);
+  });
+});
+
+describe('Minden sportág a műsorból: új sportágak és gyűjtőszabály', () => {
+  it('padel, krikett, gyephoki, lóverseny, egyéb', () => {
+    expect(classifyProgram('Padel: Premier Padel, Párizs')?.sport).toBe('padel');
+    expect(classifyProgram('Krikett: T20 világbajnokság')?.sport).toBe('cricket');
+    expect(classifyProgram('Gyeplabda: FIH Pro League')?.sport).toBe('fieldhockey');
+    expect(classifyProgram('Floorball: világbajnokság')?.sport).toBe('othersport');
+    expect(classifyProgram('Strandröplabda: Elite 16')?.sport).toBe('volleyball');
+    expect(classifyProgram('Kickbox: WAKO Eb')?.sport).toBe('combat');
+  });
+  it('sportcsatornán az ismeretlen „Sportág: …” közvetítés is bejön', () => {
+    expect(catchAllSport({ channel: 'Eurosport 2', title: 'Sziklaugrás: Red Bull Cliff Diving' })?.sport).toBe('othersport');
+    expect(catchAllSport({ channel: 'Sport2', title: 'Harmadik félidő' })).toBeNull();
+    expect(catchAllSport({ channel: 'Sport1', title: 'Póker: EPT Prága' })).toBeNull();
+    expect(catchAllSport({ channel: 'Duna', title: 'Kékfény: riport' })).toBeNull();
+    expect(catchAllSport({ channel: 'M4 Sport', title: 'Kosárlabda-magazin: heti' })).toBeNull();
+  });
+  it('a TV-sorozatok megvannak', () => {
+    for (const id of ['padel', 'cricket', 'fieldhockey', 'horseracing', 'othersport'] as const)
       expect(SERIES.some((s) => s.id === `${id}-tv` && s.tvOnly && s.sport === id), id).toBe(true);
   });
 });

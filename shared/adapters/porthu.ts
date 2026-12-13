@@ -161,7 +161,15 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^Squash(?=[:\s,-]|$)/i.test(t)) return { sport: 'squash' };
   if (/^Taekwondo(?=[:\s,-]|$)/i.test(t)) return { sport: 'taekwondo' };
   if (/^(Baseball|MLB)(?=[:\s,-]|$)/i.test(t)) return { sport: 'baseball' };
-  if (/^Birkózás(?=[:\s,-]|$)/i.test(t)) return { sport: 'combat' };
+  if (/^(Birkózás|Karate|Kick-?box|Muay thai|Szumó|Ökölvívó)(?=[:\s,-]|$)/i.test(t)) return { sport: 'combat' };
+  if (/^Strandröplabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'volleyball' };
+  if (/^Strandkézilabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'handball' };
+  if (/^Softball(?=[:\s,-]|$)/i.test(t)) return { sport: 'baseball' };
+  if (/^Padel(?=[:\s,-]|$)|Premier Padel/i.test(t)) return { sport: 'padel' };
+  if (/^(Krikett|Cricket)(?=[:\s,-]|$)/i.test(t)) return { sport: 'cricket' };
+  if (/^(Gyeplabda|Gyephoki|Teremhoki|Hoki: FIH)(?=[:\s,-]|$)|FIH Pro League/i.test(t)) return { sport: 'fieldhockey' };
+  if (/^(Lóverseny|Galopp|Ügető|Ügetőverseny|Galoppverseny)(?=[:\s,-]|$)/i.test(t)) return { sport: 'horseracing' };
+  if (/^(Floorball|Bowling|Lacrosse|Sakk|E-?sport|Esport|Biliárd|Pool|Kerekesszékes|Ultrafutás|Hegyi futás|Rodeó|Lovaspóló|Kézi-?labda strand|Teke|Curling-?vb)(?=[:\s,-]|$)/i.test(t)) return { sport: 'othersport' };
   return null;
 }
 
@@ -201,7 +209,24 @@ const TV_ONLY: Partial<Record<SportId, string>> = {
   squash: 'squash-tv',
   taekwondo: 'taekwondo-tv',
   baseball: 'baseball-tv',
+  padel: 'padel-tv',
+  cricket: 'cricket-tv',
+  fieldhockey: 'fieldhockey-tv',
+  horseracing: 'horseracing-tv',
+  othersport: 'othersport-tv',
 };
+
+/** Sportcsatornák: itt minden „Sportág: …” című élő adás sportközvetítés, akkor is, ha a sportágat nem ismerjük fel. */
+const SPORT_CHANNELS = new Set(['M4 Sport', 'M4 Sport+', 'Sport1', 'Sport2', 'Eurosport 1', 'Eurosport 2', 'Arena4', 'Match4', 'Spíler1', 'Spíler2']);
+const NOT_SPORT = /összefoglaló|felvezető|beharangozó|magazin|Értékelő|CountDown|Góóól|Sporthíradó|Preview|Weekly|előzetes|Ez történt|Híradó|Talk|Póker|Poker|Kvíz|Lottó|Dokumentum|film\b/i;
+
+/** Ismeretlen sportág a sportcsatornán: „Valami: …” formájú élő cím → Egyéb sportok. */
+export function catchAllSport(p: Pick<TvProgram, 'channel' | 'title'>): TvClass | null {
+  if (!SPORT_CHANNELS.has(p.channel)) return null;
+  const t = p.title.trim();
+  if (NOT_SPORT.test(t)) return null;
+  return /^[A-ZÁÉÍÓÖŐÚÜŰ][\p{L} .'’-]{2,30}:\s+\S/u.test(t) ? { sport: 'othersport' } : null;
+}
 
 function hash(s: string): string {
   let h = 2166136261;
@@ -221,7 +246,7 @@ export function tvEvents(programs: TvProgram[], now: Date): SportEvent[] {
   const byKey = new Map<string, SportEvent>();
   for (const p of programs) {
     if (!p.live || p.repeat) continue;
-    const cls = classifyProgram(p.title);
+    const cls = classifyProgram(p.title) ?? catchAllSport(p);
     if (!cls) continue;
     const series = cls.tvSeries ?? TV_ONLY[cls.sport];
     if (!series) continue;

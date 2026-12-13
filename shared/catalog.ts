@@ -63,6 +63,11 @@ export const SPORTS: SportDef[] = [
   { id: 'badminton', name: 'Tollaslabda', short: 'Tollas', color: { light: '#4d7c0f', dark: '#bef264' }, order: 36 },
   { id: 'squash', name: 'Squash', short: 'Squash', color: { light: '#9d174d', dark: '#f9a8d4' }, order: 37 },
   { id: 'taekwondo', name: 'Taekwondo', short: 'Taekwondo', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 38 },
+  { id: 'padel', name: 'Padel', short: 'Padel', color: { light: '#0f766e', dark: '#5eead4' }, order: 39 },
+  { id: 'cricket', name: 'Krikett', short: 'Krikett', color: { light: '#3f6212', dark: '#d9f99d' }, order: 40 },
+  { id: 'fieldhockey', name: 'Gyephoki', short: 'Gyephoki', color: { light: '#166534', dark: '#86efac' }, order: 41 },
+  { id: 'horseracing', name: 'Lóverseny', short: 'Lóverseny', color: { light: '#713f12', dark: '#fde68a' }, order: 42 },
+  { id: 'othersport', name: 'Egyéb sportok', short: 'Egyéb', color: { light: '#475569', dark: '#cbd5e1' }, order: 99 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -213,6 +218,11 @@ export const SERIES: SeriesDef[] = [
   { id: 'taekwondo-tv', sport: 'taekwondo', name: 'Taekwondo (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'baseball-tv', sport: 'baseball', name: 'Baseball (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'motorsport-tv', sport: 'motorsport', name: 'Rali, Dakar és egyéb motorsport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'padel-tv', sport: 'padel', name: 'Padel (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'cricket-tv', sport: 'cricket', name: 'Krikett (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'fieldhockey-tv', sport: 'fieldhockey', name: 'Gyephoki (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'horseracing-tv', sport: 'horseracing', name: 'Lóverseny (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'othersport-tv', sport: 'othersport', name: 'Egyéb sportok (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
   { id: 'fil', sport: 'winter', name: 'Szánkó (FIL világkupa, vb)', featured: false, sources: ['fil'] },
