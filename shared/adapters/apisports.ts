@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { EventStatus, SportEvent, SportId } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, timedEvent } from './common';
 
@@ -79,6 +80,7 @@ export function apiStatus(short: string | undefined): EventStatus | null {
 }
 
 interface ApiGame {
+  week?: string | null;
   id: number;
   date: string;
   status?: { short?: string };
@@ -129,7 +131,7 @@ function makeApiSports(sport: SportId, host: string, kinds: Record<number, Kind>
                 id: `apisports:${sport}:${g.id}`,
                 sport,
                 series: k.series,
-                name: `${k.comp}: ${home} – ${away}`,
+                name: withStage(k.comp, huStage(g.week && /^\d+$/.test(g.week) ? Number(g.week) : g.week), `${home} – ${away}`),
                 start: g.date,
                 end: null,
                 participants: [{ name: home, ...logoOf(g.teams?.home?.logo) }, { name: away, ...logoOf(g.teams?.away?.logo) }],

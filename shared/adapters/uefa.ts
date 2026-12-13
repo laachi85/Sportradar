@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { EventStatus, SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 
@@ -21,6 +22,9 @@ export interface UefaMatch {
   /** Időpont nélküli (még nem kiírt) meccsnél csak a nap van meg (date). */
   kickOffTime?: { dateTime?: string; date?: string };
   round?: { metaData?: { name?: string } };
+  matchday?: { sequenceNumber?: string; type?: string };
+  group?: { metaData?: { groupName?: string } };
+  leg?: { number?: number };
   homeTeam?: UefaTeam;
   awayTeam?: UefaTeam;
   stadium?: { countryCode?: string; translations?: { name?: { EN?: string } }; city?: { translations?: { name?: { EN?: string } } } };
@@ -71,6 +75,13 @@ export function teamName(t?: UefaTeam): string | undefined {
   return d ? `${d[1]}–${d[2]} vesztese` : n;
 }
 
+export function uefaStage(m: UefaMatch): string {
+  const round = m.round?.metaData?.name;
+  const group = m.group?.metaData?.groupName;
+  const md = m.matchday?.type === 'MATCHDAY' && /^(league phase|group stage|main round)$/i.test(round ?? '') ? Number(m.matchday.sequenceNumber) || null : null;
+  return huStage(round, group && !/^league$/i.test(group) ? group : null, md, m.leg?.number ? `${m.leg.number}st leg` : null);
+}
+
 export function uefaEvent(m: UefaMatch, c: UefaCompetition, now: Date, fetchedAt: string): SportEvent | null {
   const start = m.kickOffTime?.dateTime;
   const day = m.kickOffTime?.date;
@@ -85,7 +96,8 @@ export function uefaEvent(m: UefaMatch, c: UefaCompetition, now: Date, fetchedAt
     id: `uefa:${m.id}`,
     sport: 'soccer' as const,
     series: c.series,
-    name: `${home} – ${away}`,
+    // „Ligaszakasz, 6. forduló”, „Csoportkör, B csoport”, „Nyolcaddöntő, visszavágó”
+    name: withStage(null, uefaStage(m), `${home} – ${away}`),
     venue: [stadium, city].filter(Boolean).join(', ') || null,
     country: m.stadium?.countryCode ?? null,
     participants: [m.homeTeam!, m.awayTeam!].map((t) => ({

@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent, titleCase } from './common';
 import { addDays, budapestDate, budapestLocalToUtc } from '../time';
@@ -119,7 +120,7 @@ export function makeMlszLeague(l: MlszLeague): Adapter {
         for (const m of parseMlszRound(html)) {
           // A forduló egyes meccsei a csapat sorsolásában szereplő napnál jóval korábban is lehetnek (női futsal): a régieket elhagyjuk.
           if (!m.date || m.date < addDays(today, -3)) continue;
-          const name = `${l.prefix ? `${l.prefix}: ` : ''}${cap(m.home)} – ${cap(m.away)}`;
+          const name = withStage(l.prefix, huStage(r), `${cap(m.home)} – ${cap(m.away)}`);
           const base = {
             id: `mlsz:${l.season}:${r}:${m.home}:${m.away}`,
             sport: 'soccer' as const,
@@ -164,6 +165,8 @@ function ehfSide(t: EhfTeam | undefined, name: string) {
 interface EhfMatch {
   match: {
     id: string;
+    matchID?: string;
+    isClub?: boolean;
     competitionShortName?: string;
     competitionType?: string;
     homeTeam?: EhfTeam;
@@ -187,6 +190,64 @@ export function ehfCompetitionHu(short = ''): string {
   return short;
 }
 
+/** Az EHF tornaoldalának meccse: szakasz, csoport és forduló (legName). */
+interface EhfFullMatch {
+  matchID: string;
+  venue?: { date?: { utc?: string } };
+  comp?: { legName?: number; phase?: { name?: string }; group?: { name?: string | null } | null; competitionMainType?: string };
+}
+
+/** „Main Round” + „I” → „Középdöntő, I. csoport”; klubtornán a forduló is („Csoportkör, B csoport, 9. forduló”). */
+export function ehfStage(c: EhfFullMatch['comp'], club: boolean): string {
+  const ph = (c?.phase?.name ?? '').trim();
+  const g = (c?.group?.name ?? '').trim();
+  const PH: [RegExp, string][] = [
+    [/^preliminary round$/i, 'Csoportkör'],
+    [/^main round$/i, 'Középdöntő'],
+    [/^group phase$/i, 'Csoportkör'],
+    [/^league phase$/i, 'Ligaszakasz'],
+    [/^play-?offs?$/i, 'Rájátszás'],
+    [/^knockout (phase|round)$/i, 'Egyenes kiesés'],
+    [/^placement match 3\/4$/i, 'Bronzmeccs'],
+    [/^placement match (\d+)\/\d+$/i, '$1. helyért'],
+    [/^president'?s cup$/i, 'Elnöki kupa'],
+  ];
+  let phase = '';
+  for (const [re, hu] of PH)
+    if (re.test(ph)) {
+      phase = ph.replace(re, hu);
+      break;
+    }
+  if (!phase) phase = huStage(ph);
+  if (!phase) return '';
+  const grp = g ? (/^[IVX]+$/.test(g) ? `${g}. csoport` : `${g.toUpperCase()} csoport`) : '';
+  const leg = club && /csoportkör|ligaszakasz/i.test(phase) && c?.legName ? `${c.legName}. forduló` : '';
+  return [phase, grp, leg].filter(Boolean).join(', ');
+}
+
+/**
+ * A tornaoldal meccslistája (GetMatches): a végéről 5-ösével visszafelé lapoz (a matchId előtti 5 meccs).
+ * Válogatott tornánál a vége közel van; klubsorozatnál a döntő hónapokkal később, ott a keret (6 lekérés) előbb fogy el,
+ * és a szakasz a TV-adás címéből jön.
+ */
+async function ehfStages(ctx: FetchContext, compId: string, need: Set<string>, club: boolean): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  let anchor = '';
+  for (let i = 0; i < 6 && [...need].some((id) => !out.has(id)); i++) {
+    const r = await fetchJson<{ matches?: EhfFullMatch[] }>(
+      ctx,
+      `https://www.eurohandball.com/umbraco/api/competitionmatchesapi/GetMatches?competitionId=${encodeURIComponent(compId)}${anchor ? `&matchId=${anchor}` : ''}`,
+    );
+    const ms = (r.matches ?? []).filter((m) => m.matchID);
+    if (!ms.length) break;
+    for (const m of ms) out.set(m.matchID, ehfStage(m.comp, club));
+    const first = [...ms].sort((a, b) => (a.venue?.date?.utc ?? '').localeCompare(b.venue?.date?.utc ?? ''))[0]!;
+    if (first.matchID === anchor) break;
+    anchor = first.matchID;
+  }
+  return out;
+}
+
 export const ehf: Adapter = {
   source: 'ehf',
   label: 'EHF meccsek (eurohandball.com)',
@@ -194,6 +255,22 @@ export const ehf: Adapter = {
     const fetchedAt = ctx.now.toISOString();
     const r = await fetchJson<EhfResponse>(ctx, 'https://www.eurohandball.com/umbraco/api/livescoreapi/GetLiveScoreMatches/1069');
     if (!Array.isArray(r.days)) throw new SourceFormatError('ehf', 'nincs days');
+    // Szakasz versenyenként (a lista „id”-je a verseny azonosítója, a meccsé a „matchID”). Hiba esetén szakasz nélkül megy tovább.
+    const byComp = new Map<string, { ids: Set<string>; club: boolean }>();
+    for (const d of r.days)
+      for (const lm of d.liveScoreMatches ?? []) {
+        const c = byComp.get(lm.match.id) ?? { ids: new Set<string>(), club: !!lm.match.isClub };
+        if (lm.match.matchID) c.ids.add(lm.match.matchID);
+        byComp.set(lm.match.id, c);
+      }
+    const stages = new Map<string, string>();
+    for (const [cid, c] of byComp) {
+      try {
+        for (const [k, v] of await ehfStages(ctx, cid, c.ids, c.club)) stages.set(k, v);
+      } catch {
+        /* a szakasz nem kötelező: a meccs enélkül is megjelenik */
+      }
+    }
     const out: SportEvent[] = [];
     for (const d of r.days) {
       for (const lm of d.liveScoreMatches ?? []) {
@@ -209,10 +286,11 @@ export const ehf: Adapter = {
         out.push(
           timedEvent(
             {
-              id: `ehf:${m.id}`,
+              // Ok: a lista „id”-je a versenyé, nem a meccsé — azzal minden Eb-meccs egy eseménnyé olvadt össze.
+              id: `ehf:${m.matchID ?? m.id}`,
               sport: 'handball',
               series: 'ehf',
-              name: `${comp}: ${home} – ${away}`,
+              name: withStage(comp, (m.matchID && stages.get(m.matchID)) || '', `${home} – ${away}`),
               start,
               end: null,
               participants: [ehfSide(m.homeTeam, home), ehfSide(m.guestTeam, away)],
@@ -249,7 +327,8 @@ interface ElGame {
   home?: ElTeam;
   away?: ElTeam;
   venue?: { name?: string; address?: string };
-  round?: { name?: string };
+  round?: { round?: number; name?: string };
+  phaseType?: { code?: string; name?: string };
 }
 
 export const euroleague: Adapter = {
@@ -270,7 +349,8 @@ export const euroleague: Adapter = {
             id: `euroleague:${g.id}`,
             sport: 'basketball',
             series: 'euroleague',
-            name: `${g.home!.name} – ${g.away!.name}`,
+            // Alapszakaszban a forduló („19. forduló”), utána a szakasz („Rájátszás”, „Négyes döntő”).
+            name: withStage(null, huStage(g.phaseType?.code === 'RS' ? null : g.phaseType?.name, g.phaseType?.code === 'RS' ? g.round?.round : null), `${g.home!.name} – ${g.away!.name}`),
             start: g.date,
             end: null,
             venue: g.venue?.name ? (g.venue.name === g.venue.name.toUpperCase() ? titleCase(g.venue.name) : g.venue.name) : null,

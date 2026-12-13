@@ -25,7 +25,7 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
     expect(dabas).toMatchObject({
       sport: 'handball',
       series: 'hun-hb-men',
-      name: 'NB I: BEPELOG Dabas – LIQUI MOLY NEKA',
+      name: 'NB I · 12. forduló: BEPELOG Dabas – LIQUI MOLY NEKA',
       start: '2026-12-13T17:00:00.000Z',
       venue: 'OBO Aréna, Dabas',
       country: 'HUN',
@@ -33,9 +33,9 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
       sourceUrl: 'https://mksz.hu/jegyzokonyv/32021423088',
       participants: [{ name: 'BEPELOG Dabas' }, { name: 'LIQUI MOLY NEKA' }],
     });
-    expect(ev.find((e) => e.id === 'mksz:32021471296')).toMatchObject({ series: 'hun-hb-men', name: 'Magyar Kupa: HE-DO B. Braun Gyöngyös – One Veszprém HC', start: '2026-12-15T17:30:00.000Z' });
-    expect(ev.find((e) => e.id === 'mksz:32021470678')).toMatchObject({ series: 'hun-hb-women', name: 'Női Magyar Kupa: Eszterházy SC – Kisvárda Master Good SE' });
-    expect(ev.filter((e) => e.series === 'hun-hb-women' && e.name.startsWith('Női NB I:'))).toHaveLength(5);
+    expect(ev.find((e) => e.id === 'mksz:32021471296')).toMatchObject({ series: 'hun-hb-men', name: 'Magyar Kupa · Negyeddöntő: HE-DO B. Braun Gyöngyös – One Veszprém HC', start: '2026-12-15T17:30:00.000Z' });
+    expect(ev.find((e) => e.id === 'mksz:32021470678')).toMatchObject({ series: 'hun-hb-women', name: 'Női Magyar Kupa · 3. forduló: Eszterházy SC – Kisvárda Master Good SE' });
+    expect(ev.filter((e) => e.series === 'hun-hb-women' && /^Női NB I( · [^:]+)?: /.test(e.name))).toHaveLength(5);
     expect(ev.some((e) => e.id === 'mksz:1')).toBe(false);
   });
   it('csapatnév: cégforma le, írásmód egységes', () => {

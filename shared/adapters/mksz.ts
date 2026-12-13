@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { EventStatus, SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { addDays, budapestDate, budapestLocalToUtc } from '../time';
@@ -63,6 +64,12 @@ export function mkszComp(m: MkszMatch): { comp: string; series: string } | null 
   return null;
 }
 
+/** Bajnokságban a forduló („12. forduló”), kupában az alverseny vége („Magyar Kupa Férfi negyeddöntő” → „Negyeddöntő”). */
+export function mkszStage(m: MkszMatch): string {
+  if (m.globalisVersenyKod === 'MAGYAR_KUPA') return huStage((m.alversenyNev ?? '').replace(/^Magyar Kupa\s*(?:Férfi|Női)?\s*/i, ''));
+  return huStage(m.fordulo ?? null);
+}
+
 const venueOf = (m: MkszMatch) => {
   const hall = m.letesitmenyNev?.trim();
   const city = m.letesitmenyCim?.trim();
@@ -100,7 +107,7 @@ export const mksz: Adapter = {
         id: `mksz:${m.merkozesId}`,
         sport: 'handball' as const,
         series: k.series,
-        name: `${k.comp}: ${home} – ${away}`,
+        name: withStage(k.comp, mkszStage(m), `${home} – ${away}`),
         venue: venueOf(m),
         country: 'HUN',
         participants: [{ name: home }, { name: away }],

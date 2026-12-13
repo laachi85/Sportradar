@@ -9,7 +9,7 @@ export interface FetchContext {
   /** Bináris válasz (pl. a FIS naptár-ZIP); ugyanazokkal a hibaszabályokkal, mint a fetchText. */
   fetchBytes?(url: string): Promise<ArrayBuffer>;
   /** Kulcsot igénylő források titkai (Cloudflare secret); hiányzó kulcsnál az adapter üres listát ad. */
-  secrets?: { triathlonApiKey?: string; apiSportsKey?: string };
+  secrets?: { triathlonApiKey?: string; apiSportsKey?: string; footballDataKey?: string };
   /** Várakozás újrapróbálás előtt (tesztben azonnali). */
   sleep?: (ms: number) => Promise<void>;
 }

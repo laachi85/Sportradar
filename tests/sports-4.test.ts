@@ -88,7 +88,7 @@ describe('UEFA (Női BL, Futsal BL)', () => {
     ]);
     const ev = await uefa.run(ctx);
     expect(ctx.calls[0]).toContain('seasonYear=2027');
-    const m = ev.find((e) => e.name === 'Bayern – Barcelona');
+    const m = ev.find((e) => e.name.endsWith(': Bayern – Barcelona'));
     expect(m).toMatchObject({ series: 'uwcl', start: '2026-12-16T20:00:00.000Z', status: 'upcoming', venue: 'Stadion Am Sportpark, Unterhaching' });
     expect(m?.participants[0]?.logo).toMatch(/^https:\/\/img\.uefa\.com\//);
     expect(ev.filter((e) => e.series === 'futsal-cl').every((e) => e.status === 'finished')).toBe(true);

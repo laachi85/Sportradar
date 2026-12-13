@@ -1,3 +1,4 @@
+import { huStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
@@ -93,7 +94,7 @@ export const ersteLiga: Adapter = {
       .filter((g) => budapestDate(g.start) >= from && budapestDate(g.start) <= until)
       .map((g) => {
         const cup = /kupa/i.test(g.competition);
-        const label = cup ? `Magyar Kupa${g.stage ? `, ${g.stage}` : ''}` : 'Erste Liga';
+        const label = [cup ? 'Magyar Kupa' : 'Erste Liga', cup ? huStage(g.stage) : ''].filter(Boolean).join(' · ');
         return timedEvent(
           {
             id: `mjsz:${g.code}`,

@@ -1,4 +1,6 @@
 import type { EventStatus, SportEvent, SportId } from '../types';
+import { type StageRow, findStage, huStage, withStage } from '../stage';
+import { type UefaMatch, uefaSeasonYear, uefaStage } from './uefa';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { budapestDate } from '../time';
 
@@ -10,19 +12,21 @@ export interface EspnLeague {
   series: string;
   /** Mérkőzés hossza a „most élő” becsléshez, ha nincs végidő. */
   minutes: number;
+  /** 12-13 Laachi: a forduló, ha az ESPN nem adja — a UEFA nyilvános meccs-API-jából vagy a football-data.org-ról. */
+  stageFrom?: { uefa: number } | { fd: string } | { r365: string };
 }
 
 export const ESPN_LEAGUES: EspnLeague[] = [
-  { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115 },
-  { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115 },
-  { key: 'espn-uecl', path: 'soccer/uefa.europa.conf', sport: 'soccer', series: 'uecl', minutes: 115 },
+  { key: 'espn-ucl', path: 'soccer/uefa.champions', sport: 'soccer', series: 'ucl', minutes: 115, stageFrom: { uefa: 1 } },
+  { key: 'espn-uel', path: 'soccer/uefa.europa', sport: 'soccer', series: 'uel', minutes: 115, stageFrom: { uefa: 14 } },
+  { key: 'espn-uecl', path: 'soccer/uefa.europa.conf', sport: 'soccer', series: 'uecl', minutes: 115, stageFrom: { uefa: 2019 } },
   { key: 'espn-unl', path: 'soccer/uefa.nations', sport: 'soccer', series: 'unl', minutes: 115 },
   { key: 'espn-wc', path: 'soccer/fifa.world', sport: 'soccer', series: 'wc', minutes: 115 },
-  { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115 },
-  { key: 'espn-laliga', path: 'soccer/esp.1', sport: 'soccer', series: 'laliga', minutes: 115 },
-  { key: 'espn-bundesliga', path: 'soccer/ger.1', sport: 'soccer', series: 'bundesliga', minutes: 115 },
-  { key: 'espn-seriea', path: 'soccer/ita.1', sport: 'soccer', series: 'seriea', minutes: 115 },
-  { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115 },
+  { key: 'espn-epl', path: 'soccer/eng.1', sport: 'soccer', series: 'epl', minutes: 115, stageFrom: { fd: 'PL' } },
+  { key: 'espn-laliga', path: 'soccer/esp.1', sport: 'soccer', series: 'laliga', minutes: 115, stageFrom: { fd: 'PD' } },
+  { key: 'espn-bundesliga', path: 'soccer/ger.1', sport: 'soccer', series: 'bundesliga', minutes: 115, stageFrom: { fd: 'BL1' } },
+  { key: 'espn-seriea', path: 'soccer/ita.1', sport: 'soccer', series: 'seriea', minutes: 115, stageFrom: { fd: 'SA' } },
+  { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115, stageFrom: { fd: 'FL1' } },
   { key: 'espn-nba', path: 'basketball/nba', sport: 'basketball', series: 'nba', minutes: 150 },
   { key: 'espn-nhl', path: 'hockey/nhl', sport: 'hockey', series: 'nhl', minutes: 160 },
   { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
@@ -31,11 +35,11 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   // Rögbi: az ESPN a ligát számmal azonosítja (élő próba 2026-12-12; a Hat Nemzet 2027 még üres).
   { key: 'espn-rugby-6n', path: 'rugby/180659', sport: 'rugby', series: 'six-nations', minutes: 100 },
   { key: 'espn-rugby-rwc', path: 'rugby/164205', sport: 'rugby', series: 'rugby-wc', minutes: 100 },
-  { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100 },
-  { key: 'espn-rugby-top14', path: 'rugby/270559', sport: 'rugby', series: 'top14', minutes: 100 },
-  { key: 'espn-rugby-urc', path: 'rugby/270557', sport: 'rugby', series: 'urc', minutes: 100 },
-  { key: 'espn-rugby-cc', path: 'rugby/271937', sport: 'rugby', series: 'rugby-cc', minutes: 100 },
-  { key: 'espn-rugby-chc', path: 'rugby/272073', sport: 'rugby', series: 'rugby-chc', minutes: 100 },
+  { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100, stageFrom: { r365: 'premiership' } },
+  { key: 'espn-rugby-top14', path: 'rugby/270559', sport: 'rugby', series: 'top14', minutes: 100, stageFrom: { r365: 'top-14' } },
+  { key: 'espn-rugby-urc', path: 'rugby/270557', sport: 'rugby', series: 'urc', minutes: 100, stageFrom: { r365: 'united-rugby-championship' } },
+  { key: 'espn-rugby-cc', path: 'rugby/271937', sport: 'rugby', series: 'rugby-cc', minutes: 100, stageFrom: { r365: 'european-cup' } },
+  { key: 'espn-rugby-chc', path: 'rugby/272073', sport: 'rugby', series: 'rugby-chc', minutes: 100, stageFrom: { r365: 'challenge-cup' } },
 ];
 
 interface Competitor {
@@ -49,7 +53,13 @@ interface EspnEvent {
   date: string;
   endDate?: string;
   status?: { type?: { name?: string; state?: string } };
-  competitions?: { venue?: { fullName?: string; address?: { city?: string; state?: string; country?: string } }; competitors?: Competitor[] }[];
+  competitions?: {
+    venue?: { fullName?: string; address?: { city?: string; state?: string; country?: string } };
+    competitors?: Competitor[];
+    notes?: { headline?: string }[];
+  }[];
+  season?: { slug?: string };
+  week?: { number?: number };
 }
 interface Scoreboard {
   events?: EspnEvent[];
@@ -69,6 +79,17 @@ function statusOf(e: EspnEvent): EventStatus | null {
   return null;
 }
 
+/**
+ * Hol tart a sorozat: az idény szakasza („league-phase”, „post-season”), az NFL hete, a rájátszás megjegyzése
+ * („East 1st Round - Game 3”). A bajnoki idény neve („2026-27-english-premier-league”) és az alapszakasz nem kerül ki.
+ */
+export function espnStage(e: EspnEvent): string {
+  const slug = (e.season?.slug ?? '').replace(/-/g, ' ');
+  const regular = !slug || /regular season/i.test(slug);
+  const note = e.competitions?.[0]?.notes?.[0]?.headline?.replace(/^(?:east|west|afc|nfc)\s+/i, '');
+  return huStage(regular ? null : slug, regular && e.week?.number ? `Week ${e.week.number}` : null, note);
+}
+
 /** Hazai – vendég, a magyar szokás szerint. Ha nincs csapat, az ESPN neve marad. */
 export function matchName(e: EspnEvent): string {
   const cs = e.competitions?.[0]?.competitors ?? [];
@@ -79,6 +100,70 @@ export function matchName(e: EspnEvent): string {
   return e.name;
 }
 
+interface FdMatch {
+  utcDate?: string;
+  matchday?: number | null;
+  stage?: string;
+  group?: string | null;
+  homeTeam?: { name?: string | null; shortName?: string | null };
+  awayTeam?: { name?: string | null; shortName?: string | null };
+}
+/** football-data.org: „REGULAR_SEASON” + matchday → „17. forduló”; „LEAGUE_STAGE” → „Ligaszakasz, 6. forduló”; „LAST_16” → „Nyolcaddöntő”. */
+export function fdStage(m: FdMatch): string {
+  const st = (m.stage ?? '').replace(/_/g, ' ').toLowerCase();
+  const md = m.matchday ?? null;
+  if (!st || st === 'regular season') return huStage(md);
+  const grp = m.group ? m.group.replace(/_/g, ' ').toLowerCase() : null;
+  return huStage(st.replace(/^last (\d+)$/, 'round of $1'), grp, /league stage|group stage/.test(st) ? md : null);
+}
+
+/**
+ * 12-13 Laachi választása: a rögbiligák fordulója a rugby365.com menetrendoldalába ágyazott meccslistából
+ * („"epoch":…,"homeTeam":{…"name":"Lyon"…},"awayTeam":{…},"round":"Round 12"”). Hírportál belső adata: ha a szerkezet
+ * változik, üres lista jön, és a meccs forduló nélkül jelenik meg.
+ */
+export function parseRugby365(html: string): StageRow[] {
+  const out: StageRow[] = [];
+  const re = /\{"id":\d+,"dateId":"\d+"[^{}]*?"epoch":(\d+),"homeTeam":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"[^{}]*\},"awayTeam":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"[^{}]*\}[^{}]*?"round":"([^"]*)"/g;
+  for (const m of html.matchAll(re)) {
+    const un = (x: string) => JSON.parse(`"${x}"`) as string;
+    const stage = huStage(m[4]!.trim().replace(/^Round\s*(\d+)$/i, 'Round $1'));
+    if (stage) out.push({ start: new Date(Number(m[1]) * 1000).toISOString(), home: un(m[2]!), away: un(m[3]!), stage });
+  }
+  return out;
+}
+
+/** A szakaszlista a kiegészítő forrásból; hiba vagy hiányzó kulcs esetén üres (az ESPN-meccs szakasz nélkül megy). */
+async function stageRows(ctx: FetchContext, l: EspnLeague): Promise<StageRow[]> {
+  const sf = l.stageFrom;
+  if (!sf) return [];
+  // Az ESPN a hónap elejétől kér (dates=YYYYMM), így a lista is onnan indul.
+  const from = `${ctx.now.toISOString().slice(0, 7)}-01`;
+  const to = new Date(ctx.now.getTime() + 62 * 86400_000).toISOString().slice(0, 10);
+  try {
+    if ('uefa' in sf) {
+      const list = await fetchJson<UefaMatch[]>(
+        ctx,
+        `https://match.uefa.com/v5/matches?competitionId=${sf.uefa}&seasonYear=${uefaSeasonYear(ctx.now)}&fromDate=${from}&toDate=${to}&limit=100&offset=0&order=ASC`,
+      );
+      return (Array.isArray(list) ? list : [])
+        .filter((m) => m.kickOffTime?.dateTime && m.homeTeam?.internationalName && m.awayTeam?.internationalName)
+        .map((m) => ({ start: m.kickOffTime!.dateTime!, home: m.homeTeam!.internationalName!, away: m.awayTeam!.internationalName!, stage: uefaStage(m) }));
+    }
+    if ('r365' in sf) return parseRugby365(await ctx.fetchText(`https://rugby365.com/tournaments/${sf.r365}/fixtures-results/`));
+    const key = ctx.secrets?.footballDataKey;
+    if (!key) return [];
+    const r = JSON.parse(
+      await ctx.fetchText(`https://api.football-data.org/v4/competitions/${sf.fd}/matches?dateFrom=${from}&dateTo=${to}`, { headers: { 'X-Auth-Token': key } }),
+    ) as { matches?: FdMatch[] };
+    return (r.matches ?? [])
+      .filter((m) => m.utcDate && m.homeTeam?.name && m.awayTeam?.name)
+      .map((m) => ({ start: m.utcDate!, home: `${m.homeTeam!.name} ${m.homeTeam!.shortName ?? ''}`, away: `${m.awayTeam!.name} ${m.awayTeam!.shortName ?? ''}`, stage: fdStage(m) }));
+  } catch {
+    return [];
+  }
+}
+
 export function makeEspnLeague(l: EspnLeague): Adapter {
   return {
     source: 'espn',
@@ -87,6 +172,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
       const fetchedAt = ctx.now.toISOString();
       const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
       const out: SportEvent[] = [];
+      const rows = await stageRows(ctx, l);
       for (const m of months) {
         const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
         if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
@@ -106,7 +192,10 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
                 id: `espn:${l.path}:${e.id}`,
                 sport: l.sport,
                 series: l.series,
-                name: l.sport === 'combat' ? e.name : matchName(e),
+                name:
+                  l.sport === 'combat'
+                    ? e.name
+                    : withStage(null, (parts.length === 2 && findStage(rows, e.date, parts[0]!.name, parts[1]!.name)) || espnStage(e), matchName(e)),
                 start: e.date,
                 end: null,
                 venue: [comp?.venue?.fullName, comp?.venue?.address?.city].filter(Boolean).join(', ') || null,

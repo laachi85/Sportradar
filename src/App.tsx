@@ -4,6 +4,7 @@ import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
+import { addTvStages } from './lib/title';
 import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
@@ -72,7 +73,7 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(huNations(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams])).filter(visible));
+    const merged = mergeCompetitions(addTvStages(huNations(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {
