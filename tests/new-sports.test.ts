@@ -157,6 +157,18 @@ describe('Rögbi és amerikai autóversenyek (ESPN)', () => {
     expect(ph.find((e) => e.startDate === '2027-01-17')).toMatchObject({ allDay: true, participants: [], name: 'Rájátszás – a párosítás még nem ismert' });
     expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
   });
+  it('12-13 („4 igen”): amíg az ESPN a jövő évre az előzőt ismétli, a 2027-es IndyCar-naptár a kézi táblából jön, napra pontosan', async () => {
+    const ctx = fixtureCtx('2026-12-13T10:00:00Z', [[/racing\/irl\/scoreboard\?dates=202[67]/, 'espn_irl_2026.json']]);
+    const ev = await makeEspnRacing('irl', 'indycar').run(ctx);
+    const t = ev.filter((e) => e.id.includes(':tbl:'));
+    expect(t).toHaveLength(18);
+    expect(t.find((e) => /Indianapolis 500/.test(e.name))).toMatchObject({ allDay: true, startDate: '2027-05-30', series: 'indycar', country: 'USA' });
+    expect(t.find((e) => /Barcelona/.test(e.name))!.country).toBe('ES');
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+    // Arra az évre, amelyre az ESPN saját naptárt ad (2026), nincs táblasor.
+    const ctx2 = fixtureCtx('2026-02-20T10:00:00Z', [[/racing\/irl\/scoreboard\?dates=2026/, 'espn_irl_2026.json']]);
+    expect((await makeEspnRacing('irl', 'indycar').run(ctx2)).some((e) => e.id.includes(':tbl:') && e.startDate.startsWith('2026'))).toBe(false);
+  });
   it('IndyCar: az éves naptárból futamok, a jövő évi hiány nem hiba; a helyszín nélküli futam is bekerül', async () => {
     const ctx = fixtureCtx('2026-02-20T10:00:00Z', [[/racing\/irl\/scoreboard\?dates=2026/, 'espn_irl_2026.json']]);
     const ev = await makeEspnRacing('irl', 'indycar').run(ctx);

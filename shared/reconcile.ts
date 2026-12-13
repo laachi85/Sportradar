@@ -104,7 +104,7 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
     // Régi azonosítójú, még nem lezárult sor: az új (pontosabb) sorok váltják ki. A lezárultak múltként maradnak.
     // 12-13: ismeretlen párosítás helykitöltője („TBD – TBD” vagy a napi „… – a párosítás még nem ismert” sor) nem marad el,
     // csak kiváltja a valódi meccs: eltűnéskor töröljük, nem lesz „törölt” státuszú.
-    if (/:tbd:/.test(old.id) || (old.participants.length === 2 && old.participants.every((p) => /^TBD$/i.test(p.name.trim())))) {
+    if (/:(?:tbd|tbl):/.test(old.id) || (old.participants.length === 2 && old.participants.every((p) => /^TBD$/i.test(p.name.trim())))) {
       deletes.push(old.id);
       continue;
     }

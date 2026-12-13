@@ -3,6 +3,7 @@ import { type StageRow, findStage, huStage, withStage } from '../stage';
 import { type UefaMatch, uefaSeasonYear, uefaStage } from './uefa';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { budapestDate } from '../time';
+import { RACING_TABLE } from './racingTable';
 
 /** ESPN ligák. A csapatsportoknál csak hónap (dates=YYYYMM) vagy egy nap kérhető, tartomány nem (élő próba 2026-12-12). */
 export interface EspnLeague {
@@ -365,6 +366,16 @@ export function makeEspnRacing(league: 'irl' | 'nascar-premier', series: string)
             ctx.now,
           ),
         );
+      }
+      // 12-13 audit: ha az ESPN egy évre még nem ad saját naptárt (az előző évét ismétli), a hivatalos naptár kézi táblája jön.
+      const table = RACING_TABLE[series as 'indycar' | 'nascar'];
+      for (const y of [year, year + 1]) {
+        const rows = table?.[y];
+        if (!rows || [...seen.values()].some((c) => c.startDate.startsWith(String(y)))) continue;
+        for (const [day, name, venue, country] of rows) {
+          if (Date.parse(`${day}T23:59:59Z`) < from) continue;
+          out.push(dayEvent({ id: `espn:racing/${league}:tbl:${day}:${name}`, sport: 'motorsport', series, name, startDate: day, endDate: day, venue, country, source: 'espn', sourceUrl: null, fetchedAt }, ctx.now));
+        }
       }
       return out;
     },
