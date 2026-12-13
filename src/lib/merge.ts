@@ -4,6 +4,7 @@ import { countryFromHu, huNationName, placeInfo } from './flags';
 import { isSubEvent } from '../../shared/catalog';
 import { eventDiscipline } from '../../shared/winter';
 import { isCoveredByTv } from '../../shared/fiscover';
+import { tvTitlePlace } from '../../shared/places';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -59,7 +60,9 @@ export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
 export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[]; coveredDays: Map<string, Set<string>> } {
   const allDay = events.filter((e) => e.allDay);
   const coveredDays = new Map<string, Set<string>>();
-  const out = events.map((e) => {
+  const out = events.map((e0) => {
+    // 12-13 Laachi: a TV-cím városa a helyszín (a régebben mentett TV-eseményeknél még nincs venue).
+    const e = e0.source === 'porthu' && !e0.venue && !e0.allDay ? { ...e0, venue: tvTitlePlace(e0.name)?.place ?? null } : e0;
     // Torna alá tartozó meccs (tenisz, vízilabda): a torna kártyája marad, az nyitja a napi meccslistát.
     if (e.allDay || isSubEvent(e.id)) return e;
     // A tenisztorna kapszulája marad: az nyitja a napi meccslistát.
@@ -68,6 +71,8 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
     const days = coveredDays.get(c.id) ?? new Set<string>();
     days.add(e.startDate);
     coveredDays.set(c.id, days);
+    // A TV-címből vett város helyett a hivatalos helyszín (ékezettel, országgal: „Val d'Isère”, „Titisee-Neustadt”).
+    if (e.source === 'porthu' && c.venue) return { ...e, venue: c.venue, country: c.country ?? e.country };
     return { ...e, venue: e.venue ?? c.venue, country: e.country ?? c.country };
   });
   return { events: out, coveredDays };

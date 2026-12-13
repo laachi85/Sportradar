@@ -3,6 +3,7 @@ import type { Broadcast, SportEvent } from '../../shared/types';
 import { HAS_STAGE } from '../../shared/stage';
 import { seriesLabel } from './ui';
 import { flagCode, placeInfo } from './flags';
+import { tvTitlePlace } from '../../shared/places';
 
 /**
  * 21:24 Laachi: egységes cím, hierarchikus kiegészítő szöveg, nincs duplikáció („Darts · Darts:”),
@@ -184,7 +185,10 @@ function matchup(s: string): { match: string; stage: string } | null {
   return { match: sides.map((x) => x.trim()).join(' – '), stage };
 }
 
-export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'> & Partial<Pick<SportEvent, 'country' | 'allDay' | 'startDate' | 'endDate'>>): TitleParts {
+export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'participants'> & Partial<Pick<SportEvent, 'country' | 'allDay' | 'startDate' | 'endDate' | 'source'>>): TitleParts {
+  // 12-13 Laachi: a TV-cím városa („Világkupa Davos férfiak”) a helyszínsávban áll, a címből kimarad.
+  const tvp = e.source === 'porthu' ? tvTitlePlace(e.name) : null;
+  if (tvp) e = { ...e, name: tvp.name };
   const s = SERIES.find((x) => x.id === e.series);
   const tv = !!s?.tvOnly;
   const sportName = sportById(e.sport).name;
