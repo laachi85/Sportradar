@@ -128,12 +128,14 @@ export const ADAPTERS: RegisteredAdapter[] = [
  */
 const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
 // 12-13 08:00: krikett (ESPN scorepanel + legfeljebb 3 sorozat, 4–5 lekérés) a C csoportba (C ≈ 43 → ≈ 48).
-const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
+const isC = (k: string) => (/^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) && !RUGBY_ROUNDS.includes(k)) || k === 'uci' || k === 'uipm' || k === 'fie';
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
 // 12-13: a szövetségi röpi-menetrend (DataProject, 4 lekérés) a B-be (B ≈ 44 → ≈ 48).
 // 12-13 11:40: az MKSZ menetrend (1 lekérés) az API-Sports kézi mellé, hogy egy futásban vonjuk össze őket (B ≈ 49).
-const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz']);
+// 12-13 (forduló): az öt rögbiliga (ESPN 2 + rugby365 forduló-lista 1 = 3 lekérés ligánként) a C-ből (élőben 47) a B-be (25 → ≈ 40).
+const RUGBY_ROUNDS = ['espn-rugby-prem', 'espn-rugby-top14', 'espn-rugby-urc', 'espn-rugby-cc', 'espn-rugby-chc'];
+const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz', ...RUGBY_ROUNDS]);
 const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women', 'majors'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide

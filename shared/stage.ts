@@ -114,15 +114,21 @@ const toks = (s: string) =>
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 3 && !STOP.has(w)),
   );
+/** Közös előtag hossza („toulousain”/„toulouse” → 7, „rochelais”/„rochelle” → 6). */
+const common = (a: string, b: string) => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
 const near = (a: string, b: string) => {
   const ta = toks(a);
-  for (const w of toks(b)) if (ta.has(w) || [...ta].some((x) => x.startsWith(w) || w.startsWith(x))) return true;
+  for (const w of toks(b)) if (ta.has(w) || [...ta].some((x) => x.startsWith(w) || w.startsWith(x) || common(x, w) >= 6)) return true;
   return false;
 };
 
 /**
  * A meccs szakasza a külső listából: azonos kezdés (±90 perc) és legalább az egyik csapat neve egyezik;
- * ha ugyanakkor több meccs is kezdődik, mindkét csapat neve kell. Nincs találat → üres.
+ * ha ugyanakkor több meccs is kezdődik, mindkét csapat neve kell; áttett meccsnél a páros egy héten belül. Nincs találat → üres.
  */
 export function findStage(rows: StageRow[], start: string, home: string, away: string): string {
   const t = Date.parse(start);
@@ -130,5 +136,8 @@ export function findStage(rows: StageRow[], start: string, home: string, away: s
   const both = same.filter((r) => near(r.home, home) && near(r.away, away));
   if (both.length === 1) return both[0]!.stage;
   const one = same.filter((r) => near(r.home, home) || near(r.away, away));
-  return one.length === 1 ? one[0]!.stage : '';
+  if (one.length === 1) return one[0]!.stage;
+  // A két forrás időpontja eltérhet (áttett kezdés): ugyanaz a hazai–vendég páros egy héten belül egyértelmű.
+  const moved = rows.filter((r) => Math.abs(Date.parse(r.start) - t) <= 7 * 86400_000 && near(r.home, home) && near(r.away, away));
+  return moved.length === 1 ? moved[0]!.stage : '';
 }

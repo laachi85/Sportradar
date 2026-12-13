@@ -112,7 +112,7 @@ describe('forduló külső listából (UEFA, football-data.org)', () => {
     expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Manchester City', 'Sporting CP')).toBe('Ligaszakasz, 8. forduló');
     expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Bodo/Glimt', 'Atlético Madrid')).toBe('Ligaszakasz, 8. forduló');
     expect(findStage(rows, '2027-01-27T20:00:00.000Z', 'Arsenal', 'Juventus')).toBe('');
-    expect(findStage(rows, '2027-01-28T20:00:00.000Z', 'AS Roma', 'Lille')).toBe('');
+    expect(findStage(rows, '2027-02-05T20:00:00.000Z', 'AS Roma', 'Lille')).toBe('');
   });
   it('football-data.org szakasz', () => {
     expect(fdStage({ stage: 'REGULAR_SEASON', matchday: 17 })).toBe('17. forduló');
@@ -120,5 +120,19 @@ describe('forduló külső listából (UEFA, football-data.org)', () => {
     expect(fdStage({ stage: 'LAST_16', matchday: null })).toBe('Nyolcaddöntő');
     expect(fdStage({ stage: 'QUARTER_FINALS' })).toBe('Negyeddöntő');
     expect(fdStage({ stage: 'FINAL' })).toBe('Döntő');
+  });
+});
+
+import { readFileSync } from 'node:fs';
+import { parseRugby365 } from '../shared/adapters/espn';
+describe('rögbi forduló a rugby365 menetrendjéből', () => {
+  const rows = parseRugby365(readFileSync(new URL('../fixtures/rugby365_top14.html', import.meta.url), 'utf8'));
+  it('a teljes idény fordulóval, UTC-ben', () => {
+    expect(rows.length).toBeGreaterThan(150);
+    expect(rows.find((r) => r.home === 'Lyon' && r.away === 'Toulon')).toMatchObject({ start: '2026-12-19T13:30:00.000Z', stage: '12. forduló' });
+  });
+  it('ESPN-név és áttett kezdés mellett is megtalálja', () => {
+    expect(findStage(rows, '2026-12-27T13:00:00.000Z', 'Pau', 'Clermont Auvergne')).toBe('13. forduló');
+    expect(findStage(rows, '2026-12-27T15:00:00.000Z', 'Vannes', 'La Rochelle')).toMatch(/^\d+\. forduló$/);
   });
 });

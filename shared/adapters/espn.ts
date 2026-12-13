@@ -13,7 +13,7 @@ export interface EspnLeague {
   /** Mérkőzés hossza a „most élő” becsléshez, ha nincs végidő. */
   minutes: number;
   /** 12-13 Laachi: a forduló, ha az ESPN nem adja — a UEFA nyilvános meccs-API-jából vagy a football-data.org-ról. */
-  stageFrom?: { uefa: number } | { fd: string };
+  stageFrom?: { uefa: number } | { fd: string } | { r365: string };
 }
 
 export const ESPN_LEAGUES: EspnLeague[] = [
@@ -35,11 +35,11 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   // Rögbi: az ESPN a ligát számmal azonosítja (élő próba 2026-12-12; a Hat Nemzet 2027 még üres).
   { key: 'espn-rugby-6n', path: 'rugby/180659', sport: 'rugby', series: 'six-nations', minutes: 100 },
   { key: 'espn-rugby-rwc', path: 'rugby/164205', sport: 'rugby', series: 'rugby-wc', minutes: 100 },
-  { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100 },
-  { key: 'espn-rugby-top14', path: 'rugby/270559', sport: 'rugby', series: 'top14', minutes: 100 },
-  { key: 'espn-rugby-urc', path: 'rugby/270557', sport: 'rugby', series: 'urc', minutes: 100 },
-  { key: 'espn-rugby-cc', path: 'rugby/271937', sport: 'rugby', series: 'rugby-cc', minutes: 100 },
-  { key: 'espn-rugby-chc', path: 'rugby/272073', sport: 'rugby', series: 'rugby-chc', minutes: 100 },
+  { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100, stageFrom: { r365: 'premiership' } },
+  { key: 'espn-rugby-top14', path: 'rugby/270559', sport: 'rugby', series: 'top14', minutes: 100, stageFrom: { r365: 'top-14' } },
+  { key: 'espn-rugby-urc', path: 'rugby/270557', sport: 'rugby', series: 'urc', minutes: 100, stageFrom: { r365: 'united-rugby-championship' } },
+  { key: 'espn-rugby-cc', path: 'rugby/271937', sport: 'rugby', series: 'rugby-cc', minutes: 100, stageFrom: { r365: 'european-cup' } },
+  { key: 'espn-rugby-chc', path: 'rugby/272073', sport: 'rugby', series: 'rugby-chc', minutes: 100, stageFrom: { r365: 'challenge-cup' } },
 ];
 
 interface Competitor {
@@ -117,6 +117,22 @@ export function fdStage(m: FdMatch): string {
   return huStage(st.replace(/^last (\d+)$/, 'round of $1'), grp, /league stage|group stage/.test(st) ? md : null);
 }
 
+/**
+ * 12-13 Laachi választása: a rögbiligák fordulója a rugby365.com menetrendoldalába ágyazott meccslistából
+ * („"epoch":…,"homeTeam":{…"name":"Lyon"…},"awayTeam":{…},"round":"Round 12"”). Hírportál belső adata: ha a szerkezet
+ * változik, üres lista jön, és a meccs forduló nélkül jelenik meg.
+ */
+export function parseRugby365(html: string): StageRow[] {
+  const out: StageRow[] = [];
+  const re = /\{"id":\d+,"dateId":"\d+"[^{}]*?"epoch":(\d+),"homeTeam":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"[^{}]*\},"awayTeam":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"[^{}]*\}[^{}]*?"round":"([^"]*)"/g;
+  for (const m of html.matchAll(re)) {
+    const un = (x: string) => JSON.parse(`"${x}"`) as string;
+    const stage = huStage(m[4]!.trim().replace(/^Round\s*(\d+)$/i, 'Round $1'));
+    if (stage) out.push({ start: new Date(Number(m[1]) * 1000).toISOString(), home: un(m[2]!), away: un(m[3]!), stage });
+  }
+  return out;
+}
+
 /** A szakaszlista a kiegészítő forrásból; hiba vagy hiányzó kulcs esetén üres (az ESPN-meccs szakasz nélkül megy). */
 async function stageRows(ctx: FetchContext, l: EspnLeague): Promise<StageRow[]> {
   const sf = l.stageFrom;
@@ -134,6 +150,7 @@ async function stageRows(ctx: FetchContext, l: EspnLeague): Promise<StageRow[]> 
         .filter((m) => m.kickOffTime?.dateTime && m.homeTeam?.internationalName && m.awayTeam?.internationalName)
         .map((m) => ({ start: m.kickOffTime!.dateTime!, home: m.homeTeam!.internationalName!, away: m.awayTeam!.internationalName!, stage: uefaStage(m) }));
     }
+    if ('r365' in sf) return parseRugby365(await ctx.fetchText(`https://rugby365.com/tournaments/${sf.r365}/fixtures-results/`));
     const key = ctx.secrets?.footballDataKey;
     if (!key) return [];
     const r = JSON.parse(
