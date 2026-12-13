@@ -657,3 +657,6 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 [data-theme='light'] :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:1px solid rgba(10,11,13,.1);outline-offset:-1px}
 :is(.a-hero,.b-blk,.sh-head) :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:none;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
 .a-row-ic.crests .crest.fl:last-child{box-shadow:0 0 0 2px var(--card)}
+
+/* 10:37 Laachi: színes kártyán a szervezői logó egyszínű fehér (index.html #org-white). */
+.org.org-white{filter:url(#org-white)}

@@ -128,7 +128,7 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> & { n
  * 13-12 09:40 Laachi: fejléc-sor mindenhol: BALRA a sportág ikonja a sportág nevével, JOBBRA a szervező logója,
  * KÖZÉPEN (ha van) az állapot: Élő / visszaszámláló. A konténer a `.hd` rácsot kapja.
  */
-export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor: boolean; mid?: ReactNode; kickClass?: string }) {
+export function HeadRow({ e, onColor, card = false, mid, kickClass }: { e: SportEvent; onColor: boolean; card?: boolean; mid?: ReactNode; kickClass?: string }) {
   // 09:53 Laachi: az állapot MINDIG a jobb szélen; ha van szervező, a logója is jobbra kerül, az állapot elé.
   return (
     <>
@@ -137,7 +137,7 @@ export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor
         <Kicker e={e} className={kickClass} />
       </span>
       <span className="hd-r">
-        <OrgMark e={e} onColor={onColor} />
+        <OrgMark e={e} onColor={onColor} card={card} />
         {mid}
       </span>
     </>
@@ -145,14 +145,15 @@ export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor
 }
 
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
-export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; onColor?: boolean }) {
+export function OrgMark({ e, onColor = false, card = false }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; onColor?: boolean; card?: boolean }) {
   const l = orgLogo(e.series, e.name ?? '');
   if (!l) return null;
-  const src = onColor ? l.dark : l.light;
+  // 10:37 Laachi: színes kártyán a színes logók nem látszanak → egyszínű fehér változat (index.html #org-white szűrő a világos változaton).
+  const src = card ? l.light : onColor ? l.dark : l.light;
   const { width, height } = orgSize(orgRatio(src), 1);
   return (
     <span className="orgbox" aria-hidden="true">
-      <img className={`org${onColor ? ' on-color' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
+      <img className={`org${onColor || card ? ' on-color' : ''}${card ? ' org-white' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
     </span>
   );
 }
@@ -283,6 +284,7 @@ export function Hero({ e }: { e: SportEvent }) {
         <HeadRow
           e={e}
           onColor
+          card
           kickClass="a-hero-s"
           mid={
             st === 'live' ? (
@@ -475,6 +477,7 @@ function Block({ e }: { e: SportEvent }) {
         <HeadRow
           e={e}
           onColor
+          card
           mid={st === 'cancelled' ? <span className="b-tag">Elmarad</span> : st === 'postponed' ? <span className="b-tag">Elhalasztva</span> : null}
         />
       </span>
