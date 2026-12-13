@@ -71,7 +71,7 @@ describe('TV-adás párosítása a hivatalos meccshez', () => {
     expect(classifyProgram('Röplabda: Bajnokok Ligája férfiak')).toEqual({ sport: 'volleyball', tvSeries: 'cev-cl' });
     expect(classifyProgram('Női kézilabda Európa-bajnokság')).toEqual({ sport: 'handball', tvSeries: 'ehf' });
     expect(classifyProgram('Kézilabda: Bajnokok Ligája')).toEqual({ sport: 'handball', tvSeries: 'ehf' });
-    expect(classifyProgram('Kézilabda: Német bajnokság')).toEqual({ sport: 'handball' });
+    expect(classifyProgram('Kézilabda: Német bajnokság')).toEqual({ sport: 'handball', tvSeries: 'hbl' });
     expect(classifyProgram('Röplabda, TippmixPro Női Extraliga')).toEqual({ sport: 'volleyball' });
   });
 

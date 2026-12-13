@@ -57,7 +57,7 @@ const RAW: FollowGroup[] = [
       { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [L('Olimpia (baseball, softball)', 'baseball-og'), L('MLB', 'mlb')] },
       { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [L('FIH Pro League', 'fih-pro-league'), L('Eb, Pánamerikai Játékok', 'fih-champs'), L('Euro Hockey League', 'fih-club')] },
       { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [L('Erste Liga', 'hun-hockey'), L('Magyar Kupa', 'hun-hockey-cup'), L('Világbajnokság', 'iihf'), L('Spengler-kupa', 'spengler'), L('NHL', 'nhl')] },
-      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('Vb, Eb, olimpia', 'hb-champs'), L('EHF (Eb, vb, BL)', 'ehf')] },
+      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('Vb, Eb, olimpia', 'hb-champs'), L('EHF (Eb, vb, BL)', 'ehf'), L('Német bajnokság, DHB-Kupa', 'hbl')] },
       { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Vb, Eb, olimpia', 'bb-champs'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
       { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       {
@@ -195,7 +195,7 @@ export function tvSeriesOf(it: FollowItem): string[] {
 /** Rövid magyarázat a sor alatt: nagyjából mit kapcsol ki (a 12-13-i TV-műsor alapján). */
 const TV_EXAMPLES: Record<string, string> = {
   soccer: 'pl. török kupa, portugál ligakupa, szaúdi szuperkupa, felkészülési meccsek',
-  handball: 'pl. német bajnokság',
+  handball: 'pl. női német bajnokság, felkészülési tornák',
   hockey: 'pl. felkészülési tornák, külföldi bajnokságok',
   cycling: 'pl. ciklokrossz-versenyek (Superprestige, X2O)',
   combat: 'pl. ONE Championship-gálák',

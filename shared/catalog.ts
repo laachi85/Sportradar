@@ -172,6 +172,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'futsal-cl', sport: 'soccer', name: 'Futsal Bajnokok Ligája', featured: false, sources: ['uefa'] },
   { id: 'soccer-tv', sport: 'soccer', name: 'Labdarúgás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ehf', sport: 'handball', name: 'EHF (Eb, vb, BL)', featured: true, sources: ['ehf'] },
+  // 12-13 Laachi: német kézi (Bundesliga, DHB-Kupa): API-Sports ma–holnap + a TV-műsor adásai (porthu tvSeries).
+  { id: 'hbl', sport: 'handball', name: 'Német bajnokság (Bundesliga), DHB-Kupa', featured: false, sources: ['apisports', 'porthu'] },
   { id: 'hun-hb-men', sport: 'handball', name: 'Férfi kézilabda NB I, Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
   { id: 'hun-hb-women', sport: 'handball', name: 'Női kézilabda NB I, Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
   { id: 'handball-tv', sport: 'handball', name: 'Kézilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
