@@ -101,6 +101,7 @@ export type SourceId =
   | 'mkosz'
   | 'mjsz'
   | 'mvlsz'
+  | 'europeanaquatics'
   | 'ehf'
   | 'euroleague'
   | 'majors'

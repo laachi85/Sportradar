@@ -130,6 +130,9 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Gyorskorcsolya|Short track/i.test(t)) return { sport: 'speedskating' };
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
+  // 12-13: a European Aquatics klubtornái hivatalos sorozatba (a meccs a menetrendből jön, az adás hozzá párosul).
+  if (/Vízilabda/i.test(t) && /Bajnokok Ligája|Champions League/i.test(t)) return { sport: 'waterpolo', tvSeries: 'ea-wp-cl' };
+  if (/Vízilabda/i.test(t) && /Euro Kupa|Euro Cup|Conference|Challenger/i.test(t)) return { sport: 'waterpolo', tvSeries: 'ea-wp-cups' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
   // A FIS a Cloudflare-ről jövő kérést 403-mal tiltja (2026-12-13 élő mérés), ezért a sí-szakágak a TV-műsorból jönnek,
   // a hivatalos FIS-sorozat azonosítójával (követés, logó, fejléc így ugyanaz).
