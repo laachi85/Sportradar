@@ -418,7 +418,8 @@ export function CompsTitle({ as: Tag = 'h2', className = 'a-h2' }: { as?: 'h2' |
       {open && (
         <div id="comps-note" className="a-note">
           <p>Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük, ezért nem az időrendben, hanem itt látod őket.</p>
-          <p>A sok meccsből álló tornák (például a tenisztornák) is itt szerepelnek, amíg tartanak. Ha egy versenynek aznap van futama, meccse vagy tévéadása pontos időponttal, az a napi listában is megjelenik.</p>
+          <p>A sok meccsből álló tornák (például tenisz, darts, snooker) is itt szerepelnek, amíg tartanak. A negyeddöntőtől minden meccsük pontos időponttal a napi listába kerül, előtte csak a magyar versenyzők meccsei.</p>
+          <p>Ha egy versenynek aznap van futama vagy tévéadása pontos időponttal, az is megjelenik a napi listában.</p>
         </div>
       )}
     </>
