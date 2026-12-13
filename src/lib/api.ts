@@ -86,11 +86,15 @@ export function useExtraTeams(): TeamLogo[] {
   const [teams, setTeams] = useState<TeamLogo[]>(extraCache ?? []);
   useEffect(() => {
     if (extraCache) return;
-    const url = import.meta.env.VITE_EVENTS_URL ? './data/teams-extra.json' : '/data/teams-extra.json';
-    fetch(url)
-      .then((r) => (r.ok ? (r.json() as Promise<{ sport: TeamLogo['sport']; name: string; logo: string }[]>) : []))
-      .then((list) => {
-        extraCache = list.map((t) => ({ ...t, seenAt: '' }));
+    const base = import.meta.env.VITE_EVENTS_URL ? './data/' : '/data/';
+    // 09:20 Laachi: a kézi- és röpiklubok logói az API-Sports csapatlistáiból (scripts/build-apisports-teams.py).
+    const load = (f: string) =>
+      fetch(base + f)
+        .then((r) => (r.ok ? (r.json() as Promise<{ sport: TeamLogo['sport']; name: string; logo: string }[]>) : []))
+        .catch(() => []);
+    Promise.all([load('teams-extra.json'), load('teams-apisports.json')])
+      .then((lists) => {
+        extraCache = lists.flat().map((t) => ({ ...t, seenAt: '' }));
         setTeams(extraCache);
       })
       .catch(() => {
