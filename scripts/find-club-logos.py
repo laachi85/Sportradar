@@ -31,6 +31,7 @@ def claim_vals(e, p):
         if isinstance(v, dict) and 'id' in v: out.append(v['id'])
         elif isinstance(v, str): out.append(v)
     return out
+SPORT_Q['volleyball'] = SPORT_Q['volley']; WORD['volleyball'] = WORD['volley']
 need = json.load(open(sys.argv[1])); outdir = sys.argv[2]; os.makedirs(outdir, exist_ok=True)
 report = []
 for x in need:
@@ -86,4 +87,5 @@ for x in need:
         time.sleep(1)
         if got >= 3: break
     report.append(rec); print(x['name'], got, flush=True)
+    json.dump(report, open(os.path.join(outdir, 'report.json'), 'w'), ensure_ascii=False, indent=1)
 json.dump(report, open(os.path.join(outdir, 'report.json'), 'w'), ensure_ascii=False, indent=1)

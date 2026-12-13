@@ -15,7 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: python scripts/find-club-logos.py scripts/club-logos-need.json tmp-club-logos
-      - run: |
+      - if: always()
+        run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add tmp-club-logos
