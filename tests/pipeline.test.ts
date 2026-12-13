@@ -63,8 +63,23 @@ describe('TV-műsor (port.hu)', () => {
     expect(res.map((r) => r.eventId)).toEqual(['m']);
   });
 
+  it('többnapos téli versenyhez csak a saját szakága és helyszíne adása kerül (07:49)', () => {
+    const bob = dayEvent(
+      { id: 'ibsf:1', sport: 'winter', series: 'ibsf', name: 'Bob, szkeleton világkupa · Innsbruck', startDate: '2026-12-07', endDate: '2026-12-13', venue: 'Innsbruck', country: null, featured: false, source: 'ibsf', sourceUrl: null, fetchedAt: NOW.toISOString() },
+      NOW,
+    );
+    const progs = [
+      prog({ id: 'a', title: 'Szánkó: Világkupa PyeongChang', episode: 'Férfi egyes, 1. futam', start: '2026-12-12T05:00:00.000Z' }),
+      prog({ id: 'b', title: 'Északi összetett: Világkupa Ramsau', start: '2026-12-12T09:00:00.000Z' }),
+      prog({ id: 'c', title: "Alpesi sí: Világkupa Val d'Isere férfiak", start: '2026-12-12T10:00:00.000Z' }),
+      prog({ id: 'd', title: 'Szánkó: Világkupa Innsbruck', start: '2026-12-12T12:00:00.000Z' }),
+      prog({ id: 'e', title: 'Szkeleton: Világkupa Innsbruck', episode: 'Férfiak', start: '2026-12-12T14:00:00.000Z' }),
+    ];
+    expect(matchBroadcasts([bob], progs, NOW).map((b) => b.programTitle)).toEqual(['Szkeleton: Világkupa Innsbruck – Férfiak']);
+  });
+
   it('ismétlés nem számít közvetítésnek, és kétes esetben nincs találat', () => {
-    const e = ev({ id: 'x', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T15:00:00Z' });
+    const e = ev({ id: 'x', series: 'fis-cc', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T15:00:00Z' });
     const repeat = prog({ title: 'Sífutás: Világkupa Davos férfiak', start: '2026-12-12T15:00:00.000Z', repeat: true });
     const other = prog({ title: 'Sífutás: Világkupa Trondheim férfiak', start: '2026-12-12T15:00:00.000Z' });
     expect(matchBroadcasts([e], [repeat, other], NOW)).toEqual([]);
@@ -85,14 +100,14 @@ describe('TV-műsor (port.hu)', () => {
   });
 
   it('ismeretlen végidőnél a később kezdődő adás (pl. a döntőé) nem kerül a selejtezőhöz', () => {
-    const quali = ev({ id: 'q', name: 'Davos: férfi sprint selejtező', venue: 'Davos', start: '2026-12-12T14:08:00Z' });
-    const final = ev({ id: 'f', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T16:27:00Z' });
+    const quali = ev({ id: 'q', series: 'fis-cc', name: 'Davos: férfi sprint selejtező', venue: 'Davos', start: '2026-12-12T14:08:00Z' });
+    const final = ev({ id: 'f', series: 'fis-cc', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T16:27:00Z' });
     const p = prog({ title: 'Sífutás: Világkupa Davos férfiak és nők', start: '2026-12-12T16:30:00.000Z', end: '2026-12-12T18:00:00.000Z' });
     expect(matchBroadcasts([quali, final], [p], NOW).map((b) => b.eventId)).toEqual(['f']);
   });
 
   it('elhalasztott vagy törölt eseményhez nem párosítunk közvetítést', () => {
-    const e = { ...ev({ id: 'c', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T15:00:00Z' }), status: 'cancelled' as const };
+    const e = { ...ev({ id: 'c', series: 'fis-cc', name: 'Davos: férfi sprint', venue: 'Davos', start: '2026-12-12T15:00:00Z' }), status: 'cancelled' as const };
     const p = prog({ title: 'Sífutás: Világkupa Davos férfiak', start: '2026-12-12T15:00:00.000Z' });
     expect(matchBroadcasts([e], [p], NOW)).toEqual([]);
   });

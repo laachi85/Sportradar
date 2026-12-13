@@ -2,6 +2,7 @@ import type { Broadcast, SportEvent, SportId } from '../types';
 import { type FetchContext, SourceFormatError, fetchJson, normalizeName, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
 import { dropSimulcasts } from '../catalog';
+import { eventDiscipline, winterDiscipline } from '../winter';
 
 /**
  * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
@@ -231,7 +232,10 @@ export function genderOf(s: string): 'f' | 'n' | null {
 function distinctiveTokens(ev: SportEvent): string[] {
   const tokens: string[] = [];
   if (ev.venue) tokens.push(normalizeName(ev.venue));
-  const stop = new Set(['open', 'grand', 'prix', 'world', 'cup', 'vk', 'nagydij', 'the', 'of', 'international', 'presented', 'by']);
+  // 07:49 Laachi: a „világkupa” szó minden téli adásban szerepel, ezért a bob-versenyhez a szánkó- és síadások is bekerültek.
+  // Versenytípus, nem és forduló nem megkülönböztető szó.
+  const stop = new Set(['open', 'grand', 'prix', 'world', 'cup', 'vk', 'nagydij', 'the', 'of', 'international', 'presented', 'by',
+    'vilagkupa', 'vilagbajnoksag', 'europa', 'bajnoksag', 'olimpia', 'teli', 'nyari', 'ferfi', 'ferfiak', 'noi', 'nok', 'egyeni', 'csapat', 'verseny', 'futam', 'szakasz', 'donto', 'szkeleton', 'szanko']);
   const words = normalizeName(ev.name.split(/[–:]/)[0] ?? ev.name)
     .split(' ')
     .filter((w) => w.length >= 4 && !stop.has(w));
@@ -275,9 +279,14 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
     if (ev.status === 'cancelled' || ev.status === 'postponed') continue;
     const evGender = genderOf(ev.name);
     const tokens = distinctiveTokens(ev);
+    const evDisc = ev.sport === 'winter' ? eventDiscipline(ev.series, ev.name) : null;
+    const venue = ev.venue ? normalizeName(ev.venue) : '';
     for (const { p, cls } of classified) {
       if (cls.sport !== ev.sport) continue;
       if (cls.series && cls.series !== ev.series) continue;
+      // Téli sportban egyszerre több szakág fut: a műsor szakága (Szánkó, Bob…) egyezzen az eseményével.
+      const pDisc = evDisc ? winterDiscipline(p.title) : null;
+      if (evDisc && pDisc && pDisc !== evDisc) continue;
       const text = normalizeName(`${p.title} ${p.episode ?? ''}`);
       const pg = genderOf(`${p.title} ${p.episode ?? ''}`);
       if (evGender && pg && evGender !== pg) continue;
@@ -290,7 +299,9 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
         ok = p.start === ev.start && normalizeName(name) === normalizeName(ev.name);
       } else if (ev.allDay) {
         const d = budapestDate(p.start);
-        ok = d >= ev.startDate && d <= ev.endDate && tokens.some((t) => text.includes(t));
+        // Több helyszínes téli versenynél a helyszín kötelező (egy időben több világkupa-állomás van).
+        const placeOk = ev.sport !== 'winter' || !venue || text.includes(venue);
+        ok = d >= ev.startDate && d <= ev.endDate && placeOk && tokens.some((t) => text.includes(t));
       } else {
         const s = Date.parse(ev.start);
         // Ismert végidőnél átfedés kell; ismeretlennél az adásnak legkésőbb 1 órával a kezdés után el kell indulnia,

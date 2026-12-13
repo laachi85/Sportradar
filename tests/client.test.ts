@@ -310,3 +310,48 @@ describe('Követés: minden sorozat követhető', () => {
     expect(ITEMS.flatMap((i) => i.lg.flatMap((l) => l.series)).filter((x) => !ids.has(x))).toEqual([]);
   });
 });
+
+import { sportIconKey } from '../src/lib/sportIcons';
+describe('Sportág ikon a TV-adás címéből (07:49)', () => {
+  it('téli TV-adásnál a szakág dönt: szánkó, bob, szkeleton = szánkó ikon', () => {
+    expect(sportIconKey('winter', 'winter-tv', 'Szánkó: Világkupa férfiak – Egyéni 1. futam')).toBe('sled');
+    expect(sportIconKey('winter', 'winter-tv', 'Bob: Világkupa Innsbruck')).toBe('sled');
+    expect(sportIconKey('winter', undefined, 'Sífutás: Világkupa Davos férfiak')).toBe('crosscountry');
+    expect(sportIconKey('winter', undefined, 'Síugrás: Világkupa Titisee')).toBe('skijump');
+    expect(sportIconKey('winter', 'winter-tv', 'Snowboard: Világkupa')).toBe('snowboard');
+    expect(sportIconKey('winter', undefined, "Alpesi sí: Világkupa Val d'Isere")).toBe('alpine');
+    expect(sportIconKey('winter', 'fis-cc', 'Davos: férfi sprint')).toBe('crosscountry');
+  });
+});
+
+describe('Téli verseny összevonása szakág szerint (07:49)', () => {
+  it('Innsbrucki szánkóadás nem kerül az innsbrucki bob-versenyhez', () => {
+    const base = { participants: [], status: 'upcoming', featured: false, country: null, sourceUrl: null, fetchedAt: '' } as const;
+    const bob = { ...base, id: 'ibsf:1', sport: 'winter', series: 'ibsf', name: 'Bob és szkeleton világkupa · Innsbruck', allDay: true, start: '2026-12-06T23:00:00Z', end: null, startDate: '2026-12-07', endDate: '2026-12-13', venue: 'Innsbruck', source: 'ibsf' } as unknown as SportEvent;
+    const luge = { ...base, id: 'tv:1', sport: 'winter', series: 'winter-tv', name: 'Szánkó: Világkupa Innsbruck nők', allDay: false, start: '2026-12-12T10:00:00Z', end: null, startDate: '2026-12-12', endDate: '2026-12-12', venue: null, source: 'porthu' } as unknown as SportEvent;
+    const skel = { ...luge, id: 'tv:2', name: 'Szkeleton: Világkupa Innsbruck nők' } as SportEvent;
+    const { coveredDays } = mergeCompetitions([bob, luge]);
+    expect(coveredDays.size).toBe(0);
+    expect(mergeCompetitions([bob, skel]).coveredDays.get('ibsf:1')?.has('2026-12-12')).toBe(true);
+  });
+});
+
+import { countryOfPlace } from '../shared/places';
+describe('Helyszín országa (07:54 általános szabály)', () => {
+  it('minden élő helyszínnek van felismert országa (2026-12-13-i éles adat)', () => {
+    const rows = JSON.parse(fixture('venues_live.json')) as { source: string; venue: string; country: string | null }[];
+    expect(rows.length).toBeGreaterThan(500);
+    const miss = rows.filter((r) => !flagCode(placeInfo(r.venue, r.country).country)).map((r) => `${r.source}: ${r.venue}`);
+    expect(miss).toEqual([]);
+  });
+  it('város, csarnok és a végén álló városnév', () => {
+    expect(placeInfo('Innsbruck', null).country).toBe('at');
+    expect(placeInfo('Ball Arena, Denver', null).country).toBe('us');
+    expect(countryOfPlace('Arena 8888 Sofia')).toBe('bg');
+    expect(countryOfPlace('St. Moritz - Celerina')).toBe('ch');
+    expect(countryOfPlace("Cortina d'Ampezzo")).toBe('it');
+    expect(countryOfPlace('Ismeretlen Csarnok')).toBeNull();
+    // a forrás országa elsőbbséget kap
+    expect(placeInfo('Paris', 'Canada').country).toBe('Canada');
+  });
+});
