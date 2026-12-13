@@ -5,6 +5,7 @@ import { useSettings, type ThemePref } from '../lib/store';
 import { fmtAgo } from '../lib/format';
 import { followedSeries, followedSports, type FollowState } from '../lib/follow';
 import { Icon } from '../components/ui';
+import { DEFAULT_PUSH, NotifySettings, type PushMode, type PushPrefs } from '../components/NotifySettings';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -55,6 +56,10 @@ export function Settings({ follow, onBack }: { follow: FollowState; onBack: () =
   const [settings, setSettings] = useSettings();
   const [installEvt, setInstallEvt] = useState<BeforeInstallPromptEvent | null>(null);
   const [copied, setCopied] = useState(false);
+  // MOCKUP: az állapotot a képernyőkép-szkript adja (window.__pushMock); az éles bekötés jóváhagyás után.
+  const mock = (window as unknown as { __pushMock?: PushMode }).__pushMock ?? 'off';
+  const [pushMode, setPushMode] = useState<PushMode>(mock);
+  const [push, setPush] = useState<PushPrefs>(DEFAULT_PUSH);
   const standalone = window.matchMedia('(display-mode: standalone)').matches;
 
   useEffect(() => {
@@ -98,6 +103,8 @@ export function Settings({ follow, onBack }: { follow: FollowState; onBack: () =
         </div>
         <p className="set-note">Minden időpont magyar idő szerint látszik.</p>
       </section>
+
+      <NotifySettings mode={pushMode} prefs={push} onEnable={() => setPushMode('on')} onChange={setPush} onTest={() => {}} onDisable={() => setPushMode('off')} />
 
       <section className="set-s" aria-labelledby="set-cal">
         <h2 id="set-cal">Naptár-feliratkozás</h2>
