@@ -39,7 +39,7 @@ describe('követés', () => {
   });
   it('versenyszűrés: a TV-műsorból jövő sorozat megmarad', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
-    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb', ...TV_TO_OWN[0]!.labels]) f = toggleLeague(f, 'soccer', l);
+    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb', ...TV_TO_OWN.flatMap((m) => m.labels)]) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
     const vis = makeVisible(f);
     expect(vis(ev({ sport: 'soccer', series: 'hun-nb1' }))).toBe(true);
