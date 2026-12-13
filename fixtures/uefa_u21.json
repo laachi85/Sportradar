@@ -1,0 +1,248 @@
+[
+ {
+  "id": "2050921",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-06-16",
+   "dateTime": "2027-06-16T16:00:00Z",
+   "utcOffsetInHours": 2
+  },
+  "round": {
+   "metaData": {
+    "name": "Group Stage"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Italy",
+   "countryCode": "ITA",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/ITA.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/ITA.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Finland",
+   "countryCode": "FIN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/FIN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/FIN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "stadium": {
+   "address": "Bulevardi \"Aqif Pasha\" Lagjia Luigj Gurakuqi, sheshi Ruzhdi Bizhuta, Elbasan",
+   "capacity": 12700,
+   "city": {
+    "countryCode": "ALB",
+    "id": "1577",
+    "translations": {
+     "name": {
+      "EN": "Elbasan",
+      "FR": "Elbasan",
+      "DE": "Elbasan",
+      "ES": "Elbasan",
+      "PT": "Elbasan",
+      "IT": "Elbasan",
+      "RU": "Эльбасан",
+      "ZH": "Elbasan",
+      "AR": "إلباسان"
+     }
+    }
+   },
+   "countryCode": "ALB",
+   "geolocation": {
+    "latitude": 41.116675,
+    "longitude": 20.0919361
+   },
+   "id": "63015",
+   "images": {
+    "MEDIUM_WIDE": "https://img.uefa.com/imgml/stadium/matchinfo/w1/63015.jpg",
+    "LARGE_ULTRA_WIDE": "https://img.uefa.com/imgml/stadium/matchinfo/uw/63015.jpg"
+   },
+   "openingDate": "1967-01-01",
+   "pitch": {
+    "length": 105,
+    "width": 68
+   },
+   "translations": {
+    "mediaName": {
+     "EN": "Elbasan Arena",
+     "FR": "Elbasan Arena",
+     "DE": "Elbasan Arena",
+     "ES": "Elbasan Arena",
+     "PT": "Elbasan Arena",
+     "IT": "Elbasan Arena",
+     "RU": "Эльбасан-Арена",
+     "ZH": "Elbasan Arena",
+     "AR": "إلباسان أرينا"
+    },
+    "name": {
+     "EN": "Elbasan Arena",
+     "FR": "Elbasan Arena",
+     "DE": "Elbasan Arena",
+     "ES": "Elbasan Arena",
+     "PT": "Elbasan Arena",
+     "IT": "Elbasan Arena",
+     "RU": "Эльбасан-Арена",
+     "ZH": "Elbasan Arena",
+     "AR": "إلباسان أرينا"
+    },
+    "officialName": {
+     "EN": "Elbasan Arena",
+     "FR": "Elbasan Arena",
+     "DE": "Elbasan Arena",
+     "ES": "Elbasan Arena",
+     "PT": "Elbasan Arena",
+     "IT": "Elbasan Arena",
+     "RU": "Эльбасан-Арена",
+     "ZH": "Elbasan Arena",
+     "AR": "إلباسان أرينا"
+    },
+    "specialEventsName": {
+     "EN": "Elbasan Arena",
+     "FR": "Elbasan Arena",
+     "DE": "Elbasan Arena",
+     "ES": "Elbasan Arena",
+     "PT": "Elbasan Arena",
+     "IT": "Elbasan Arena",
+     "RU": "Эльбасан-Арена",
+     "ZH": "Elbasan Arena",
+     "AR": "إلباسان أرينا"
+    },
+    "sponsorName": {
+     "EN": "Elbasan Arena",
+     "FR": "Elbasan Arena",
+     "DE": "Elbasan Arena",
+     "ES": "Elbasan Arena",
+     "PT": "Elbasan Arena",
+     "IT": "Elbasan Arena",
+     "RU": "Эльбасан-Арена",
+     "ZH": "Elbasan Arena",
+     "AR": "إلباسان أرينا"
+    }
+   }
+  }
+ },
+ {
+  "id": "2050920",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-06-16",
+   "dateTime": "2027-06-16T19:00:00Z",
+   "utcOffsetInHours": 2
+  },
+  "round": {
+   "metaData": {
+    "name": "Group Stage"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Albania",
+   "countryCode": "ALB",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/ALB.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/ALB.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Spain",
+   "countryCode": "ESP",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/ESP.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/ESP.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "stadium": {
+   "address": "Sheshi Italia 1",
+   "capacity": 21160,
+   "city": {
+    "countryCode": "ALB",
+    "id": "2952",
+    "translations": {
+     "name": {
+      "EN": "Tirana",
+      "FR": "Tirana",
+      "DE": "Tirana",
+      "ES": "Tirana",
+      "PT": "Tirana",
+      "IT": "Tirana",
+      "RU": "Тирана",
+      "ZH": "蒂朗岛",
+      "AR": "تيرانا"
+     }
+    }
+   },
+   "countryCode": "ALB",
+   "geolocation": {
+    "latitude": 41.3184028,
+    "longitude": 19.8239528
+   },
+   "id": "250003909",
+   "images": {
+    "MEDIUM_WIDE": "https://img.uefa.com/imgml/stadium/matchinfo/w1/250003909.jpg",
+    "LARGE_ULTRA_WIDE": "https://img.uefa.com/imgml/stadium/matchinfo/uw/250003909.jpg"
+   },
+   "openingDate": "2019-01-01",
+   "pitch": {
+    "length": 105,
+    "width": 68
+   },
+   "translations": {
+    "mediaName": {
+     "EN": "Arena Kombëtare",
+     "FR": "Arena Kombëtare",
+     "DE": "Arena Kombëtare",
+     "ES": "Arena Kombëtare",
+     "PT": "Arena Kombëtare",
+     "IT": "Arena Kombëtare",
+     "RU": "Эйр Албания Стэдиум",
+     "ZH": "Air Albania Stadium",
+     "AR": " الخطوط الجوية الألبانية"
+    },
+    "name": {
+     "EN": "Arena Kombetare",
+     "FR": "Arena Kombetare",
+     "DE": "Arena Kombetare",
+     "ES": "Arena Kombetare",
+     "PT": "Arena Kombetare",
+     "IT": "Arena Kombetare",
+     "RU": "Арена Комбетаре",
+     "ZH": "Arena Kombëtare",
+     "AR": " الخطوط الجوية الألبانية"
+    },
+    "officialName": {
+     "EN": "Arena Kombëtare",
+     "FR": "Arena Kombëtare",
+     "DE": "Arena Kombëtare",
+     "ES": "Arena Kombëtare",
+     "PT": "Arena Kombëtare",
+     "IT": "Arena Kombëtare",
+     "RU": "Арена Комбетаре",
+     "ZH": "Arena Kombëtare",
+     "AR": "أرينا كومبيتاري"
+    },
+    "specialEventsName": {
+     "EN": "Arena Kombetare",
+     "FR": "Arena Kombetare",
+     "DE": "Arena Kombetare",
+     "ES": "Arena Kombetare",
+     "PT": "Arena Kombetare",
+     "IT": "Arena Kombetare",
+     "RU": "Арена Комбетаре",
+     "ZH": "Arena Kombëtare",
+     "AR": " الخطوط الجوية الألبانية"
+    },
+    "sponsorName": {
+     "EN": "Air Albania Stadium",
+     "FR": "Air Albania Stadium",
+     "DE": "Air Albania Stadium",
+     "ES": "Air Albania Stadium",
+     "PT": "Air Albania Stadium",
+     "IT": "Air Albania Stadium",
+     "RU": "Эйр Албания Стэдиум",
+     "ZH": "Air Albania Stadium",
+     "AR": " الخطوط الجوية الألبانية"
+    }
+   }
+  }
+ }
+]

@@ -13,7 +13,7 @@ import { worldClimbing } from './adapters/climbing';
 import { cev } from './adapters/cev';
 import { worldSbk } from './adapters/worldsbk';
 import { fiaWec } from './adapters/wec';
-import { uefa } from './adapters/uefa';
+import { uefa, uefaNt } from './adapters/uefa';
 import { uww } from './adapters/uww';
 import { pdc, wst } from './adapters/darts-snooker';
 import { formulaE } from './adapters/formulae';
@@ -90,6 +90,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'worldsbk', adapter: worldSbk },
   { key: 'fiawec', adapter: fiaWec },
   { key: 'uefa', adapter: uefa },
+  { key: 'uefa-nt', adapter: uefaNt },
   { key: 'uww', adapter: uww },
   { key: 'pdc', adapter: pdc },
   { key: 'wst', adapter: wst },
@@ -148,7 +149,8 @@ export const CF_BLOCKED = new Set<string>();
  * B csoportból (élőben 49/50) ide jön a röpi-menetrend (DataProject, 4 lekérés). Így minden csoport 5 óránként fut (UTC óra % 5).
  */
 // 12-13: a vízilabda OB I és Magyar Kupa (waterpolo.hu, 2 lekérés) is ide jön (E ≈ 17 lekérés).
-const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz'];
+// 12-13: a válogatott Eb-k selejtezőkkel (UEFA, 3 lekérés, egy évre előre) is ide (E ≈ 20 lekérés).
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'uefa-nt'];
 const isE = (k: string) => GROUP_E.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),

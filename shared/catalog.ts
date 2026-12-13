@@ -126,6 +126,10 @@ export const SERIES: SeriesDef[] = [
   { id: 'uecl', sport: 'soccer', name: 'Konferencialiga', featured: false, sources: ['espn'] },
   { id: 'unl', sport: 'soccer', name: 'Nemzetek Ligája', featured: true, sources: ['espn'] },
   { id: 'wc', sport: 'soccer', name: 'Világbajnokság', featured: true, sources: ['espn'] },
+  // 12-13 Laachi: válogatott Eb-k selejtezőkkel (UEFA match API, 3 / 13 / 18). A tétel üres időszakban is követhető.
+  { id: 'euro', sport: 'soccer', name: 'Európa-bajnokság (selejtezőkkel)', featured: true, sources: ['uefa'] },
+  { id: 'euro-u21', sport: 'soccer', name: 'U21-es Európa-bajnokság (selejtezőkkel)', featured: false, sources: ['uefa'] },
+  { id: 'euro-women', sport: 'soccer', name: 'Női Európa-bajnokság (selejtezőkkel)', featured: false, sources: ['uefa'] },
   { id: 'epl', sport: 'soccer', name: 'Premier League', featured: false, sources: ['espn'] },
   { id: 'laliga', sport: 'soccer', name: 'La Liga', featured: false, sources: ['espn'] },
   { id: 'bundesliga', sport: 'soccer', name: 'Bundesliga', featured: false, sources: ['espn'] },

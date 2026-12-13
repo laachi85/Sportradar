@@ -16,7 +16,8 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   // A ma lezajlottak is látszanak (kiszürkítve), a legutóbbi elöl.
   const finished = timed.filter((e) => e.startDate === today && st(e) === 'finished').reverse();
   const done = finished.length;
-  const multi = events.filter((e) => e.allDay && st(e) === 'live' && !covered?.get(e.id)?.has(today));
+  // Ma zajló egész napos esemény; az időpont nélküli meccs is ide tartozik, csak nem „Élő” (ui.ts liveState).
+  const multi = events.filter((e) => e.allDay && e.startDate <= today && today <= e.endDate && !['postponed', 'cancelled'].includes(st(e)) && !covered?.get(e.id)?.has(today));
   const days = [1, 2, 3].map((i) => addDays(today, i)).map((d) => ({ d, list: timed.filter((e) => e.startDate === d) })).filter((x) => x.list.length);
   return { heroes, rest, done, finished, multi, days };
 }

@@ -328,6 +328,10 @@ const COUNTRY_HU: Record<string, string> = {
   iceland: 'izland', czechia: 'csehorszag', 'czech republic': 'csehorszag', ukraine: 'ukrajna', greece: 'gorogorszag', turkey: 'torokorszag', turkiye: 'torokorszag',
   england: 'anglia', scotland: 'skocia', wales: 'wales', ireland: 'irorszag', belgium: 'belgium', finland: 'finnorszag', faroe: 'feroer', 'faroe islands': 'feroer',
   'north macedonia': 'eszak macedonia', 'bosnia and herzegovina': 'bosznia', bosnia: 'bosznia', kosovo: 'koszovo', georgia: 'gruzia', israel: 'izrael',
+  kazakhstan: 'kazahsztan', liechtenstein: 'liechtenstein', luxembourg: 'luxemburg', malta: 'malta', cyprus: 'ciprus', andorra: 'andorra',
+  'san marino': 'san marino', gibraltar: 'gibraltar', latvia: 'lettorszag', lithuania: 'litvania', estonia: 'esztorszag', belarus: 'feheroroszorszag',
+  moldova: 'moldova', armenia: 'ormenyorszag', azerbaijan: 'azerbajdzsan', albania: 'albania', bulgaria: 'bulgaria', 'northern ireland': 'eszak irorszag',
+  'republic of ireland': 'irorszag', russia: 'oroszorszag',
   usa: 'egyesult allamok', 'united states': 'egyesult allamok', canada: 'kanada', japan: 'japan', brazil: 'brazilia', argentina: 'argentina', egypt: 'egyiptom', tunisia: 'tunezia',
 };
 const TEAM_STOP = new Set(['club', 'city', 'united', 'real', 'sporting', 'athletic', 'atletico', 'borussia', 'the', 'and', 'del', 'calcio', 'football', 'futbol', 'olympique', 'stade', 'fc', 'cf', 'ac', 'sc', 'kc', 'hc', 'bc', 'ssc', 'afc', 'akademia', 'university']);

@@ -151,10 +151,18 @@ export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancel
 
 const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600 };
 
+const isMatch = (e: SportEvent) => e.participants.length === 2;
+
 /** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
 export function liveState(e: SportEvent, now: number, today: string): LiveState {
   if (e.status === 'postponed' || e.status === 'cancelled') return e.status;
-  if (e.allDay) return today < e.startDate ? 'upcoming' : today > e.endDate ? 'finished' : 'live';
+  if (e.allDay) {
+    if (today < e.startDate) return 'upcoming';
+    if (today > e.endDate) return 'finished';
+    // 12-13: időpont nélküli, egynapos MECCS (pl. női Eb-selejtező, ahol a UEFA még csak a napot adja) nem „Élő” egész nap,
+    // mert nem tudjuk, mikor játsszák; a többnapos versenyek (és az egyéni sportok napjai) maradnak élők.
+    return isMatch(e) && e.startDate === e.endDate ? 'upcoming' : 'live';
+  }
   if (e.status === 'finished') return 'finished';
   const s = Date.parse(e.start);
   const end = e.end ? Date.parse(e.end) : s + (DEFAULT_MIN[e.sport] ?? 120) * 60000;
