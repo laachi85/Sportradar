@@ -30,6 +30,7 @@ const KICK: Record<string, [string, string]> = {
   'cev-cl': ['CEV', 'Röplabda'], 'cev-cups': ['CEV', 'Röplabda'], 'cev-nt': ['CEV', 'Röplabda'], 'cev-beach': ['CEV', 'Strandröplabda'],
   'fig-artistic': ['FIG', 'Szertorna'], 'fig-rhythmic': ['FIG', 'Ritmikus gimnasztika'], 'fig-trampoline': ['FIG', 'Gumiasztal'], 'fig-other': ['FIG', 'Torna'],
   'climbing-wc': ['World Climbing', 'Sportmászás'], 'climbing-champs': ['World Climbing', 'Sportmászás'],
+  'canoe-world': ['Paddle Worldwide', 'Kajak-kenu'], 'canoe-euro': ['Paddle Europe', 'Kajak-kenu'], 'canoe-ob': ['MKKSZ', 'Kajak-kenu'],
 };
 /** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
 const DEFAULT_TYPE: Record<string, string> = {

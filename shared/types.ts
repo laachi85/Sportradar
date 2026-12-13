@@ -61,6 +61,7 @@ export type SourceId =
   | 'worldcurling'
   | 'fil'
   | 'wsl'
+  | 'mkksz'
   | 'fis'
   | 'isu'
   | 'ibu'
