@@ -11,6 +11,9 @@ import { type Adapter, type FetchContext, SourceFormatError, timedEvent } from '
  * Csak a magyar bajnokság és kupa, valamint (röpiben) a CEV BL meccsei kellenek: a kézi BL-t az EHF adja.
  */
 /** A név eleje a verseny („Női NB I: A – B”); a sportág és a szövetség a kártya fejlécében van (title.ts KICK). */
+const RETRY_MS = 8000;
+const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 type Kind = { comp: string; series: string; women: boolean };
 
 const HANDBALL: Record<number, Kind> = {
@@ -97,12 +100,20 @@ function makeApiSports(sport: SportId, host: string, kinds: Record<number, Kind>
       const out: SportEvent[] = [];
       for (const off of [0, 1]) {
         const day = new Date(ctx.now.getTime() + off * 86400_000).toISOString().slice(0, 10);
-        const body = JSON.parse(await ctx.fetchText(`https://${host}/games?date=${day}`, { headers: { 'x-apisports-key': key } })) as {
-          errors?: unknown;
-          response?: ApiGame[];
-        };
-        const errs = body.errors && typeof body.errors === 'object' ? Object.values(body.errors as object) : [];
-        if (errs.length) throw new Error(`apisports ${sport}: ${String(errs[0]).slice(0, 200)}`);
+        let body: { errors?: unknown; response?: ApiGame[] } = {};
+        let errs: unknown[] = [];
+        // 09:07 élesben: „Too many requests … per minute” a Cloudflare-ről (percenként 10 a keret). Rövid várakozás után újra.
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (attempt) await (ctx.sleep ?? defaultSleep)(RETRY_MS);
+          body = JSON.parse(await ctx.fetchText(`https://${host}/games?date=${day}`, { headers: { 'x-apisports-key': key } })) as typeof body;
+          errs = body.errors && typeof body.errors === 'object' ? Object.values(body.errors as object) : [];
+          if (!errs.length || !/too many requests/i.test(String(errs[0]))) break;
+        }
+        if (errs.length) {
+          // A holnapi nap hibája ne vigye el a mai meccseket.
+          if (off > 0 && out.length) break;
+          throw new Error(`apisports ${sport}: ${String(errs[0]).slice(0, 200)}`);
+        }
         if (!Array.isArray(body.response)) throw new SourceFormatError('apisports', 'nincs response tömb');
         for (const g of body.response) {
           const k = kinds[g.league?.id ?? -1];

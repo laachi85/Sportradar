@@ -8,6 +8,8 @@ export interface FetchContext {
   fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string>;
   /** Kulcsot igénylő források titkai (Cloudflare secret); hiányzó kulcsnál az adapter üres listát ad. */
   secrets?: { triathlonApiKey?: string; apiSportsKey?: string };
+  /** Várakozás újrapróbálás előtt (tesztben azonnali). */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export interface Adapter {

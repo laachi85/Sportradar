@@ -65,4 +65,20 @@ describe('API-Sports (kézi, röpi)', () => {
     const ctx = { ...base, secrets: { apiSportsKey: 'x' }, fetchText: async () => JSON.stringify({ errors: { plan: 'Free plans do not have access to this date' }, response: [] }) };
     await expect(apiSportsVolleyball.run(ctx)).rejects.toThrow(/Free plans/);
   });
+  it('percenkénti korlát: várakozás és újrapróbálás', async () => {
+    const { ctx } = ctxWith([[/handball.*date=2026-12-13/, 'apisports_handball.json'], [/handball.*date=2026-12-14/, 'apisports_handball14.json']]);
+    let n = 0;
+    const waits: number[] = [];
+    const limited = JSON.stringify({ errors: { rateLimit: 'Too many requests. You have exceeded the limit of requests per minute of your subscription.' }, response: [] });
+    const c2 = { ...ctx, sleep: async (ms: number) => void waits.push(ms), fetchText: async (u: string, i?: { headers?: Record<string, string> }) => (n++ === 0 ? limited : ctx.fetchText(u, i)) };
+    const ev = await apiSportsHandball.run(c2);
+    expect(waits).toEqual([8000]);
+    expect(ev).toHaveLength(2);
+  });
+  it('a holnapi nap hibája mellett a mai meccsek megmaradnak', async () => {
+    const { ctx } = ctxWith([[/handball.*date=2026-12-13/, 'apisports_handball.json']]);
+    const limited = JSON.stringify({ errors: { rateLimit: 'Too many requests' }, response: [] });
+    const c2 = { ...ctx, sleep: async () => {}, fetchText: async (u: string, i?: { headers?: Record<string, string> }) => (/12-14/.test(u) ? limited : ctx.fetchText(u, i)) };
+    expect((await apiSportsHandball.run(c2)).map((e) => e.name)).toEqual(['NB I: Dabas – NEKA']);
+  });
 });
