@@ -48,47 +48,51 @@ export function tvShort(c: string): string {
     .replace(/^Auto Motor Sport TV$/, 'AMS TV');
 }
 
-/** A kártya alsó közvetítés-sávja; ha nincs ismert közvetítés, nem jelenik meg (a részletes lap jelzi). */
 /**
- * Kártya alsó sávja. 21:43 Laachi: a helyszín is ide kerül — közvetítésnél jobbra, közvetítés nélkül balra.
+ * Kártya alsó sávja (Naptár és Ma kiemelt kártya). 12-13 12:11 Laachi (felülírja a 12-12 21:43-at):
+ * helyszín BALRA, közvetítés JOBBRA; helyszín nélkül a közvetítés is jobbra marad.
  */
 function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; stream: string | undefined; place?: string; className: string }) {
   if (!chs.length && !stream && !pl) return null;
-  const tv = chs.length > 0 || !!stream;
   return (
     <span className={className}>
-      {chs.length ? (
-        chs.slice(0, 2).map((c) => <TvChip key={c} channel={c} />)
-      ) : stream ? (
-        <span className="b-blk-none">
-          <Icon name="play" className="i" />
-          {stream}
-        </span>
-      ) : null}
       {pl && (
-        <span className={`bb-place${tv ? ' end' : ''}`}>
+        <span className="bb-place">
           <Icon name="pin" className="i pin" />
           <span className="ell">{pl}</span>
         </span>
       )}
+      {chs.length ? (
+        <span className="bb-tv">
+          {chs.slice(0, 2).map((c) => (
+            <TvChip key={c} channel={c} />
+          ))}
+        </span>
+      ) : stream ? (
+        <span className="b-blk-none bb-tv">
+          <Icon name="play" className="i" />
+          {stream}
+        </span>
+      ) : null}
     </span>
   );
 }
 
-/** TV-jel a kártya alsó sávjában: jel és csatornanév egy sorban. */
+/** TV-jel a kártya alsó sávjában: 12-13 12:17 Laachi: csak a (nagyobb) jel, név nélkül — a részletlapon ott a teljes név. Jel nélkül a rövid név. */
 export function TvChip({ channel }: { channel: string }) {
   const sq = tvSquare(channel, true);
   const k = TV_LOGO[channel];
   return (
-    <span className="tvchip">
+    <span className="tvchip" title={channel} aria-label={channel} role="img">
       {sq ? (
         <span className="tvq">
           <img src={sq} alt="" />
         </span>
       ) : k ? (
         <img className={`tvl${TV_SQUARE.has(k) ? ' sq' : ''}`} src={`/logos/tv/tv-${k}-dark.png`} alt="" height={16} />
-      ) : null}
-      <span>{tvShort(channel)}</span>
+      ) : (
+        <span>{tvShort(channel)}</span>
+      )}
     </span>
   );
 }
