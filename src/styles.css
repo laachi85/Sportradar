@@ -651,9 +651,9 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f2-it.on,.f2-l.on{box-shadow:none}
 /* 12-13 10:05 Laachi: zászlók körül nincs szürke körvonal.
    Sima háttéren semmi; világos módban egy belső, alig látható hajszálvonal, hogy a fehér zászló (pl. Japán) ne olvadjon a fehér kártyába.
-   Színes (sportszínű) kártyán 3 px-es áttetsző sötét udvar (10:23 Laachi, B változat).
+   Színes (sportszínű) kártyán semmi, mint a csapatlogóknál (11:40 Laachi).
    A páros jelnél a második zászlót továbbra is a kártya színű gyűrű választja el. */
 .flag,.a-comp-f,.a-comp-flag,.crest.fl{box-shadow:none}
 [data-theme='light'] :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:1px solid rgba(10,11,13,.1);outline-offset:-1px}
-:is(.a-hero,.b-blk,.sh-head) :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:none;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+:is(.a-hero,.b-blk,.sh-head) :is(.flag,.a-comp-f,.a-comp-flag,.crest.fl){outline:none;box-shadow:none}
 .a-row-ic.crests .crest.fl:last-child{box-shadow:0 0 0 2px var(--card)}
