@@ -490,3 +490,19 @@ describe('10:41: színes kártyán fehér szervezői logó', () => {
     expect(cardLogo(ORG_LOGO.ehf!)).toBe('/logos/org/ehf-dark.svg');
   });
 });
+
+import { matchSides } from '../src/lib/ui';
+describe('Csapat-elrendezés (22:30 szabály, 12-13 audit)', () => {
+  it('logó nélküli klubmeccs is két sorban jelenik meg, kép nélkül', () => {
+    const m = matchSides({ participants: [{ name: 'BEPELOG Dabas' }, { name: 'LIQUI MOLY NEKA' }] }, undefined);
+    expect(m).toEqual({ sides: [{ name: 'BEPELOG Dabas' }, { name: 'LIQUI MOLY NEKA' }], pics: false });
+  });
+  it('logós csapatoknál a jel megmarad; TV-cím két fele válogatottnál zászlót kap', () => {
+    expect(matchSides({ participants: [{ name: 'A', logo: 'a.png' }, { name: 'B', logo: 'b.png' }] }, undefined)?.pics).toBe(true);
+    expect(matchSides({ participants: [] }, ['Magyarország', 'Lengyelország'])?.pics).toBe(true);
+  });
+  it('egy résztvevő vagy fél nélkül nincs csapat-elrendezés', () => {
+    expect(matchSides({ participants: [{ name: 'Kilde' }] }, undefined)).toBeNull();
+    expect(matchSides({ participants: [] }, undefined)).toBeNull();
+  });
+});

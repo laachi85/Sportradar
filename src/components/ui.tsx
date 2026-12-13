@@ -6,7 +6,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, cardLogo, place, until, untilShort } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -249,8 +249,8 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
   // válogatottnál zászlóval, egyébként kép nélkül, a nevek egymás alatt.
-  const ps = hasCrests(e) ? e.participants : t.sides ? t.sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) : null;
-  if (!ps) {
+  const m = matchSides(e, t.sides);
+  if (!m) {
     return (
       <span className={className}>
         {t.title}
@@ -258,7 +258,7 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
       </span>
     );
   }
-  const pics = ps.every((p) => ('logo' in p && p.logo) || flagUrl(p.country ?? null));
+  const { sides: ps, pics } = m;
   return (
     <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${t.sub ? `, ${t.sub}` : ''}`}>
       {ps.map((p) => (

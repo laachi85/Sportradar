@@ -104,6 +104,9 @@ function publicEvent(e: StoredEvent): SportEvent {
   return rest;
 }
 
+/** Csoportok, ahol nem kérünk ESPN csapatlistát (0 = A, 3 = D). */
+const NO_TEAM_LISTS = new Set([0, 3]);
+
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
 export async function refresh(env: Env, now = new Date(), group = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
   const only = ADAPTER_GROUPS[group];
@@ -171,8 +174,9 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
     }
   }
   // Csapatlogó-katalógus: a futás résztvevői + óránként váltva néhány ESPN csapatlista.
-  // Az A csoport (FIS futamidők) a lekérési korlát közelében van, ezért ott nem kérünk csapatlistát.
-  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(group === 0 ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
+  // Az A és (12-13 audit óta) a D csoport a lekérési korlát közelében van (D élőben 50/50 lekérés 18:07 UTC-kor), ezért ott
+  // nem kérünk csapatlistát (+4 lekérés); a lista a többi három csoportban így is naponta többször frissül.
+  const teams = [...logosFromEvents(result.events, now.toISOString()), ...(NO_TEAM_LISTS.has(group) ? [] : await fetchTeamLogos(makeCtx(now), Math.floor(now.getTime() / 3600_000)))];
   // Csak az új vagy megváltozott logót írjuk, és a látás idejét legfeljebb hetente frissítjük (a törlés 120 nap után jön).
   const oldTl = new Map(
     (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results.map((t) => [

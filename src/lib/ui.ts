@@ -1,7 +1,7 @@
 import { SERIES, SERIES_STREAM, sportById } from '../../shared/catalog';
 import type { SportEvent, SportId } from '../../shared/types';
 import { TZ } from '../../shared/time';
-import { placeInfo } from './flags';
+import { countryFromHu, flagUrl, placeInfo } from './flags';
 
 /** Kártyaszín sportáganként: mindegyiken a fehér szöveg legalább 4,5:1. Motorsport grafit (a piros nem jelent mást). */
 export const FILL: Record<SportId, string> = {
@@ -208,3 +208,18 @@ export const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('hu-HU', {
 
 /** Az ESPN saját sötét háttérre szánt változata (…/500-dark/…), hogy sötét kártyán is látsszon. */
 export const darkLogo = (u: string) => (/teamlogos\/(?!countries)/.test(u) ? u.replace('/500/', '/500-dark/') : u);
+
+type Side = SportEvent['participants'][number];
+/**
+ * 22:30 Laachi: ha két fél áll szemben (csapat, válogatott, UFC, TV-meccs), csapat-elrendezés: a nevek egymás alatt,
+ * jellel, ha mindkettőnek van (logó vagy zászló), különben kép nélkül. 12-13 audit: a logó nélküli klubmeccs
+ * (MKSZ, MLSZ NB II, hazai kosár) is ide tartozik, nem egysoros „A – B” cím.
+ */
+export function matchSides(e: Pick<SportEvent, 'participants'>, sides: string[] | null | undefined): { sides: Side[]; pics: boolean } | null {
+  const hasPic = (p: Side) => Boolean(p.logo || flagUrl(p.country ?? null));
+  let ps: Side[] | null = null;
+  if (e.participants.length === 2 && e.participants.every(hasPic)) ps = e.participants;
+  else if (sides && sides.length === 2) ps = sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined }));
+  else if (e.participants.length === 2 && e.participants.every((p) => p.name.trim())) ps = e.participants;
+  return ps ? { sides: ps, pics: ps.every(hasPic) } : null;
+}

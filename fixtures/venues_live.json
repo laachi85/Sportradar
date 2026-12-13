@@ -728,4 +728,10 @@
 {"source":"espn","venue":"Generali Arena, Prague","country":"Czechia"},
 {"source":"espn","venue":"Estádio Dr. Magalhaes Pessoa, Leiria","country":"Portugal"},
 {"source":"espn","venue":"King Power at Den Dreef Stadion, Leuven","country":"Belgium"},
-{"source":"espn","venue":"Doosan Arena, Plzen","country":"Czechia"}]
+{"source":"espn","venue":"Doosan Arena, Plzen","country":"Czechia"},
+{"source":"porthu","venue":"Glasgow","country":null},
+{"source":"porthu","venue":"Dusanbe","country":null},
+{"source":"porthu","venue":"Hofstade","country":null},
+{"source":"porthu","venue":"Loenhout","country":null},
+{"source":"porthu","venue":"Heusden-Zolder","country":null},
+{"source":"porthu","venue":"Gavere","country":null}]
