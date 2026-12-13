@@ -80,4 +80,16 @@ describe('TV-adás párosítása a hivatalos meccshez', () => {
     expect(ehfTimeUnknown('00:00')).toBe(true);
     expect(ehfTimeUnknown('18:00')).toBe(false);
   });
+
+  it('többnapos verseny (Skót Open) adása a verseny sorozatába kerül, de TV-eseményként marad a napi kezdéssel', () => {
+    const wst = dayEvent({ id: 'wst:1', sport: 'snooker', series: 'wst', name: 'Snooker: Scottish Open', startDate: '2026-12-14', endDate: '2026-12-20', venue: 'Edinburgh', source: 'wst', fetchedAt: '' }, NOW);
+    const p = prog({ channel: 'Eurosport 1', title: 'Snooker: Skót Open', episode: 'Elődöntő', start: '2026-12-19T13:00:00Z' });
+    const p2 = p;
+    const r = run([p2], [wst]);
+    const tv = r.events.find((e) => e.source === 'porthu')!;
+    expect(tv.series).toBe('wst');
+    expect(tv.venue).toBe('Edinburgh');
+    const other = run([prog({ title: 'Snooker: Shoot Out', start: '2026-12-22T13:00:00Z' })], [wst]);
+    expect(other.events.find((e) => e.source === 'porthu')!.series).toBe('snooker-tv');
+  });
 });

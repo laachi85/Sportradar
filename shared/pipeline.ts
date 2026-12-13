@@ -321,7 +321,24 @@ export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], 
     dropped.add(e.id);
     moved.set(e.id, cands[0]!.id);
   }
-  if (!dropped.size) return { events, broadcasts };
+  // 3. Többnapos hivatalos verseny (napos kártya: snooker Skót Open, PDC-vb, ciklokrossz-vk, cselgáncs Masters) adása
+  //    TV-eseményként marad, mert az adja a napi kezdést, de ha az adás pontosan egy ilyen versenyhez párosult, a verseny
+  //    sorozatába (és helyszínére) kerül, nem az „Egyéb TV-közvetítések” közé.
+  const dayOfficial = new Map(official.filter((e) => e.allDay && e.participants.length !== 2).map((e) => [e.id, e]));
+  const dayPairs = new Map<string, Set<string>>();
+  for (const b of broadcasts) if (dayOfficial.has(b.eventId)) {
+    const k = progKey(b.start, b.programTitle);
+    dayPairs.set(k, (dayPairs.get(k) ?? new Set()).add(b.eventId));
+  }
+  const adopted = events.map((e) => {
+    if (e.source !== 'porthu' || !/-tv$/.test(e.series) || dropped.has(e.id)) return e;
+    const ids = dayPairs.get(progKey(e.start, e.name));
+    if (!ids || ids.size !== 1) return e;
+    const o = dayOfficial.get([...ids][0]!)!;
+    if (o.sport !== e.sport) return e;
+    return { ...e, series: o.series, venue: e.venue ?? o.venue, country: e.country ?? o.country, featured: e.featured || o.featured };
+  });
+  if (!dropped.size) return { events: adopted, broadcasts };
   const out: Broadcast[] = [];
   const seen = new Set<string>();
   for (const b of broadcasts) {
@@ -332,7 +349,7 @@ export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], 
     seen.add(k);
     out.push(target === b.eventId ? b : { ...b, eventId: target });
   }
-  return { events: events.filter((e) => !dropped.has(e.id)), broadcasts: out };
+  return { events: adopted.filter((e) => !dropped.has(e.id)), broadcasts: out };
 }
 
 /**
