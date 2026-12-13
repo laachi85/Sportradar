@@ -63,6 +63,7 @@ export type SourceId =
   | 'wsl'
   | 'mkksz'
   | 'moatsz'
+  | 'mesz'
   | 'fis'
   | 'isu'
   | 'ibu'
