@@ -88,6 +88,7 @@ export type SourceId =
   | 'psa'
   | 'wt'
   | 'wrc'
+  | 'spengler'
   | 'fih'
   | 'f2f3'
   | 'apisports'

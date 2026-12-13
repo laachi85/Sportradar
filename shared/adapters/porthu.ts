@@ -106,7 +106,7 @@ export async function fetchTvPrograms(ctx: FetchContext, days = 14): Promise<TvP
 export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
-  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf';
+  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf' | 'spengler';
   /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
   tvSeries?: string;
 }
@@ -165,6 +165,8 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Kézilabda/i.test(t) && !/Női/i.test(t) && /Német (bajnokság|Kupa)|Bundesliga|DHB/i.test(t)) return { sport: 'handball', tvSeries: 'hbl' };
   if (/Kézilabda/i.test(t)) return { sport: 'handball' };
   if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
+  // 12-13: a Spengler-kupa meccsei a kézi táblából jönnek (spengler.ts), az adás ahhoz párosul.
+  if (/Spengler/i.test(t)) return { sport: 'hockey', series: 'spengler', tvSeries: 'spengler' };
   if (/Jégkorong/i.test(t)) return { sport: 'hockey' };
   if (/Amerikai futball|^NFL\b/i.test(t)) return { sport: 'americanfootball' };
   if (/^Labdarúgás|^OTP Bank Liga|Labdarúgó|^Futsal/i.test(t)) return { sport: 'soccer' };
@@ -391,7 +393,9 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
     const evStart = Date.parse(ev.start);
     const evEnd = ev.end ? Date.parse(ev.end) : NaN;
     const evNorm = ev.source === 'porthu' ? normalizeName(ev.name) : '';
-    const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
+    // Egy helyszínes torna (Spengler-kupa): egy időben egy meccs, a sorozat és az idő elég; a TV-cím csapatnevei
+    // eltérhetnek (Langnau / SCL Tigers), a kieséses meccseknél pedig a táblában még helyőrző áll.
+    const teams = ev.participants.length === 2 && ev.series !== 'spengler' ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
     const combatWords = ev.sport === 'combat' ? normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc') : null;
     for (const c of classified) {
       const { p, cls, text, padded, pg, pStart, pEnd } = c;
