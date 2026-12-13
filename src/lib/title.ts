@@ -25,7 +25,7 @@ const KICK: Record<string, [string, string]> = {
   'athletics-road': ['World Athletics', 'Országúti futás'], 'diamond-league': ['Gyémánt Liga', 'Atlétika'],
   // 00:13 Laachi: a követési lista hosszú neve („PDC (vb, Premier League, tévés…)”) nem fejléc — rövid szervező + szakág.
   pdc: ['PDC', 'Darts'], wst: ['WST', 'Snooker'], ehf: ['EHF', 'Kézilabda'], fie: ['FIE', 'Vívás'], uipm: ['UIPM', 'Öttusa'],
-  ijf: ['IJF', 'Cselgáncs'], uww: ['UWW', 'Birkózás'], ibsf: ['IBSF', 'Bob, szkeleton'], fil: ['FIL', 'Szánkó'], curling: ['World Curling', 'Curling'],
+  ijf: ['IJF', 'Cselgáncs'], uww: ['UWW', 'Birkózás'], ibsf: ['IBSF', 'Bob, szkeleton'], 'ibsf-ec': ['IBSF', 'Bob, szkeleton'], fil: ['FIL', 'Szánkó'], curling: ['World Curling', 'Curling'],
   'wsl-ct': ['WSL', 'Szörf'], wec: ['FIA WEC', 'Hosszútávú autóverseny'], worldsbk: ['WorldSBK', 'Superbike'],
   'hun-hb-men': ['MKSZ', 'Kézilabda'], 'hun-hb-women': ['MKSZ', 'Kézilabda'], 'hun-vb-men': ['MRSZ', 'Röplabda'], 'hun-vb-women': ['MRSZ', 'Röplabda'],
   'cev-cl': ['CEV', 'Röplabda'], 'cev-cups': ['CEV', 'Röplabda'], 'cev-nt': ['CEV', 'Röplabda'], 'cev-beach': ['CEV', 'Strandröplabda'],

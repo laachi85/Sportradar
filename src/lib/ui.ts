@@ -49,7 +49,7 @@ export const ORG_LOGO: Record<string, { light: string; dark: string }> = {
   ...Object.fromEntries(['uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'].map((k) => [k, o('uci.png')])),
   ...Object.fromEntries(['fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other'].map((k) => [k, o('fig.png')])),
   ...Object.fromEntries(['climbing-wc', 'climbing-champs'].map((k) => [k, o('worldclimbing.png')])),
-  fie: o('fie.svg', 'fie-dark.svg'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png', 'ibsf-dark.png'),
+  fie: o('fie.svg', 'fie-dark.svg'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png', 'ibsf-dark.png'), 'ibsf-ec': o('ibsf.png', 'ibsf-dark.png'),
   // 23:45 Laachi „Oké”: World Athletics (media.aws.iaaf.org), Superbike (static.dorna.com), Formula E (images.ctfassets.net; a széles feliratból csak az „E” jel fér el).
   ...Object.fromEntries(['athletics-champs', 'athletics-road', 'athletics-other'].map((k) => [k, o('worldathletics.svg', 'worldathletics-dark.svg')])),
   worldsbk: o('worldsbk.png', 'worldsbk-dark.png'), curling: o('worldcurling.svg'), uwcl: o('uwcl.svg', 'uwcl-dark.svg'), formulae: o('formulae.png', 'formulae-dark.png'),

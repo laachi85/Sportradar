@@ -348,7 +348,7 @@ export const SPORT_ICONS: Record<string, string[]> = {
 /** Melyik rajz illik az eseményhez: a sorozat pontosabb (FIS-szakág, szánkó, curling, cselgáncs), különben a sportágé. */
 const BY_SERIES: Record<string, string> = {
   motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'alpine',
-  fil: 'sled', ibsf: 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
+  fil: 'sled', ibsf: 'sled', 'ibsf-ec': 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
 };
 const BY_SPORT: Record<string, string> = { horseracing: 'equestrian', winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
 /** 07:49 Laachi: a TV-ből jött téli adás (szánkó, sífutás…) a címe szerinti szakág ikonját kapja, nem az alpesi síelőt. */

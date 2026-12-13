@@ -6,7 +6,7 @@ import { uefa, uefaSeasonYear } from '../shared/adapters/uefa';
 import { parseUwwEvents, uww, uwwKind } from '../shared/adapters/uww';
 import { pdc, pdcNameHu, wst, wstNameHu } from '../shared/adapters/darts-snooker';
 import { formulaE, parseFormulaE } from '../shared/adapters/formulae';
-import { ibsf, parseIbsf } from '../shared/adapters/ibsf';
+import { IBSF_MAX_PAGES, ibsf, ibsfDisciplineHu, parseIbsfList } from '../shared/adapters/ibsf';
 import { parseCurlingDates, worldCurling } from '../shared/adapters/curling';
 import { filLuge, wslSurf } from '../shared/adapters/luge-surf';
 import { ADAPTER_GROUPS } from '../shared/pipeline';
@@ -119,7 +119,7 @@ describe('Birkózás (UWW)', () => {
 describe('Futtatási csoportok', () => {
   it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
     expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3'].sort());
+    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3'].sort());
   });
 });
 
@@ -159,11 +159,50 @@ describe('Formula E', () => {
 });
 
 describe('Bob és szkeleton (IBSF)', () => {
-  it('eseményválasztó sorai, csak világkupa', async () => {
-    expect(parseIbsf(fixture('ibsf_races.html')).length).toBeGreaterThan(30);
-    const ev = await ibsf.run(fixtureCtx('2026-12-12T12:00:00Z', [[/ibsf/, 'ibsf_races.html']]));
-    expect(ev.every((e) => e.name.startsWith('Bob és szkeleton világkupa'))).toBe(true);
-    expect(ev.find((e) => e.id === 'ibsf:200911')).toMatchObject({ name: 'Bob és szkeleton világkupa · Altenberg', startDate: '2026-11-23', endDate: '2026-11-29', status: 'finished' });
+  const routes: [RegExp, string][] = [4, 5, 6, 7, 8].map((p) => [new RegExp(`page%5D=${p}$`), `ibsf_list_p${p}.html`] as [RegExp, string]);
+  routes.push([/races-and-results\?tx_fmresults_list%5Bsession_type_ids%5D=2,4,5,20$/, 'ibsf_list.html']);
+
+  it('futamlista: percre pontos UTC-idő, aktuális és utolsó lap', () => {
+    const r = parseIbsfList(fixture('ibsf_list.html'));
+    expect(r.page).toBe(3);
+    expect(r.last).toBe(8);
+    expect(r.races).toHaveLength(15);
+    // 2026-12-13 09:00 helyi idő (Innsbruck, CET) = 08:00 UTC
+    expect(r.races.find((x) => x.id === '505588')).toMatchObject({ start: '2026-12-13T08:00:00Z', type: 'IBSF World Cup', discipline: '2-woman Bobsleigh', place: 'Innsbruck', country: 'AUT', cancelled: false, training: false });
+    expect(parseIbsfList(fixture('ibsf_list_p8.html'))).toMatchObject({ page: 8, last: 8 });
+  });
+
+  it('versenyszámok magyarul', () => {
+    expect(['Men´s Skeleton', 'Women’s Monobob', '2-man Bobsleigh', '4-man Bob sleigh', 'Skeleton Mixed Team'].map(ibsfDisciplineHu)).toEqual(
+      ['férfi szkeleton', 'női monobob', 'férfi kettesbob', 'férfi négyesbob', 'szkeleton, vegyes csapat'],
+    );
+  });
+
+  it('a mai laptól előre lapoz, keretben marad, Eb a vk-futammal egy esemény', async () => {
+    const ctx = fixtureCtx('2026-12-13T07:00:00Z', routes);
+    const ev = await ibsf.run(ctx);
+    expect(ctx.calls.length).toBeLessThanOrEqual(IBSF_MAX_PAGES);
+    expect(ctx.calls).toHaveLength(6);
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+    expect(ev.every((e) => !e.allDay && e.start.endsWith('Z'))).toBe(true);
+    expect(ev.find((e) => e.id === 'ibsf:race:505588')).toMatchObject({
+      series: 'ibsf', name: 'Innsbruck: női kettesbob', start: '2026-12-13T08:00:00.000Z', venue: 'Innsbruck', country: 'AUT', status: 'upcoming', featured: false,
+    });
+    // Winterberg: az Eb a világkupa-futam külön értékelése (azonos idő) → egy esemény, kiemelve
+    const wb = ev.filter((e) => e.venue === 'Winterberg' && e.start.startsWith('2027-01-29T09:00'));
+    expect(wb).toHaveLength(1);
+    expect(wb[0]).toMatchObject({ id: 'ibsf:race:505646', name: 'Winterberg: férfi szkeleton, Eb', featured: true });
+    expect(ev.find((e) => e.id === 'ibsf:race:505980')).toMatchObject({ name: 'Lillehammer: férfi négyesbob, vb', featured: true, country: 'NOR' });
+    expect(ev.find((e) => e.venue === 'St. Moritz-Celerina')).toBeTruthy();
+    // Európa-kupa külön sorozat
+    const ec = ev.filter((e) => e.series === 'ibsf-ec');
+    expect(ec.length).toBeGreaterThan(5);
+    expect(ec.every((e) => e.name.endsWith(', Európa-kupa'))).toBe(true);
+  });
+
+  it('hibás további lap → az egész futás hibás (a meglévő adat marad)', async () => {
+    const ctx = fixtureCtx('2026-12-13T07:00:00Z', routes.filter(([re]) => !/=6/.test(re.source)));
+    await expect(ibsf.run(ctx)).rejects.toThrow();
   });
 });
 
@@ -200,5 +239,15 @@ describe('Terepfutás-vk futamidők (ucicyclocrossworldcup.com)', () => {
   it('állomás: dátum és csak az elit futamok helyi ideje', () => {
     expect(parseCxProgramme(fixture('cx_glasgow.html'))).toEqual({ date: '2026-12-13', races: [{ women: true, time: '12:40' }, { women: false, time: '14:10' }] });
     expect(parseCxProgramme(fixture('cx_antwerpen.html'))).toEqual({ date: '2026-12-19', races: [{ women: true, time: '13:40' }, { women: false, time: '15:10' }] });
+  });
+});
+
+describe('IBSF: ha az aktuális lap a jövőben kezdődik', () => {
+  it('az előző lapot is kéri, és a keretben marad', async () => {
+    const routes: [RegExp, string][] = [[/page%5D=2$/, 'ibsf_list_p4.html'], ...[4, 5, 6, 7, 8].map((p) => [new RegExp(`page%5D=${p}$`), `ibsf_list_p${p}.html`] as [RegExp, string]), [/20$/, 'ibsf_list.html']];
+    const ctx = fixtureCtx('2026-12-10T07:00:00Z', routes);
+    await ibsf.run(ctx);
+    expect(ctx.calls.some((u) => u.endsWith('page%5D=2'))).toBe(true);
+    expect(ctx.calls.length).toBeLessThanOrEqual(IBSF_MAX_PAGES);
   });
 });

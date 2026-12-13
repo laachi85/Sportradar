@@ -36,6 +36,12 @@ export interface ReconcileOutput {
 /** Ennyi egymás utáni sikeres futásnak kell hiányolnia egy jövőbeli eseményt, hogy töröltnek jelöljük. */
 export const MISS_LIMIT = 2;
 
+/**
+ * Forrás, amely új azonosítókra váltott: a régi, még nem lezárult sorok egy sikeres új futás után törlődnek, nem „elmaradt”-ként maradnak.
+ * 12-13: az IBSF heti versenyei (ibsf:{eseményazonosító}) helyett futamonként (ibsf:race:{futamazonosító}).
+ */
+const RETIRED: { source: string; keep: RegExp }[] = [{ source: 'ibsf', keep: /^ibsf:race:/ }];
+
 const TRACKED: (keyof SportEvent & Change['field'])[] = ['start', 'end', 'status', 'name', 'venue'];
 
 export function reconcile(input: ReconcileInput): ReconcileOutput {
@@ -78,6 +84,11 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
     }
     const isFuture = Date.parse(old.allDay ? `${old.endDate}T23:59:59Z` : (old.end ?? old.start)) > input.now.getTime();
     if (!isFuture) continue; // a múltbeli esemény maradhat, a forrás már nem listázza
+    // Régi azonosítójú, még nem lezárult sor: az új (pontosabb) sorok váltják ki. A lezárultak múltként maradnak.
+    if (RETIRED.some((r) => old.source === r.source && !r.keep.test(old.id))) {
+      deletes.push(old.id);
+      continue;
+    }
     if (old.source === 'porthu') {
       // TV-műsorból készült jövőbeli esemény eltűnt a műsorból: töröljük, nem találgatunk.
       deletes.push(old.id);
