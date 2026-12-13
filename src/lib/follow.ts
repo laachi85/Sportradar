@@ -76,6 +76,8 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[] }[] = [
     item: 'soccer',
     labels: ['Bundesliga 2', 'Német Kupa', 'Angol másodosztály', 'FA-kupa', 'Angol Ligakupa', 'Spanyol Kupa', 'Spanyol Szuperkupa', 'Olasz Kupa', 'Olasz Szuperkupa', 'Portugál bajnokság', 'Portugál Kupa', 'Török bajnokság', 'Skót bajnokság', 'Szaúdi bajnokság'],
   },
+  // 12-13: a német kézi saját sort kapott (eddig „Egyéb TV-közvetítések”).
+  { v: 2, item: 'handball', labels: ['Német bajnokság, DHB-Kupa'] },
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;

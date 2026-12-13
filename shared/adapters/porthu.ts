@@ -161,6 +161,8 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Röplabda/i.test(t) && /CEV[- ]Kupa|Challenge[- ]Kupa/i.test(t)) return { sport: 'volleyball', tvSeries: 'cev-cups' };
   if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
   if (/Kézilabda/i.test(t) && /Európa-bajnokság|világbajnokság|\bEb\b|\bvb\b|Bajnokok Ligája|Európa-liga|\bEHF\b/i.test(t)) return { sport: 'handball', tvSeries: 'ehf' };
+  // 12-13: a német bajnokság adása a „Német bajnokság, DHB-Kupa” sorba (API-Sports csak ma–holnap adja a meccseket).
+  if (/Kézilabda/i.test(t) && !/Női/i.test(t) && /Német (bajnokság|Kupa)|Bundesliga|DHB/i.test(t)) return { sport: 'handball', tvSeries: 'hbl' };
   if (/Kézilabda/i.test(t)) return { sport: 'handball' };
   if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
   if (/Jégkorong/i.test(t)) return { sport: 'hockey' };

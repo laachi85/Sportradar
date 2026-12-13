@@ -31,7 +31,7 @@ const KICK: Record<string, [string, string]> = {
   ijf: ['IJF', 'Cselgáncs'], uww: ['UWW', 'Birkózás'], ibsf: ['IBSF', 'Bob, szkeleton'], 'ibsf-ec': ['IBSF', 'Bob, szkeleton'], fil: ['FIL', 'Szánkó'], curling: ['World Curling', 'Curling'],
   'wsl-ct': ['WSL', 'Szörf'], wec: ['FIA WEC', 'Hosszútávú autóverseny'], worldsbk: ['WorldSBK', 'Superbike'],
   'hun-wp-men': ['MVLSZ', 'Vízilabda'], 'hun-wp-women': ['MVLSZ', 'Vízilabda'], 'hun-wp-cup-men': ['MVLSZ', 'Vízilabda'], 'hun-wp-cup-women': ['MVLSZ', 'Vízilabda'], 'hun-hockey': ['MJSZ', 'Jégkorong'], 'hun-hockey-cup': ['MJSZ', 'Jégkorong'], 'hun-bb-men': ['MKOSZ', 'Kosárlabda'], 'hun-bb-women': ['MKOSZ', 'Kosárlabda'], 'hun-nb2': ['MLSZ', 'Labdarúgás'], 'hun-soccer-women': ['MLSZ', 'Labdarúgás'], 'hun-futsal-men': ['MLSZ', 'Futsal'], 'hun-futsal-women': ['MLSZ', 'Futsal'],
-  'hun-hb-men': ['MKSZ', 'Kézilabda'], 'hun-hb-women': ['MKSZ', 'Kézilabda'], 'hun-vb-men': ['MRSZ', 'Röplabda'], 'hun-vb-women': ['MRSZ', 'Röplabda'],
+  hbl: ['HBL', 'Kézilabda'], 'hun-hb-men': ['MKSZ', 'Kézilabda'], 'hun-hb-women': ['MKSZ', 'Kézilabda'], 'hun-vb-men': ['MRSZ', 'Röplabda'], 'hun-vb-women': ['MRSZ', 'Röplabda'],
   'cev-cl': ['CEV', 'Röplabda'], 'cev-cups': ['CEV', 'Röplabda'], 'cev-nt': ['CEV', 'Röplabda'], 'cev-beach': ['CEV', 'Strandröplabda'],
   'fig-artistic': ['FIG', 'Szertorna'], 'fig-rhythmic': ['FIG', 'Ritmikus gimnasztika'], 'fig-trampoline': ['FIG', 'Gumiasztal'], 'fig-other': ['FIG', 'Torna'],
   'climbing-wc': ['World Climbing', 'Sportmászás'], 'climbing-champs': ['World Climbing', 'Sportmászás'],

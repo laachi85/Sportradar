@@ -22,6 +22,11 @@ const HANDBALL: Record<number, Kind> = {
   51: { comp: 'Magyar Kupa', series: 'hun-hb-men', women: false },
   50: { comp: 'Női NB I', series: 'hun-hb-women', women: true },
   52: { comp: 'Női Magyar Kupa', series: 'hun-hb-women', women: true },
+  // 12-13 Laachi: a német bajnokság (TV-ben látható) saját sort kap. Teljes menetrend nyilvánosan nincs (handball.net API
+  // és az opel-hbl.de Sportradar-widgetje zárt), így itt csak ma és holnap; a távolabbi meccseket a TV-műsor hozza (porthu → hbl).
+  39: { comp: 'Bundesliga', series: 'hbl', women: false },
+  41: { comp: 'DHB-Kupa', series: 'hbl', women: false },
+  40: { comp: 'Német Szuperkupa', series: 'hbl', women: false },
 };
 const VOLLEYBALL: Record<number, Kind> = {
   258: { comp: 'Extraliga', series: 'hun-vb-men', women: false },
@@ -49,6 +54,13 @@ const ACCENTS: Record<string, string> = {
   Esztergomi: 'Esztergomi', Komarom: 'Komárom', Salgotarjani: 'Salgótarjáni', Ozdi: 'Ózdi', Varpalotai: 'Várpalotai', Ajka: 'Ajka',
   Szombathelyi: 'Szombathelyi', Hatvani: 'Hatvani', Tatai: 'Tatai', Erd: 'Érd', Miklos: 'Miklós', Szentendre: 'Szentendre',
 };
+
+/** Az API ékezet nélkül írja a német csapatneveket is („Fuchse Berlin”); az összehasonlító kulcs (normalizeName) ugyanaz marad. */
+const UMLAUT: Record<string, string> = {
+  Fuchse: 'Füchse', Goppingen: 'Göppingen', Lowen: 'Löwen', Lubbecke: 'Lübbecke', Dusseldorf: 'Düsseldorf', Munchen: 'München',
+  Nurnberg: 'Nürnberg', Hullhorst: 'Hüllhorst', Lowenstein: 'Löwenstein', Wurzburg: 'Würzburg', Fussen: 'Füssen',
+};
+export const germanTeamName = (raw: string): string => raw.trim().replace(/[A-Za-z]+/g, (w) => UMLAUT[w] ?? w);
 
 /** „Kisvardai KC W” → „Kisvárdai KC”: a női jel a sorozatból kiderül, a nevekben nem kell. */
 export function teamName(raw: string, hungarian: boolean): string {
@@ -94,7 +106,7 @@ const logoOf = (u?: string) => (u && /^https:\/\/media\.api-sports\.io\/(handbal
 function makeApiSports(sport: SportId, host: string, kinds: Record<number, Kind>, minutes: number): Adapter {
   return {
     source: 'apisports',
-    label: sport === 'handball' ? 'Kézi NB I, Magyar Kupa (API-Sports, ma és holnap)' : 'Röpi Extraliga, Magyar Kupa, CEV BL (API-Sports, ma és holnap)',
+    label: sport === 'handball' ? 'Kézi NB I, Magyar Kupa, német Bundesliga (API-Sports, ma és holnap)' : 'Röpi Extraliga, Magyar Kupa, CEV BL (API-Sports, ma és holnap)',
     async run(ctx: FetchContext): Promise<SportEvent[]> {
       const key = ctx.secrets?.apiSportsKey;
       if (!key) return [];
@@ -123,8 +135,9 @@ function makeApiSports(sport: SportId, host: string, kinds: Record<number, Kind>
           const a = g.teams?.away?.name;
           if (!k || !h || !a || !g.date) continue;
           const hu = g.country?.name === 'Hungary';
-          const home = teamName(h, hu);
-          const away = teamName(a, hu);
+          const de = g.country?.name === 'Germany';
+          const home = de ? germanTeamName(h) : teamName(h, hu);
+          const away = de ? germanTeamName(a) : teamName(a, hu);
           out.push(
             timedEvent(
               {
