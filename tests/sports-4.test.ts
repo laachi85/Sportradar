@@ -117,9 +117,9 @@ describe('Birkózás (UWW)', () => {
 });
 
 describe('Futtatási csoportok', () => {
-  it('az új források külön (4.) csoportban, mindegyik pontosan egyszer', () => {
-    expect(ADAPTER_GROUPS).toHaveLength(4);
-    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih'].sort());
+  it('a 3. kör forrásai a 4. csoportban, mindegyik pontosan egyszer', () => {
+    expect(ADAPTER_GROUPS).toHaveLength(5);
+    expect([...ADAPTER_GROUPS[3]!].sort()).toEqual(['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women'].sort());
   });
 });
 

@@ -60,49 +60,92 @@ export function mlszRoundDates(html: string, rounds: number): (string | null)[] 
   return team.map((m) => m.date);
 }
 
-const cap = (s: string) => s.toLowerCase().replace(/(^|[\s–-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\bFc\b/g, 'FC').replace(/\bTc\b/g, 'TC').replace(/\bMtk\b/g, 'MTK').replace(/\bZte\b/g, 'ZTE').replace(/\bDvsc\b/g, 'DVSC').replace(/\bEto\b/g, 'ETO');
+/** 12-13: a 3 betűs és ismert 4 betűs rövidítések nagybetűsek maradnak („TFSE”, „DEAC”, „Csepel FC USE”), a városnév nem („Eger”). */
+const ACRONYM4 = new Set(['DVSC', 'DVTK', 'TFSE', 'DEAC', 'MVFC', 'BVSC', 'PMFC', 'SZEO', 'MAFC', 'BEAC', 'ELTE', 'NKSE', 'SZTE', 'MTVA']);
+export const cap = (s: string) =>
+  s
+    .split(/(\s+|[–-])/)
+    .map((w) => {
+      const letters = w.replace(/[^\p{L}]/gu, '');
+      if (letters && letters === letters.toUpperCase() && (letters.length <= 3 || ACRONYM4.has(letters))) return w;
+      return w.toLowerCase().replace(/^(\P{L}*)(\p{L})/u, (_, a, b) => a + b.toUpperCase());
+    })
+    .join('');
 
-export const mlszNb1: Adapter = {
-  source: 'mlsz',
-  label: 'NB I (MLSZ adatbank)',
-  async run(ctx: FetchContext): Promise<SportEvent[]> {
-    const fetchedAt = ctx.now.toISOString();
-    const today = budapestDate(ctx.now);
-    const until = addDays(today, 45);
-    const first = await ctx.fetchText(`${MLSZ}${MLSZ_NB1.season}/1.html`);
-    const dates = mlszRoundDates(first, MLSZ_NB1.rounds);
-    if (!dates.length) throw new SourceFormatError('mlsz', 'nincs sorsolás');
-    // A forduló, amelynek ismert dátuma a következő 45 napba esik, plusz az épp zajló (dátum nélküli = már lejátszott).
-    const want = dates.map((d, i) => (d && d >= addDays(today, -3) && d <= until ? i + 1 : 0)).filter(Boolean).slice(0, 5);
-    const out: SportEvent[] = [];
-    for (const r of want) {
-      const html = r === 1 ? first : await ctx.fetchText(`${MLSZ}${MLSZ_NB1.season}/${r}.html`);
-      for (const m of parseMlszRound(html)) {
-        if (!m.date) continue;
-        const name = `${cap(m.home)} – ${cap(m.away)}`;
-        const base = {
-          id: `mlsz:${MLSZ_NB1.season}:${r}:${m.home}:${m.away}`,
-          sport: 'soccer' as const,
-          series: 'hun-nb1',
-          name,
-          venue: m.arena,
-          country: 'HUN',
-          participants: [
-            { name: cap(m.home), ...(m.homeLogo ? { logo: m.homeLogo } : {}) },
-            { name: cap(m.away), ...(m.awayLogo ? { logo: m.awayLogo } : {}) },
-          ],
-          featured: false,
-          source: 'mlsz' as const,
-          sourceUrl: `${MLSZ}${MLSZ_NB1.season}/${r}.html`,
-          fetchedAt,
-        };
-        // Ha a kezdés még nincs kiírva, csak a napot mutatjuk, időpontot nem találunk ki.
-        out.push(m.time ? timedEvent({ ...base, start: budapestLocalToUtc(m.date, m.time), end: null, assumeMinutes: 115 }, ctx.now) : dayEvent({ ...base, startDate: m.date, endDate: m.date }, ctx.now));
+export interface MlszLeague {
+  key: string;
+  /** Idény/megye/bajnokság az adatbank URL-jében (az idény a „67” = 2026/27). */
+  season: string;
+  rounds: number;
+  series: string;
+  label: string;
+  /** A kártya alcíme („NB II”); az NB I-nél nincs, ott a fejléc maga a sorozat. */
+  prefix?: string;
+  minutes: number;
+  /** Legfeljebb ennyi forduló lapját kérjük le (a lekérési keret miatt; az NB I-nél 5, a többinél kb. a következő 2 hét). */
+  maxRounds: number;
+}
+
+/**
+ * 12-13: az MLSZ adatbank további bajnokságai (ugyanaz a host és oldalszerkezet, mint az NB I-nél).
+ * Ligánként 1 lekérés (1. forduló: a csapat teljes sorsolása a fordulók dátumával) + a 45 napon belüli fordulók, legfeljebb maxRounds.
+ * Télen az NB II és a női NB I szünetel (csak 1 lekérés), a futsal végig játszik. Tavasszal mind az öt fut egyszerre:
+ * legrosszabb eset 6 + 3 + 3 + 4 (A csoport) és 3 (női futsal, D csoport) lekérés.
+ */
+export const MLSZ_LEAGUES: MlszLeague[] = [
+  { key: 'mlsz', season: MLSZ_NB1.season, rounds: MLSZ_NB1.rounds, series: 'hun-nb1', label: 'NB I (MLSZ adatbank)', minutes: 115, maxRounds: 5 },
+  { key: 'mlsz-nb2', season: '67/0/33587', rounds: 30, series: 'hun-nb2', label: 'NB II (MLSZ adatbank)', prefix: 'NB II', minutes: 115, maxRounds: 2 },
+  { key: 'mlsz-women', season: '67/0/33633', rounds: 22, series: 'hun-soccer-women', label: 'Női NB I (MLSZ adatbank)', prefix: 'Női NB I', minutes: 115, maxRounds: 2 },
+  { key: 'mlsz-futsal', season: '67/0/33930', rounds: 22, series: 'hun-futsal-men', label: 'Férfi futsal NB I (MLSZ adatbank)', prefix: 'Férfi NB I', minutes: 90, maxRounds: 3 },
+  { key: 'mlsz-futsal-women', season: '67/0/33939', rounds: 18, series: 'hun-futsal-women', label: 'Női futsal NB I (MLSZ adatbank)', prefix: 'Női NB I', minutes: 90, maxRounds: 2 },
+];
+
+export function makeMlszLeague(l: MlszLeague): Adapter {
+  return {
+    source: 'mlsz',
+    label: l.label,
+    async run(ctx: FetchContext): Promise<SportEvent[]> {
+      const fetchedAt = ctx.now.toISOString();
+      const today = budapestDate(ctx.now);
+      const until = addDays(today, 45);
+      const first = await ctx.fetchText(`${MLSZ}${l.season}/1.html`);
+      const dates = mlszRoundDates(first, l.rounds);
+      if (!dates.length) throw new SourceFormatError('mlsz', `nincs sorsolás (${l.key})`);
+      // A forduló, amelynek ismert dátuma a következő 45 napba esik, plusz az épp zajló (dátum nélküli = már lejátszott).
+      const want = dates.map((d, i) => (d && d >= addDays(today, -3) && d <= until ? i + 1 : 0)).filter(Boolean).slice(0, l.maxRounds);
+      const out: SportEvent[] = [];
+      for (const r of want) {
+        const html = r === 1 ? first : await ctx.fetchText(`${MLSZ}${l.season}/${r}.html`);
+        for (const m of parseMlszRound(html)) {
+          // A forduló egyes meccsei a csapat sorsolásában szereplő napnál jóval korábban is lehetnek (női futsal): a régieket elhagyjuk.
+          if (!m.date || m.date < addDays(today, -3)) continue;
+          const name = `${l.prefix ? `${l.prefix}: ` : ''}${cap(m.home)} – ${cap(m.away)}`;
+          const base = {
+            id: `mlsz:${l.season}:${r}:${m.home}:${m.away}`,
+            sport: 'soccer' as const,
+            series: l.series,
+            name,
+            venue: m.arena,
+            country: 'HUN',
+            participants: [
+              { name: cap(m.home), ...(m.homeLogo ? { logo: m.homeLogo } : {}) },
+              { name: cap(m.away), ...(m.awayLogo ? { logo: m.awayLogo } : {}) },
+            ],
+            featured: false,
+            source: 'mlsz' as const,
+            sourceUrl: `${MLSZ}${l.season}/${r}.html`,
+            fetchedAt,
+          };
+          // Ha a kezdés még nincs kiírva, csak a napot mutatjuk, időpontot nem találunk ki.
+          out.push(m.time ? timedEvent({ ...base, start: budapestLocalToUtc(m.date, m.time), end: null, assumeMinutes: l.minutes }, ctx.now) : dayEvent({ ...base, startDate: m.date, endDate: m.date }, ctx.now));
+        }
       }
-    }
-    return out;
-  },
-};
+      return out;
+    },
+  };
+}
+
+export const mlszNb1: Adapter = makeMlszLeague(MLSZ_LEAGUES[0]!);
 
 /* ---------- EHF (eurohandball.com élő eredmény lista) ---------- */
 

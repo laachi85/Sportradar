@@ -35,8 +35,8 @@ describe('MRSZ DataProject: röpi Extraliga és Magyar Kupa', () => {
     const ctx = fixtureCtx('2026-12-13T10:00:00Z', [[/ID=\d+$/, 'dataproject_68.html']]);
     await expect(dataproject.run(ctx)).rejects.toThrow(/sincs meccs/);
   });
-  it('a B csoportban fut, és a röpi-stream a hunvolley.tv', () => {
-    expect(ADAPTER_GROUPS[1]).toContain('dataproject');
+  it('az 5. csoportban fut (12-13 óta), és a röpi-stream a hunvolley.tv', () => {
+    expect(ADAPTER_GROUPS[4]).toContain('dataproject');
     expect(SERIES_STREAM['hun-vb-women']?.url).toBe('https://hunvolley.tv/');
   });
   it('API-Sports magyar röpimeccse ugyanarra az időre: duplikátum', () => {
