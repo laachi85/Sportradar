@@ -1,6 +1,6 @@
 import { isLogoUrl } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
-import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUP, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -57,7 +57,8 @@ const NO_TEAM_LISTS = new Set<number | 'F'>([0, 3, 'F']);
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
 /** 'F' = a külön cronon futó foci-csoport (EXTRA_SOCCER_GROUP); a számok az óránkénti forgás csoportjai. */
 export async function refresh(env: Env, now = new Date(), group: number | 'F' = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
-  const only = group === 'F' ? EXTRA_SOCCER_GROUP : ADAPTER_GROUPS[group];
+  // F: a két fél váltakozva (UTC óra / 2 páros-páratlan).
+  const only = group === 'F' ? EXTRA_SOCCER_GROUPS[Math.floor(now.getUTCHours() / 2) % 2] : ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
   // 12-13: a most futó forrás korábban tárolt, de most nem visszaadott (a reconcile által még megtartott) eseményei is

@@ -15,6 +15,11 @@ export interface EspnLeague {
   minutes: number;
   /** 12-13 Laachi: a forduló, ha az ESPN nem adja — a UEFA nyilvános meccs-API-jából vagy a football-data.org-ról. */
   stageFrom?: { uefa: number } | { fd: string } | { r365: string };
+  /**
+   * 12-13: kevés meccses kupáknál és szuperkupáknál egy lekérés az egész évre (dates=YYYY, élő próba: ger.2 2026 = 297 meccs),
+   * így a ritka fordulók hónapokkal előre is látszanak. Novembertől a következő év is jön. A hónap előtti meccseket eldobjuk.
+   */
+  span?: 'year';
 }
 
 export const ESPN_LEAGUES: EspnLeague[] = [
@@ -31,19 +36,27 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   // 12-13 Laachi: a TV-ben látható további foci saját menetrenddel (eddig csak „Egyéb TV-közvetítés” volt). Élő próba 12-13:
   // mind a 13 kód ad meccset; a török kupa és a portugál ligakupa nincs az ESPN-ben (tur.cup, por.liga_cup üres).
   { key: 'espn-bundesliga2', path: 'soccer/ger.2', sport: 'soccer', series: 'bundesliga2', minutes: 115 },
-  { key: 'espn-dfb-pokal', path: 'soccer/ger.dfb_pokal', sport: 'soccer', series: 'dfb-pokal', minutes: 130 },
+  { key: 'espn-dfb-pokal', path: 'soccer/ger.dfb_pokal', sport: 'soccer', series: 'dfb-pokal', minutes: 130, span: 'year' },
   { key: 'espn-liga-portugal', path: 'soccer/por.1', sport: 'soccer', series: 'liga-portugal', minutes: 115, stageFrom: { fd: 'PPL' } },
-  { key: 'espn-taca-portugal', path: 'soccer/por.taca.portugal', sport: 'soccer', series: 'taca-portugal', minutes: 130 },
+  { key: 'espn-taca-portugal', path: 'soccer/por.taca.portugal', sport: 'soccer', series: 'taca-portugal', minutes: 130, span: 'year' },
   { key: 'espn-super-lig', path: 'soccer/tur.1', sport: 'soccer', series: 'super-lig', minutes: 115 },
   { key: 'espn-saudi-pro', path: 'soccer/ksa.1', sport: 'soccer', series: 'saudi-pro', minutes: 115 },
   { key: 'espn-championship', path: 'soccer/eng.2', sport: 'soccer', series: 'championship', minutes: 115, stageFrom: { fd: 'ELC' } },
   { key: 'espn-scottish-prem', path: 'soccer/sco.1', sport: 'soccer', series: 'scottish-prem', minutes: 115 },
-  { key: 'espn-copa-del-rey', path: 'soccer/esp.copa_del_rey', sport: 'soccer', series: 'copa-del-rey', minutes: 130 },
-  { key: 'espn-supercopa', path: 'soccer/esp.super_cup', sport: 'soccer', series: 'supercopa', minutes: 130 },
-  { key: 'espn-coppa-italia', path: 'soccer/ita.coppa_italia', sport: 'soccer', series: 'coppa-italia', minutes: 130 },
-  { key: 'espn-supercoppa', path: 'soccer/ita.super_cup', sport: 'soccer', series: 'supercoppa', minutes: 130 },
-  { key: 'espn-efl-cup', path: 'soccer/eng.league_cup', sport: 'soccer', series: 'efl-cup', minutes: 130 },
-  { key: 'espn-fa-cup', path: 'soccer/eng.fa', sport: 'soccer', series: 'fa-cup', minutes: 130 },
+  { key: 'espn-copa-del-rey', path: 'soccer/esp.copa_del_rey', sport: 'soccer', series: 'copa-del-rey', minutes: 130, span: 'year' },
+  { key: 'espn-supercopa', path: 'soccer/esp.super_cup', sport: 'soccer', series: 'supercopa', minutes: 130, span: 'year' },
+  { key: 'espn-coppa-italia', path: 'soccer/ita.coppa_italia', sport: 'soccer', series: 'coppa-italia', minutes: 130, span: 'year' },
+  { key: 'espn-supercoppa', path: 'soccer/ita.super_cup', sport: 'soccer', series: 'supercoppa', minutes: 130, span: 'year' },
+  { key: 'espn-efl-cup', path: 'soccer/eng.league_cup', sport: 'soccer', series: 'efl-cup', minutes: 130, span: 'year' },
+  { key: 'espn-fa-cup', path: 'soccer/eng.fa', sport: 'soccer', series: 'fa-cup', minutes: 130, span: 'year' },
+  // 12-13 21:37 Laachi: „most már ne maradjon ki” – a lefedett országok többi kupája és szuperkupája (ESPN 220 ligája alapján).
+  { key: 'espn-community-shield', path: 'soccer/eng.charity', sport: 'soccer', series: 'community-shield', minutes: 130, span: 'year' },
+  { key: 'espn-dfl-supercup', path: 'soccer/ger.super_cup', sport: 'soccer', series: 'dfl-supercup', minutes: 130, span: 'year' },
+  { key: 'espn-coupe-de-france', path: 'soccer/fra.coupe_de_france', sport: 'soccer', series: 'coupe-de-france', minutes: 130, span: 'year' },
+  { key: 'espn-trophee-champions', path: 'soccer/fra.super_cup', sport: 'soccer', series: 'trophee-champions', minutes: 130, span: 'year' },
+  { key: 'espn-scottish-cup', path: 'soccer/sco.tennents', sport: 'soccer', series: 'scottish-cup', minutes: 130, span: 'year' },
+  { key: 'espn-scottish-league-cup', path: 'soccer/sco.cis', sport: 'soccer', series: 'scottish-league-cup', minutes: 130, span: 'year' },
+  { key: 'espn-kings-cup', path: 'soccer/ksa.kings.cup', sport: 'soccer', series: 'kings-cup', minutes: 130, span: 'year' },
   { key: 'espn-nba', path: 'basketball/nba', sport: 'basketball', series: 'nba', minutes: 150 },
   { key: 'espn-nhl', path: 'hockey/nhl', sport: 'hockey', series: 'nhl', minutes: 160 },
   { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
@@ -187,7 +200,13 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
     label: `${l.path} (ESPN)`,
     async run(ctx: FetchContext): Promise<SportEvent[]> {
       const fetchedAt = ctx.now.toISOString();
-      const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
+      const y = Number(budapestDate(ctx.now).slice(0, 4));
+      const months =
+        l.span === 'year'
+          ? [String(y), ...(Number(budapestDate(ctx.now).slice(5, 7)) >= 11 ? [String(y + 1)] : [])]
+          : [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
+      // Éves lekérésnél csak a folyó hónaptól (mint a havi lekérésnél), hogy a régi meccsek ne kerüljenek a D1-be.
+      const fromIso = `${budapestDate(ctx.now).slice(0, 7)}-01`;
       const out: SportEvent[] = [];
       const unknownDays = new Set<string>();
       const rows = await stageRows(ctx, l);
@@ -195,6 +214,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
         const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
         if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
         for (const e of sb.events) {
+          if (l.span === 'year' && e.date.slice(0, 10) < fromIso) continue;
           const comp = e.competitions?.[0];
           // Hazai elöl, mint a névben; a logó csak az ESPN saját képtárából jöhet.
           const cs = [...(comp?.competitors ?? [])].sort((a, b) => (a.homeAway === 'home' ? -1 : 0) - (b.homeAway === 'home' ? -1 : 0));
