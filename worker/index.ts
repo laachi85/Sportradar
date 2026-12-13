@@ -59,7 +59,10 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
   const only = ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
-  const notRun = existing.filter((e) => !only?.includes(e.runKey)).map(publicEvent);
+  // 12-13: a most futó forrás korábban tárolt, de most nem visszaadott (a reconcile által még megtartott) eseményei is
+  // kontextusba kerülnek, különben a TV-adásuk erre az órára külön „Egyéb TV-közvetítés” lesz (Fradi–Puskás, 20:07 UTC).
+  // A friss futás azonos azonosítójú eseményei a pipeline-ban felülírják ezeket.
+  const notRun = existing.filter((e) => !only?.includes(e.runKey) || e.status !== 'cancelled').map(publicEvent);
   const result = await runPipeline(makeCtx(now, env), only, notRun);
   const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));

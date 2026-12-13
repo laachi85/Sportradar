@@ -279,6 +279,62 @@ export function adoptIsuContext(e: SportEvent, official: SportEvent[]): SportEve
   return { ...e, series: o.series, venue: e.venue ?? o.venue, country: e.country ?? o.country, featured: e.featured || o.featured };
 }
 
+const progKey = (start: string, title: string) => `${Date.parse(start)}|${normalizeName(title)}`;
+const hasPairing = (s: string) => / - /.test(s);
+
+/**
+ * 12-13 Laachi: néhány nagy meccs adása a hivatalos meccs mellett külön TV-eseményként is megjelent („Egyéb TV-közvetítések”),
+ * pl. a női kézi Eb Norvégia–Spanyolország (az M4 Sport egy órával a kezdés után kapcsolódik be, így a ±45 perces szabály
+ * nem fogta meg), vagy a glasgow-i ciklokrossz férfiverseny (az adás a női futammal kezdődik).
+ * 1. Ha egy műsort a közvetítés-párosítás egy percre pontos hivatalos eseményhez (vagy időpont nélküli meccshez) kötött, a műsorból készült TV-esemény
+ *    felesleges: a hivatalos kártyán ott az adás.
+ * 2. Csapatnév nélküli adás („Női kézilabda Európa-bajnokság – Középdöntő mérkőzés”), amelynek sorozata hivatalos (nem *-tv):
+ *    ha a kezdése pontosan egy, azonos sorozatú és nemű hivatalos meccs idejére esik (kezdés előtt 30 perctől a vége előtt
+ *    15 percig), a TV-esemény megszűnik, és az adás ahhoz a meccshez kerül. Kétes esetben (több jelölt) marad, ahogy volt.
+ */
+export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], broadcasts: Broadcast[]): { events: SportEvent[]; broadcasts: Broadcast[] } {
+  const official = [...events, ...context].filter((e) => e.source !== 'porthu');
+  const timedOfficial = official.filter((e) => !e.allDay);
+  // Percre pontos esemény, vagy időpont nélküli meccs, amelyhez az adás mindkét csapat nevével párosult.
+  const officialIds = new Set(official.filter((e) => !e.allDay || e.participants.length === 2).map((e) => e.id));
+  const pairedProgs = new Set(broadcasts.filter((b) => officialIds.has(b.eventId)).map((b) => progKey(b.start, b.programTitle)));
+  const dropped = new Set<string>();
+  const moved = new Map<string, string>();
+  for (const e of events) {
+    if (e.source !== 'porthu') continue;
+    if (pairedProgs.has(progKey(e.start, e.name))) {
+      dropped.add(e.id);
+      continue;
+    }
+    if (/-tv$/.test(e.series) || hasPairing(e.name)) continue;
+    const t = Date.parse(e.start);
+    const g = genderOf(e.name);
+    const cands = timedOfficial.filter((o) => {
+      if (o.series !== e.series || o.sport !== e.sport || o.participants.length !== 2) return false;
+      const og = genderOf(o.name) ?? seriesGender(o.series);
+      if (g && og && g !== og) return false;
+      const s = Date.parse(o.start);
+      const end = o.end ? Date.parse(o.end) : s + 100 * 60_000;
+      return t >= s - 30 * 60_000 && t <= end - 15 * 60_000;
+    });
+    if (cands.length !== 1) continue;
+    dropped.add(e.id);
+    moved.set(e.id, cands[0]!.id);
+  }
+  if (!dropped.size) return { events, broadcasts };
+  const out: Broadcast[] = [];
+  const seen = new Set<string>();
+  for (const b of broadcasts) {
+    const target = dropped.has(b.eventId) ? moved.get(b.eventId) : b.eventId;
+    if (!target) continue;
+    const k = `${target}|${b.channel}|${b.start}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(target === b.eventId ? b : { ...b, eventId: target });
+  }
+  return { events: events.filter((e) => !dropped.has(e.id)), broadcasts: out };
+}
+
 /**
  * Minden adapter lefut, egymástól függetlenül: egy forrás hibája nem akasztja meg a többit.
  * A TV-műsorból készül a biatlon/műkorcsolya/atlétika esemény és minden közvetítés-párosítás.
@@ -320,6 +376,7 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
         !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
     )
     .map((e) => adoptIsuContext(e, isuDays));
-  const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
-  return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
+  const matched = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
+  const paired = pairTvWithOfficial(events, ctxEvents, matched);
+  return { runs, events: paired.events, broadcasts: paired.broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }

@@ -114,6 +114,16 @@ export function makeMlszLeague(l: MlszLeague): Adapter {
       if (!dates.length) throw new SourceFormatError('mlsz', `nincs sorsolás (${l.key})`);
       // A forduló, amelynek ismert dátuma a következő 45 napba esik, plusz az épp zajló (dátum nélküli = már lejátszott).
       const want = dates.map((d, i) => (d && d >= addDays(today, -3) && d <= until ? i + 1 : 0)).filter(Boolean).slice(0, l.maxRounds);
+      // 12-13: a forduló dátuma az első csapat meccséé; ha az már lejátszotta (dátum helyett eredmény), a forduló
+      // dátum nélküli lesz, és a még hátralévő meccsei (pl. a hétfői Fradi–Puskás) kimaradtak, sőt két futás után
+      // „elmarad” lett volna belőlük. Ezért az első dátumos forduló előtti, dátum nélküli fordulót is lekérjük, csak a
+      // forduló hetében. Az A csoport lekérési kerete (élőben 43/50) miatt ez a 2 fordulós ligáknál a legtávolabbit váltja ki,
+      // a többinél +1 lekérés.
+      const firstWanted = want[0];
+      if (firstWanted && firstWanted > 1 && !dates[firstWanted - 2] && dates[firstWanted - 1]! <= addDays(today, 7)) {
+        want.unshift(firstWanted - 1);
+        if (l.maxRounds <= 2) want.splice(l.maxRounds);
+      }
       const out: SportEvent[] = [];
       for (const r of want) {
         const html = r === 1 ? first : await ctx.fetchText(`${MLSZ}${l.season}/${r}.html`);
@@ -178,6 +188,9 @@ interface EhfMatch {
 interface EhfResponse {
   days?: { dayDatumFormatted: string; liveScoreMatches?: EhfMatch[] }[];
 }
+
+/** Az EHF-lista a ki nem írt kezdést hajnali időponttal jelöli („01:00”); Európában ilyenkor nincs meccs. */
+export const ehfTimeUnknown = (t: string) => Number(t.split(':')[0]) < 6;
 
 /** „EHF EURO 2026 - W” → „Női kézilabda Eb” stb. */
 export function ehfCompetitionHu(short = ''): string {
@@ -280,30 +293,28 @@ export const ehf: Adapter = {
         const away = m.guestTeam?.fullName;
         if (!home || !away || !t || !/^\d{1,2}:\d{2}$/.test(t)) continue;
         // A startTime közép-európai idő (a lista CET-ben ad), ez egyezik a budapestivel.
-        const start = budapestLocalToUtc(d.dayDatumFormatted.slice(0, 10), t);
+        const day = d.dayDatumFormatted.slice(0, 10);
         const comp = ehfCompetitionHu(m.competitionShortName);
         const ended = /ended/i.test(lm.matchStats?.phase ?? '');
-        out.push(
-          timedEvent(
-            {
-              // Ok: a lista „id”-je a versenyé, nem a meccsé — azzal minden Eb-meccs egy eseménnyé olvadt össze.
-              id: `ehf:${m.matchID ?? m.id}`,
-              sport: 'handball',
-              series: 'ehf',
-              name: withStage(comp, (m.matchID && stages.get(m.matchID)) || '', `${home} – ${away}`),
-              start,
-              end: null,
-              participants: [ehfSide(m.homeTeam, home), ehfSide(m.guestTeam, away)],
-              status: lm.matchStats?.isLive ? 'live' : ended ? 'finished' : null,
-              featured: /Hungary/.test(`${home} ${away}`),
-              source: 'ehf',
-              sourceUrl: m.url?.replace(/^http:/, 'https:') ?? null,
-              fetchedAt,
-              assumeMinutes: 100,
-            },
-            ctx.now,
-          ),
-        );
+        const base = {
+          // Ok: a lista „id”-je a versenyé, nem a meccsé — azzal minden Eb-meccs egy eseménnyé olvadt össze.
+          id: `ehf:${m.matchID ?? m.id}`,
+          sport: 'handball' as const,
+          series: 'ehf',
+          name: withStage(comp, (m.matchID && stages.get(m.matchID)) || '', `${home} – ${away}`),
+          participants: [ehfSide(m.homeTeam, home), ehfSide(m.guestTeam, away)],
+          status: lm.matchStats?.isLive ? ('live' as const) : ended ? ('finished' as const) : null,
+          featured: /Hungary/.test(`${home} ${away}`),
+          source: 'ehf' as const,
+          sourceUrl: m.url?.replace(/^http:/, 'https:') ?? null,
+          fetchedAt,
+        };
+        // 12-13: a még ki nem írt kezdés helyén „01:00” áll (Eb-elődöntők): hajnali időpontot nem mutatunk, csak a napot.
+        if (ehfTimeUnknown(t)) {
+          out.push(dayEvent({ ...base, startDate: day, endDate: day }, ctx.now));
+          continue;
+        }
+        out.push(timedEvent({ ...base, start: budapestLocalToUtc(day, t), end: null, assumeMinutes: 100 }, ctx.now));
       }
     }
     return out;
