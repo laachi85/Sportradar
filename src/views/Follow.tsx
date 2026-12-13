@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Empty } from '../components/Empty';
-import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
+import { CATALOG, type FollowItem, type FollowState, setAllLeagues, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Icon, SportGlyph, orgSize } from '../components/ui';
 
@@ -30,6 +30,10 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
     const isOn = on.has(s.id);
     const sel = follow.leagues[s.id] ?? s.lg.map((l) => l.label);
     const exp = open === s.id && s.lg.length > 1;
+    const hasTv = tvSeriesOf(s).length > 0;
+    const tvOn = hasTv && !follow.tvOff?.includes(s.id);
+    const nSel = sel.length + (tvOn ? 1 : 0);
+    const nAll = s.lg.length + (hasTv ? 1 : 0);
     return (
       <div key={s.id} className={`f2-it${isOn ? ' on' : ''}`} style={{ ['--sc' as string]: FILL[s.sport] }}>
         <button
@@ -56,12 +60,21 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
         </button>
         {isOn && s.lg.length > 1 && (
           <button type="button" className="f2-more" aria-expanded={exp} onClick={() => setOpen(exp ? null : s.id)}>
-            {exp ? 'Kész' : sel.length < s.lg.length ? `Versenyek: ${sel.length} / ${s.lg.length}` : 'Versenyek kiválasztása'}
+            {exp ? 'Kész' : !nSel ? 'Nincs kiválasztott verseny' : nSel < nAll ? `Versenyek: ${nSel} / ${nAll}` : 'Versenyek kiválasztása'}
             <Icon name="caret" />
           </button>
         )}
         {exp && (
           <div className="f2-lg">
+            {/* 12-13 Laachi: összes ki/be a versenyeknél is (pl. fociban csak vb és Eb) */}
+            <div className="f2-lgh">
+              <span className="f2-lgn" aria-live="polite">
+                {`${nSel} / ${nAll} kiválasztva`}
+              </span>
+              <button type="button" className="f2-all" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, nSel < nAll)); }}>
+                {nSel < nAll ? 'Mind be' : 'Mind ki'}
+              </button>
+            </div>
             {s.lg.map((l) => {
               const lon = sel.includes(l.label);
               const m = leagueMark(s, l.series);
@@ -81,6 +94,20 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
                 </button>
               );
             })}
+            {hasTv && (
+              <button type="button" className={`f2-l f2-ltv${tvOn ? ' on' : ''}`} aria-pressed={tvOn} onClick={() => save(toggleTv(follow, s.id))}>
+                <span className="f2-lm" aria-hidden="true">
+                  <Icon name="tv" />
+                </span>
+                <span className="f2-lt">
+                  {TV_LABEL}
+                  <small>{tvNote(s)}</small>
+                </span>
+                <span className="f2-lc" aria-hidden="true">
+                  <Icon name="check" />
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -154,7 +181,27 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
       {groups.length ? (
         groups.map((g) => (
           <section key={g.g} className="f2-g" id={`g-${g.g}`}>
-            <h2>{g.g}</h2>
+            <div className="f2-gh">
+              <h2>{g.g}</h2>
+              {g.items.length > 1 && (() => {
+                const ids = g.items.map((s) => s.id);
+                const all = ids.every((id) => on.has(id));
+                return (
+                  <button
+                    type="button"
+                    className="f2-all"
+                    aria-label={`${g.g}: ${all ? 'mind ki' : 'mind be'}`}
+                    onClick={() => {
+                      setUndo(null);
+                      if (all && open && ids.includes(open)) setOpen(null);
+                      save(setGroup(follow, ids, !all));
+                    }}
+                  >
+                    {all ? 'Mind ki' : 'Mind be'}
+                  </button>
+                );
+              })()}
+            </div>
             {g.items.map(row)}
           </section>
         ))
