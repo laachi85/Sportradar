@@ -51,7 +51,7 @@ function state(runs: SourceRun[], now: Date): { ok: boolean; text: string } {
   return { ok: false, text: bad === runs.length ? `most nem elérhető · ${when}` : `${bad} része most nem elérhető · ${when}` };
 }
 
-export function Settings({ follow, onBack }: { follow: FollowState; onBack: () => void }) {
+export function Settings({ follow }: { follow: FollowState }) {
   const app = useApp();
   const [settings, setSettings] = useSettings();
   const [installEvt, setInstallEvt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -80,9 +80,6 @@ export function Settings({ follow, onBack }: { follow: FollowState; onBack: () =
   return (
     <div className="set">
       <header className="a-top">
-        <button type="button" className="icon-btn" aria-label="Vissza a követéshez" onClick={onBack}>
-          <Icon name="arrowL" />
-        </button>
         <div>
           <h1>Beállítások</h1>
         </div>
