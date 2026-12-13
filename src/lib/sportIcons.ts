@@ -1,5 +1,5 @@
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
-export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "triathlon"] as const;
+export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "motorsport", "pentathlon", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon"] as const;
 export const SPORT_ICONS: Record<string, string[]> = {
  "surfing": [
   "M5 16.5c3 -1 10 -7 14 -13.5c-6.5 3 -13 9 -14 13.5z",
@@ -211,6 +211,12 @@ export const SPORT_ICONS: Record<string, string[]> = {
   "M8.6 9.5h12.3",
   "M15 3v12.4",
   "M5 5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0"
+ ],
+ "taekwondo": [
+  "M7 4m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "M7.5 8l1.5 6l-2 7",
+  "M9 14l11 -5",
+  "M4 12l4 -3l4 1"
  ],
  "shooting": [
   "M12 12m-.5 0a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0",
