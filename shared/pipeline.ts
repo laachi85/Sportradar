@@ -116,12 +116,19 @@ const TO_B = new Set(['fis-fs', 'fis-sb', 'apisports-hb']);
 const TO_C = new Set<string>();
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 const isD = (k: string) => GROUP_D.includes(k);
-export const ADAPTER_GROUPS: string[][] = [
+/**
+ * Élesben (Cloudflare) 403-mal tiltott források, 2026-12-13 mérés: a FIS (mind a hat szakág) és a MotoGP API.
+ * Nem kerüljük meg; ezek a sorozatok a TV-műsorból jönnek (porthu.ts FIS_TV, MotoGP), a lekéréskeret pedig felszabadul.
+ */
+export const CF_BLOCKED = new Set(['fis-al', 'fis-cc', 'fis-jp', 'fis-nk', 'fis-fs', 'fis-sb', 'motogp']);
+
+const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => (a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
 ];
+export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
 const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'fis', 'ibu', 'isu', 'mlsz', 'ehf', 'apisports', 'euroleague', 'espn', 'porthu'];

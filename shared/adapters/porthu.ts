@@ -109,6 +109,16 @@ export interface TvClass {
   tvSeries?: string;
 }
 
+/** TV-cím eleje → FIS-sorozat. */
+const FIS_TV: [RegExp, string][] = [
+  [/^Alpesi sí(?=[:\s,]|$)/i, 'fis-al'],
+  [/^Sífutás(?=[:\s,]|$)/i, 'fis-cc'],
+  [/^Síugrás(?=[:\s,]|$)/i, 'fis-jp'],
+  [/^Északi összetett(?=[:\s,]|$)/i, 'fis-nk'],
+  [/^(Freestyle sí|Síakrobatika|Akrobatikus sí)(?=[:\s,]|$)/i, 'fis-fs'],
+  [/^Snowboard(?=[:\s,]|$)/i, 'fis-sb'],
+];
+
 /** A műsor címéből sportág. Csak egyértelmű kulcsszóra adunk találatot. */
 export function classifyProgram(title: string): TvClass | null {
   const t = title.trim();
@@ -119,12 +129,16 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
-  if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
+  // A FIS a Cloudflare-ről jövő kérést 403-mal tiltja (2026-12-13 élő mérés), ezért a sí-szakágak a TV-műsorból jönnek,
+  // a hivatalos FIS-sorozat azonosítójával (követés, logó, fejléc így ugyanaz).
+  const fis = FIS_TV.find(([re]) => re.test(t));
+  if (fis) return { sport: 'winter', tvSeries: fis[1] };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
-  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
+  // MotoGP: a pulselive API a Cloudflare-ről 403, ezért a TV-műsor ad eseményt is (sorozat: motogp).
+  if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp', tvSeries: 'motogp' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
-  if (/^(Szánkó|Snowboard|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
+  if (/^(Szánkó|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
   if (/Röplabda/i.test(t)) return { sport: 'volleyball' };
   if (/Kézilabda/i.test(t)) return { sport: 'handball' };
   if (/Kosárlabda/i.test(t)) return { sport: 'basketball' };
