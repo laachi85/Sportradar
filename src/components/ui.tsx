@@ -5,7 +5,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, place, until, untilShort } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, cardLogo, place, until, untilShort } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -128,7 +128,7 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> & { n
  * 13-12 09:40 Laachi: fejléc-sor mindenhol: BALRA a sportág ikonja a sportág nevével, JOBBRA a szervező logója,
  * KÖZÉPEN (ha van) az állapot: Élő / visszaszámláló. A konténer a `.hd` rácsot kapja.
  */
-export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor: boolean; mid?: ReactNode; kickClass?: string }) {
+export function HeadRow({ e, onColor, card = false, mid, kickClass }: { e: SportEvent; onColor: boolean; card?: boolean; mid?: ReactNode; kickClass?: string }) {
   // 09:53 Laachi: az állapot MINDIG a jobb szélen; ha van szervező, a logója is jobbra kerül, az állapot elé.
   return (
     <>
@@ -137,7 +137,7 @@ export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor
         <Kicker e={e} className={kickClass} />
       </span>
       <span className="hd-r">
-        <OrgMark e={e} onColor={onColor} />
+        <OrgMark e={e} onColor={onColor} card={card} />
         {mid}
       </span>
     </>
@@ -145,10 +145,11 @@ export function HeadRow({ e, onColor, mid, kickClass }: { e: SportEvent; onColor
 }
 
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
-export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; onColor?: boolean }) {
+export function OrgMark({ e, onColor = false, card = false }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; onColor?: boolean; card?: boolean }) {
   const l = orgLogo(e.series, e.name ?? '');
   if (!l) return null;
-  const src = onColor ? l.dark : l.light;
+  // Színes kártyán (card) a fehér változat, ha van; sötét témában a sötét változat.
+  const src = card ? cardLogo(l) : onColor ? l.dark : l.light;
   const { width, height } = orgSize(orgRatio(src), 1);
   return (
     <span className="orgbox" aria-hidden="true">
@@ -283,6 +284,7 @@ export function Hero({ e }: { e: SportEvent }) {
         <HeadRow
           e={e}
           onColor
+          card
           kickClass="a-hero-s"
           mid={
             st === 'live' ? (
@@ -475,6 +477,7 @@ function Block({ e }: { e: SportEvent }) {
         <HeadRow
           e={e}
           onColor
+          card
           mid={st === 'cancelled' ? <span className="b-tag">Elmarad</span> : st === 'postponed' ? <span className="b-tag">Elhalasztva</span> : null}
         />
       </span>

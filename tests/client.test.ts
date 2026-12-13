@@ -467,3 +467,18 @@ describe('Követés: rendszer (13-12 09:22 Laachi: rend a listában)', () => {
     expect(migrate(ok)).toBe(ok);
   });
 });
+
+describe('10:41: színes kártyán fehér szervezői logó', () => {
+  it('minden fehér változat létezik, és a színes kártya azt kapja', async () => {
+    const { ORG_LOGO, cardLogo, orgRatio } = await import('../src/lib/ui');
+    const { existsSync } = await import('node:fs');
+    for (const l of Object.values(ORG_LOGO)) {
+      const c = cardLogo(l);
+      expect(existsSync(`public${c}`), c).toBe(true);
+      expect(orgRatio(c)).toBe(orgRatio(l.light.includes('-white') ? l.light : c === l.dark ? l.dark : l.light));
+    }
+    expect(cardLogo(ORG_LOGO.f1!)).toBe('/logos/org/f1-white.svg');
+    expect(cardLogo(ORG_LOGO.pdc!)).toBe('/logos/org/pdc-white.svg');
+    expect(cardLogo(ORG_LOGO.ehf!)).toBe('/logos/org/ehf-dark.svg');
+  });
+});

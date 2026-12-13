@@ -64,7 +64,19 @@ export const ORG_LOGO: Record<string, { light: string; dark: string }> = {
 };
 /** A logófájlok képaránya (szélesség/magasság, levágott szélekkel) — a méret így betöltés előtt is ismert, nincs ugrás. */
 export const ORG_RATIO: Record<string, number> = {'ehf-dark.svg': 1.51, 'ehf.svg': 1.0, 'f1.svg': 3.94, 'f3.svg': 2.97, 'wrc.svg': 4.84, 'wrc-dark.svg': 4.84, 'icc.svg': 2.61, 'icc-dark.svg': 2.61, 'mksz.svg': 0.98, 'mksz-dark.svg': 0.98, 'fig.png': 1.01, 'fis-dark.svg': 0.9, 'fis.svg': 0.91, 'ibsf.png': 1.82, 'ibsf-dark.png': 1.82, 'ibu-dark.svg': 1.17, 'ibu.svg': 1.0, 'indycar.png': 1.39, 'isu-dark.png': 2.66, 'isu.png': 2.66, 'nhl-dark.png': 0.88, 'nhl.png': 0.88, 'pgatour.png': 0.73, 'six-dark.png': 0.59, 'six.png': 0.59, 'uci.png': 2.73, 'uipm-dark.png': 3.27, 'uipm.png': 3.27, 'unl-dark.png': 0.64, 'unl.png': 0.64, 'uww.png': 1.0, 'wec-dark.png': 4.33, 'wec.png': 4.33, 'worldclimbing.png': 0.98, 'worldsbk.png': 3.79, 'worldsbk-dark.png': 3.79, 'formulae.png': 2.06, 'formulae-dark.png': 2.05, 'ijf.png': 1.0, 'wst.png': 1.05, 'wst-dark.png': 1.05, 'motogp.png': 2.22, 'motogp-dark.png': 2.22, 'wta.png': 2.82, 'wta-dark.png': 2.82, 'atp.png': 3.4, 'atp-dark.png': 3.4, 'diamond.png': 2.96, 'diamond-dark.png': 2.96, 'tri.png': 3.0, 'tri-dark.png': 3.0, 'sailgp.png': 5.32, 'sailgp-dark.png': 5.32, 'psa.png': 3.1, 'psa-dark.png': 3.1, 'fil.png': 1.0, 'fil-dark.png': 1.0, 'mkksz.png': 0.82, 'mkksz-dark.png': 0.82, 'prem.png': 2.84, 'prem-dark.png': 2.84, 'top14.png': 0.66, 'top14-dark.png': 0.66, 'urc.png': 0.96, 'urc-dark.png': 0.96, 'epcrcc.png': 0.84, 'epcrcc-dark.png': 0.84, 'epcrchc.png': 0.81, 'epcrchc-dark.png': 0.81, 'icf.png': 3.8, 'icf-dark.png': 3.8, 'wsl.png': 3.22, 'wsl-dark.png': 3.22, 'ufcl.png': 0.95, 'ufcl-dark.png': 0.95, 'bundesliga.svg': 1.0, 'bundesliga-dark.svg': 1.0, 'bwf.svg': 1.23, 'cev.svg': 0.87, 'cev-dark.svg': 0.87, 'euroleague.svg': 1.0, 'euroleague-dark.svg': 1.0, 'f2.svg': 2.93, 'fei.svg': 3.27, 'fei-dark.svg': 3.27, 'fie.svg': 1.01, 'fie-dark.svg': 1.01, 'issf.svg': 0.81, 'issf-dark.svg': 0.81, 'ittf.svg': 1.08, 'ittf-dark.svg': 1.08, 'iwf.svg': 0.56, 'laliga.svg': 1.08, 'ligue1.svg': 0.57, 'ligue1-dark.svg': 0.57, 'mlb.svg': 1.82, 'mlsz.svg': 1.0, 'nascar.svg': 2.03, 'nba.svg': 0.46, 'nfl.svg': 0.74, 'pdc.svg': 1.59, 'pdc-dark.svg': 1.59, 'premierleague.svg': 0.81, 'premierleague-dark.svg': 0.81, 'rugbywc.svg': 2.81, 'rugbywc-dark.svg': 2.81, 'seriea.svg': 0.6, 'ucl.svg': 1.05, 'ucl-dark.svg': 1.05, 'uecl.svg': 1.01, 'uecl-dark.svg': 1.01, 'uel.svg': 0.7, 'uel-dark.svg': 0.7, 'ufc.svg': 2.81, 'uwcl.svg': 0.97, 'uwcl-dark.svg': 0.97, 'worldaquatics.svg': 1.14, 'worldaquatics-dark.svg': 1.14, 'worldarchery.svg': 3.02, 'worldarchery-dark.svg': 3.02, 'worldathletics.svg': 4.34, 'worldathletics-dark.svg': 4.34, 'worldcurling.svg': 2.42, 'worldrowing.svg': 1.72, 'worldrowing-dark.svg': 1.72, 'wt.svg': 2.22, 'wt-dark.svg': 2.22};
-export const orgRatio = (src: string): number => ORG_RATIO[src.split('/').pop() ?? ''] ?? 1;
+export const orgRatio = (src: string): number => {
+  const f = src.split('/').pop() ?? '';
+  return ORG_RATIO[f] ?? ORG_RATIO[f.replace('-white.', '.')] ?? 1;
+};
+/**
+ * 10:41 Laachi: színes kártyán a színes logók nem látszanak; a régi, fehér változatok voltak jók.
+ * Ezeknek a logóknak külön fehér változata van (`-white`); a többinél a sötét témás változat marad, mert az már fehér vagy jól látszik.
+ */
+const WHITE = new Set(['ufc.svg', 'f1.svg', 'euroleague.svg', 'pdc.svg', 'sailgp.png', 'wt.svg', 'worldathletics.svg', 'fig.png', 'f2.svg', 'f3.svg', 'icc.svg', 'prem.png', 'urc.png', 'icf.png', 'worldrowing.svg', 'mksz.svg', 'laliga.svg', 'bwf.svg', 'worldcurling.svg', 'worldaquatics.svg', 'worldarchery.svg']);
+export function cardLogo(l: { light: string; dark: string }): string {
+  const f = l.light.split('/').pop() ?? '';
+  return WHITE.has(f) ? l.light.replace(/\.(svg|png)$/, '-white.$1') : l.dark;
+}
 
 /** TV-műsorból jött eseménynél csak akkor van szervező, ha a cím egyértelművé teszi (PDC a címben; a tévés snooker WST-verseny, kivéve a szenior túrát). */
 export function orgSeries(series: string, name = ''): string {
