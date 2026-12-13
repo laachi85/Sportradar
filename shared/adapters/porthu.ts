@@ -90,7 +90,8 @@ export function parsePortHu(data: PortResponse): TvProgram[] {
   return out;
 }
 
-export async function fetchTvPrograms(ctx: FetchContext, days = 8): Promise<TvProgram[]> {
+/** A port.hu kb. 13–14 napra előre ad műsort (2026-12-13 mérés: 12-26-ig, 22 csatorna, 11 MB); korábban csak 8 napot kértünk. */
+export async function fetchTvPrograms(ctx: FetchContext, days = 14): Promise<TvProgram[]> {
   const from = budapestDate(ctx.now);
   const to = addDays(from, days);
   const q = TV_CHANNELS.map((c) => `channel_id%5B%5D=${c.id}`).join('&');
