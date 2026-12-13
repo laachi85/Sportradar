@@ -117,7 +117,6 @@ export function TvLogo({ channel, onDark, full = false }: { channel: string; onD
  * a sportág ikonja balra kerül, és jobbra nem ismétlődik.
  */
 export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
-  if (!orgLogo(e.series)) return null;
   return (
     <span className="sport-tail" aria-hidden="true">
       <SportGlyph e={e} />
@@ -128,7 +127,7 @@ export function SportTail({ e }: { e: Pick<SportEvent, 'sport' | 'series'> }) {
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
 export function OrgMark({ e, onColor = false }: { e: Pick<SportEvent, 'sport' | 'series'>; onColor?: boolean }) {
   const l = orgLogo(e.series);
-  if (!l) return <SportGlyph e={e} />;
+  if (!l) return null;
   const src = onColor ? l.dark : l.light;
   const { width, height } = orgSize(orgRatio(src), 1);
   return (
@@ -206,8 +205,9 @@ export function Kicker({ e, className }: { e: SportEvent; className?: string }) 
   const t = titleParts(e);
   return (
     <span className={`kick${className ? ` ${className}` : ''}`}>
-      {t.league && <b>{t.league}</b>}
-      {t.league && t.sport && <span aria-hidden="true"> · </span>}
+      {/* 00:02 Laachi: ahol ott a szervező logója, a neve csak felolvasónak marad (nem ismétlődik). */}
+      {t.league && <b className={orgLogo(e.series) ? 'sr-only' : undefined}>{t.league}</b>}
+      {t.league && t.sport && !orgLogo(e.series) && <span aria-hidden="true"> · </span>}
       {t.sport && <span className="kick-s">{t.sport}</span>}
     </span>
   );
@@ -336,9 +336,11 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   return (
     <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-comp-top">
-        <span className={`a-comp-g${orgLogo(e.series) ? ' has-org' : ''}`} aria-hidden="true">
-          <OrgMark e={e} onColor={app.dark} />
-        </span>
+        {orgLogo(e.series) && (
+          <span className="a-comp-g has-org" aria-hidden="true">
+            <OrgMark e={e} onColor={app.dark} />
+          </span>
+        )}
         <Kicker e={e} />
         <SportTail e={e} />
       </span>
@@ -439,9 +441,11 @@ function Block({ e }: { e: SportEvent }) {
     <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <Art sport={e.sport} />
       <span className="b-blk-h">
-        <span className="b-blk-org">
-          <OrgMark e={e} onColor />
-        </span>
+        {orgLogo(e.series) && (
+          <span className="b-blk-org">
+            <OrgMark e={e} onColor />
+          </span>
+        )}
         <Kicker e={e} />
         {st === 'live' && <span className="b-live">Élő</span>}
         <SportTail e={e} />

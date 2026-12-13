@@ -258,3 +258,13 @@ describe('magyar klublogók (23:45)', () => {
     expect(t.every((x) => x.sport === 'basketball')).toBe(true);
   });
 });
+
+import { until } from '../src/lib/ui';
+describe('visszaszámláló felirat (00:02)', () => {
+  const now = Date.parse('2026-12-13T00:00:00Z');
+  it('3 óra alatt percre, fölötte csak óra', () => {
+    expect(until('2026-12-13T02:11:00Z', now)).toBe('2 óra 11 perc múlva');
+    expect(until('2026-12-13T08:11:00Z', now)).toBe('8 óra múlva');
+    expect(until('2026-12-13T00:25:00Z', now)).toBe('25 perc múlva');
+  });
+});

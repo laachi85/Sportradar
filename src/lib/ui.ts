@@ -138,7 +138,9 @@ export function until(iso: string, now: number): string {
   if (m < 1) return 'most';
   if (m < 60) return `${m} perc múlva`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} óra ${m % 60 ? `${m % 60} perc ` : ''}múlva`;
+  // 00:02: 3 óra fölött a perc nem segít (a nagy idő ott van), és 320 px-en kiszorította a fejlécet.
+  if (h < 3) return `${h} óra ${m % 60 ? `${m % 60} perc ` : ''}múlva`;
+  if (h < 24) return `${h} óra múlva`;
   return `${Math.round(h / 24)} nap múlva`;
 }
 
