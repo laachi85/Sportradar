@@ -158,3 +158,24 @@ export function huNations(events: SportEvent[]): SportEvent[] {
     return { ...e, name, participants };
   });
 }
+
+/**
+ * 12-13 Laachi („3 igen együtt”): az ATP és a WTA közös tornája (Brisbane, Indian Wells, Miami, Madrid, Róma…) egy kártya,
+ * mindkét logóval (sorozat „atp-wta”). Csak azonos nevű és azonos napon kezdődő, mindkét touron követett torna vonódik össze;
+ * a WTA-torna meccsei az alias révén az összevont torna lapján is látszanak.
+ */
+export function mergeJointTennis(events: SportEvent[]): { events: SportEvent[]; alias: Map<string, string> } {
+  const alias = new Map<string, string>();
+  const key = (e: SportEvent) => `${e.name.trim().toLowerCase()}|${e.startDate}`;
+  const wta = new Map(events.filter((e) => e.allDay && e.series === 'wta').map((e) => [key(e), e]));
+  const joint = new Map<string, SportEvent>();
+  for (const a of events) {
+    if (!a.allDay || a.series !== 'atp') continue;
+    const w = wta.get(key(a));
+    if (!w) continue;
+    alias.set(w.id, a.id);
+    joint.set(a.id, { ...a, series: 'atp-wta', endDate: a.endDate > w.endDate ? a.endDate : w.endDate, featured: a.featured || w.featured });
+  }
+  if (!alias.size) return { events, alias };
+  return { events: events.filter((e) => !alias.has(e.id)).map((e) => joint.get(e.id) ?? e), alias };
+}

@@ -83,6 +83,8 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
     if (changed) upserts.push({ ...event, runKey, firstSeen: old.firstSeen, updatedAt: nowIso, missCount: 0 });
   }
 
+  const tvKept = new Map<string, number[]>();
+  for (const { event: e } of input.kept) if (e.source === 'porthu') tvKept.set(e.name, [...(tvKept.get(e.name) ?? []), Date.parse(e.start)]);
   for (const old of input.existing) {
     if (keptIds.has(old.id) || !input.okRunKeys.has(old.runKey)) continue;
     if (input.rawIds.has(old.id)) {
@@ -91,8 +93,21 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
       continue;
     }
     const isFuture = Date.parse(old.allDay ? `${old.endDate}T23:59:59Z` : (old.end ?? old.start)) > input.now.getTime();
+    // 12-13 audit: a port.hu az elkezdett adás idejét utólag percekre pontosítja (08:56 → 08:55), ami új azonosítót ad.
+    // A régi példány múltbeliként bent maradna, és a lezajlottak között kétszer látszana: ha ugyanaz a cím 30 percen
+    // belül a mostani műsorban van, a régi sor törlődik.
+    if (!isFuture && old.source === 'porthu' && tvTwinKept(old, tvKept)) {
+      deletes.push(old.id);
+      continue;
+    }
     if (!isFuture) continue; // a múltbeli esemény maradhat, a forrás már nem listázza
     // Régi azonosítójú, még nem lezárult sor: az új (pontosabb) sorok váltják ki. A lezárultak múltként maradnak.
+    // 12-13: ismeretlen párosítás helykitöltője („TBD – TBD” vagy a napi „… – a párosítás még nem ismert” sor) nem marad el,
+    // csak kiváltja a valódi meccs: eltűnéskor töröljük, nem lesz „törölt” státuszú.
+    if (/:(?:tbd|tbl):/.test(old.id) || (old.participants.length === 2 && old.participants.every((p) => /^TBD$/i.test(p.name.trim())))) {
+      deletes.push(old.id);
+      continue;
+    }
     if (RETIRED.some((r) => old.source === r.source && !r.keep.test(old.id))) {
       deletes.push(old.id);
       continue;
@@ -112,6 +127,11 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
     }
   }
   return { upserts, deletes, changes };
+}
+
+function tvTwinKept(old: StoredEvent, tvKept: Map<string, number[]>): boolean {
+  const t = Date.parse(old.start);
+  return (tvKept.get(old.name) ?? []).some((s) => s !== t && Math.abs(s - t) <= 30 * 60_000);
 }
 
 function isNaturalProgression(a: string, b: string): boolean {

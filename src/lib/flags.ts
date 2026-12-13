@@ -38,7 +38,7 @@ function englishNames(): Map<string, string> {
 }
 
 const ISO2 = new Set(
-  'ad ae af ag al am ao ar at au az ba bb bd be bf bg bh bo br bs bw by ca ch ci cl cn co cr cu cy cz de dk do dz ec ee eg es et fi fj fr gb ge gh gr gt hk hn hr hu id ie il in iq ir is it jm jo jp ke kg kp kr kw kz lb li lk lt lu lv ma mc md me mk mn mt mx my na ng nl no nz om pa pe ph pk pl pr pt py qa ro rs ru sa se sg si sk sm sn sv sy th tn tr tt tw tz ua ug us uy uz ve vn xk za zm zw'.split(' '),
+  'ad ae af ag al am ao ar at au az ba bb bd be bf bg bh bo br bs bw by ca ch ci cl cn co cr cu cy cz de dk do dz ec ee eg es et fi fj fr gb ge gh gr gt hk hn hr hu id ie il in iq ir is it jm jo jp ke kg kp kr kw kz lb li lk lt lu lv ma mc md me mk mn mt mx my na ng nl no nz om pa pe ph pk pl pr pt py qa ro rs ru sa se sg si sk sm sn sv sy th tj tn tr tt tw tz ua ug us uy uz ve vn xk za zm zw'.split(' '),
 );
 
 /** A zászló fájlneve (pl. „hu”, „gb-eng”), vagy null. */

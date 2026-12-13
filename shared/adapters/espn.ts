@@ -3,6 +3,7 @@ import { type StageRow, findStage, huStage, withStage } from '../stage';
 import { type UefaMatch, uefaSeasonYear, uefaStage } from './uefa';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { budapestDate } from '../time';
+import { RACING_TABLE } from './racingTable';
 
 /** ESPN ligák. A csapatsportoknál csak hónap (dates=YYYYMM) vagy egy nap kérhető, tartomány nem (élő próba 2026-12-12). */
 export interface EspnLeague {
@@ -172,6 +173,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
       const fetchedAt = ctx.now.toISOString();
       const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
       const out: SportEvent[] = [];
+      const unknownDays = new Set<string>();
       const rows = await stageRows(ctx, l);
       for (const m of months) {
         const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
@@ -186,6 +188,34 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
               return { name: c.team?.displayName ?? c.athlete?.displayName ?? '', ...(logo && /^https:\/\/a\.espncdn\.com\//.test(logo) ? { logo } : {}) };
             })
             .filter((p) => p.name);
+          // 12-13 Laachi („2 mehet”): ismeretlen párosítás („TBD at TBD”, NFL-rájátszás) – napi egy egész napos sor
+          // „Rájátszás: A párosítás még nem ismert” címmel; az ESPN ilyenkor 05:00 UTC helykitöltő időt ad.
+          if (l.sport !== 'combat' && parts.length === 2 && parts.every((p) => /^TBD$/i.test(p.name.trim()))) {
+            const day = etDate.format(new Date(e.date));
+            const stage = espnStage(e);
+            if (unknownDays.has(`${day}|${stage}`)) continue;
+            unknownDays.add(`${day}|${stage}`);
+            out.push(
+              dayEvent(
+                {
+                  id: `espn:${l.path}:tbd:${day}:${stage}`,
+                  sport: l.sport,
+                  series: l.series,
+                  name: `${stage || 'Rájátszás'} – a párosítás még nem ismert`,
+                  startDate: day,
+                  endDate: day,
+                  venue: null,
+                  country: null,
+                  participants: [],
+                  source: 'espn',
+                  sourceUrl: null,
+                  fetchedAt,
+                },
+                ctx.now,
+              ),
+            );
+            continue;
+          }
           out.push(
             timedEvent(
               {
@@ -336,6 +366,16 @@ export function makeEspnRacing(league: 'irl' | 'nascar-premier', series: string)
             ctx.now,
           ),
         );
+      }
+      // 12-13 audit: ha az ESPN egy évre még nem ad saját naptárt (az előző évét ismétli), a hivatalos naptár kézi táblája jön.
+      const table = RACING_TABLE[series as 'indycar' | 'nascar'];
+      for (const y of [year, year + 1]) {
+        const rows = table?.[y];
+        if (!rows || [...seen.values()].some((c) => c.startDate.startsWith(String(y)))) continue;
+        for (const [day, name, venue, country] of rows) {
+          if (Date.parse(`${day}T23:59:59Z`) < from) continue;
+          out.push(dayEvent({ id: `espn:racing/${league}:tbl:${day}:${name}`, sport: 'motorsport', series, name, startDate: day, endDate: day, venue, country, source: 'espn', sourceUrl: null, fetchedAt }, ctx.now));
+        }
       }
       return out;
     },
