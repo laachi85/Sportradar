@@ -179,7 +179,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
  * 08:02 Laachi: logós, jól átlátható versenyválasztó. A verseny hivatalos logója; ha ugyanaz a logó több versenynél
  * is szerepelne (pl. FIS minden szakágnál), a szakág ikonja különbözteti meg; ha logó nincs, a sportág ikonja.
  */
-function leagueMark(item: FollowItem, series: string[]) {
+export function leagueMark(item: FollowItem, series: string[]) {
   const logoOf = (ss: string[]) => ss.map((x) => orgLogo(x)).find(Boolean) ?? null;
   const logo = logoOf(series);
   const dupLogo = logo && item.lg.filter((o) => logoOf(o.series)?.light === logo.light).length > 1;

@@ -365,3 +365,17 @@ describe('Szervezői logók fájljai (08:00)', () => {
     for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.png$/);
   });
 });
+
+import { leagueMark } from '../src/views/Follow';
+import { CATALOG } from '../src/lib/follow';
+describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
+  const item = (id: string) => CATALOG.flatMap((g) => g.items).find((i) => i.id === id)!;
+  it('saját logó ahol van; ismétlődő vagy hiányzó logó helyett a szakág ikonja', () => {
+    const soccer = item('soccer');
+    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.png');
+    expect(leagueMark(soccer, ['wc']).logo).toBeNull();
+    const winter = item('winter');
+    expect(leagueMark(winter, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
+    expect(leagueMark(winter, ['fil', 'ibsf', 'winter-tv']).logo).not.toBeNull();
+  });
+});
