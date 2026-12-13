@@ -42,21 +42,28 @@ const L = (label: string, ...series: string[]): League => ({ label, series });
  */
 const RAW: FollowGroup[] = [
   {
+    // 12-13 Laachi: „… valamint olimpiák”. A játékok egésze itt; a sportágak olimpiai tornái a sportágaknál (vb, Eb mellett).
+    g: 'Olimpia',
+    items: [
+      { id: 'multisport', name: 'Olimpia, Európa Játékok', sport: 'multisport', org: 'NOB · EOC', lg: [L('Nyári olimpia (Los Angeles 2028)', 'og-summer'), L('Téli olimpia (Francia-Alpok 2030)', 'og-winter'), L('Európa Játékok', 'european-games')] },
+    ],
+  },
+  {
     g: 'Csapatsportok',
     items: [
-      { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [] },
-      { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [] },
+      { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [L('Olimpia (flag football)', 'af-og'), L('NFL', 'nfl')] },
+      { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [L('Olimpia (baseball, softball)', 'baseball-og'), L('MLB', 'mlb')] },
       { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [L('FIH Pro League', 'fih-pro-league'), L('Eb, Pánamerikai Játékok', 'fih-champs'), L('Euro Hockey League', 'fih-club')] },
-      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · NHL', lg: [L('Erste Liga', 'hun-hockey'), L('Magyar Kupa', 'hun-hockey-cup'), L('NHL', 'nhl')] },
-      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · EHF', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('EHF (Eb, vb, BL)', 'ehf')] },
-      { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
+      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [L('Erste Liga', 'hun-hockey'), L('Magyar Kupa', 'hun-hockey-cup'), L('Világbajnokság', 'iihf'), L('NHL', 'nhl')] },
+      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('Vb, Eb, olimpia', 'hb-champs'), L('EHF (Eb, vb, BL)', 'ehf')] },
+      { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Vb, Eb, olimpia', 'bb-champs'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
       { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       {
         id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · FIFA · UEFA · Premier League · LaLiga · DFL · Serie A · LFP',
-        lg: [L('NB I', 'hun-nb1'), L('NB II', 'hun-nb2'), L('Női NB I', 'hun-soccer-women'), L('Férfi futsal NB I', 'hun-futsal-men'), L('Női futsal NB I', 'hun-futsal-women'), L('Világbajnokság', 'wc'), L('Nemzetek Ligája', 'unl'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Női Bajnokok Ligája', 'uwcl'), L('Futsal Bajnokok Ligája', 'futsal-cl'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
+        lg: [L('NB I', 'hun-nb1'), L('NB II', 'hun-nb2'), L('Női NB I', 'hun-soccer-women'), L('Férfi futsal NB I', 'hun-futsal-men'), L('Női futsal NB I', 'hun-futsal-women'), L('Világbajnokság', 'wc'), L('Olimpia', 'soccer-og'), L('Nemzetek Ligája', 'unl'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Női Bajnokok Ligája', 'uwcl'), L('Futsal Bajnokok Ligája', 'futsal-cl'), L('Premier League', 'epl'), L('La Liga', 'laliga'), L('Bundesliga', 'bundesliga'), L('Serie A', 'seriea'), L('Ligue 1', 'ligue1')],
       },
       { id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC', lg: [L('Világbajnokság', 'rugby-wc'), L('Hat Nemzet', 'six-nations'), L('Bajnokok Kupája', 'rugby-cc'), L('Challenge Kupa', 'rugby-chc'), L('Premiership', 'rugby-prem'), L('Top 14', 'top14'), L('URC', 'urc')] },
-      { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · CEV', lg: [L('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), L('Női Extraliga, Magyar Kupa', 'hun-vb-women'), L('Eb, Európa-liga', 'cev-nt'), L('Bajnokok Ligája', 'cev-cl'), L('CEV Kupa, Challenge Kupa', 'cev-cups'), L('Strandröplabda', 'cev-beach')] },
+      { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV', lg: [L('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), L('Női Extraliga, Magyar Kupa', 'hun-vb-women'), L('Vb, olimpia', 'fivb-champs'), L('Eb, Európa-liga', 'cev-nt'), L('Bajnokok Ligája', 'cev-cl'), L('CEV Kupa, Challenge Kupa', 'cev-cups'), L('Strandröplabda', 'cev-beach')] },
       { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · LEN', lg: [L('Férfi OB I', 'hun-wp-men'), L('Női OB I', 'hun-wp-women'), L('Férfi Magyar Kupa', 'hun-wp-cup-men'), L('Női Magyar Kupa', 'hun-wp-cup-women'), L('World Aquatics (vb, világkupa)', 'wa-waterpolo')] },
     ],
   },
@@ -66,7 +73,7 @@ const RAW: FollowGroup[] = [
       { id: 'tabletennis', name: 'Asztalitenisz', sport: 'tabletennis', org: 'MOATSZ · ITTF · ETTU · WTT', lg: [L('OB és TOP 10', 'tt-hun'), L('Vb és világkupa', 'tt-world'), L('Eb és Európa Játékok', 'tt-euro'), L('WTT-versenyek', 'tt-wtt')] },
       { id: 'padel', name: 'Padel', sport: 'padel', org: 'Premier Padel', lg: [] },
       { id: 'squash', name: 'Squash', sport: 'squash', org: 'PSA', lg: [L('Vb, World Tour Finals', 'psa-champs'), L('PSA World Tour', 'psa-tour')] },
-      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [L('Grand Slam', 'grand-slam'), L('ATP', 'atp'), L('WTA', 'wta')] },
+      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [L('Grand Slam', 'grand-slam'), L('Olimpia', 'tennis-og'), L('ATP', 'atp'), L('WTA', 'wta')] },
       { id: 'badminton', name: 'Tollaslabda', sport: 'badminton', org: 'BWF', lg: [L('Magyar rendezésű versenyek', 'bwf-hun'), L('Vb, Sudirman-kupa, World Tour Finals', 'bwf-champs'), L('BWF World Tour', 'bwf-tour')] },
     ],
   },
@@ -109,7 +116,7 @@ const RAW: FollowGroup[] = [
       { id: 'canoe', name: 'Kajak-kenu', sport: 'canoe', org: 'MKKSZ · ICF', lg: [L('Magyar bajnokság', 'canoe-ob'), L('Vb és világkupa', 'canoe-world'), L('Eb és Európa Játékok', 'canoe-euro')] },
       { id: 'surfing', name: 'Szörf', sport: 'surfing', org: 'WSL', lg: [] },
       { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · LEN', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic')] },
-      { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP', lg: [] },
+      { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP · World Sailing', lg: [L('Olimpia', 'sailing-og'), L('SailGP', 'sailgp')] },
     ],
   },
   {
@@ -126,7 +133,7 @@ const RAW: FollowGroup[] = [
     items: [
       { id: 'wrestling', name: 'Birkózás', sport: 'combat', org: 'UWW', lg: [], only: ['uww'] },
       { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', lg: [], only: ['ijf'] },
-      { id: 'combat', name: 'MMA és ökölvívás', sport: 'combat', org: 'UFC', lg: [], only: ['ufc', 'combat-tv'] },
+      { id: 'combat', name: 'MMA és ökölvívás', sport: 'combat', org: 'UFC · World Boxing', lg: [L('Ökölvívás: olimpia', 'boxing-champs'), L('UFC', 'ufc')], only: ['ufc', 'boxing-champs', 'combat-tv'] },
       { id: 'taekwondo', name: 'Taekwondo', sport: 'taekwondo', org: 'World Taekwondo', lg: [L('Vb, Eb', 'tkd-champs'), L('Grand Prix, Grand Slam', 'tkd-gp')] },
       { id: 'fencing', name: 'Vívás', sport: 'fencing', org: 'FIE', lg: [] },
     ],
@@ -135,7 +142,7 @@ const RAW: FollowGroup[] = [
     g: 'További sportágak',
     items: [
       { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [] },
-      { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [L('PGA Tour', 'pga'), L('DP World Tour', 'dpwt')] },
+      { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [L('Olimpia', 'golf-og'), L('PGA Tour', 'pga'), L('DP World Tour', 'dpwt')] },
       { id: 'archery', name: 'Íjászat', sport: 'archery', org: 'World Archery', lg: [L('Vb, Eb, olimpia', 'archery-champs'), L('Világkupa', 'archery-wc')] },
       { id: 'equestrian', name: 'Lovassport', sport: 'equestrian', org: 'FEI', lg: [L('Vb, Eb', 'fei-champs'), L('Világkupa-döntők', 'fei-wc')] },
       { id: 'horseracing', name: 'Lóverseny', sport: 'horseracing', org: 'TV-műsor', lg: [] },
