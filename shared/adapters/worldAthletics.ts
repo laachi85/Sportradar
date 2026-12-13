@@ -62,7 +62,9 @@ export const worldAthletics: Adapter = {
         if (/window/i.test(e.name)) continue;
         const { venue, country } = splitVenue(e.venue);
         const featured = cat.code === 'OW' || cat.code === 'DF' || /World Athletics Championships|European Athletics Championships/i.test(e.name);
-        const isDl = /Diamond League/i.test(e.competitionGroup ?? '');
+        // 12-13: a Gyémánt Liga döntője (DF) kiemelt, de nem bajnokság: a Gyémánt Ligához tartozik, nem a „vb, Eb, olimpia” alá.
+        const isChamp = cat.code === 'OW' || /World Athletics (Indoor )?Championships|European Athletics (Indoor )?Championships|Olympic Games/i.test(e.name);
+        const isDl = cat.code === 'DF' || /Diamond League/i.test(e.competitionGroup ?? '');
         const isRoad = /Road Races|Marathon/i.test(`${e.competitionGroup ?? ''} ${e.name}`);
         out.set(
           String(e.id),
@@ -70,7 +72,7 @@ export const worldAthletics: Adapter = {
             {
               id: `worldathletics:${e.id}`,
               sport: 'athletics',
-              series: featured ? 'athletics-champs' : isDl ? 'diamond-league' : isRoad ? 'athletics-road' : 'athletics-other',
+              series: isChamp ? 'athletics-champs' : isDl ? 'diamond-league' : isRoad ? 'athletics-road' : 'athletics-other',
               name: e.name,
               startDate: e.startDate,
               endDate: e.endDate && e.endDate >= e.startDate ? e.endDate : e.startDate,
