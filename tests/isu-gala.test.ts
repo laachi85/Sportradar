@@ -44,3 +44,17 @@ describe('ISU-gála a TV-műsorból', () => {
     expect(adoptIsuContext(noPlace!, [euros]).series).toBe('figureskating-tv');
   });
 });
+
+describe('Gála-kártya címe', () => {
+  it('„Műkorcsolya és Jégtánc Grand Prix – Gála” ISU-sorozatban: Grand Prix / Gála', async () => {
+    const { titleParts } = await import('../src/lib/title');
+    const t = titleParts({ name: 'Műkorcsolya és Jégtánc Grand Prix – Gála', series: 'isu-fs', sport: 'figureskating', venue: 'Chongqing', country: 'CHN', participants: [], allDay: false, startDate: '2026-12-13', endDate: '2026-12-13', source: 'porthu' });
+    expect(t.title).toBe('Grand Prix');
+    expect(t.sub).toBe('Gála');
+  });
+  it('TV-sorozatban is ugyanez', async () => {
+    const { titleParts } = await import('../src/lib/title');
+    const t = titleParts({ name: 'Műkorcsolya és Jégtánc Grand Prix – Gála', series: 'figureskating-tv', sport: 'figureskating', venue: null, participants: [], source: 'porthu' });
+    expect(t.title).toBe('Grand Prix');
+  });
+});

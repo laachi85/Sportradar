@@ -75,7 +75,13 @@ const TYPES: [RegExp, string][] = [
 ];
 const SUBS: Record<string, string> = { road: 'Országúti', track: 'Pálya', gravel: 'Gravel', 'bmx racing': 'BMX', 'mountain bike': 'Hegyikerékpár' };
 /** A fejlécben már ott álló sportág szava a név elején („Biatlon Világkupa”, „Öttusa-világbajnokság”). */
-const LEAD = /^(Biatlon|Gyorskorcsolya|Rövidpálya|Műkorcsolya|Cselgáncs|Öttusa|Olimpia, öttusa)(?:[-\s:]+|$)/i;
+// 12-13 Laachi: „Műkorcsolya és Jégtánc Grand Prix” → „Grand Prix” (a kötőszóval kapcsolt társszakág is megy, nem marad „És Jégtánc…”).
+const LEAD = /^(Biatlon|Gyorskorcsolya|Rövidpálya|Műkorcsolya|Cselgáncs|Öttusa|Olimpia, öttusa)(?:\s+(?:és|and)\s+\p{L}+)?(?:[-\s:]+|$)/iu;
+/** Kötőszóval kezdődő csonka cím („és Jégtánc Grand Prix”): a kötőszó és az utána álló szó kimarad. */
+const dangling = (s: string) => {
+  const m = /^(?:és|meg|valamint|and|&)\s+\p{L}+\s+(.{3,})$/iu.exec(s.trim());
+  return m ? m[1]! : s;
+};
 
 /** Többnapos/egész napos verseny nevének egységesítése: { title, sub }; a helyszín a helyszínsorba kerül. */
 function compName(e: Pick<SportEvent, 'name' | 'series' | 'venue' | 'country'>): { title: string; sub: string } {
@@ -133,6 +139,7 @@ function compName(e: Pick<SportEvent, 'name' | 'series' | 'venue' | 'country'>):
     g = '';
   }
   n = n.replace(LEAD, (_all, w: string) => (/olimpia/i.test(w) ? 'Olimpia ' : '')).trim();
+  n = dangling(n);
   // „Paris Grand Slam”, „Hungary Grand Slam”: a hely a helyszínsorban
   m = /^(\p{Lu}[\p{L}-]+(?:\s\p{Lu}[\p{L}-]+)?)\s+(Grand Slam|Grand Prix)$/u.exec(n);
   if (m && isPlace(m[1]!)) n = m[2]!;
@@ -239,7 +246,8 @@ function dedupeParts(t: TitleParts, e: TitleInput): TitleParts {
     if (!out.length) return isTitle ? s : '';
     return cap(out.map((x, i) => (i ? x.sep : '') + x.text).join('').trim());
   };
-  const title = t.sides || e.participants.length === 2 ? t.title : clean(t.title, true);
+  let title = t.sides || e.participants.length === 2 ? t.title : clean(t.title, true);
+  if (dangling(title) !== title) title = cap(dangling(title));
   let sub = clean(t.sub, false);
   if (fold(sub) === fold(title)) sub = '';
   if (title === t.title && sub === t.sub) return t;
