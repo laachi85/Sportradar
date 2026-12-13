@@ -203,6 +203,14 @@ describe('Változáskövetés (reconcile)', () => {
     expect(reconcile({ now: NOW, existing: [other], okRunKeys: new Set(['porthu']), kept: [{ event: newTv, runKey: 'porthu' }], rawIds: new Set(['porthu:new']) }).deletes).toEqual([]);
   });
 
+  it('12-13: a „TBD” helykitöltő eltűnéskor törlődik, nem lesz elmaradt', () => {
+    const old = stored(ev({ id: 'espn:football/nfl:401', start: '2027-01-16T05:00:00Z', participants: [{ name: 'TBD' }, { name: 'TBD' }] }));
+    const ph = stored(ev({ id: 'espn:football/nfl:tbd:2027-01-17:Rájátszás', start: '2027-01-17T05:00:00Z' }));
+    const r = reconcile({ now: NOW, existing: [old, ph], okRunKeys: new Set(['fis-al']), kept: [], rawIds: new Set() });
+    expect(r.deletes).toEqual([old.id, ph.id]);
+    expect(r.upserts).toEqual([]);
+  });
+
   it('a múltbeli, már nem listázott esemény megmarad', () => {
     const past = stored(ev({ id: 'p', start: '2026-12-01T10:00:00Z' }));
     const r = reconcile({ now: NOW, existing: [past], okRunKeys: new Set(['fis-al']), kept: [], rawIds: new Set() });

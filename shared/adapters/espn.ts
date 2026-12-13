@@ -172,6 +172,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
       const fetchedAt = ctx.now.toISOString();
       const months = [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
       const out: SportEvent[] = [];
+      const unknownDays = new Set<string>();
       const rows = await stageRows(ctx, l);
       for (const m of months) {
         const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
@@ -186,6 +187,34 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
               return { name: c.team?.displayName ?? c.athlete?.displayName ?? '', ...(logo && /^https:\/\/a\.espncdn\.com\//.test(logo) ? { logo } : {}) };
             })
             .filter((p) => p.name);
+          // 12-13 Laachi („2 mehet”): ismeretlen párosítás („TBD at TBD”, NFL-rájátszás) – napi egy egész napos sor
+          // „Rájátszás: A párosítás még nem ismert” címmel; az ESPN ilyenkor 05:00 UTC helykitöltő időt ad.
+          if (l.sport !== 'combat' && parts.length === 2 && parts.every((p) => /^TBD$/i.test(p.name.trim()))) {
+            const day = etDate.format(new Date(e.date));
+            const stage = espnStage(e);
+            if (unknownDays.has(`${day}|${stage}`)) continue;
+            unknownDays.add(`${day}|${stage}`);
+            out.push(
+              dayEvent(
+                {
+                  id: `espn:${l.path}:tbd:${day}:${stage}`,
+                  sport: l.sport,
+                  series: l.series,
+                  name: `${stage || 'Rájátszás'} – a párosítás még nem ismert`,
+                  startDate: day,
+                  endDate: day,
+                  venue: null,
+                  country: null,
+                  participants: [],
+                  source: 'espn',
+                  sourceUrl: null,
+                  fetchedAt,
+                },
+                ctx.now,
+              ),
+            );
+            continue;
+          }
           out.push(
             timedEvent(
               {

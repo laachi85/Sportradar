@@ -145,6 +145,18 @@ describe('Rögbi és amerikai autóversenyek (ESPN)', () => {
     expect(os).toMatchObject({ sport: 'rugby', series: 'urc', country: 'Wales', start: '2026-12-04T19:45:00.000Z' });
     expect(os.participants[0]).toMatchObject({ name: 'Ospreys', logo: expect.stringMatching(/^https:\/\/a\.espncdn\.com\//) });
   });
+  it('12-13 Laachi („2 mehet”): az NFL ismeretlen párosítású rájátszásmeccse napi egy egész napos sor, „TBD” nélkül', async () => {
+    const l = ESPN_LEAGUES.find((x) => x.key === 'espn-nfl')!;
+    const ctx = fixtureCtx('2026-12-20T10:00:00Z', [[/football\/nfl\/scoreboard\?dates=20270/, 'espn_nfl_202701.json'], [/football\/nfl\/scoreboard\?dates=202612/, 'espn_empty.json']]);
+    const ev = await makeEspnLeague(l).run(ctx);
+    expect(ev.some((e) => /TBD/.test(e.name))).toBe(false);
+    const ph = ev.filter((e) => /párosítás még nem ismert/.test(e.name));
+    expect(ph.length).toBeGreaterThan(0);
+    // naponta és szakaszonként legfeljebb egy, egész napos (a 05:00 UTC csak helykitöltő idő), résztvevő nélkül
+    expect(new Set(ph.map((e) => `${e.startDate}|${e.name}`)).size).toBe(ph.length);
+    expect(ph.find((e) => e.startDate === '2027-01-17')).toMatchObject({ allDay: true, participants: [], name: 'Rájátszás – a párosítás még nem ismert' });
+    expect(new Set(ev.map((e) => e.id)).size).toBe(ev.length);
+  });
   it('IndyCar: az éves naptárból futamok, a jövő évi hiány nem hiba; a helyszín nélküli futam is bekerül', async () => {
     const ctx = fixtureCtx('2026-02-20T10:00:00Z', [[/racing\/irl\/scoreboard\?dates=2026/, 'espn_irl_2026.json']]);
     const ev = await makeEspnRacing('irl', 'indycar').run(ctx);
