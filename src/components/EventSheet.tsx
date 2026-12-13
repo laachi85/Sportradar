@@ -2,7 +2,7 @@ import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
-import { streamsFor, liveState, until } from '../lib/ui';
+import { streamsFor, liveState, until, untilShort } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, Icon, Kicker, OrgMark, SportTail, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
@@ -54,7 +54,8 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   // 22:30 Laachi: válogatott-meccsnél a címből vett két ország is csapatfejlécet kap, zászlóval.
   const sides: Participant[] = !ev ? [] : ev.participants.length === 2 ? ev.participants : (tp.sides?.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) ?? []);
   const duel = !!ev && !ev.allDay && sides.length === 2 && sides.every((p) => p.logo || flagUrl(p.country ?? null));
-  // 22:13 Laachi: az állapot (Élő / „N óra múlva”) a fejléc jobb felső sarkában.
+  // 13-12 09:26 Laachi: az állapot (Élő / visszaszámláló / Lezajlott) az időpont alatt, eseményfüggően:
+  // meccsnél a középső idő alatt, egyébként az idő/dátum blokk alatt. A sportág ikonja a jobb szélen marad.
   const status = !ev
     ? ''
     : st === 'live'
@@ -62,12 +63,17 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
       : st === 'upcoming'
         ? ev.allDay
           ? ''
-          : until(ev.start, now.getTime())
+          : untilShort(ev.start, now.getTime())
         : st === 'cancelled'
           ? 'Elmarad'
           : st === 'postponed'
             ? 'Elhalasztva'
             : 'Lezajlott';
+  const statusTag = status ? (
+    <span className={`sh-st ${st === 'live' ? 'livetag' : 'soon'}`} aria-label={st === 'upcoming' && ev ? until(ev.start, now.getTime()) : undefined}>
+      {status}
+    </span>
+  ) : null;
   const drag = useSheetDrag(ref, onClose);
   const days = new Map<string, SportEvent[]>();
   for (const m of matches) {
@@ -95,7 +101,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             <button type="button" className="sh-x vh-f" onClick={onClose}>
               Bezárás
             </button>
-            {status && <span className={st === 'live' ? 'livetag sh-st' : 'soon sh-st'}>{status}</span>}
             <div className="sh-org">
               <OrgMark e={ev} onColor />
               <Kicker e={ev} />
@@ -117,6 +122,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 <span className="sh-mid">
                   <em>{shortDay(budapestDate(ev.start), today)}</em>
                   <b className="tnum">{fmtTime(ev.start)}</b>
+                  {statusTag}
                 </span>
               </div>
             )}
@@ -126,6 +132,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 <b className="tnum">
                   {ev.allDay ? `${fmtDayShort(ev.startDate)}${ev.endDate !== ev.startDate ? ` – ${fmtDayShort(ev.endDate)}` : ''}` : fmtTime(ev.start)}
                 </b>
+                {statusTag}
               </div>
             )}
           </header>
