@@ -186,6 +186,8 @@ export function makeVisible(f: FollowState): (e: SportEvent) => boolean {
     if (!it) continue;
     let series: Set<string> | null = null;
     const chosen = f.leagues[id];
+    // 12-13 Laachi: „Mind ki” a versenyeknél → üres választás = a tételből semmi nem látszik
+    if (it.lg.length > 1 && chosen && !chosen.length) continue;
     if (it.lg.length > 1 && chosen && chosen.length) {
       const mapped = new Set(it.lg.flatMap((l) => l.series));
       series = new Set(it.lg.filter((l) => chosen.includes(l.label)).flatMap((l) => l.series));

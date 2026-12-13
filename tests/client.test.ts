@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -37,16 +37,34 @@ describe('követés', () => {
     f = toggleItem(f, 'autosport');
     expect(f.items).toEqual([]);
   });
-  it('versenyszűrés: a TV-műsorból jövő sorozat megmarad, az utolsó verseny nem vehető ki', () => {
+  it('versenyszűrés: a TV-műsorból jövő sorozat megmarad', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
     for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb']) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
-    expect(toggleLeague(f, 'soccer', 'NB I')).toBe(f);
     const vis = makeVisible(f);
     expect(vis(ev({ sport: 'soccer', series: 'hun-nb1' }))).toBe(true);
     expect(vis(ev({ sport: 'soccer', series: 'epl' }))).toBe(false);
     expect(vis(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
     expect(followedSeries(f).sort()).toEqual(['hun-nb1', 'soccer-tv']);
+  });
+  it('összes ki/be: versenyszinten Mind ki → semmi, utána csak vb és Eb; csoportszinten be/ki', () => {
+    let f = setAllLeagues(toggleItem({ items: null, leagues: {} }, 'soccer'), 'soccer', false);
+    expect(f.leagues.soccer).toEqual([]);
+    expect(makeVisible(f)(ev({ sport: 'soccer', series: 'wc' }))).toBe(false);
+    expect(makeVisible(f)(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(false);
+    expect(followedSports(f)).toEqual([]);
+    f = toggleLeague(toggleLeague(f, 'soccer', 'Világbajnokság'), 'soccer', 'Európa-bajnokság');
+    expect(f.leagues.soccer).toEqual(['Világbajnokság', 'Európa-bajnokság']);
+    const vis = makeVisible(f);
+    expect(vis(ev({ sport: 'soccer', series: 'wc' }))).toBe(true);
+    expect(vis(ev({ sport: 'soccer', series: 'euro' }))).toBe(true);
+    expect(vis(ev({ sport: 'soccer', series: 'epl' }))).toBe(false);
+    expect(setAllLeagues(f, 'soccer', true).leagues.soccer).toBeUndefined();
+    const ids = FOLLOW_CATALOG.find((g) => g.g === 'Csapatsportok')!.items.map((i) => i.id);
+    const g = setGroup({ items: ['tennis'], leagues: {} }, ids, true);
+    expect(g.items).toContain('tennis');
+    expect(ids.every((id) => g.items!.includes(id))).toBe(true);
+    expect(setGroup(g, ids, false).items).toEqual(['tennis']);
   });
 });
 

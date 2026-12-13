@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Empty } from '../components/Empty';
-import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
+import { CATALOG, type FollowItem, type FollowState, setAllLeagues, setGroup, toggleItem, toggleLeague } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Icon, SportGlyph, orgSize } from '../components/ui';
 
@@ -56,12 +56,22 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
         </button>
         {isOn && s.lg.length > 1 && (
           <button type="button" className="f2-more" aria-expanded={exp} onClick={() => setOpen(exp ? null : s.id)}>
-            {exp ? 'Kész' : sel.length < s.lg.length ? `Versenyek: ${sel.length} / ${s.lg.length}` : 'Versenyek kiválasztása'}
+            {exp ? 'Kész' : !sel.length ? 'Nincs kiválasztott verseny' : sel.length < s.lg.length ? `Versenyek: ${sel.length} / ${s.lg.length}` : 'Versenyek kiválasztása'}
             <Icon name="caret" />
           </button>
         )}
         {exp && (
           <div className="f2-lg">
+            {/* 12-13 Laachi: összes ki/be a versenyeknél is (pl. fociban csak vb és Eb) */}
+            <div className="f2-lgh">
+              <span className="f2-lgn" aria-live="polite">
+                {`${sel.length} / ${s.lg.length} verseny`}
+              </span>
+              <button type="button" className="f2-clear" onClick={() => { setUndo(null); save(setAllLeagues(follow, s.id, sel.length < s.lg.length)); }}>
+                <Icon name={sel.length < s.lg.length ? 'check' : 'x'} />
+                {sel.length < s.lg.length ? 'Mind be' : 'Mind ki'}
+              </button>
+            </div>
             {s.lg.map((l) => {
               const lon = sel.includes(l.label);
               const m = leagueMark(s, l.series);
@@ -154,7 +164,28 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
       {groups.length ? (
         groups.map((g) => (
           <section key={g.g} className="f2-g" id={`g-${g.g}`}>
-            <h2>{g.g}</h2>
+            <div className="f2-gh">
+              <h2>{g.g}</h2>
+              {g.items.length > 1 && (() => {
+                const ids = g.items.map((s) => s.id);
+                const all = ids.every((id) => on.has(id));
+                return (
+                  <button
+                    type="button"
+                    className="f2-clear"
+                    aria-label={`${g.g}: ${all ? 'mind ki' : 'mind be'}`}
+                    onClick={() => {
+                      setUndo(null);
+                      if (all && open && ids.includes(open)) setOpen(null);
+                      save(setGroup(follow, ids, !all));
+                    }}
+                  >
+                    <Icon name={all ? 'x' : 'check'} />
+                    {all ? 'Mind ki' : 'Mind be'}
+                  </button>
+                );
+              })()}
+            </div>
             {g.items.map(row)}
           </section>
         ))

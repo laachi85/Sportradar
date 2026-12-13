@@ -112,20 +112,35 @@ export function toggleItem(f: FollowState, id: string): FollowState {
   return { ...f, items: ITEMS.filter((i) => cur.has(i.id)).map((i) => i.id) };
 }
 
-/** Versenyválasztás: legalább egy verseny mindig marad. */
+/** Versenyválasztás. 12-13 Laachi: üres is lehet („Mind ki”, utána a kevés kívánt verseny), ekkor a tételből semmi nem látszik. */
 export function toggleLeague(f: FollowState, id: string, label: string): FollowState {
   const it = BY_ID.get(id);
   if (!it) return f;
   const cur = new Set(f.leagues[id] ?? it.lg.map((l) => l.label));
   if (cur.has(label)) cur.delete(label);
   else cur.add(label);
-  if (!cur.size) return f;
   return { ...f, leagues: { ...f.leagues, [id]: it.lg.filter((l) => cur.has(l.label)).map((l) => l.label) } };
+}
+
+/** Egy tétel összes versenye be (alapállapot: nincs szűkítés) vagy ki (üres választás). */
+export function setAllLeagues(f: FollowState, id: string, on: boolean): FollowState {
+  const leagues = { ...f.leagues };
+  if (on) delete leagues[id];
+  else leagues[id] = [];
+  return { ...f, leagues };
+}
+
+/** Csoportszintű kapcsoló: a csoport minden tétele be vagy ki (a többi csoport érintetlen). */
+export function setGroup(f: FollowState, ids: string[], on: boolean): FollowState {
+  const cur = new Set(f.items ?? []);
+  for (const id of ids) on ? cur.add(id) : cur.delete(id);
+  return { ...f, items: ITEMS.filter((i) => cur.has(i.id)).map((i) => i.id) };
 }
 
 /** A követett sportágak listája (az iCal-hivatkozáshoz). */
 export function followedSports(f: FollowState): SportId[] {
-  return [...new Set((f.items ?? []).map((id) => BY_ID.get(id)?.sport).filter((x): x is SportId => !!x))];
+  const empty = (id: string) => (BY_ID.get(id)?.lg.length ?? 0) > 1 && f.leagues[id]?.length === 0;
+  return [...new Set((f.items ?? []).filter((id) => !empty(id)).map((id) => BY_ID.get(id)?.sport).filter((x): x is SportId => !!x))];
 }
 
 /** A követett sorozatok listája, ha a követés sorozatra szűkít (iCal). */
