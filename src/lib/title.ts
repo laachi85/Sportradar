@@ -1,5 +1,6 @@
 import { SERIES, sportById } from '../../shared/catalog';
-import type { SportEvent } from '../../shared/types';
+import type { Broadcast, SportEvent } from '../../shared/types';
+import { HAS_STAGE } from '../../shared/stage';
 import { seriesLabel } from './ui';
 import { flagCode, placeInfo } from './flags';
 
@@ -300,3 +301,29 @@ export function titleParts(e: Pick<SportEvent, 'name' | 'series' | 'sport' | 've
 
 /** Egy sorban: „NBA · Kosárlabda”. */
 export const kicker = (t: TitleParts) => [t.league, t.sport].filter(Boolean).join(' · ');
+
+/** A TV-műsor címéből a szakasz: „K&H Liga, férfiak – Dabas - NEKA, 12. forduló” → „12. forduló”. */
+export function tvStage(programTitle: string): string {
+  const t = programTitle.replace(/^[^:–]{2,32}:\s+(?=.* – )/, '');
+  const i = t.indexOf(' – ');
+  return (i > 0 ? matchup(t.slice(i + 3)) : matchup(t))?.stage ?? '';
+}
+
+/**
+ * 12-13 Laachi: hol tart a sorozat. Ha a hivatalos forrás nem adja a szakaszt (EHF), de a meccs közvetítésének címe igen
+ * („… Németország - Franciaország középdöntő mérkőzés”), a kártya alcíme abból kapja.
+ */
+export function addTvStages(events: SportEvent[], broadcasts: Broadcast[]): SportEvent[] {
+  const byEvent = new Map<string, string>();
+  for (const b of broadcasts) if (!byEvent.has(b.eventId)) {
+    const st = tvStage(b.programTitle);
+    if (st) byEvent.set(b.eventId, st);
+  }
+  if (!byEvent.size) return events;
+  return events.map((e) => {
+    const st = byEvent.get(e.id);
+    if (!st || e.source === 'porthu' || e.participants.length !== 2 || HAS_STAGE.test(titleParts(e).sub)) return e;
+    const m = /^(.+?):\s+(\S.* – .+)$/.exec(e.name);
+    return { ...e, name: m ? `${m[1]} · ${st}: ${m[2]}` : `${st}: ${e.name}` };
+  });
+}

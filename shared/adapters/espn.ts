@@ -1,4 +1,5 @@
 import type { EventStatus, SportEvent, SportId } from '../types';
+import { huStage, withStage } from '../stage';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { budapestDate } from '../time';
 
@@ -49,7 +50,13 @@ interface EspnEvent {
   date: string;
   endDate?: string;
   status?: { type?: { name?: string; state?: string } };
-  competitions?: { venue?: { fullName?: string; address?: { city?: string; state?: string; country?: string } }; competitors?: Competitor[] }[];
+  competitions?: {
+    venue?: { fullName?: string; address?: { city?: string; state?: string; country?: string } };
+    competitors?: Competitor[];
+    notes?: { headline?: string }[];
+  }[];
+  season?: { slug?: string };
+  week?: { number?: number };
 }
 interface Scoreboard {
   events?: EspnEvent[];
@@ -67,6 +74,17 @@ function statusOf(e: EspnEvent): EventStatus | null {
   if (st === 'post') return 'finished';
   if (st === 'in') return 'live';
   return null;
+}
+
+/**
+ * Hol tart a sorozat: az idény szakasza („league-phase”, „post-season”), az NFL hete, a rájátszás megjegyzése
+ * („East 1st Round - Game 3”). A bajnoki idény neve („2026-27-english-premier-league”) és az alapszakasz nem kerül ki.
+ */
+export function espnStage(e: EspnEvent): string {
+  const slug = (e.season?.slug ?? '').replace(/-/g, ' ');
+  const regular = !slug || /regular season/i.test(slug);
+  const note = e.competitions?.[0]?.notes?.[0]?.headline?.replace(/^(?:east|west|afc|nfc)\s+/i, '');
+  return huStage(regular ? null : slug, regular && e.week?.number ? `Week ${e.week.number}` : null, note);
 }
 
 /** Hazai – vendég, a magyar szokás szerint. Ha nincs csapat, az ESPN neve marad. */
@@ -106,7 +124,7 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
                 id: `espn:${l.path}:${e.id}`,
                 sport: l.sport,
                 series: l.series,
-                name: l.sport === 'combat' ? e.name : matchName(e),
+                name: l.sport === 'combat' ? e.name : withStage(null, espnStage(e), matchName(e)),
                 start: e.date,
                 end: null,
                 venue: [comp?.venue?.fullName, comp?.venue?.address?.city].filter(Boolean).join(', ') || null,

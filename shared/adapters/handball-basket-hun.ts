@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent, titleCase } from './common';
 import { addDays, budapestDate, budapestLocalToUtc } from '../time';
@@ -119,7 +120,7 @@ export function makeMlszLeague(l: MlszLeague): Adapter {
         for (const m of parseMlszRound(html)) {
           // A forduló egyes meccsei a csapat sorsolásában szereplő napnál jóval korábban is lehetnek (női futsal): a régieket elhagyjuk.
           if (!m.date || m.date < addDays(today, -3)) continue;
-          const name = `${l.prefix ? `${l.prefix}: ` : ''}${cap(m.home)} – ${cap(m.away)}`;
+          const name = withStage(l.prefix, huStage(r), `${cap(m.home)} – ${cap(m.away)}`);
           const base = {
             id: `mlsz:${l.season}:${r}:${m.home}:${m.away}`,
             sport: 'soccer' as const,
@@ -249,7 +250,8 @@ interface ElGame {
   home?: ElTeam;
   away?: ElTeam;
   venue?: { name?: string; address?: string };
-  round?: { name?: string };
+  round?: { round?: number; name?: string };
+  phaseType?: { code?: string; name?: string };
 }
 
 export const euroleague: Adapter = {
@@ -270,7 +272,8 @@ export const euroleague: Adapter = {
             id: `euroleague:${g.id}`,
             sport: 'basketball',
             series: 'euroleague',
-            name: `${g.home!.name} – ${g.away!.name}`,
+            // Alapszakaszban a forduló („19. forduló”), utána a szakasz („Rájátszás”, „Négyes döntő”).
+            name: withStage(null, huStage(g.phaseType?.code === 'RS' ? null : g.phaseType?.name, g.phaseType?.code === 'RS' ? g.round?.round : null), `${g.home!.name} – ${g.away!.name}`),
             start: g.date,
             end: null,
             venue: g.venue?.name ? (g.venue.name === g.venue.name.toUpperCase() ? titleCase(g.venue.name) : g.venue.name) : null,

@@ -46,7 +46,7 @@ describe('NB I (MLSZ adatbank)', () => {
     ]);
     const ev = await mlszNb1.run(ctx);
     expect(ctx.calls.length).toBeLessThanOrEqual(6);
-    const derby = ev.find((e) => e.name === 'Újpest FC – Ferencvárosi TC');
+    const derby = ev.find((e) => e.name === '18. forduló: Újpest FC – Ferencvárosi TC');
     expect(derby?.start).toBe('2026-12-19T17:30:00.000Z');
     expect(derby?.venue).toBe('Szusza Ferenc Stadion');
   });

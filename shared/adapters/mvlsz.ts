@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, fetchJson, timedEvent } from './common';
 import { addDays, budapestDate } from '../time';
@@ -94,14 +95,14 @@ export const mvlsz: Adapter = {
       const home = team(g.homeCompetitionTeam);
       const away = team(g.awayCompetitionTeam);
       if (!home || !away) continue;
-      const st = c.cup ? stage(g.competitionRound?.name) : null;
+      const st = huStage(stage(g.competitionRound?.name));
       out.push(
         timedEvent(
           {
             id: `mvlsz:${g.id}`,
             sport: 'waterpolo',
             series: c.series,
-            name: `${c.label}${st ? `, ${st}` : ''}: ${home} – ${away}`,
+            name: withStage(c.label, st, `${home} – ${away}`),
             start: g.start_date_time,
             end: null,
             // 4 × 8 perc tiszta játékidő, megállításokkal és szünetekkel kb. másfél óra.

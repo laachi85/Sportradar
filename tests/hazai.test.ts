@@ -40,7 +40,7 @@ describe('Kosárlabda NB I A (hunbasket.hu)', () => {
     expect(ev.find((e) => e.id === 'mkosz:hun_134911')).toMatchObject({
       sport: 'basketball',
       series: 'hun-bb-men',
-      name: 'Férfi NB I A: Falco-Vulcano Energia KC Szombathely – NHSZ-Szolnoki Olajbányász',
+      name: 'Férfi NB I A · 13. forduló: Falco-Vulcano Energia KC Szombathely – NHSZ-Szolnoki Olajbányász',
       start: '2026-12-19T15:30:00.000Z',
       venue: 'Arena Savaria',
       country: 'HUN',
@@ -88,7 +88,7 @@ describe('MLSZ adatbank: további hazai bajnokságok', () => {
     const ev = await makeMlszLeague(futsal).run(ctx);
     const m = ev.find((e) => e.name.includes('Berettyóújfalu'))!;
     expect(m).toMatchObject({ sport: 'soccer', series: 'hun-futsal-men', start: '2026-12-17T17:30:00.000Z', venue: 'Pálfi István Rendezvénycsarnok' });
-    expect(m.name.startsWith('Férfi NB I: ')).toBe(true);
+    expect(m.name).toMatch(/^Férfi NB I · \d+\. forduló: /);
     const tv = (name: string, start: string) => ({ id: 'porthu:x', sport: 'soccer', series: 'soccer-tv', name, start, participants: [], source: 'porthu' }) as never;
     expect(tvEventRedundant(m, tv('Futsal NBI – MVFC Berettyóújfalu - Nyírbátor mérkőzés', '2026-12-17T17:15:00.000Z'))).toBe(true);
     expect(tvEventRedundant(m, tv('Labdarúgás: Roshn Saudi League – Al Hilal - Abha', '2026-12-17T17:25:00.000Z'))).toBe(false);
@@ -115,7 +115,7 @@ describe('Jégkorong Erste Liga (Calovo-csapatnaptárak)', () => {
     const ids = ev.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ev.filter((e) => e.id === 'mjsz:mk-13')).toHaveLength(1);
-    expect(ev.find((e) => e.id === 'mjsz:mk-13')).toMatchObject({ sport: 'hockey', series: 'hun-hockey-cup', name: 'Magyar Kupa, 4. forduló: FEHA19 – UTE', country: 'HUN' });
+    expect(ev.find((e) => e.id === 'mjsz:mk-13')).toMatchObject({ sport: 'hockey', series: 'hun-hockey-cup', name: 'Magyar Kupa · 4. forduló: FEHA19 – UTE', country: 'HUN' });
     expect(ev.find((e) => e.id === 'mjsz:el-114')).toMatchObject({ series: 'hun-hockey', name: 'Erste Liga: UTE – DVTK Jegesmedvék', start: '2026-12-18T17:00:00.000Z' });
     expect(ev.some((e) => e.country === 'ROU')).toBe(true);
   });
@@ -159,7 +159,7 @@ describe('Vízilabda OB I, Magyar Kupa (waterpolo.hu nyilvános API)', () => {
     expect(ev.find((e) => e.id === 'mvlsz:311339')).toBeUndefined();
     const one = ev.find((e) => e.series === 'hun-wp-men')!;
     expect(one).toMatchObject({ sport: 'waterpolo', country: 'HUN', source: 'mvlsz', allDay: false });
-    expect(one.name).toMatch(/^Férfi OB I: .+ – .+$/);
+    expect(one.name).toMatch(/^Férfi OB I · \d+\. forduló: .+ – .+$/);
     expect(one.sourceUrl).toMatch(/^https:\/\/www\.waterpolo\.hu\/adatbank\/meccs\/\d+$/);
     expect(one.participants).toHaveLength(2);
     expect(one.participants.every((p) => !p.logo)).toBe(true);

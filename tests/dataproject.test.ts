@@ -27,7 +27,7 @@ describe('MRSZ DataProject: röpi Extraliga és Magyar Kupa', () => {
     expect(ctx.calls).toHaveLength(4);
     expect(evs).toHaveLength(9);
     const e = evs.find((x) => x.startDate === '2027-01-10')!;
-    expect(e).toMatchObject({ sport: 'volleyball', series: 'hun-vb-men', name: 'Magyar Kupa: Fino Kaposvár – MEAFC-Peka Bau', start: '2027-01-10T16:00:00.000Z', status: 'upcoming', country: 'HUN', source: 'dataproject' });
+    expect(e).toMatchObject({ sport: 'volleyball', series: 'hun-vb-men', name: 'Magyar Kupa · Negyeddöntő: Fino Kaposvár – MEAFC-Peka Bau', start: '2027-01-10T16:00:00.000Z', status: 'upcoming', country: 'HUN', source: 'dataproject' });
     expect(evs.find((x) => x.startDate === '2026-11-11')!.status).toBe('finished');
     expect(e.sourceUrl).toBe('https://hvf-web.dataproject.com/MatchStatistics.aspx?mID=4268&ID=66');
   });

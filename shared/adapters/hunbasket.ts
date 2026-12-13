@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, timedEvent } from './common';
 import { addDays, budapestDate, budapestLocalToUtc } from '../time';
@@ -81,7 +82,7 @@ export const hunbasket: Adapter = {
           id: `mkosz:${m.id}`,
           sport: 'basketball' as const,
           series: m.women ? 'hun-bb-women' : 'hun-bb-men',
-          name: `${m.women ? 'Női' : 'Férfi'} NB I A: ${m.home} – ${m.away}`,
+          name: withStage(`${m.women ? 'Női' : 'Férfi'} NB I A`, huStage(m.round ? Number(m.round) : null), `${m.home} – ${m.away}`),
           venue: m.arena,
           country: 'HUN',
           participants: [

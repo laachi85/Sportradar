@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { EventStatus, SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, fetchJson, timedEvent } from './common';
 
@@ -10,6 +11,9 @@ export interface UefaMatch {
   status?: string;
   kickOffTime?: { dateTime?: string };
   round?: { metaData?: { name?: string } };
+  matchday?: { sequenceNumber?: string; type?: string };
+  group?: { metaData?: { groupName?: string } };
+  leg?: { number?: number };
   homeTeam?: { internationalName?: string; countryCode?: string; logoUrl?: string; mediumLogoUrl?: string; isPlaceHolder?: boolean };
   awayTeam?: { internationalName?: string; countryCode?: string; logoUrl?: string; mediumLogoUrl?: string; isPlaceHolder?: boolean };
   stadium?: { countryCode?: string; translations?: { name?: { EN?: string } }; city?: { translations?: { name?: { EN?: string } } } };
@@ -30,6 +34,13 @@ const STATUS: Record<string, EventStatus> = { FINISHED: 'finished', LIVE: 'live'
 /** UEFA-idény: a 2026/27-es idény seasonYear értéke 2027 (július után vált). */
 export const uefaSeasonYear = (now: Date) => (now.getUTCMonth() >= 6 ? now.getUTCFullYear() + 1 : now.getUTCFullYear());
 
+export function uefaStage(m: UefaMatch): string {
+  const round = m.round?.metaData?.name;
+  const group = m.group?.metaData?.groupName;
+  const md = m.matchday?.type === 'MATCHDAY' && /^(league phase|group stage|main round)$/i.test(round ?? '') ? Number(m.matchday.sequenceNumber) || null : null;
+  return huStage(round, group && !/^league$/i.test(group) ? group : null, md, m.leg?.number ? `${m.leg.number}st leg` : null);
+}
+
 export function uefaEvent(m: UefaMatch, c: (typeof UEFA_COMPETITIONS)[number], now: Date, fetchedAt: string): SportEvent | null {
   const start = m.kickOffTime?.dateTime;
   const home = m.homeTeam?.internationalName;
@@ -44,7 +55,8 @@ export function uefaEvent(m: UefaMatch, c: (typeof UEFA_COMPETITIONS)[number], n
       id: `uefa:${m.id}`,
       sport: 'soccer',
       series: c.series,
-      name: `${home} – ${away}`,
+      // „Ligaszakasz, 6. forduló”, „Csoportkör, B csoport”, „Nyolcaddöntő, visszavágó”
+      name: withStage(null, uefaStage(m), `${home} – ${away}`),
       start,
       end: null,
       venue: [stadium, city].filter(Boolean).join(', ') || null,

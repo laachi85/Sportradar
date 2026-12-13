@@ -1,3 +1,4 @@
+import { huStage, withStage } from '../stage';
 import type { SportEvent } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, timedEvent } from './common';
 import { budapestLocalToUtc } from '../time';
@@ -24,6 +25,8 @@ export interface DpMatch {
   home: string;
   away: string;
   venue: string | null;
+  /** A szakasz („Alapszakasz”, „Nyolcaddöntő”) a lap csoportcíméből. */
+  leg: string | null;
   setsHome: number;
   setsAway: number;
 }
@@ -55,6 +58,9 @@ export function parseDataprojectMatches(html: string): DpMatch[] {
   // A meccsazonosító (mID) az első mező után következő kattintási címben van.
   const ids = new Map<string, string>();
   for (const m of html.matchAll(/RADLIST_Legs_ctrl(\d+)_RADLIST_Matches_ctrl(\d+)_RPL_Match[\s\S]{0,1500}?MatchStatistics\.aspx\?mID=(\d+)/g)) ids.set(`${m[1]}:${m[2]}`, m[3]!);
+  // A szakaszok („Legs”) címe: „…RADLIST_Legs_ctrl0_LYR_LegName … <h3>Nyolcaddöntő</h3>”.
+  const legs = new Map<string, string>();
+  for (const m of html.matchAll(/RADLIST_Legs_ctrl(\d+)_LYR_LegName[\s\S]{0,400}?<h3[^>]*>\s*([^<]*?)\s*<\/h3>/g)) legs.set(m[1]!, decode(m[2]!));
   const out: DpMatch[] = [];
   for (const [key, r] of rows) {
     const dt = /^(\d{4})\. (\d{2})\. (\d{2})\. - (\d{1,2}:\d{2})$/.exec(r.HF_MatchDatetime ?? r.LB_DataOra ?? '');
@@ -68,6 +74,7 @@ export function parseDataprojectMatches(html: string): DpMatch[] {
       home,
       away,
       venue: r.LB_Palasport ? titleVenue(r.LB_Palasport) : null,
+      leg: legs.get(key.split(':')[0]!) ?? null,
       setsHome: Number(r.HF_WonSetHome ?? 0) || 0,
       setsAway: Number(r.HF_WonSetGuest ?? 0) || 0,
     });
@@ -101,7 +108,7 @@ export const dataproject: Adapter = {
               id: `dataproject:${c.id}:${m.matchId ?? `${m.date}:${m.home}:${m.away}`}`,
               sport: 'volleyball',
               series: c.series,
-              name: `${c.comp}: ${m.home} – ${m.away}`,
+              name: withStage(c.comp, huStage(m.leg), `${m.home} – ${m.away}`),
               start: budapestLocalToUtc(m.date, m.time),
               end: null,
               venue: m.venue,
