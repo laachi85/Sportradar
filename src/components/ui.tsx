@@ -404,6 +404,9 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   );
 }
 
+/** 12-13 16:42 Laachi: a felhasználó értse, mik a zajló versenyek és miért külön vannak. Rövid, nem technikai szöveg a sáv fölött. */
+export const COMPS_NOTE = 'Több napon át tartó versenyek, amelyeknek erre a napra nincs pontos kezdési idejük. Ha mégis van aznapi futamuk vagy tévéadásuk, az a napi listában is megjelenik.';
+
 /** 21:35 Laachi: a zajló versenyek egy vízszintesen görgethető kártyasáv, nem egymás alatti lista. */
 export function Comps({ list, day }: { list: SportEvent[]; day?: string }) {
   return (
