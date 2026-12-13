@@ -1,0 +1,4 @@
+{"1797030000":{"channels":[{"id":"tvchannel-94","programs":[
+{"id":"b1","title":"Bob: Világkupa Innsbruck","episode_title":"Kettesbob nők, 1. futam","start_datetime":"2026-12-13T08:55:00+01:00","end_datetime":"2026-12-13T10:00:00+01:00","is_live_mp":true,"is_repeat":false,"film_url":"/adatlap/bob/1"},
+{"id":"l1","title":"Szánkó: Világkupa Pyeongchang","episode_title":"Páros","start_datetime":"2026-12-13T08:40:00+01:00","end_datetime":"2026-12-13T09:50:00+01:00","is_live_mp":true,"is_repeat":false,"film_url":"/adatlap/szanko/1"}
+]}]}}

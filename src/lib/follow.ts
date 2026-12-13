@@ -91,7 +91,7 @@ const RAW: FollowGroup[] = [
     g: 'Téli sportok',
     items: [
       { id: 'biathlon', name: 'Biatlon', sport: 'biathlon', org: 'IBU', lg: [L('Világbajnokság', 'ibu-ch'), L('Világkupa', 'ibu-wc')] },
-      { id: 'bob', name: 'Bob és szkeleton', sport: 'winter', org: 'IBSF', only: ['ibsf', 'winter-tv'], tv: /^(Bob|Szkeleton)/i, lg: [] },
+      { id: 'bob', name: 'Bob és szkeleton', sport: 'winter', org: 'IBSF', only: ['ibsf', 'ibsf-ec', 'winter-tv'], tv: /^(Bob|Szkeleton)/i, lg: [L('Világkupa, vb, Eb', 'ibsf'), L('Európa-kupa', 'ibsf-ec')] },
       { id: 'curling', name: 'Curling', sport: 'winter', org: 'World Curling', only: ['curling'], lg: [] },
       { id: 'speedskating', name: 'Gyorskorcsolya', sport: 'speedskating', org: 'ISU', lg: [L('Rövidpálya', 'isu-st'), L('Hosszúpálya', 'isu-ss')] },
       { id: 'figureskating', name: 'Műkorcsolya', sport: 'figureskating', org: 'ISU', lg: [] },
