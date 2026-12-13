@@ -6,7 +6,8 @@ import { dropSimulcasts } from '../catalog';
 /**
  * Figyelt csatornák port.hu-azonosítói (a port.hu/tvapi/init válaszából, 2026-12-12).
  * A sportcsatornákon túl a közszolgálati és kereskedelmi adók, valamint a helyi TV-k is,
- * mert ezeken is van élő sport (pl. Duna World: NB I, kézi-Eb; helyi TV: kosár NB I).
+ * mert ezeken is van élő sport (pl. Duna World: NB I, kézi-Eb).
+ * 00:23 Laachi: a 11 ritka csatorna (Extreme, Auto Motor, SuperTV2, 8 helyi TV) kikerült: élő sport nem volt rajtuk, csak felvétel/magazin.
  * Egy lekérés marad, a csatornák száma nem növeli a Worker-alkérések számát.
  */
 export const TV_CHANNELS: { id: string; name: string }[] = [
@@ -20,8 +21,6 @@ export const TV_CHANNELS: { id: string; name: string }[] = [
   { id: 'tvchannel-375', name: 'Match4' },
   { id: 'tvchannel-305', name: 'Spíler1 TV' },
   { id: 'tvchannel-362', name: 'Spíler2 TV' },
-  { id: 'tvchannel-98', name: 'Extreme Sports' },
-  { id: 'tvchannel-367', name: 'Auto Motor Sport TV' },
   { id: 'tvchannel-1', name: 'M1' },
   { id: 'tvchannel-2', name: 'M2 / Petőfi TV' },
   { id: 'tvchannel-6', name: 'Duna' },
@@ -31,18 +30,9 @@ export const TV_CHANNELS: { id: string; name: string }[] = [
   { id: 'tvchannel-241', name: 'RTL Kettő' },
   { id: 'tvchannel-178', name: 'RTL Három' },
   { id: 'tvchannel-3', name: 'TV2' },
-  { id: 'tvchannel-244', name: 'SuperTV2' },
   { id: 'tvchannel-376', name: 'Max4' },
   { id: 'tvchannel-38', name: 'TV4' },
-  { id: 'tvchannel-189', name: 'Miskolc TV' },
-  { id: 'tvchannel-190', name: 'Szeged Televízió' },
-  { id: 'tvchannel-196', name: 'Kecskeméti Televízió' },
-  { id: 'tvchannel-266', name: 'Fehérvár TV' },
-  { id: 'tvchannel-278', name: 'Gyöngyösi TV' },
-  { id: 'tvchannel-297', name: 'Balaton Televízió' },
   { id: 'tvchannel-265', name: '9.Tv' },
-  { id: 'tvchannel-188', name: 'Gotthárd TV' },
-  { id: 'tvchannel-300', name: 'Keresztúri Televízió' },
 ];
 
 export interface TvProgram {

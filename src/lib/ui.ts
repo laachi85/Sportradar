@@ -8,7 +8,7 @@ export const FILL: Record<SportId, string> = {
   motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
   winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
   handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12', rugby: '#3F6212',
-  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E',
+  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E', archery: '#A16207', shooting: '#57534E',
   multisport: '#3F3F46',
 };
 
@@ -52,14 +52,22 @@ const ORG_LOGO: Record<string, { light: string; dark: string }> = {
   fie: o('fie.png', 'fie-dark.png'), uipm: o('uipm.png', 'uipm-dark.png'), uww: o('uww.png'), ibsf: o('ibsf.png'),
   // 23:45 Laachi „Oké”: World Athletics (media.aws.iaaf.org), Superbike (static.dorna.com), Formula E (images.ctfassets.net; a széles feliratból csak az „E” jel fér el).
   ...Object.fromEntries(['athletics-champs', 'athletics-road', 'athletics-other'].map((k) => [k, o('worldathletics.png', 'worldathletics-dark.png')])),
-  worldsbk: o('worldsbk.png', 'worldsbk-dark.png'), formulae: o('formulae.png', 'formulae-dark.png'),
+  worldsbk: o('worldsbk.png', 'worldsbk-dark.png'), curling: o('worldcurling.png'), uwcl: o('uwcl.png', 'uwcl-dark.png'), formulae: o('formulae.png', 'formulae-dark.png'),
+  ijf: o('ijf.png'), pdc: o('pdc.png', 'pdc-dark.png'), wst: o('wst.png', 'wst-dark.png'), motogp: o('motogp.png', 'motogp-dark.png'), wta: o('wta.png', 'wta-dark.png'), atp: o('atp.png', 'atp-dark.png'), euroleague: o('euroleague.png', 'euroleague-dark.png'), 'wsl-ct': o('wsl.png', 'wsl-dark.png'), 'futsal-cl': o('ufcl.png', 'ufcl-dark.png'),
 };
 /** A logófájlok képaránya (szélesség/magasság, levágott szélekkel) — a méret így betöltés előtt is ismert, nincs ugrás. */
-export const ORG_RATIO: Record<string, number> = {'bundesliga.png': 1.0, 'ehf-dark.svg': 1.51, 'ehf.svg': 1.0, 'f1-dark.png': 3.89, 'f1.png': 3.98, 'fie-dark.png': 1.01, 'fie.png': 1.01, 'fig.png': 1.01, 'fis-dark.svg': 0.9, 'fis.svg': 0.91, 'ibsf.png': 1.82, 'ibu-dark.svg': 1.17, 'ibu.svg': 1.0, 'indycar.png': 1.39, 'isu-dark.png': 2.66, 'isu.png': 2.66, 'laliga.png': 1.07, 'mlb.png': 1.89, 'mlsz.png': 1.0, 'nba.png': 0.44, 'nfl.png': 0.73, 'nhl-dark.png': 0.88, 'nhl.png': 0.88, 'pgatour.png': 0.73, 'premierleague-dark.png': 0.83, 'premierleague.png': 0.59, 'six-dark.png': 0.59, 'six.png': 0.59, 'uci.png': 2.73, 'ucl-dark.png': 1.03, 'ucl.png': 1.03, 'uecl-dark.png': 0.66, 'uecl.png': 0.66, 'uel-dark.png': 0.71, 'uel.png': 0.7, 'ufc.png': 2.88, 'uipm-dark.png': 3.27, 'uipm.png': 3.27, 'unl-dark.png': 0.64, 'unl.png': 0.64, 'uww.png': 1.0, 'wec-dark.png': 4.33, 'wec.png': 4.33, 'worldaquatics-dark.png': 1.15, 'worldaquatics.png': 1.15, 'worldclimbing.png': 0.98, 'worldathletics.png': 4.49, 'worldathletics-dark.png': 4.49, 'worldsbk.png': 3.79, 'worldsbk-dark.png': 3.79, 'formulae.png': 2.06, 'formulae-dark.png': 2.05};
+export const ORG_RATIO: Record<string, number> = {'bundesliga.png': 1.0, 'ehf-dark.svg': 1.51, 'ehf.svg': 1.0, 'f1-dark.png': 3.89, 'f1.png': 3.98, 'fie-dark.png': 1.01, 'fie.png': 1.01, 'fig.png': 1.01, 'fis-dark.svg': 0.9, 'fis.svg': 0.91, 'ibsf.png': 1.82, 'ibu-dark.svg': 1.17, 'ibu.svg': 1.0, 'indycar.png': 1.39, 'isu-dark.png': 2.66, 'isu.png': 2.66, 'laliga.png': 1.07, 'mlb.png': 1.89, 'mlsz.png': 1.0, 'nba.png': 0.44, 'nfl.png': 0.73, 'nhl-dark.png': 0.88, 'nhl.png': 0.88, 'pgatour.png': 0.73, 'premierleague-dark.png': 0.83, 'premierleague.png': 0.59, 'six-dark.png': 0.59, 'six.png': 0.59, 'uci.png': 2.73, 'ucl-dark.png': 1.03, 'ucl.png': 1.03, 'uecl-dark.png': 0.66, 'uecl.png': 0.66, 'uel-dark.png': 0.71, 'uel.png': 0.7, 'ufc.png': 2.88, 'uipm-dark.png': 3.27, 'uipm.png': 3.27, 'unl-dark.png': 0.64, 'unl.png': 0.64, 'uww.png': 1.0, 'wec-dark.png': 4.33, 'wec.png': 4.33, 'worldaquatics-dark.png': 1.15, 'worldaquatics.png': 1.15, 'worldclimbing.png': 0.98, 'worldathletics.png': 4.49, 'worldathletics-dark.png': 4.49, 'worldsbk.png': 3.79, 'worldsbk-dark.png': 3.79, 'formulae.png': 2.06, 'formulae-dark.png': 2.05, 'worldcurling.png': 2.48, 'uwcl.png': 0.97, 'uwcl-dark.png': 0.97, 'ijf.png': 1.0, 'pdc.png': 1.6, 'pdc-dark.png': 1.6, 'wst.png': 1.05, 'wst-dark.png': 1.05, 'motogp.png': 2.22, 'motogp-dark.png': 2.22, 'wta.png': 2.82, 'wta-dark.png': 2.82, 'atp.png': 3.4, 'atp-dark.png': 3.4, 'euroleague.png': 1.17, 'euroleague-dark.png': 1.17, 'wsl.png': 3.22, 'wsl-dark.png': 3.22, 'ufcl.png': 0.95, 'ufcl-dark.png': 0.95};
 export const orgRatio = (src: string): number => ORG_RATIO[src.split('/').pop() ?? ''] ?? 1;
 
-export function orgLogo(series: string): { light: string; dark: string } | null {
-  return ORG_LOGO[series] ?? null;
+/** TV-műsorból jött eseménynél csak akkor van szervező, ha a cím egyértelművé teszi (PDC a címben; a tévés snooker WST-verseny, kivéve a szenior túrát). */
+export function orgSeries(series: string, name = ''): string {
+  if (series === 'darts-tv') return /\bPDC\b/.test(name) ? 'pdc' : series;
+  if (series === 'snooker-tv') return /senior/i.test(name) ? series : 'wst';
+  return series;
+}
+
+export function orgLogo(series: string, name = ''): { light: string; dark: string } | null {
+  return ORG_LOGO[orgSeries(series, name)] ?? null;
 }
 
 export const TV_LOGO: Record<string, string> = {

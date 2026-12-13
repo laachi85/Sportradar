@@ -67,6 +67,10 @@ describe('Euroliga', () => {
     const ev = await euroleague.run(fixtureCtx('2026-12-12T12:00:00Z', [[/euroleague-feeds/, 'euroleague_games.json']]));
     expect(ev.length).toBeGreaterThan(10);
     expect(ev.every((e) => e.sport === 'basketball' && e.name.includes(' – '))).toBe(true);
+    // A forrás csupa nagybetűvel adja a csarnok nevét; olvasható alakban jelenjen meg.
+    const venues = ev.map((e) => e.venue).filter((v): v is string => !!v && /[A-Z]/.test(v));
+    expect(venues.length).toBeGreaterThan(0);
+    expect(venues.every((v) => v !== v.toUpperCase())).toBe(true);
   });
 });
 
