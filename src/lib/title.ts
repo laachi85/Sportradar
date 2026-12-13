@@ -34,6 +34,7 @@ const KICK: Record<string, [string, string]> = {
   'tt-world': ['ITTF', 'Asztalitenisz'], 'tt-euro': ['ETTU', 'Asztalitenisz'], 'tt-wtt': ['WTT', 'Asztalitenisz'], 'tt-hun': ['MOATSZ', 'Asztalitenisz'],
   'rowing-intl': ['World Rowing', 'Evezés'], 'rowing-hun': ['MESZ', 'Evezés'],
   'archery-champs': ['World Archery', 'Íjászat'], 'archery-wc': ['World Archery', 'Íjászat'],
+  'issf-champs': ['ISSF', 'Sportlövészet'], 'issf-wc': ['ISSF', 'Sportlövészet'],
 };
 /** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
 const DEFAULT_TYPE: Record<string, string> = {
