@@ -506,3 +506,24 @@ describe('Csapat-elrendezés (22:30 szabály, 12-13 audit)', () => {
     expect(matchSides({ participants: [] }, undefined)).toBeNull();
   });
 });
+
+import { mergeJointTennis } from '../src/lib/merge';
+describe('ATP és WTA közös tornája egy kártyán (Laachi 12-13 „3 igen együtt”)', () => {
+  const day = (id: string, series: string, name: string, startDate: string, endDate: string) =>
+    ({ id, sport: 'tennis', series, name, start: `${startDate}T00:00:00Z`, end: null, allDay: true, startDate, endDate, venue: 'Brisbane', country: 'AUS', participants: [], status: 'upcoming', featured: false, source: series === 'atp' ? 'espn-atp' : 'espn-wta', sourceUrl: null, fetchedAt: '', dedupeKey: id }) as SportEvent;
+  it('azonos nevű és kezdetű ATP + WTA torna egy esemény, a meccsek mindkettőből', () => {
+    const atp = day('espn-atp:1', 'atp', 'Brisbane International presented by ANZ', '2027-01-02', '2027-01-11');
+    const wta = day('espn-wta:9', 'wta', 'Brisbane International presented by ANZ', '2027-01-02', '2027-01-12');
+    const r = mergeJointTennis([atp, wta]);
+    expect(r.events).toHaveLength(1);
+    expect(r.events[0]).toMatchObject({ id: 'espn-atp:1', series: 'atp-wta', endDate: '2027-01-12' });
+    expect(r.alias.get('espn-wta:9')).toBe('espn-atp:1');
+  });
+  it('csak egyik tour követve, eltérő kezdet vagy más név: nincs összevonás', () => {
+    const atp = day('a', 'atp', 'Dubai Duty Free Tennis Championships', '2027-02-22', '2027-02-28');
+    const wta = day('w', 'wta', 'Dubai Duty Free Tennis Championships', '2027-02-14', '2027-02-20');
+    expect(mergeJointTennis([atp, wta]).events).toHaveLength(2);
+    expect(mergeJointTennis([atp]).events).toHaveLength(1);
+    expect(mergeJointTennis([atp, day('x', 'wta', 'Adelaide International', '2027-02-22', '2027-02-28')]).events).toHaveLength(2);
+  });
+});

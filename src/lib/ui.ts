@@ -86,6 +86,7 @@ export function orgSeries(series: string, name = ''): string {
 }
 
 export function orgLogo(series: string, name = ''): { light: string; dark: string } | null {
+  if (series === 'atp-wta') return ORG_LOGO.atp ?? null;
   return ORG_LOGO[orgSeries(series, name)] ?? null;
 }
 
@@ -222,4 +223,11 @@ export function matchSides(e: Pick<SportEvent, 'participants'>, sides: string[] 
   else if (sides && sides.length === 2) ps = sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined }));
   else if (e.participants.length === 2 && e.participants.every((p) => p.name.trim())) ps = e.participants;
   return ps ? { sides: ps, pics: ps.every(hasPic) } : null;
+}
+
+/** Egy eseményhez tartozó szervezői logók: az ATP + WTA közös tornánál kettő (12-13 Laachi). */
+export function orgLogos(series: string, name = ''): { light: string; dark: string }[] {
+  if (series === 'atp-wta') return [ORG_LOGO.atp, ORG_LOGO.wta].filter((l): l is { light: string; dark: string } => Boolean(l));
+  const l = orgLogo(series, name);
+  return l ? [l] : [];
 }
