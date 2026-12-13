@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, followedSeries } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, followedSeries, ITEMS } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -123,7 +123,7 @@ describe('kapszula csak időpont nélkül', () => {
   });
 });
 
-import { isLogoUrl } from '../shared/catalog';
+import { isLogoUrl, SERIES, SPORTS } from '../shared/catalog';
 describe('logó-proxy', () => {
   it('csak a ligák képtáraiból enged', () => {
     expect(isLogoUrl('https://a.espncdn.com/i/teamlogos/soccer/500/359.png')).toBe(true);
@@ -291,5 +291,22 @@ describe('szervezői logó TV-műsorból jött eseménynél', () => {
     expect(orgSeries('snooker-tv', 'Snooker: World Seniors Championship')).toBe('snooker-tv');
     expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.png');
     expect(orgLogo('wta')?.dark).toBe('/logos/org/wta-dark.png');
+  });
+});
+
+describe('Követés: minden sorozat követhető', () => {
+  // 07:38: 15 új sportág és 4 sorozat egyik követési tételhez sem tartozott, így az eseményeik sosem látszottak.
+  it('minden sportághoz van tétel, és minden sorozat látszik legalább egy tétel követésével', () => {
+    const sports = new Set(ITEMS.map((i) => i.sport));
+    expect(SPORTS.filter((s) => !sports.has(s.id)).map((s) => s.id)).toEqual([]);
+    const unreachable = SERIES.filter((s) => {
+      const visible = makeVisible({ items: ITEMS.filter((i) => i.sport === s.sport).map((i) => i.id), leagues: {} } as never);
+      return !visible({ sport: s.sport, series: s.id } as SportEvent);
+    }).map((s) => s.id);
+    expect(unreachable).toEqual([]);
+  });
+  it('a versenyválasztó minden sorozata létezik', () => {
+    const ids = new Set(SERIES.map((s) => s.id));
+    expect(ITEMS.flatMap((i) => i.lg.flatMap((l) => l.series)).filter((x) => !ids.has(x))).toEqual([]);
   });
 });
