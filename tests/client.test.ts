@@ -356,7 +356,7 @@ describe('Helyszín országa (07:54 általános szabály)', () => {
   });
 });
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ORG_LOGO } from '../src/lib/ui';
 describe('Szervezői logók fájljai (08:00)', () => {
   it('minden logó és sötét változata létezik; IBSF, WT, Bundesliga fehér feliratú változatot kap színes kártyán', () => {
@@ -377,5 +377,19 @@ describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
     const winter = item('winter');
     expect(leagueMark(winter, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
     expect(leagueMark(winter, ['fil', 'ibsf', 'winter-tv']).logo).not.toBeNull();
+  });
+});
+
+describe('Kiegészítő csapatlogók (08:44 Laachi: sportsdataverse + football-logos)', () => {
+  const extra = JSON.parse(readFileSync('public/data/teams-extra.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[];
+  it('minden logó engedett hostról vagy saját fájlból jön', () => {
+    expect(extra.length).toBeGreaterThan(2000);
+    expect(extra.filter((t) => (t.logo.startsWith('/') ? !existsSync(`public${t.logo}`) : !isLogoUrl(t.logo))).map((t) => t.name)).toEqual([]);
+  });
+  it('TV-meccs a kiegészítő logókkal; hivatalos logót nem ír felül', () => {
+    const tv = { id: 'porthu:x', sport: 'soccer', series: 'soccer-tv', name: 'Labdarúgás: Spanyol Kupa – Zamora CF - Betis, 3. forduló', start: '2026-12-16T18:00:00Z', end: null, allDay: false, startDate: '2026-12-16', endDate: '2026-12-16', venue: null, country: null, participants: [], status: 'upcoming', featured: false, source: 'porthu' } as unknown as SportEvent;
+    const official = { sport: 'soccer' as const, name: 'Real Betis', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/244.png', seenAt: '' };
+    const [e] = enrichSides([tv], [official, ...extra.map((t) => ({ ...t, seenAt: '' }))]);
+    expect(e!.participants.map((p) => p.logo)).toEqual([expect.stringContaining('a.espncdn.com'), official.logo]);
   });
 });

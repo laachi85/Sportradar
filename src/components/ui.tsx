@@ -161,7 +161,8 @@ function channels(bmap: Map<string, { channel: string }[]>, id: string): string[
 /** A csapatlogót a saját Workerünkön át kérjük (gyorsítótár, adatvédelem); a statikus előnézet közvetlenül. */
 // Csak a statikus előnézet (512 fájlos keret): a csapatlogók egy közös fájlban, az indítás előtt betöltve.
 const previewLogo = (u: string): string => (window as unknown as { __LOGOS?: Record<string, string> }).__LOGOS?.[u] ?? u;
-const logoSrc = (u: string) => (import.meta.env.VITE_LOGO_DIRECT ? previewLogo(u) : `/api/logo?u=${encodeURIComponent(u)}`);
+// A saját, statikus logók (/logos/teams/…) közvetlenül; a külsők a Workeren át.
+const logoSrc = (u: string) => (u.startsWith('/') ? u : import.meta.env.VITE_LOGO_DIRECT ? previewLogo(u) : `/api/logo?u=${encodeURIComponent(u)}`);
 
 /** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
 export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['participants'][number]; size?: number; onDark?: boolean }) {

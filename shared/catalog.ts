@@ -62,12 +62,21 @@ export const SPORTS: SportDef[] = [
   { id: 'sailing', name: 'Vitorlázás', short: 'Vitorla', color: { light: '#1e40af', dark: '#93c5fd' }, order: 35 },
   { id: 'badminton', name: 'Tollaslabda', short: 'Tollas', color: { light: '#4d7c0f', dark: '#bef264' }, order: 36 },
   { id: 'squash', name: 'Squash', short: 'Squash', color: { light: '#9d174d', dark: '#f9a8d4' }, order: 37 },
+  { id: 'taekwondo', name: 'Taekwondo', short: 'Taekwondo', color: { light: '#b91c1c', dark: '#fca5a5' }, order: 38 },
+  { id: 'padel', name: 'Padel', short: 'Padel', color: { light: '#0f766e', dark: '#5eead4' }, order: 39 },
+  { id: 'cricket', name: 'Krikett', short: 'Krikett', color: { light: '#3f6212', dark: '#d9f99d' }, order: 40 },
+  { id: 'fieldhockey', name: 'Gyephoki', short: 'Gyephoki', color: { light: '#166534', dark: '#86efac' }, order: 41 },
+  { id: 'horseracing', name: 'Lóverseny', short: 'Lóverseny', color: { light: '#713f12', dark: '#fde68a' }, order: 42 },
+  { id: 'othersport', name: 'Egyéb sportok', short: 'Egyéb', color: { light: '#475569', dark: '#cbd5e1' }, order: 99 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
 export const SERIES: SeriesDef[] = [
   { id: 'f1', sport: 'motorsport', name: 'Formula–1', featured: true, sources: ['espn-f1', 'jolpica'] },
   { id: 'motogp', sport: 'motorsport', name: 'MotoGP', featured: false, sources: ['motogp'] },
+  { id: 'f2', sport: 'motorsport', name: 'Formula 2', featured: false, sources: ['f2f3'] },
+  { id: 'f3', sport: 'motorsport', name: 'Formula 3', featured: false, sources: ['f2f3'] },
+  { id: 'wrc', sport: 'motorsport', name: 'Rali-világbajnokság (WRC)', featured: true, sources: ['wrc'] },
   { id: 'worldsbk', sport: 'motorsport', name: 'Superbike-világbajnokság', featured: false, sources: ['worldsbk'] },
   { id: 'formulae', sport: 'motorsport', name: 'Formula E', featured: false, sources: ['formulae'] },
   { id: 'wec', sport: 'motorsport', name: 'Hosszútávú-világbajnokság (WEC)', featured: false, sources: ['fiawec'] },
@@ -194,12 +203,35 @@ export const SERIES: SeriesDef[] = [
   { id: 'bwf-tour', sport: 'badminton', name: 'BWF World Tour (Super 300–1000)', featured: false, sources: ['bwf'] },
   { id: 'bwf-hun', sport: 'badminton', name: 'Magyar rendezésű nemzetközi tollaslabda', featured: true, sources: ['bwf'] },
   { id: 'psa-champs', sport: 'squash', name: 'Squash vb, PSA World Tour Finals', featured: true, sources: ['psa'] },
+  { id: 'cricket-intl', sport: 'cricket', name: 'Krikett: válogatottak (teszt, egynapos, T20) és ICC-világesemények', featured: false, sources: ['espn'] },
+  { id: 'cricket-league', sport: 'cricket', name: 'Krikett: IPL, Big Bash, The Hundred, SA20, PSL', featured: false, sources: ['espn'] },
   { id: 'psa-tour', sport: 'squash', name: 'PSA World Tour (Diamond, Platinum, Gold)', featured: false, sources: ['psa'] },
+  { id: 'tkd-champs', sport: 'taekwondo', name: 'Taekwondo vb, Eb', featured: true, sources: ['wt'] },
+  { id: 'tkd-gp', sport: 'taekwondo', name: 'Taekwondo Grand Prix, Grand Slam', featured: true, sources: ['wt'] },
   { id: 'iwf-qual', sport: 'weightlifting', name: 'Súlyemelő olimpiai kvalifikációs versenyek', featured: false, sources: ['iwf'] },
   { id: 'issf-wc', sport: 'shooting', name: 'Sportlövő-világkupa, Grand Prix', featured: false, sources: ['issf'] },
   { id: 'archery-wc', sport: 'archery', name: 'Íjász-világkupa', featured: false, sources: ['worldarchery'] },
   { id: 'rowing-tv', sport: 'rowing', name: 'Evezés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'wst', sport: 'snooker', name: 'World Snooker Tour (vb, Masters, ranglistaversenyek)', featured: false, sources: ['wst'] },
+  { id: 'gymnastics-tv', sport: 'gymnastics', name: 'Torna (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'climbing-tv', sport: 'climbing', name: 'Sportmászás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'surfing-tv', sport: 'surfing', name: 'Szörf (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'archery-tv', sport: 'archery', name: 'Íjászat (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'shooting-tv', sport: 'shooting', name: 'Sportlövészet (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'weightlifting-tv', sport: 'weightlifting', name: 'Súlyemelés (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'triathlon-tv', sport: 'triathlon', name: 'Triatlon (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'equestrian-tv', sport: 'equestrian', name: 'Lovassport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'sailing-tv', sport: 'sailing', name: 'Vitorlázás (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'badminton-tv', sport: 'badminton', name: 'Tollaslabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'squash-tv', sport: 'squash', name: 'Squash (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'taekwondo-tv', sport: 'taekwondo', name: 'Taekwondo (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'baseball-tv', sport: 'baseball', name: 'Baseball (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'motorsport-tv', sport: 'motorsport', name: 'Rali, Dakar és egyéb motorsport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'padel-tv', sport: 'padel', name: 'Padel (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'cricket-tv', sport: 'cricket', name: 'Krikett (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'fieldhockey-tv', sport: 'fieldhockey', name: 'Gyephoki (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'horseracing-tv', sport: 'horseracing', name: 'Lóverseny (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  { id: 'othersport-tv', sport: 'othersport', name: 'Egyéb sportok (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'snooker-tv', sport: 'snooker', name: 'Snooker (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'ibsf', sport: 'winter', name: 'Bob és szkeleton (IBSF világkupa, vb)', featured: false, sources: ['ibsf'] },
   { id: 'fil', sport: 'winter', name: 'Szánkó (FIL világkupa, vb)', featured: false, sources: ['fil'] },
@@ -244,6 +276,9 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   sailgp: 'SailGP',
   bwf: 'BWF',
   psa: 'PSA',
+  wt: 'World Taekwondo',
+  wrc: 'WRC',
+  f2f3: 'FIA Formula 2 / 3',
   apisports: 'API-Sports',
   worldathletics: 'World Athletics',
   fis: 'FIS',
@@ -288,7 +323,9 @@ export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
 
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
-export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io'];
+export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io',
+  // 08:44 Laachi „Mindkettő”: a sportsdataverse logógyűjtemény archív másolatai (csak ahol a hivatalos host nem engedett)
+  'sdv.nyc3.cdn.digitaloceanspaces.com'];
 export const isLogoUrl = (u: string): boolean => {
   try {
     const x = new URL(u);

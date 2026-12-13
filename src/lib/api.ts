@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ApiEventsResponse, Broadcast } from '../../shared/types';
+import type { ApiEventsResponse, Broadcast, TeamLogo } from '../../shared/types';
 import { dropSimulcasts } from '../../shared/catalog';
 
 const CACHE_KEY = 'sr.events.cache.v1';
@@ -74,4 +74,28 @@ export function broadcastsByEvent(list: Broadcast[]): Map<string, Broadcast[]> {
     else m.set(b.eventId, [b]);
   }
   return m;
+}
+
+/**
+ * 08:44 Laachi: kiegészítő csapatlogók (sportsdataverse, football-logos), csak a hiányzó kluboknak.
+ * Statikus fájl (scripts/build-extra-teams.py), egyszer töltjük; ha nem jön le, az app enélkül is teljes.
+ * Sorrendben a saját forrásaink után áll, így hivatalos logót soha nem ír felül.
+ */
+let extraCache: TeamLogo[] | null = null;
+export function useExtraTeams(): TeamLogo[] {
+  const [teams, setTeams] = useState<TeamLogo[]>(extraCache ?? []);
+  useEffect(() => {
+    if (extraCache) return;
+    const url = import.meta.env.VITE_EVENTS_URL ? './data/teams-extra.json' : '/data/teams-extra.json';
+    fetch(url)
+      .then((r) => (r.ok ? (r.json() as Promise<{ sport: TeamLogo['sport']; name: string; logo: string }[]>) : []))
+      .then((list) => {
+        extraCache = list.map((t) => ({ ...t, seenAt: '' }));
+        setTeams(extraCache);
+      })
+      .catch(() => {
+        /* offline: az app a saját logóival megy tovább */
+      });
+  }, []);
+  return teams;
 }
