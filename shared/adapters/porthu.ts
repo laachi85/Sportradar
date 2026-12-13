@@ -103,7 +103,7 @@ export async function fetchTvPrograms(ctx: FetchContext, days = 8): Promise<TvPr
 export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
-  series?: 'f1' | 'motogp';
+  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'curling' | 'fil' | 'ibsf';
   /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
   tvSeries?: string;
 }
@@ -118,9 +118,16 @@ export function classifyProgram(title: string): TvClass | null {
   if (/Műkorcsolya|Jégtánc/i.test(t)) return { sport: 'figureskating' };
   if (/Atlétik|Gyémánt Liga|Diamond League|Mezei futó/i.test(t)) return { sport: 'athletics' };
   if (/Vízilabda/i.test(t)) return { sport: 'waterpolo' };
-  if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
+  if (/^(Alpesi sí|Sífutás|Síugrás|Északi összetett|Szabadstílusú sí|Síakrobatika|Freestyle sí)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter' };
+  if (/^Curling(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', series: 'curling' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };
   if (/MotoGP|Gyorsasági motoros/i.test(t)) return { sport: 'motorsport', series: 'motogp' };
+  if (/Superbike|\bWSBK\b/i.test(t)) return { sport: 'motorsport', series: 'worldsbk' };
+  if (/\bWEC\b|Le Mans|Hosszútávú autó/i.test(t)) return { sport: 'motorsport', series: 'wec' };
+  if (/Formula[-– ]?E\b|Forma[-– ]?E\b/i.test(t)) return { sport: 'motorsport', series: 'formulae' };
+  if (/IndyCar|Indy 500/i.test(t)) return { sport: 'motorsport', series: 'indycar' };
+  if (/NASCAR/i.test(t)) return { sport: 'motorsport', series: 'nascar' };
+  if (/^(Rali|Rally|WRC|Dakar|Autósport|Motorsport|Túraautó|Motokrossz|Motocross|Superstock|Speedway|Salakmotor)(?=[:\s,-]|$)|Rali[-– ]?vb|Rally Raid/i.test(t)) return { sport: 'motorsport', tvSeries: 'motorsport-tv' };
   if (/^Tenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tennis' };
   if (/^Úszás(?=[:\s,]|$)|Rövidpályás úszó|Úszó-?\s?(Eb|vb|világ|Európa)/i.test(t)) return { sport: 'swimming' };
   if (/^(Szánkó|Snowboard|Bob|Szkeleton)(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', tvSeries: 'winter-tv' };
@@ -141,6 +148,20 @@ export function classifyProgram(title: string): TvClass | null {
   if (/^(Kajak-?kenu|Kajak|Kenu|Gyorsasági kajak)(?=[:\s,-]|$)/i.test(t)) return { sport: 'canoe' };
   if (/^Asztalitenisz(?=[:\s,]|$)/i.test(t)) return { sport: 'tabletennis' };
   if (/^Evezés(?=[:\s,]|$)/i.test(t)) return { sport: 'rowing' };
+  if (/^(Torna|Szertorna|Ritmikus gimnasztika|Tornász)(?=[:\s,-]|$)|Torna[-– ]?(vb|Eb|világ|Európa)/i.test(t)) return { sport: 'gymnastics' };
+  if (/^(Sportmászás|Falmászás|Mászás)(?=[:\s,-]|$)/i.test(t)) return { sport: 'climbing' };
+  if (/^Szörf(?=[:\s,-]|$)|World Surf League/i.test(t)) return { sport: 'surfing' };
+  if (/^Íjászat(?=[:\s,-]|$)/i.test(t)) return { sport: 'archery' };
+  if (/^Sportlövészet(?=[:\s,-]|$)/i.test(t)) return { sport: 'shooting' };
+  if (/^Súlyemelés(?=[:\s,-]|$)/i.test(t)) return { sport: 'weightlifting' };
+  if (/^Triatlon(?=[:\s,-]|$)/i.test(t)) return { sport: 'triathlon' };
+  if (/^(Lovassport|Díjugratás|Díjugrató|Díjlovaglás|Lovastusa|Fogathajtás|Fogathajtó)(?=[:\s,-]|$)/i.test(t)) return { sport: 'equestrian' };
+  if (/^(Vitorlázás|Vitorlás|SailGP)(?=[:\s,-]|$)|America's Cup|Amerika Kupa/i.test(t)) return { sport: 'sailing' };
+  if (/^Tollaslabda(?=[:\s,-]|$)/i.test(t)) return { sport: 'badminton' };
+  if (/^Squash(?=[:\s,-]|$)/i.test(t)) return { sport: 'squash' };
+  if (/^Taekwondo(?=[:\s,-]|$)/i.test(t)) return { sport: 'taekwondo' };
+  if (/^(Baseball|MLB)(?=[:\s,-]|$)/i.test(t)) return { sport: 'baseball' };
+  if (/^Birkózás(?=[:\s,-]|$)/i.test(t)) return { sport: 'combat' };
   return null;
 }
 
@@ -167,6 +188,19 @@ const TV_ONLY: Partial<Record<SportId, string>> = {
   canoe: 'canoe-tv',
   tabletennis: 'tabletennis-tv',
   rowing: 'rowing-tv',
+  gymnastics: 'gymnastics-tv',
+  climbing: 'climbing-tv',
+  surfing: 'surfing-tv',
+  archery: 'archery-tv',
+  shooting: 'shooting-tv',
+  weightlifting: 'weightlifting-tv',
+  triathlon: 'triathlon-tv',
+  equestrian: 'equestrian-tv',
+  sailing: 'sailing-tv',
+  badminton: 'badminton-tv',
+  squash: 'squash-tv',
+  taekwondo: 'taekwondo-tv',
+  baseball: 'baseball-tv',
 };
 
 function hash(s: string): string {

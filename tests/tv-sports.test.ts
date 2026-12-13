@@ -21,3 +21,46 @@ describe('Kajak-kenu, asztalitenisz, evezés a TV-műsorból', () => {
     }
   });
 });
+
+describe('Minden appbeli sportág felismerése a TV-műsorban (12-13)', () => {
+  it('új sportágak', () => {
+    const cases: [string, string][] = [
+      ['Sportlövészet: Bajnokok Ligája Málta', 'shooting'],
+      ['Íjászat: világkupa-döntő', 'archery'],
+      ['Súlyemelés: Európa-bajnokság', 'weightlifting'],
+      ['Triatlon: T50 világbajnoki sorozat', 'triathlon'],
+      ['Díjugratás: Világkupa-döntő', 'equestrian'],
+      ['Lovassport: Fogathajtó-vb', 'equestrian'],
+      ['SailGP: Hong Kong', 'sailing'],
+      ['Vitorlázás: America\'s Cup', 'sailing'],
+      ['Tollaslabda: All England Open', 'badminton'],
+      ['Squash: British Open', 'squash'],
+      ['Taekwondo: Grand Prix', 'taekwondo'],
+      ['Torna: világbajnokság', 'gymnastics'],
+      ['Sportmászás: világkupa', 'climbing'],
+      ['Szörf: WSL', 'surfing'],
+      ['Baseball: MLB', 'baseball'],
+      ['Birkózás: Európa-bajnokság', 'combat'],
+    ];
+    for (const [t, s] of cases) expect(classifyProgram(t)?.sport, t).toBe(s);
+  });
+  it('motorsport sorozatonként; rali és Dakar önálló TV-sorozat', () => {
+    expect(classifyProgram('Superbike-vb: Phillip Island')).toMatchObject({ sport: 'motorsport', series: 'worldsbk' });
+    expect(classifyProgram('Autósport: WEC, Le Mans-i 24 órás')).toMatchObject({ sport: 'motorsport', series: 'wec' });
+    expect(classifyProgram('Formula E: Monaco')).toMatchObject({ sport: 'motorsport', series: 'formulae' });
+    expect(classifyProgram('Rali: WRC, Monte-Carlo')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
+    expect(classifyProgram('Dakar-rali')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
+    expect(classifyProgram('Szabadstílusú sí: Világkupa Copper Mountain')?.sport).toBe('winter');
+    expect(classifyProgram('Curling: Európa-bajnokság')).toMatchObject({ sport: 'winter', series: 'curling' });
+  });
+  it('nem vesz fel tévesen', () => {
+    expect(classifyProgram('Agytorna')).toBeNull();
+    expect(classifyProgram('Lóverseny: Kincsem+ Tuti')).toBeNull();
+    expect(classifyProgram('Hosszútávú úszás: Eb')?.sport).not.toBe('motorsport');
+    expect(classifyProgram('Tornádó – természetfilm')).toBeNull();
+  });
+  it('minden TV-ből jövő sportágnak van követhető TV-sorozata a katalógusban', () => {
+    for (const id of ['gymnastics', 'climbing', 'surfing', 'archery', 'shooting', 'weightlifting', 'triathlon', 'equestrian', 'sailing', 'badminton', 'squash', 'taekwondo', 'baseball', 'motorsport'] as const)
+      expect(SERIES.some((s) => s.id === `${id}-tv` && s.tvOnly && s.sport === id), id).toBe(true);
+  });
+});
