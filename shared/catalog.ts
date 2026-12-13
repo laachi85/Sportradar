@@ -68,6 +68,8 @@ export const SPORTS: SportDef[] = [
   { id: 'fieldhockey', name: 'Gyephoki', short: 'Gyephoki', color: { light: '#166534', dark: '#86efac' }, order: 41 },
   { id: 'horseracing', name: 'Lóverseny', short: 'Lóverseny', color: { light: '#713f12', dark: '#fde68a' }, order: 42 },
   { id: 'othersport', name: 'Egyéb sportok', short: 'Egyéb', color: { light: '#475569', dark: '#cbd5e1' }, order: 99 },
+  // 12-13: olimpia és Európa Játékok mint egész (a sportágankénti olimpiai torna a sportágnál van).
+  { id: 'multisport', name: 'Olimpia, Európa Játékok', short: 'Olimpia', color: { light: '#1d4ed8', dark: '#93c5fd' }, order: 0 },
   { id: 'pentathlon', name: 'Öttusa', short: 'Öttusa', color: { light: '#155e75', dark: '#67e8f9' }, order: 22 },
 ];
 
@@ -255,6 +257,21 @@ export const SERIES: SeriesDef[] = [
   { id: 'curling', sport: 'winter', name: 'Curling (vb, Eb)', featured: false, sources: ['worldcurling'] },
   { id: 'wsl-ct', sport: 'surfing', name: 'Szörf (WSL Championship Tour)', featured: false, sources: ['wsl'] },
   { id: 'winter-tv', sport: 'winter', name: 'Szánkó, bob, szkeleton (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  // 12-13 Laachi: „Eb, vb minden sportban … valamint olimpiák”. Kézi tábla: shared/adapters/majors.ts.
+  { id: 'og-summer', sport: 'multisport', name: 'Nyári olimpia', featured: true, sources: ['majors'] },
+  { id: 'og-winter', sport: 'multisport', name: 'Téli olimpia', featured: true, sources: ['majors'] },
+  { id: 'european-games', sport: 'multisport', name: 'Európa Játékok', featured: true, sources: ['majors'] },
+  { id: 'hb-champs', sport: 'handball', name: 'Kézilabda vb, Eb, olimpia', featured: true, sources: ['majors'] },
+  { id: 'bb-champs', sport: 'basketball', name: 'Kosárlabda vb, Eb, olimpia', featured: true, sources: ['majors'] },
+  { id: 'iihf', sport: 'hockey', name: 'Jégkorong-vb (IIHF)', featured: true, sources: ['majors'] },
+  { id: 'fivb-champs', sport: 'volleyball', name: 'Röplabda-vb, olimpia', featured: true, sources: ['majors'] },
+  { id: 'soccer-og', sport: 'soccer', name: 'Olimpiai labdarúgótorna', featured: true, sources: ['majors'] },
+  { id: 'af-og', sport: 'americanfootball', name: 'Olimpia (flag football)', featured: true, sources: ['majors'] },
+  { id: 'baseball-og', sport: 'baseball', name: 'Olimpia (baseball, softball)', featured: true, sources: ['majors'] },
+  { id: 'golf-og', sport: 'golf', name: 'Olimpiai golftorna', featured: true, sources: ['majors'] },
+  { id: 'tennis-og', sport: 'tennis', name: 'Olimpiai tenisztorna', featured: true, sources: ['majors'] },
+  { id: 'sailing-og', sport: 'sailing', name: 'Olimpiai vitorlázás', featured: true, sources: ['majors'] },
+  { id: 'boxing-champs', sport: 'combat', name: 'Ökölvívás (olimpia)', featured: true, sources: ['majors'] },
 ];
 
 export const SOURCE_LABEL: Record<SourceId, string> = {
@@ -311,6 +328,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   mvlsz: 'MVLSZ adatbank (waterpolo.hu)',
   ehf: 'EHF (eurohandball.com)',
   euroleague: 'EuroLeague',
+  majors: 'Szövetségi és szervezői közlemények (kézi tábla)',
   porthu: 'port.hu TV-műsor',
 };
 

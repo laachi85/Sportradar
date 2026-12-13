@@ -103,6 +103,7 @@ export type SourceId =
   | 'mvlsz'
   | 'ehf'
   | 'euroleague'
+  | 'majors'
   | 'porthu';
 
 export interface Participant {
