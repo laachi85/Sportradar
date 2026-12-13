@@ -23,7 +23,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
   const [undo, setUndo] = useState<FollowState | null>(null);
   const on = new Set(follow.items ?? []);
   const nq = norm(q.trim());
-  const groups = CATALOG.map((g) => ({ g: g.g, items: g.items.filter((s) => !nq || norm(`${s.name} ${s.org} ${s.lg.map((l) => l.label).join(' ')}`).includes(nq)) })).filter((g) => g.items.length);
+  const groups = CATALOG.map((g) => ({ g: g.g, items: g.items.filter((s) => !nq || norm(`${s.name} ${s.org} ${s.note ?? ''} ${s.lg.map((l) => l.label).join(' ')}`).includes(nq)) })).filter((g) => g.items.length);
   const n = on.size;
 
   const row = (s: FollowItem) => {
@@ -48,6 +48,7 @@ export function Follow({ first, follow, save, onDone, onSettings, dark }: Props)
           <span className="f2-m">
             <b>{s.name}</b>
             <small>{s.org}</small>
+            {s.note && <small className="f2-note">{s.note}</small>}
           </span>
           <span className="f2-sw" aria-hidden="true">
             <i />

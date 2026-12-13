@@ -21,6 +21,8 @@ export interface FollowItem {
   /** A TV-műsorból jövő, több sportágat vegyesen hozó sorozatból (pl. winter-tv) csak az ide illő címek. */
   tv?: RegExp;
   org: string;
+  /** Rövid magyarázat a tétel alatt, ha a név nem mondja meg, mi tartozik bele (több sorba is törhet). */
+  note?: string;
   lg: League[];
 }
 export interface FollowGroup {
@@ -142,7 +144,12 @@ const RAW: FollowGroup[] = [
       { id: 'climbing', name: 'Sportmászás', sport: 'climbing', org: 'World Climbing', lg: [L('Vb, Eb, olimpia', 'climbing-champs'), L('Világkupa', 'climbing-wc')] },
       { id: 'weightlifting', name: 'Súlyemelés', sport: 'weightlifting', org: 'IWF', lg: [L('Vb, Eb, Európa Játékok', 'iwf-champs'), L('Olimpiai kvalifikáció', 'iwf-qual')] },
       { id: 'gymnastics', name: 'Torna', sport: 'gymnastics', org: 'FIG', lg: [L('Szertorna', 'fig-artistic'), L('Ritmikus gimnasztika', 'fig-rhythmic'), L('Gumiasztal', 'fig-trampoline'), L('Akrobatikus torna, aerobik, parkour', 'fig-other')] },
-      { id: 'othersport', name: 'Egyéb sportok a TV-ben', sport: 'othersport', org: 'TV-műsor', lg: [] },
+      {
+        id: 'othersport', name: 'Egyéb sportok a TV-ben', sport: 'othersport', org: 'TV-műsor',
+        // 09:18 Laachi: tudni kell, mit kapcsol be. A lista a porthu.ts classifyProgram „othersport” mintájával és a catchAllSport gyűjtővel egyezik.
+        note: 'Floorball, bowling, teke, sakk, e-sport, biliárd, lacrosse, kerekesszékes sportok, ultrafutás, hegyi futás, lovaspóló, rodeó, és minden más élő közvetítés a sportcsatornákról, amely nem illik egyik sportágba sem.',
+        lg: [],
+      },
     ],
   },
 ];
