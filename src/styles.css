@@ -627,7 +627,22 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-st{display:inline-flex;align-items:center;font-size:12px;font-weight:700;line-height:1.2;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);white-space:nowrap}
 .sh-st.livetag{background:#0A0B0D;color:var(--lime)}
 .sh-mid .sh-st{margin-top:2px}
-.sh-when{flex-direction:column;align-items:flex-start;gap:6px}
-.sh-when em{margin-bottom:0}
-.sh-when .sh-st{margin-top:4px}
+/* 09:32 Laachi: a lapon is az időpont MELLETT (mint a kártyán); meccsnél a középső idő alatt marad. */
+.sh-when{align-items:center;column-gap:12px}
+.sh-when .sh-st{transform:translateY(2px)}
 .sh-org{padding-right:0}
+.a-hero-when{flex-wrap:wrap;row-gap:6px}
+/* 09:33 Laachi: a Naptárban az Élő elveszett → kitöltött neonzöld kapszula, az időpont is neonzöld. */
+.b-item:has(.b-time .b-live) .b-time{color:var(--live)}
+.b-time .b-live{background:var(--lime);color:#0A0B0D;font-size:12px;font-weight:800;padding:4px 8px 4px 7px;gap:5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 25%,transparent)}
+.b-time .b-live::before{background:#0A0B0D;width:7px;height:7px}
+/* 09:40 Laachi: fejléc = sportág ikon + név balra | állapot középen | szervező logó jobbra */
+.hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px}
+.hd-l{display:flex;align-items:center;gap:7px;min-width:0}
+.hd-ic{width:18px;height:18px;flex:none;opacity:.95}
+.hd-m{display:flex;justify-content:center}
+.hd-r{display:flex;justify-content:flex-end;align-items:center;min-width:0}
+.hd .a-live,.hd .a-in,.hd .b-tag,.hd .sh-st{margin-left:0;transform:none}
+.a-comp-top .hd-ic{color:var(--muted)}
+.hd:has(>.hd-m:empty){grid-template-columns:minmax(0,1fr) 0 auto}
+@media (max-width:359px){.hd{grid-template-columns:minmax(0,1fr) auto auto}}

@@ -158,16 +158,17 @@ export function until(iso: string, now: number): string {
 
 /**
  * 13-12 09:26 Laachi: a visszaszámláló tömör, hogy a sportág ikonja a jobb szélen maradhasson.
- * „most”, „15p”, „1ó 20p”, „5ó”, „2 nap”. A teljes szöveg az until()-ból felolvasónak.
+ * „most”, „15p múlva”, „1ó 20p múlva”, „5ó múlva”, „2 nap múlva”. A teljes szöveg az until()-ból felolvasónak.
  */
 export function untilShort(iso: string, now: number): string {
+  // 09:33 Laachi: a „múlva” maradjon, hogy egyértelmű legyen: ennyi idő múlva kezdődik.
   const m = Math.round((Date.parse(iso) - now) / 60000);
   if (m < 1) return 'most';
-  if (m < 60) return `${m}p`;
+  if (m < 60) return `${m}p múlva`;
   const h = Math.floor(m / 60);
-  if (h < 3) return `${h}ó${m % 60 ? ` ${m % 60}p` : ''}`;
-  if (h < 24) return `${h}ó`;
-  return `${Math.round(h / 24)} nap`;
+  if (h < 3) return `${h}ó${m % 60 ? ` ${m % 60}p` : ''} múlva`;
+  if (h < 24) return `${h}ó múlva`;
+  return `${Math.round(h / 24)} nap múlva`;
 }
 
 /** A kártyán a név: a sorozat már a fejlécben áll, ezért az előtagot levágjuk. */
