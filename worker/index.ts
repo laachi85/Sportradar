@@ -11,13 +11,16 @@ export interface Env {
   ASSETS: Fetcher;
   /** Kézi frissítéshez (POST /api/refresh). Titokként tárold: `wrangler secret put ADMIN_TOKEN`. */
   ADMIN_TOKEN?: string;
+  /** World Triathlon API (developers.triathlon.org), ingyenes kulcs: Cloudflare-ben Secretként. */
+  TRIATHLON_API_KEY?: string;
 }
 
 const UA = 'SportRadar/0.1 (personal sports calendar)';
 
-function makeCtx(now: Date) {
+function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY'>) {
   return {
     now,
+    secrets: { triathlonApiKey: env?.TRIATHLON_API_KEY },
     async fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string> {
       const r = await fetch(url, {
         method: init?.method ?? 'GET',
@@ -97,7 +100,7 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
   const notRun = existing.filter((e) => !only?.includes(e.runKey)).map(publicEvent);
-  const result = await runPipeline(makeCtx(now), only, notRun);
+  const result = await runPipeline(makeCtx(now, env), only, notRun);
   const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
