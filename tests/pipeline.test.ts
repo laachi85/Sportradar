@@ -191,6 +191,26 @@ describe('Változáskövetés (reconcile)', () => {
     expect(r.deletes).toEqual(['porthu:1']);
   });
 
+  it('12-13 audit: a már elkezdett TV-adás régi példánya törlődik, ha a műsor ugyanazt percekkel arrébb adja', () => {
+    // Élőben: „Alpesi sí: Világkupa Val d'Isere férfiak – Műlesiklás 1. futam” 08:56 → 08:55; a régi sor a lezajlottak között kétszer látszott.
+    const name = "Alpesi sí: Világkupa Val d'Isere férfiak – Műlesiklás 1. futam";
+    const oldTv = stored(ev({ id: 'porthu:old', sport: 'winter', series: 'ski-tv', name, source: 'porthu', start: '2026-12-01T08:56:00Z' }), { runKey: 'porthu' });
+    const newTv = ev({ id: 'porthu:new', sport: 'winter', series: 'ski-tv', name, source: 'porthu', start: '2026-12-01T08:55:00Z' });
+    const r = reconcile({ now: NOW, existing: [oldTv], okRunKeys: new Set(['porthu']), kept: [{ event: newTv, runKey: 'porthu' }], rawIds: new Set(['porthu:new']) });
+    expect(r.deletes).toEqual(['porthu:old']);
+    // Más című vagy órákkal eltérő múltbeli adás marad.
+    const other = stored(ev({ id: 'porthu:x', sport: 'winter', series: 'ski-tv', name, source: 'porthu', start: '2026-12-01T05:00:00Z' }), { runKey: 'porthu' });
+    expect(reconcile({ now: NOW, existing: [other], okRunKeys: new Set(['porthu']), kept: [{ event: newTv, runKey: 'porthu' }], rawIds: new Set(['porthu:new']) }).deletes).toEqual([]);
+  });
+
+  it('12-13: a „TBD” helykitöltő eltűnéskor törlődik, nem lesz elmaradt', () => {
+    const old = stored(ev({ id: 'espn:football/nfl:401', start: '2027-01-16T05:00:00Z', participants: [{ name: 'TBD' }, { name: 'TBD' }] }));
+    const ph = stored(ev({ id: 'espn:football/nfl:tbd:2027-01-17:Rájátszás', start: '2027-01-17T05:00:00Z' }));
+    const r = reconcile({ now: NOW, existing: [old, ph], okRunKeys: new Set(['fis-al']), kept: [], rawIds: new Set() });
+    expect(r.deletes).toEqual([old.id, ph.id]);
+    expect(r.upserts).toEqual([]);
+  });
+
   it('a múltbeli, már nem listázott esemény megmarad', () => {
     const past = stored(ev({ id: 'p', start: '2026-12-01T10:00:00Z' }));
     const r = reconcile({ now: NOW, existing: [past], okRunKeys: new Set(['fis-al']), kept: [], rawIds: new Set() });

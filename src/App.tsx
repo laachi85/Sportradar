@@ -1,4 +1,4 @@
-import { enrichSides, huNations, mergeCompetitions } from './lib/merge';
+import { enrichSides, huNations, mergeCompetitions, mergeJointTennis } from './lib/merge';
 import { Empty } from './components/Empty';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
@@ -75,11 +75,13 @@ export function App() {
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(addTvStages(huNations(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
+    const joint = mergeJointTennis(addTvStages(huNations(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
+    const merged = mergeCompetitions(joint.events);
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {
-      const p = parentIdOf(e.id);
+      const p0 = parentIdOf(e.id);
+      const p = p0 ? (joint.alias.get(p0) ?? p0) : null;
       if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
     }
     return {

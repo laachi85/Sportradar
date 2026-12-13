@@ -14,6 +14,9 @@ const PLACES: Record<string, string> = {
   ramsau: 'at', 'val di fiemme': 'it', tesero: 'it', hochfilzen: 'at', ostersund: 'se', anterselva: 'it', antholz: 'it', 'nove mesto': 'cz',
   kontiolahti: 'fi', ruhpolding: 'de', 'le grand bornand': 'fr', sapporo: 'jp', calgary: 'ca', heerenveen: 'nl', inzell: 'de', livigno: 'it',
   bormio: 'it', predazzo: 'it', 'copper mountain': 'us', carezza: 'it', laax: 'ch', 'mammoth mountain': 'us', zakopane: 'pl', wisla: 'pl', 'st anton': 'at',
+  dusanbe: 'tj', dushanbe: 'tj',
+  // Terepfutás (UCI CX vk, X2O, Superprestige; a TV-cím csak a várost adja)
+  glasgow: 'gb-sct', hofstade: 'be', loenhout: 'be', 'heusden zolder': 'be', gavere: 'be', namur: 'be', koksijde: 'be', zonhoven: 'be', dendermonde: 'be', diegem: 'be', baal: 'be', hulst: 'nl', hoogerheide: 'nl', benidorm: 'es',
   // Nagyvárosok (ESPN, WTA, Euroliga)
   paris: 'fr', villeurbanne: 'fr', lyon: 'fr', london: 'gb-eng', manchester: 'gb-eng', 'new york': 'us', brooklyn: 'us', 'los angeles': 'us', inglewood: 'us',
   'san francisco': 'us', sacramento: 'us', portland: 'us', phoenix: 'us', 'salt lake city': 'us', denver: 'us', dallas: 'us', houston: 'us', 'san antonio': 'us',

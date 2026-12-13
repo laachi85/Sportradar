@@ -6,7 +6,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, cardLogo, place, until, untilShort } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -151,15 +151,21 @@ export function HeadRow({ e, onColor, card = false, mid, kickClass }: { e: Sport
 
 /** Szervezői logó (szövetség vagy liga), ha van hivatalos; különben a sportág ikonja. */
 export function OrgMark({ e, onColor = false, card = false }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; onColor?: boolean; card?: boolean }) {
-  const l = orgLogo(e.series, e.name ?? '');
-  if (!l) return null;
-  // Színes kártyán (card) a fehér változat, ha van; sötét témában a sötét változat.
-  const src = card ? cardLogo(l) : onColor ? l.dark : l.light;
-  const { width, height } = orgSize(orgRatio(src), 1);
+  const ls = orgLogos(e.series, e.name ?? '');
+  if (!ls.length) return null;
+  // Színes kártyán (card) a fehér változat, ha van; sötét témában a sötét változat. ATP + WTA közös tornánál két logó.
   return (
-    <span className="orgbox" aria-hidden="true">
-      <img className={`org${onColor ? ' on-color' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
-    </span>
+    <>
+      {ls.map((l) => {
+        const src = card ? cardLogo(l) : onColor ? l.dark : l.light;
+        const { width, height } = orgSize(orgRatio(src), 1);
+        return (
+          <span key={src} className="orgbox" aria-hidden="true">
+            <img className={`org${onColor ? ' on-color' : ''}`} src={src} alt="" width={width} height={height} style={{ width, height }} />
+          </span>
+        );
+      })}
+    </>
   );
 }
 
@@ -249,8 +255,8 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
   // válogatottnál zászlóval, egyébként kép nélkül, a nevek egymás alatt.
-  const ps = hasCrests(e) ? e.participants : t.sides ? t.sides.map((name) => ({ name, country: countryFromHu(name) ?? undefined })) : null;
-  if (!ps) {
+  const m = matchSides(e, t.sides);
+  if (!m) {
     return (
       <span className={className}>
         {t.title}
@@ -258,7 +264,7 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
       </span>
     );
   }
-  const pics = ps.every((p) => ('logo' in p && p.logo) || flagUrl(p.country ?? null));
+  const { sides: ps, pics } = m;
   return (
     <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${t.sub ? `, ${t.sub}` : ''}`}>
       {ps.map((p) => (
