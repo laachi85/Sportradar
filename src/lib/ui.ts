@@ -156,6 +156,20 @@ export function until(iso: string, now: number): string {
   return `${Math.round(h / 24)} nap múlva`;
 }
 
+/**
+ * 13-12 09:26 Laachi: a visszaszámláló tömör, hogy a sportág ikonja a jobb szélen maradhasson.
+ * „most”, „15p”, „1ó 20p”, „5ó”, „2 nap”. A teljes szöveg az until()-ból felolvasónak.
+ */
+export function untilShort(iso: string, now: number): string {
+  const m = Math.round((Date.parse(iso) - now) / 60000);
+  if (m < 1) return 'most';
+  if (m < 60) return `${m}p`;
+  const h = Math.floor(m / 60);
+  if (h < 3) return `${h}ó${m % 60 ? ` ${m % 60}p` : ''}`;
+  if (h < 24) return `${h}ó`;
+  return `${Math.round(h / 24)} nap`;
+}
+
 /** A kártyán a név: a sorozat már a fejlécben áll, ezért az előtagot levágjuk. */
 export function shortName(e: SportEvent): string {
   return e.name.replace(/^Biatlon: Világkupa /, '').replace(/^Műkorcsolya és Jégtánc /, '');

@@ -5,7 +5,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { kicker as kickerText, titleParts } from '../lib/title';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, place, until } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgRatio, place, until, untilShort } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -262,16 +262,21 @@ export function Hero({ e }: { e: SportEvent }) {
         <OrgMark e={e} onColor />
         <Kicker e={e} className="a-hero-s" />
         <SportTail e={e} />
+      </span>
+      {/* 13-12 09:26 Laachi: az Élő / visszaszámláló az időpont mellé került, a sportág ikonja így a jobb szélen marad. */}
+      <span className="a-hero-when">
+        <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
         {st === 'live' ? (
           <span className="a-live">
             <i aria-hidden="true" />
             Élő
           </span>
         ) : (
-          <span className="a-in">{until(e.start, app.now.getTime())}</span>
+          <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
+            {untilShort(e.start, app.now.getTime())}
+          </span>
         )}
       </span>
-      <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
 <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
@@ -428,7 +433,11 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
     lastH = h;
     out.push(
       <div key={e.id} className="b-item">
-        <span className="b-time tnum">{fmtTime(e.start)}</span>
+        <span className="b-time tnum">
+          {fmtTime(e.start)}
+          {/* 13-12 09:26 Laachi: a Naptárban az Élő bal oldalt, az időpont alatt. */}
+          {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
+        </span>
         <Block e={e} />
       </div>,
     );
@@ -453,7 +462,6 @@ function Block({ e }: { e: SportEvent }) {
           </span>
         )}
         <Kicker e={e} />
-        {st === 'live' && <span className="b-live">Élő</span>}
         <SportTail e={e} />
         {st === 'cancelled' && <span className="b-tag">Elmarad</span>}
         {st === 'postponed' && <span className="b-tag">Elhalasztva</span>}
