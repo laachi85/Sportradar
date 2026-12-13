@@ -6,6 +6,8 @@ export interface FetchContext {
   now: Date;
   /** GET alapból; a POST-ot kérő forrás (ISU) a második paraméterrel adja meg. */
   fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string>;
+  /** Bináris válasz (pl. a FIS naptár-ZIP); ugyanazokkal a hibaszabályokkal, mint a fetchText. */
+  fetchBytes?(url: string): Promise<ArrayBuffer>;
   /** Kulcsot igénylő források titkai (Cloudflare secret); hiányzó kulcsnál az adapter üres listát ad. */
   secrets?: { triathlonApiKey?: string; apiSportsKey?: string };
   /** Várakozás újrapróbálás előtt (tesztben azonnali). */

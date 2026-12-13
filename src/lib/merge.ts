@@ -3,6 +3,7 @@ import { titleParts } from './title';
 import { countryFromHu, placeInfo } from './flags';
 import { isSubEvent } from '../../shared/catalog';
 import { eventDiscipline } from '../../shared/winter';
+import { isCoveredByTv } from '../../shared/fiscover';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -31,6 +32,9 @@ export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
     const b = eventDiscipline(tv.series, tv.name);
     if (a && b && a !== b) return false;
   }
+  // FIS-futam (api.fis-ski.com, napra pontos): csak az azonos nemű, azonos versenyszámú TV-adás vonja össze
+  // (Titisee-Neustadt: a férfi sáncverseny közvetítése nem rejtheti el a női versenyt).
+  if (allDay.source === 'fis' && allDay.startDate === allDay.endDate) return isCoveredByTv(allDay, tv);
   // Hivatalos futam ugyanazon a helyszínen (pl. FIS-állomás és a futamai).
   if (tv.source !== 'porthu') {
     const place = tokens(allDay.venue ?? allDay.name);

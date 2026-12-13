@@ -19,5 +19,10 @@ export function fixtureCtx(now: string, routes: [RegExp, string][]): FetchContex
       for (const [re, file] of routes) if (re.test(url)) return fixture(file);
       throw new Error(`HTTP 503: ${url}`);
     },
+    async fetchBytes(url: string) {
+      calls.push(url);
+      for (const [re, file] of routes) if (re.test(url)) return new Uint8Array(readFileSync(dir + file)).buffer;
+      throw new Error(`HTTP 503: ${url}`);
+    },
   };
 }

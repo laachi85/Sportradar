@@ -5,6 +5,7 @@ import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
 import { fetchTeamLogos, logosFromEvents } from '../shared/teamlogos';
+import { hideTvCoveredFisRaces } from '../shared/fiscover';
 
 export interface Env {
   DB: D1Database;
@@ -35,6 +36,11 @@ function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY
         throw new Error(`HTTP ${r.status}: ${new URL(url).host} ${snippet}`);
       }
       return r.text();
+    },
+    async fetchBytes(url: string): Promise<ArrayBuffer> {
+      const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20_000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}: ${new URL(url).host}`);
+      return r.arrayBuffer();
     },
   };
 }
@@ -202,6 +208,7 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
   ).bind(from, to).all<BroadcastRow>();
   const body: ApiEventsResponse = {
     generatedAt: new Date().toISOString(),
+    // A TV-vel lefedett FIS-futamot a kliens vonja össze (mergeCompetitions), így a TV-adás megkapja a helyszínt és az országot.
     events: ev.results.map((r) => publicEvent(rowToEvent(r))),
     broadcasts: bc.results.map(
       (b): Broadcast => ({
@@ -232,7 +239,7 @@ async function apiFeed(env: Env, url: URL): Promise<Response> {
   const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(addDays(today, -30), addDays(today, 365)).all<EventRow>();
   const bc = await env.DB.prepare('SELECT b.* FROM broadcasts b').all<BroadcastRow>();
   const ics = buildIcs(
-    ev.results.map((r) => publicEvent(rowToEvent(r))),
+    hideTvCoveredFisRaces(ev.results.map((r) => publicEvent(rowToEvent(r)))),
     bc.results.map((b) => ({ eventId: b.event_id, channel: b.channel, kind: b.kind as Broadcast['kind'], start: b.start, end: b.end, live: b.live === 1, link: b.link, programTitle: b.program_title, source: 'porthu', checkedAt: b.checked_at })),
     { sports: list('sports'), series: list('series') },
     new Date(),

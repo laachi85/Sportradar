@@ -1,17 +1,29 @@
 import type { SportEvent } from '../types';
-import { type Adapter, type FetchContext, SourceFormatError, dayEvent, timedEvent } from './common';
-import { addDays, budapestDate, parseFisDateRange } from '../time';
+import { type Adapter, type FetchContext, SourceFormatError, dayEvent } from './common';
+import { unzip } from '../unzip';
+
+/**
+ * FIS hivatalos nyilvános API (api.fis-ski.com, kulcs nélkül, 10 kérés/perc).
+ * A /data-feeds/calendar egy ZIP-ben adja az aktuális szezon összes futamát szakáganként (TAB-os CSV).
+ * Futamidőt nem ad (minden futam 00:00), ezért a futamok napra pontosak; a kezdési időt a TV-műsor adja
+ * (lásd fiscover.ts). Feltétel: nem kereskedelmi, saját használat (Laachi 2026-12-13 jóváhagyta).
+ * A www.fis-ski.com HTML/iCal a Cloudflare-ről 403, ez a host 200 (2026-12-13 élő próba).
+ */
+export const FIS_CALENDAR_URL = 'https://api.fis-ski.com/data-feeds/calendar';
 
 export type FisSector = 'AL' | 'CC' | 'JP' | 'NK' | 'FS' | 'SB';
 
-const SECTOR: Record<FisSector, { series: string; hu: string }> = {
-  AL: { series: 'fis-al', hu: 'Alpesi sí' },
-  CC: { series: 'fis-cc', hu: 'Sífutás' },
-  JP: { series: 'fis-jp', hu: 'Síugrás' },
-  NK: { series: 'fis-nk', hu: 'Északi összetett' },
-  FS: { series: 'fis-fs', hu: 'Freestyle sí' },
-  SB: { series: 'fis-sb', hu: 'Snowboard' },
+const SECTOR: Record<FisSector, { series: string; file: string }> = {
+  AL: { series: 'fis-al', file: 'A_raceal.csv' },
+  CC: { series: 'fis-cc', file: 'A_racecc.csv' },
+  JP: { series: 'fis-jp', file: 'A_racejp.csv' },
+  NK: { series: 'fis-nk', file: 'A_racenk.csv' },
+  FS: { series: 'fis-fs', file: 'A_racefs.csv' },
+  SB: { series: 'fis-sb', file: 'A_racesb.csv' },
 };
+
+/** Csak a Világkupa és a világbajnokság futamai (edzés, selejtező-sorozat, alsóbb kupák nem). */
+const CATEGORIES = new Set(['WC', 'WSC']);
 
 /** Versenyszám-nevek magyarul; ami nincs a listában, angolul marad (nem találunk ki fordítást). */
 const DISCIPLINE_HU: [RegExp, string][] = [
@@ -43,192 +55,122 @@ const DISCIPLINE_HU: [RegExp, string][] = [
   [/Normal Hill/i, 'normálsánc'],
   [/Flying Hill/i, 'sírepülés'],
   [/Gundersen/i, 'Gundersen'],
+  [/Compact/i, 'compact verseny'],
+  [/^Individual$/i, 'egyéni verseny'],
+  [/^Team$/i, 'csapatverseny'],
 ];
 
 export function disciplineHu(ev: string): string {
-  const clean = ev.replace(/\s+/g, ' ').trim();
-  for (const [re, hu] of DISCIPLINE_HU) if (re.test(clean)) return hu;
-  return clean;
+  let clean = ev.replace(/\s+/g, ' ').trim().replace(/^Freeski /i, '');
+  // „Aerials Team”, „Ski Cross Team”, „Parallel Team”: a versenyszám csapatváltozata.
+  const team = /\sTeam$/i.test(clean);
+  if (team) clean = clean.replace(/\sTeam$/i, '');
+  for (const [re, hu] of DISCIPLINE_HU) if (re.test(clean)) return team ? `${hu}, csapat` : hu;
+  return team ? `${clean} Team` : clean;
 }
 
-const GENDER_HU: Record<string, string> = { Men: 'férfi', Women: 'női', Mixed: 'vegyes' };
+const GENDER_HU: Record<string, string> = { M: 'férfi', W: 'női', X: 'vegyes', A: 'vegyes' };
 
-export interface FisCalendarRow {
+export interface FisRace {
+  raceId: string;
   eventId: string;
-  startDate: string;
-  endDate: string;
+  season: string;
+  discipline: string;
+  category: string;
+  gender: string;
+  date: string;
+  description: string;
   place: string;
   country: string | null;
-  category: string;
-  cancelled: boolean;
+  comment: string;
 }
 
-/** A FIS naptároldal soraiból kiolvassa az állomásokat. Csak a szöveges cellákat használjuk. */
-export function parseFisCalendarHtml(html: string): FisCalendarRow[] {
-  const parts = html.split('<div class="table-row reset-padding"').slice(1);
-  const rows: FisCalendarRow[] = [];
-  for (const p of parts) {
-    const id = /^[^>]*\bid="(\d+)"/.exec(p)?.[1];
-    const dateText = /target="_self">\s*(\d{1,2}[^<]*\d{4})\s*<\/a>/.exec(p)?.[1];
-    const place = /<span class="bold clip-xs">([^<]+)<\/span>/.exec(p)?.[1];
-    const country = /country__name-short">([A-Z]{3})</.exec(p)?.[1] ?? null;
-    const category = /<span class="gray clip">([^<]+)<\/span>/.exec(p)?.[1] ?? '';
-    if (!id || !dateText || !place) continue;
-    const range = parseFisDateRange(dateText);
-    if (!range) continue;
-    const cancelled = /status__item_selected"\s+title="Cancelled"/.test(p);
-    rows.push({
-      eventId: id,
-      startDate: range.start,
-      endDate: range.end,
-      place: decodeEntities(place.trim()),
-      country,
-      category: decodeEntities(category.trim()),
-      cancelled,
-    });
-  }
-  return rows;
+/** A FIS CSV-mezői szóközzel kitöltöttek, és helyenként NUL bájt is van bennük. */
+function clean(v: string | undefined): string {
+  return (v ?? '').replace(/\0/g, '').trim();
 }
 
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, '&')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
-}
-
-export interface IcsRace {
-  uid: string;
-  start: string;
-  end: string | null;
-  gender: string | null;
-  event: string;
-  location: string | null;
-  url: string | null;
-}
-
-/** Egyszerű, a FIS-feedre szabott iCalendar-olvasó (sorösszevonással). */
-export function parseIcs(text: string): IcsRace[] {
-  const unfolded = text.replace(/\r?\n[ \t]/g, '');
-  const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
-  const out: IcsRace[] = [];
-  for (const b of blocks) {
-    const body = b.split('END:VEVENT')[0] ?? '';
-    const field = (name: string) => new RegExp(`^${name}(?:;[^:\\r\\n]*)?:(.*)$`, 'm').exec(body)?.[1]?.trim() ?? null;
-    const uid = field('UID');
-    const dtStart = field('DTSTART');
-    if (!uid || !dtStart || !/Z$/.test(dtStart)) continue;
-    const desc = (field('DESCRIPTION') ?? '').replace(/\\n/g, '\n');
-    const gender = /Gender:\s*([A-Za-z]+)/.exec(desc)?.[1] ?? null;
-    const ev = /Event:\s*([^\n\\]+)/.exec(desc)?.[1]?.trim() ?? '';
-    const url = /(https:\/\/www\.fis-ski\.com\/DB\/general\/results\.html\S*)/.exec(desc)?.[1] ?? null;
-    const dtEnd = field('DTEND');
+/** Egy szakág futamfájlja (TAB-bal tagolt, fejléces CSV). */
+export function parseFisRaces(text: string): FisRace[] {
+  const lines = text.split('\n').map((l) => l.replace(/\r$/, '')).filter((l) => l.trim() !== '');
+  if (lines.length === 0) return [];
+  const head = lines[0]!.split('\t').map(clean);
+  const col = (name: string) => {
+    const i = head.indexOf(name);
+    if (i < 0) throw new SourceFormatError('fis', `hiányzó oszlop: ${name}`);
+    return i;
+  };
+  const c = {
+    raceId: col('Raceid'), eventId: col('Eventid'), season: col('Seasoncode'), discipline: col('Disciplinecode'), category: col('Catcode'),
+    gender: col('Gender'), date: col('Racedate'), description: col('DESCRIPTION'), place: col('Place'), country: col('Nationcode'), comment: col('Webcomment'),
+  };
+  const out: FisRace[] = [];
+  for (const line of lines.slice(1)) {
+    const f = line.split('\t');
+    const date = /^\d{4}-\d{2}-\d{2}/.exec(clean(f[c.date]))?.[0];
+    const raceId = clean(f[c.raceId]);
+    if (!date || !/^\d+$/.test(raceId)) continue;
     out.push({
-      uid,
-      start: icsToIso(dtStart),
-      end: dtEnd && /Z$/.test(dtEnd) ? icsToIso(dtEnd) : null,
-      gender,
-      event: ev,
-      location: field('LOCATION'),
-      url,
+      raceId,
+      eventId: clean(f[c.eventId]),
+      season: clean(f[c.season]),
+      discipline: clean(f[c.discipline]),
+      category: clean(f[c.category]),
+      gender: clean(f[c.gender]),
+      date,
+      description: clean(f[c.description]),
+      place: clean(f[c.place]),
+      country: /^[A-Z]{3}$/.test(clean(f[c.country])) ? clean(f[c.country]) : null,
+      comment: clean(f[c.comment]),
     });
   }
   return out;
 }
 
-function icsToIso(v: string): string {
-  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(v);
-  if (!m) throw new Error(`Hibás ICS időpont: ${v}`);
-  return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.000Z`;
-}
-
-function seasonCode(now: Date): number {
-  // A FIS-szezon júliustól júniusig tart, a kódja a záró év.
-  return now.getUTCMonth() >= 6 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-}
-
-/** Ennyi napon belüli állomásoknál kérjük le a futamonkénti pontos időket. */
-// 22:55 Laachi: a Bormio (2 hét múlva) futamideje hiányzott. A FIS már közli; 10 helyett 18 napra előre kérjük le (+~4 lekérés az A csoportban).
-const DETAIL_DAYS = 18;
-
-export function makeFisAdapter(sector: FisSector): Adapter {
+export function fisRaceEvents(sector: FisSector, races: FisRace[], now: Date): SportEvent[] {
   const def = SECTOR[sector];
-  return {
-    source: 'fis',
-    label: `${def.hu} Világkupa (FIS)`,
-    async run(ctx: FetchContext): Promise<SportEvent[]> {
-      const fetchedAt = ctx.now.toISOString();
-      const season = seasonCode(ctx.now);
-      const html = await ctx.fetchText(
-        `https://www.fis-ski.com/DB/general/calendar-results.html?sectorcode=${sector}&seasoncode=${season}&categorycode=WC`,
+  const fetchedAt = now.toISOString();
+  return races
+    .filter((r) => CATEGORIES.has(r.category) && r.place)
+    .map((r) => {
+      const what = [GENDER_HU[r.gender], disciplineHu(r.description)].filter(Boolean).join(' ');
+      const where = r.category === 'WSC' ? `${r.place}, vb` : r.place;
+      return dayEvent(
+        {
+          id: `fis:race:${r.raceId}`,
+          sport: 'winter',
+          series: def.series,
+          name: `${where}: ${what}`,
+          startDate: r.date,
+          endDate: r.date,
+          venue: r.place,
+          country: r.country,
+          // „Cancelled” vagy „Cancelled: rescheduled to …”; az áttett futam külön sorként jön („Replaces: …”).
+          status: /^cancel/i.test(r.comment) ? 'cancelled' : null,
+          source: 'fis',
+          sourceUrl: `https://www.fis-ski.com/DB/general/results.html?sectorcode=${sector}&raceid=${r.raceId}`,
+          fetchedAt,
+        },
+        now,
       );
-      const rows = parseFisCalendarHtml(html);
-      if (rows.length === 0) throw new SourceFormatError('fis', `${sector}: nem találtam állomást`);
-      const today = budapestDate(ctx.now);
-      const detailUntil = addDays(today, DETAIL_DAYS);
-      const out: SportEvent[] = [];
-      for (const r of rows) {
-        const eventUrl = `https://www.fis-ski.com/DB/general/event-details.html?sectorcode=${sector}&eventid=${r.eventId}&seasoncode=${season}`;
-        if (!r.cancelled && r.endDate >= today && r.startDate <= detailUntil) {
-          try {
-            const ics = await ctx.fetchText(
-              `https://www.fis-ski.com/DB/services/public/icalendar-feed-fis-events.html?seasoncode=${season}&sectorcode=${sector}&eventid=${r.eventId}`,
-            );
-            const races = parseIcs(ics).filter((x) => !/training/i.test(x.event));
-            if (races.length > 0) {
-              for (const race of races) {
-                const g = race.gender ? GENDER_HU[race.gender] ?? race.gender : null;
-                const what = [g, disciplineHu(race.event)].filter(Boolean).join(' ');
-                out.push(
-                  timedEvent(
-                    {
-                      id: `fis:${race.uid}`,
-                      sport: 'winter',
-                      series: def.series,
-                      name: `${r.place}: ${what}`,
-                      start: race.start,
-                      // A FIS-feed végidőpontja csak becslés (+4 óra), ezért nem tároljuk.
-                      end: null,
-                      assumeMinutes: 120,
-                      venue: r.place,
-                      country: r.country,
-                      source: 'fis',
-                      sourceUrl: race.url ?? eventUrl,
-                      fetchedAt,
-                    },
-                    ctx.now,
-                  ),
-                );
-              }
-              continue;
-            }
-          } catch {
-            // Ha a futamidők nem jönnek le, az állomás napra pontosan így is látszik.
-          }
-        }
-        out.push(
-          dayEvent(
-            {
-              id: `fis:${sector}:${r.eventId}`,
-              sport: 'winter',
-              series: def.series,
-              name: r.place,
-              startDate: r.startDate,
-              endDate: r.endDate,
-              venue: r.place,
-              country: r.country,
-              status: r.cancelled ? 'cancelled' : null,
-              source: 'fis',
-              sourceUrl: eventUrl,
-              fetchedAt,
-            },
-            ctx.now,
-          ),
-        );
-      }
-      return out;
-    },
-  };
+    });
 }
+
+/** Egy lekérés: a teljes szezon mind a hat szakágban. A ZIP-et a FIS naponta egyszer frissíti. */
+export const fisCalendar: Adapter = {
+  source: 'fis',
+  label: 'FIS Világkupa és vb (sí, sífutás, síugrás, északi összetett, freestyle, snowboard)',
+  async run(ctx: FetchContext): Promise<SportEvent[]> {
+    if (!ctx.fetchBytes) throw new SourceFormatError('fis', 'a lekérő nem tud bináris választ adni');
+    const files = await unzip(await ctx.fetchBytes(FIS_CALENDAR_URL));
+    const dec = new TextDecoder();
+    const out: SportEvent[] = [];
+    for (const sector of Object.keys(SECTOR) as FisSector[]) {
+      const data = files.get(SECTOR[sector].file);
+      if (!data) throw new SourceFormatError('fis', `hiányzó fájl: ${SECTOR[sector].file}`);
+      out.push(...fisRaceEvents(sector, parseFisRaces(dec.decode(data)), ctx.now));
+    }
+    if (out.length === 0) throw new SourceFormatError('fis', 'nem találtam Világkupa-futamot');
+    return out;
+  },
+};
