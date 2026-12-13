@@ -47,7 +47,7 @@ const RAW: FollowGroup[] = [
       { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [] },
       { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [] },
       { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [L('FIH Pro League', 'fih-pro-league'), L('Eb, Pánamerikai Játékok', 'fih-champs'), L('Euro Hockey League', 'fih-club')] },
-      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · NHL', lg: [L('Erste Liga, Magyar Kupa', 'hun-hockey'), L('NHL', 'nhl')] },
+      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · NHL', lg: [L('Erste Liga', 'hun-hockey'), L('Magyar Kupa', 'hun-hockey-cup'), L('NHL', 'nhl')] },
       { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · EHF', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('EHF (Eb, vb, BL)', 'ehf')] },
       { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
       { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },

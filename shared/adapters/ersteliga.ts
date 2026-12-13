@@ -98,7 +98,7 @@ export const ersteLiga: Adapter = {
           {
             id: `mjsz:${g.code}`,
             sport: 'hockey',
-            series: 'hun-hockey',
+            series: cup ? 'hun-hockey-cup' : 'hun-hockey',
             name: `${label}: ${g.home} – ${g.away}`,
             start: g.start,
             end: null,
