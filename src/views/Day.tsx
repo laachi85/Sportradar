@@ -4,7 +4,7 @@ import { useApp } from '../lib/appContext';
 import { liveState } from '../lib/ui';
 import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
 import { Empty } from '../components/Empty';
-import { Comps, Rail } from '../components/ui';
+import { Comps, CompsTitle, Rail } from '../components/ui';
 
 /** Naptár: 21 napos sáv (tegnaptól), egész napos versenyek chipként, alatta a nap idősínje. */
 export function Day() {
@@ -59,7 +59,10 @@ export function Day() {
         })}
       </div>
       {allday.length > 0 && (
-        <Comps key={sel} list={allday} day={sel} />
+        <>
+          <CompsTitle as="p" className="a-cap" />
+          <Comps key={sel} list={allday} day={sel} />
+        </>
       )}
       {list.length > 0 ? <div ref={rail}><Rail list={list} withNow={sel === t} /></div> : allday.length ? null : app.events.length ? (
         <Empty

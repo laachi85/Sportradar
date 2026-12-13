@@ -4,7 +4,7 @@ import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
 import { pickToday } from '../lib/today';
 import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
-import { Comps, Hero, Icon, Row } from '../components/ui';
+import { Comps, CompsTitle, Hero, Icon, Row } from '../components/ui';
 import { Empty } from '../components/Empty';
 
 /**
@@ -168,7 +168,7 @@ export function Today() {
       )}
       {multi.length > 0 && (
         <section>
-          <h2 className="a-h2">Zajló versenyek</h2>
+          <CompsTitle />
           <Comps list={multi} day={t} />
         </section>
       )}

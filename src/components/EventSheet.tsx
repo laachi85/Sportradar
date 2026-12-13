@@ -256,7 +256,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
 }
 
 /** 22:13 Laachi: a lap lehúzással záródik. A fejlécet húzva követi az ujjat; elég messzire vagy gyorsan húzva bezár, különben visszaugrik. */
-function useSheetDrag(ref: RefObject<HTMLDialogElement | null>, onClose: () => void) {
+export function useSheetDrag(ref: RefObject<HTMLDialogElement | null>, onClose: () => void) {
   const g = useRef<{ y: number; t: number; dy: number; id: number } | null>(null);
   const set = (dy: number, anim: boolean) => {
     const d = ref.current;
