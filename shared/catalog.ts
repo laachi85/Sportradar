@@ -140,8 +140,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'nba', sport: 'basketball', name: 'NBA', featured: false, sources: ['espn'] },
   { id: 'basketball-tv', sport: 'basketball', name: 'Kosárlabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'cev-cl', sport: 'volleyball', name: 'Röplabda Bajnokok Ligája', featured: false, sources: ['cev', 'apisports'] },
-  { id: 'hun-vb-men', sport: 'volleyball', name: 'Férfi röplabda Extraliga, Magyar Kupa', featured: false, sources: ['apisports'] },
-  { id: 'hun-vb-women', sport: 'volleyball', name: 'Női röplabda Extraliga, Magyar Kupa', featured: false, sources: ['apisports'] },
+  { id: 'hun-vb-men', sport: 'volleyball', name: 'Férfi röplabda Extraliga, Magyar Kupa', featured: false, sources: ['dataproject', 'apisports'] },
+  { id: 'hun-vb-women', sport: 'volleyball', name: 'Női röplabda Extraliga, Magyar Kupa', featured: false, sources: ['dataproject', 'apisports'] },
   { id: 'cev-cups', sport: 'volleyball', name: 'CEV Kupa, Challenge Kupa (döntők)', featured: false, sources: ['cev'] },
   { id: 'cev-nt', sport: 'volleyball', name: 'Röplabda Eb, Európa-liga', featured: true, sources: ['cev'] },
   { id: 'cev-beach', sport: 'volleyball', name: 'Strandröplabda (CEV)', featured: false, sources: ['cev'] },
@@ -284,6 +284,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   fih: 'FIH (naptár és Pro League-menetrend)',
   f2f3: 'FIA Formula 2 / 3',
   apisports: 'API-Sports',
+  dataproject: 'Magyar Röplabda Szövetség (DataProject)',
   worldathletics: 'World Athletics',
   fis: 'FIS',
   isu: 'ISU',
@@ -319,6 +320,10 @@ export const SERIES_STREAM: Record<string, StreamOpt> = {
   ucl: { name: 'RTL+ Prémium', note: 'előfizetéssel, a legtöbb meccs', url: null },
   uel: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
   uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+  // 12-13 Laachi küldte: a Magyar Röplabda Szövetség saját TV-je élőben és visszanézhetően, ingyenes regisztrációval.
+  // Nem minden meccs (12-13 mérés: a női Extraliga kb. 13/15, a férfi kb. 5/9 meccse), előre csak a következő 5 adás látszik.
+  'hun-vb-men': { name: 'hunvolley.tv', note: 'ingyenes regisztrációval, sok meccs', url: 'https://hunvolley.tv/' },
+  'hun-vb-women': { name: 'hunvolley.tv', note: 'ingyenes regisztrációval, a legtöbb meccs', url: 'https://hunvolley.tv/' },
 };
 
 
