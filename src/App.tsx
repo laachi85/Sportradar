@@ -97,7 +97,7 @@ export function App() {
   if (onboard) {
     return (
       <main className="app">
-        <Follow first follow={follow} save={saveFollow} onDone={() => setOnboard(false)} />
+        <Follow first dark={dark} follow={follow} save={saveFollow} onDone={() => setOnboard(false)} />
       </main>
     );
   }
@@ -120,7 +120,7 @@ export function App() {
         {state.kind === 'error' && (
           <Empty art="offline" full title="Nem érjük el a naptárat" text={`${state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.`} action={{ label: 'Újrapróbálás', onClick: () => void reload() }} />
         )}
-        {tab === 'koves' && <Follow first={false} follow={follow} save={saveFollow} onSettings={() => go('beallitasok')} />}
+        {tab === 'koves' && <Follow first={false} dark={dark} follow={follow} save={saveFollow} onSettings={() => go('beallitasok')} />}
         {app && (
           <AppCtx.Provider value={app}>
             {tab === 'ma' && <Today />}

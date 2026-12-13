@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Empty } from '../components/Empty';
 import { CATALOG, type FollowItem, type FollowState, toggleItem, toggleLeague } from '../lib/follow';
-import { FILL } from '../lib/ui';
-import { Icon, SportGlyph } from '../components/ui';
+import { FILL, orgLogo, orgRatio } from '../lib/ui';
+import { Icon, SportGlyph, orgSize } from '../components/ui';
 
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -12,10 +12,11 @@ interface Props {
   save: (f: FollowState) => void;
   onDone?: () => void;
   onSettings?: () => void;
+  dark: boolean;
 }
 
 /** Követés: csoportok, kereső, versenyenkénti választás. Első induláskor teljes képernyő „Kezdjük” gombbal. */
-export function Follow({ first, follow, save, onDone, onSettings }: Props) {
+export function Follow({ first, follow, save, onDone, onSettings, dark }: Props) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   // 21:11 Laachi: egy gomb, ami minden kapcsolót kikapcsol; visszavonható, amíg nem változtatsz mást.
@@ -62,10 +63,20 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
           <div className="f2-lg">
             {s.lg.map((l) => {
               const lon = sel.includes(l.label);
+              const m = leagueMark(s, l.series);
               return (
                 <button key={l.label} type="button" className={`f2-l${lon ? ' on' : ''}`} aria-pressed={lon} onClick={() => save(toggleLeague(follow, s.id, l.label))}>
-                  <Icon name="check" />
-                  {l.label}
+                  <span className="f2-lm" aria-hidden="true">
+                    {m.logo ? (
+                      <img src={dark ? m.logo.dark : m.logo.light} alt="" width={m.w} height={m.h} style={{ width: m.w, height: m.h }} />
+                    ) : (
+                      <SportGlyph e={{ sport: s.sport, series: m.series }} />
+                    )}
+                  </span>
+                  <span className="f2-lt">{l.label}</span>
+                  <span className="f2-lc" aria-hidden="true">
+                    <Icon name="check" />
+                  </span>
                 </button>
               );
             })}
@@ -162,4 +173,19 @@ export function Follow({ first, follow, save, onDone, onSettings }: Props) {
       )}
     </div>
   );
+}
+
+/**
+ * 08:02 Laachi: logós, jól átlátható versenyválasztó. A verseny hivatalos logója; ha ugyanaz a logó több versenynél
+ * is szerepelne (pl. FIS minden szakágnál), a szakág ikonja különbözteti meg; ha logó nincs, a sportág ikonja.
+ */
+function leagueMark(item: FollowItem, series: string[]) {
+  const logoOf = (ss: string[]) => ss.map((x) => orgLogo(x)).find(Boolean) ?? null;
+  const logo = logoOf(series);
+  const dupLogo = logo && item.lg.filter((o) => logoOf(o.series)?.light === logo.light).length > 1;
+  if (!logo || dupLogo) return { logo: null, series: series[0] ?? item.id, w: 0, h: 0 };
+  const { width, height } = orgSize(orgRatio(logo.light), 1);
+  // a választóban nagyobb: kétszeres terület
+  const k = Math.min(1.5, 56 / width, 36 / height);
+  return { logo, series: series[0] ?? item.id, w: Math.round(width * k), h: Math.round(height * k) };
 }

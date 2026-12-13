@@ -206,16 +206,25 @@ h1,h2,h3,p{margin:0}
 .f2-more{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;padding:0 14px 0 66px;color:var(--muted);font-size:13.5px;font-weight:600;border-top:1px solid var(--line)}
 .f2-more .i{width:14px;height:14px;transform:rotate(90deg)}
 .f2-more[aria-expanded='true'] .i{transform:rotate(-90deg)}
-.f2-lg{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 14px 66px}
-.f2-l{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--chip);font-size:13.5px;font-weight:600;color:var(--muted)}
-.f2-l .i{width:14px;height:14px;opacity:0}
-.f2-l.on{background:var(--lime);color:#0A0B0D}
-.f2-l.on .i{opacity:1}
+.f2-lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 14px 14px}
+/* 08:02 Laachi: logós versenyválasztó — csempe: logó fent, alatta név, pipa a jobb felső sarokban; a kiválasztott keretes, a többi halványított */
+.f2-l{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:12px 8px;border-radius:14px;background:var(--chip);font-size:13.5px;font-weight:600;color:var(--muted);text-align:center;box-shadow:inset 0 0 0 1.5px transparent}
+.f2-lm{height:36px;display:grid;place-items:center}
+.f2-lm img{object-fit:contain;filter:grayscale(1);opacity:.5}
+.f2-lm .i{width:28px;height:28px;opacity:.6}
+.f2-lt{line-height:1.25;hyphens:auto}
+.f2-lc{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted);display:grid;place-items:center}
+.f2-lc .i{width:12px;height:12px;opacity:0}
+.f2-l.on{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--focus)}
+.f2-l.on .f2-lm img{filter:none;opacity:1}
+.f2-l.on .f2-lm .i{opacity:1}
+.f2-l.on .f2-lc{background:var(--focus);box-shadow:none}
+.f2-l.on .f2-lc .i{opacity:1;color:var(--bg)}
 .f2-saved{color:var(--muted);font-size:13px;text-align:center;padding:16px 0}
 .f2-foot{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10}
 .fw-go{width:100%;height:52px;border-radius:14px;font-weight:700;display:grid;place-items:center;text-align:center;background:var(--lime);color:#0A0B0D;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .fw-go:disabled{background:var(--chip);color:var(--muted);cursor:default}
-@media (max-width:359px){.f2-more,.f2-lg{padding-left:14px}}
+@media (max-width:359px){.f2-more{padding-left:14px}}
 
 /* Beállítások */
 .set .a-top{align-items:center}
