@@ -7,7 +7,7 @@ export interface FetchContext {
   /** GET alapból; a POST-ot kérő forrás (ISU) a második paraméterrel adja meg. */
   fetchText(url: string, init?: { method?: string; body?: string; headers?: Record<string, string> }): Promise<string>;
   /** Kulcsot igénylő források titkai (Cloudflare secret); hiányzó kulcsnál az adapter üres listát ad. */
-  secrets?: { triathlonApiKey?: string };
+  secrets?: { triathlonApiKey?: string; apiSportsKey?: string };
 }
 
 export interface Adapter {
