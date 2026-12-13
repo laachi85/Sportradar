@@ -216,11 +216,6 @@
 },
 {
 "sport": "basketball",
-"name": "Ludwigsburg",
-"logo": "/logos/teams-as/basketball-530.webp"
-},
-{
-"sport": "basketball",
 "name": "Oldenburg",
 "logo": "/logos/teams-as/basketball-532.webp"
 },
@@ -411,11 +406,6 @@
 },
 {
 "sport": "handball",
-"name": "Aalborg",
-"logo": "/logos/teams-as/handball-172.webp"
-},
-{
-"sport": "handball",
 "name": "Barcelona",
 "logo": "/logos/teams-as/handball-962.webp"
 },
@@ -423,11 +413,6 @@
 "sport": "handball",
 "name": "Din. Bucuresti",
 "logo": "/logos/teams-as/handball-829.webp"
-},
-{
-"sport": "handball",
-"name": "Eurofarm Pelister",
-"logo": "/logos/teams-as/handball-1157.webp"
 },
 {
 "sport": "handball",
@@ -443,11 +428,6 @@
 "sport": "handball",
 "name": "Kielce",
 "logo": "/logos/teams-as/handball-4252.webp"
-},
-{
-"sport": "handball",
-"name": "Kolstad",
-"logo": "/logos/teams-as/handball-639.webp"
 },
 {
 "sport": "handball",
@@ -468,11 +448,6 @@
 "sport": "handball",
 "name": "Sporting",
 "logo": "/logos/teams-as/handball-791.webp"
-},
-{
-"sport": "handball",
-"name": "Szeged",
-"logo": "/logos/teams-as/handball-417.webp"
 },
 {
 "sport": "handball",
@@ -526,16 +501,6 @@
 },
 {
 "sport": "handball",
-"name": "Storhamar",
-"logo": "/logos/teams-as/handball-671.webp"
-},
-{
-"sport": "handball",
-"name": "ABC Braga",
-"logo": "/logos/teams-as/handball-779.webp"
-},
-{
-"sport": "handball",
 "name": "Ademar",
 "logo": "/logos/teams-as/handball-957.webp"
 },
@@ -548,21 +513,6 @@
 "sport": "handball",
 "name": "Bjerringbro/Silkeborg",
 "logo": "/logos/teams-as/handball-176.webp"
-},
-{
-"sport": "handball",
-"name": "CD Bidasoa Irun",
-"logo": "/logos/teams-as/handball-964.webp"
-},
-{
-"sport": "handball",
-"name": "Chrobry Glogow",
-"logo": "/logos/teams-as/handball-685.webp"
-},
-{
-"sport": "handball",
-"name": "Elverum",
-"logo": "/logos/teams-as/handball-636.webp"
 },
 {
 "sport": "handball",
@@ -596,18 +546,8 @@
 },
 {
 "sport": "handball",
-"name": "HC Kriens",
-"logo": "/logos/teams-as/handball-1063.webp"
-},
-{
-"sport": "handball",
 "name": "Kristianstad",
 "logo": "/logos/teams-as/handball-1041.webp"
-},
-{
-"sport": "handball",
-"name": "Limoges",
-"logo": "/logos/teams-as/handball-256.webp"
 },
 {
 "sport": "handball",
@@ -646,11 +586,6 @@
 },
 {
 "sport": "handball",
-"name": "Tatabanya",
-"logo": "/logos/teams-as/handball-418.webp"
-},
-{
-"sport": "handball",
 "name": "Toulouse",
 "logo": "/logos/teams-as/handball-260.webp"
 },
@@ -663,16 +598,6 @@
 "sport": "handball",
 "name": "Valur",
 "logo": "/logos/teams-as/handball-477.webp"
-},
-{
-"sport": "handball",
-"name": "Vardar 1961",
-"logo": "/logos/teams-as/handball-1162.webp"
-},
-{
-"sport": "handball",
-"name": "Vojvodina",
-"logo": "/logos/teams-as/handball-899.webp"
 },
 {
 "sport": "handball",
@@ -746,11 +671,6 @@
 },
 {
 "sport": "handball",
-"name": "Eisenach",
-"logo": "/logos/teams-as/handball-335.webp"
-},
-{
-"sport": "handball",
 "name": "Erlangen",
 "logo": "/logos/teams-as/handball-313.webp"
 },
@@ -806,11 +726,6 @@
 },
 {
 "sport": "handball",
-"name": "Metzingen",
-"logo": "/logos/teams-as/handball-360.webp"
-},
-{
-"sport": "handball",
 "name": "Neckarsulmer",
 "logo": "/logos/teams-as/handball-361.webp"
 },
@@ -823,36 +738,6 @@
 "sport": "handball",
 "name": "Thuringer",
 "logo": "/logos/teams-as/handball-364.webp"
-},
-{
-"sport": "handball",
-"name": "Balatonfuredi",
-"logo": "/logos/teams-as/handball-407.webp"
-},
-{
-"sport": "handball",
-"name": "Budakalasz",
-"logo": "/logos/teams-as/handball-408.webp"
-},
-{
-"sport": "handball",
-"name": "Csurgoi",
-"logo": "/logos/teams-as/handball-409.webp"
-},
-{
-"sport": "handball",
-"name": "Dabas",
-"logo": "/logos/teams-as/handball-410.webp"
-},
-{
-"sport": "handball",
-"name": "Eger",
-"logo": "/logos/teams-as/handball-411.webp"
-},
-{
-"sport": "handball",
-"name": "Gyongyosi",
-"logo": "/logos/teams-as/handball-413.webp"
 },
 {
 "sport": "handball",
@@ -873,36 +758,6 @@
 "sport": "handball",
 "name": "Budaors",
 "logo": "/logos/teams-as/handball-422.webp"
-},
-{
-"sport": "handball",
-"name": "Dunaujvarosi",
-"logo": "/logos/teams-as/handball-424.webp"
-},
-{
-"sport": "handball",
-"name": "DVSC Schaeffler",
-"logo": "/logos/teams-as/handball-423.webp"
-},
-{
-"sport": "handball",
-"name": "MTK Budapest",
-"logo": "/logos/teams-as/handball-429.webp"
-},
-{
-"sport": "handball",
-"name": "Vaci",
-"logo": "/logos/teams-as/handball-433.webp"
-},
-{
-"sport": "handball",
-"name": "Vasas",
-"logo": "/logos/teams-as/handball-434.webp"
-},
-{
-"sport": "hockey",
-"name": "Bremerhaven",
-"logo": "/logos/teams-as/hockey-245.webp"
 },
 {
 "sport": "hockey",
@@ -1031,11 +886,6 @@
 },
 {
 "sport": "hockey",
-"name": "Grizzly Wolfsburg",
-"logo": "/logos/teams-as/hockey-249.webp"
-},
-{
-"sport": "hockey",
 "name": "Iserlohn Roosters",
 "logo": "/logos/teams-as/hockey-250.webp"
 },
@@ -1071,18 +921,8 @@
 },
 {
 "sport": "hockey",
-"name": "Csikszereda",
-"logo": "/logos/teams-as/hockey-272.webp"
-},
-{
-"sport": "hockey",
 "name": "DAB",
 "logo": "/logos/teams-as/hockey-273.webp"
-},
-{
-"sport": "hockey",
-"name": "DEAC",
-"logo": "/logos/teams-as/hockey-274.webp"
 },
 {
 "sport": "hockey",
@@ -1093,16 +933,6 @@
 "sport": "hockey",
 "name": "Ferencvaros",
 "logo": "/logos/teams-as/hockey-276.webp"
-},
-{
-"sport": "hockey",
-"name": "Gyergyoi",
-"logo": "/logos/teams-as/hockey-277.webp"
-},
-{
-"sport": "hockey",
-"name": "Ujpest",
-"logo": "/logos/teams-as/hockey-279.webp"
 },
 {
 "sport": "hockey",
@@ -1171,11 +1001,6 @@
 },
 {
 "sport": "volleyball",
-"name": "GKS Katowice",
-"logo": "/logos/teams-as/volley-900.webp"
-},
-{
-"sport": "volleyball",
 "name": "Jastrzebski",
 "logo": "/logos/teams-as/volley-902.webp"
 },
@@ -1191,11 +1016,6 @@
 },
 {
 "sport": "volleyball",
-"name": "Norwid Czestochowa",
-"logo": "/logos/teams-as/volley-945.webp"
-},
-{
-"sport": "volleyball",
 "name": "Olsztyn",
 "logo": "/logos/teams-as/volley-904.webp"
 },
@@ -1203,16 +1023,6 @@
 "sport": "volleyball",
 "name": "Rzeszow",
 "logo": "/logos/teams-as/volley-906.webp"
-},
-{
-"sport": "volleyball",
-"name": "Slepsk Suwalki",
-"logo": "/logos/teams-as/volley-907.webp"
-},
-{
-"sport": "volleyball",
-"name": "Stal Nysa",
-"logo": "/logos/teams-as/volley-908.webp"
 },
 {
 "sport": "volleyball",
@@ -1226,28 +1036,13 @@
 },
 {
 "sport": "volleyball",
-"name": "Brasov",
-"logo": "/logos/teams-as/volley-1012.webp"
-},
-{
-"sport": "volleyball",
 "name": "Budvanska Rivijera",
 "logo": "/logos/teams-as/volley-3846.webp"
 },
 {
 "sport": "volleyball",
-"name": "Ceske Budejovice",
-"logo": "/logos/teams-as/volley-279.webp"
-},
-{
-"sport": "volleyball",
 "name": "Chaumont",
 "logo": "/logos/teams-as/volley-470.webp"
-},
-{
-"sport": "volleyball",
-"name": "Crvena zvezda",
-"logo": "/logos/teams-as/volley-1093.webp"
 },
 {
 "sport": "volleyball",
@@ -1271,11 +1066,6 @@
 },
 {
 "sport": "volleyball",
-"name": "HAOK Mladost",
-"logo": "/logos/teams-as/volley-232.webp"
-},
-{
-"sport": "volleyball",
 "name": "Jekabpils",
 "logo": "/logos/teams-as/volley-794.webp"
 },
@@ -1283,16 +1073,6 @@
 "sport": "volleyball",
 "name": "Levski Sofia",
 "logo": "/logos/teams-as/volley-187.webp"
-},
-{
-"sport": "volleyball",
-"name": "Luneburg",
-"logo": "/logos/teams-as/volley-518.webp"
-},
-{
-"sport": "volleyball",
-"name": "Maaseik",
-"logo": "/logos/teams-as/volley-127.webp"
 },
 {
 "sport": "volleyball",
@@ -1321,16 +1101,6 @@
 },
 {
 "sport": "volleyball",
-"name": "Roeselare",
-"logo": "/logos/teams-as/volley-128.webp"
-},
-{
-"sport": "volleyball",
-"name": "Schonenwerd",
-"logo": "/logos/teams-as/volley-1235.webp"
-},
-{
-"sport": "volleyball",
 "name": "Selver x TalTech",
 "logo": "/logos/teams-as/volley-4061.webp"
 },
@@ -1338,11 +1108,6 @@
 "sport": "volleyball",
 "name": "Tirol Innsbruck",
 "logo": "/logos/teams-as/volley-104.webp"
-},
-{
-"sport": "volleyball",
-"name": "Grottazzolina",
-"logo": "/logos/teams-as/volley-1794.webp"
 },
 {
 "sport": "volleyball",
@@ -1356,28 +1121,13 @@
 },
 {
 "sport": "volleyball",
-"name": "Padova",
-"logo": "/logos/teams-as/volley-744.webp"
-},
-{
-"sport": "volleyball",
 "name": "Piacenza",
 "logo": "/logos/teams-as/volley-745.webp"
 },
 {
 "sport": "volleyball",
-"name": "Taranto",
-"logo": "/logos/teams-as/volley-751.webp"
-},
-{
-"sport": "volleyball",
 "name": "Trentino",
 "logo": "/logos/teams-as/volley-740.webp"
-},
-{
-"sport": "volleyball",
-"name": "Verona",
-"logo": "/logos/teams-as/volley-747.webp"
 },
 {
 "sport": "basketball",
@@ -1393,5 +1143,40 @@
 "sport": "hockey",
 "name": "FTC",
 "logo": "/logos/teams-as/hockey-276.webp"
+},
+{
+"sport": "handball",
+"name": "Aalborg",
+"logo": "/logos/teams-as/handball-172.svg"
+},
+{
+"sport": "handball",
+"name": "Kolstad",
+"logo": "/logos/teams-as/handball-639.png"
+},
+{
+"sport": "handball",
+"name": "BVB Dortmund",
+"logo": "/logos/teams-as/handball-352.svg"
+},
+{
+"sport": "handball",
+"name": "MTK Budapest",
+"logo": "/logos/teams-as/handball-429.svg"
+},
+{
+"sport": "hockey",
+"name": "Pardubice",
+"logo": "/logos/teams-as/hockey-132.svg"
+},
+{
+"sport": "volleyball",
+"name": "Gdansk",
+"logo": "/logos/teams-as/volley-901.png"
+},
+{
+"sport": "volleyball",
+"name": "GKS Katowice",
+"logo": "/logos/teams-as/volley-900.svg"
 }
 ]
