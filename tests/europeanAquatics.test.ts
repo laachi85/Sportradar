@@ -120,8 +120,8 @@ describe('European Aquatics', () => {
       NOW,
     );
     expect(ev.map((e) => [e.id, e.series, e.name, e.venue, e.featured])).toEqual([
-      ['ea:cal:1', 'ea-champs', 'Rövidpályás úszó-Eb', 'Basel', true],
-      ['ea:cal:5', 'ea-champs', 'Nyílt vízi Európa-kupa, 2. forduló', 'Tenero', false],
+      ['ea:cal:1', 'ea-swimming', 'Rövidpályás úszó-Eb', 'Basel', true],
+      ['ea:cal:5', 'ea-openwater', 'Nyílt vízi Európa-kupa, 2. forduló', 'Tenero', false],
       ['ea:cal:7', 'ea-wp-youth', 'U16-os női vízilabda-Eb', null, false],
     ]);
   });

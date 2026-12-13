@@ -140,13 +140,14 @@ export interface EaCalendarRow {
   TBCData?: number;
 }
 
-const DISC: Record<string, { sport: SportId; hu: string }> = {
-  SWIMMING: { sport: 'swimming', hu: 'úszó' },
-  DIVING: { sport: 'swimming', hu: 'műugró' },
-  'ARTISTIC SWIMMING': { sport: 'swimming', hu: 'szinkronúszó' },
-  'OPEN WATER SWIMMING': { sport: 'swimming', hu: 'nyílt vízi úszó' },
-  'HIGH DIVING': { sport: 'swimming', hu: 'szupertoronyugró' },
-  'WATER POLO': { sport: 'waterpolo', hu: 'vízilabda' },
+/** 12-13 Laachi: minden szakág saját Követés-sort kap (a felnőtt és a korosztályos Eb együtt); a vízilabdánál a korosztályos külön. */
+const DISC: Record<string, { sport: SportId; hu: string; series: string }> = {
+  SWIMMING: { sport: 'swimming', hu: 'úszó', series: 'ea-swimming' },
+  DIVING: { sport: 'swimming', hu: 'műugró', series: 'ea-diving' },
+  'ARTISTIC SWIMMING': { sport: 'swimming', hu: 'szinkronúszó', series: 'ea-artistic' },
+  'OPEN WATER SWIMMING': { sport: 'swimming', hu: 'nyílt vízi úszó', series: 'ea-openwater' },
+  'HIGH DIVING': { sport: 'swimming', hu: 'szupertoronyugró', series: 'ea-diving' },
+  'WATER POLO': { sport: 'waterpolo', hu: 'vízilabda', series: 'ea-wp-champs' },
 };
 
 /** Magyar toldalék a korosztályhoz: U16-os, U17-es, U18-as, U19-es, U20-as, U23-as. */
@@ -203,7 +204,7 @@ export function eaCalendarEvents(rows: EaCalendarRow[], now: Date): SportEvent[]
     if (!name) continue;
     const d = DISC[r.Disciplina.toUpperCase()]!;
     const youth = /\bU\d{2}\b|Junior|Youth/i.test(r.Nome);
-    const series = d.sport === 'waterpolo' ? (youth ? 'ea-wp-youth' : 'ea-wp-champs') : youth ? 'ea-youth' : 'ea-champs';
+    const series = d.sport === 'waterpolo' && youth ? 'ea-wp-youth' : d.series;
     const venueKnown = eaCity(r.Citta);
     out.push(
       dayEvent(

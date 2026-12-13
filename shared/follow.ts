@@ -115,7 +115,7 @@ const RAW: FollowGroup[] = [
       { id: 'rowing', name: 'Evezés', sport: 'rowing', org: 'MESZ · World Rowing', lg: [L('Országos bajnokságok', 'rowing-hun'), L('Vb, Eb, világkupa', 'rowing-intl')] },
       { id: 'canoe', name: 'Kajak-kenu', sport: 'canoe', org: 'MKKSZ · ICF', lg: [L('Magyar bajnokság', 'canoe-ob'), L('Vb és világkupa', 'canoe-world'), L('Eb és Európa Játékok', 'canoe-euro')] },
       { id: 'surfing', name: 'Szörf', sport: 'surfing', org: 'WSL', lg: [] },
-      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · European Aquatics', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic'), L('Eb-k (úszás, műugrás, szinkron, nyílt víz)', 'ea-champs'), L('Junior és U23-as Eb-k', 'ea-youth')] },
+      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · European Aquatics', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic'), L('Úszó-Eb', 'ea-swimming'), L('Műugró-Eb', 'ea-diving'), L('Szinkronúszó-Eb', 'ea-artistic'), L('Nyílt vízi Eb, Európa-kupa', 'ea-openwater')] },
       { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP · World Sailing', lg: [L('Olimpia', 'sailing-og'), L('SailGP', 'sailgp')] },
     ],
   },
