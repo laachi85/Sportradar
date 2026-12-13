@@ -354,7 +354,19 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
   const classified = programs
     .filter((p) => !p.repeat)
     .map((p) => ({ p, cls: classifyProgram(p.title) }))
-    .filter((x): x is { p: TvProgram; cls: TvClass } => x.cls !== null);
+    .filter((x): x is { p: TvProgram; cls: TvClass } => x.cls !== null)
+    // A műsorszöveg normalizálása és az időpontok egyszer, nem eseményenként (CPU-keret: 13-12 14:07 exceededResources).
+    .map(({ p, cls }) => {
+      const text = normalizeName(`${p.title} ${p.episode ?? ''}`);
+      const pStart = Date.parse(p.start);
+      return {
+        p, cls, text, padded: ` ${text} `, pg: genderOf(`${p.title} ${p.episode ?? ''}`), pStart,
+        pEnd: p.end ? Date.parse(p.end) : pStart + 2 * 3600_000,
+        day: budapestDate(p.start),
+        normTitle: normalizeName(p.episode ? `${p.title} – ${p.episode}` : p.title),
+        disc: undefined as ReturnType<typeof winterDiscipline> | undefined,
+      };
+    });
 
   for (const ev of events) {
     if (ev.status === 'cancelled' || ev.status === 'postponed') continue;
@@ -362,47 +374,45 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
     const tokens = distinctiveTokens(ev);
     const evDisc = ev.sport === 'winter' ? eventDiscipline(ev.series, ev.name) : null;
     const venue = ev.venue ? normalizeName(ev.venue) : '';
-    for (const { p, cls } of classified) {
+    const evStart = Date.parse(ev.start);
+    const evEnd = ev.end ? Date.parse(ev.end) : NaN;
+    const evNorm = ev.source === 'porthu' ? normalizeName(ev.name) : '';
+    const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
+    const combatWords = ev.sport === 'combat' ? normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc') : null;
+    for (const c of classified) {
+      const { p, cls, text, padded, pg, pStart, pEnd } = c;
       if (cls.sport !== ev.sport) continue;
       if (cls.series && cls.series !== ev.series) continue;
       // Téli sportban egyszerre több szakág fut: a műsor szakága (Szánkó, Bob…) egyezzen az eseményével.
-      const pDisc = evDisc ? winterDiscipline(p.title) : null;
+      if (evDisc && c.disc === undefined) c.disc = winterDiscipline(p.title);
+      const pDisc = evDisc ? c.disc : null;
       if (evDisc && pDisc && pDisc !== evDisc) continue;
-      const text = normalizeName(`${p.title} ${p.episode ?? ''}`);
-      const pg = genderOf(`${p.title} ${p.episode ?? ''}`);
       if (evGender && pg && evGender !== pg) continue;
-      const pStart = Date.parse(p.start);
-      const pEnd = p.end ? Date.parse(p.end) : pStart + 2 * 3600_000;
       let ok: boolean;
       if (ev.source === 'porthu') {
         // A TV-ből készült esemény saját adásai: azonos cím és kezdés.
-        const name = p.episode ? `${p.title} – ${p.episode}` : p.title;
-        ok = p.start === ev.start && normalizeName(name) === normalizeName(ev.name);
+        ok = p.start === ev.start && c.normTitle === evNorm;
       } else if (ev.allDay) {
-        const d = budapestDate(p.start);
+        const d = c.day;
         // Több helyszínes téli versenynél a helyszín kötelező (egy időben több világkupa-állomás van).
         const placeOk = ev.sport !== 'winter' || !venue || text.includes(venue);
         // Egy motorsport-sorozatnak egy hétvégén egy versenye van: ha a műsor sorozata egyezik, a magyar cím („Katari Nagydíj”) nem kell egyezzen.
         const seriesOk = ev.sport === 'motorsport' && !!cls.series && cls.series === ev.series;
         ok = d >= ev.startDate && d <= ev.endDate && placeOk && (seriesOk || tokens.some((t) => text.includes(t)));
       } else {
-        const s = Date.parse(ev.start);
+        const s = evStart;
         // Ismert végidőnél átfedés kell; ismeretlennél az adásnak legkésőbb 1 órával a kezdés után el kell indulnia,
         // különben egy későbbi szám (pl. selejtező után a döntő) adását tévesen ide kötnénk.
         const overlaps = ev.end
-          ? pStart <= Date.parse(ev.end) && pEnd >= s - 30 * 60_000
+          ? pStart <= evEnd && pEnd >= s - 30 * 60_000
           : pStart <= s + 60 * 60_000 && pEnd >= s;
         // Egyidejű, több helyszínes versenyeknél (téli sport) a helyszínnek is egyeznie kell.
         const needsToken = ev.sport === 'winter' || ev.sport === 'tennis';
         // 22:44 Laachi: egy ökölvívó-gála adását a UFC-hez kötöttük. Küzdősportnál a műsorban szerepelnie kell
         // a szervezőnek (UFC) vagy valamelyik küzdő nevének, különben az egyidejű másik gála adása ide kerülne.
-        if (ev.sport === 'combat') {
-          const words = normalizeName(ev.name).split(' ').filter((w) => w.length >= 4 || w === 'ufc');
-          if (!words.some((w) => ` ${text} `.includes(` ${w} `))) continue;
-        }
+        if (!overlaps) continue;
+        if (combatWords && !combatWords.some((w) => padded.includes(` ${w} `))) continue;
         // Csapatsport: mindkét csapatnak szerepelnie kell a műsor szövegében, különben egy másik, egyidejű meccs adását kötnénk ide.
-        const teams = ev.participants.length === 2 ? ev.participants.map((pt) => teamTokens(pt.name)) : null;
-        const padded = ` ${text} `;
         const teamOk = !teams || teams.every((tk) => tk.some((t) => padded.includes(` ${t} `)));
         ok = overlaps && teamOk && (!needsToken || tokens.some((t) => text.includes(t)));
       }
