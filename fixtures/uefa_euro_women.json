@@ -1,0 +1,58 @@
+[
+ {
+  "id": "2050729",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-03-02"
+  },
+  "round": {
+   "metaData": {
+    "name": "UWNL League Phase"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Hungary",
+   "countryCode": "HUN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/HUN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/HUN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Kosovo",
+   "countryCode": "KOS",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/KOS.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/KOS.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ },
+ {
+  "id": "2050755",
+  "status": "UPCOMING",
+  "kickOffTime": {
+   "date": "2027-03-06"
+  },
+  "round": {
+   "metaData": {
+    "name": "UWNL League Phase"
+   }
+  },
+  "homeTeam": {
+   "internationalName": "Hungary",
+   "countryCode": "HUN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/HUN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/HUN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  },
+  "awayTeam": {
+   "internationalName": "Slovenia",
+   "countryCode": "SVN",
+   "logoUrl": "https://img.uefa.com/imgml/flags/70x70/SVN.png",
+   "mediumLogoUrl": "https://img.uefa.com/imgml/flags/240x240/SVN.png",
+   "isPlaceHolder": false,
+   "typeTeam": "NATIONAL"
+  }
+ }
+]

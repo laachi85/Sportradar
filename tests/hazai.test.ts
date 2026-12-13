@@ -123,7 +123,7 @@ describe('Jégkorong Erste Liga (Calovo-csapatnaptárak)', () => {
     await expect(ersteLiga.run(fixtureCtx('2026-12-13T08:30:00Z', []))).rejects.toThrow();
   });
   it('saját, 5. csoport a röpi-menetrenddel', () => {
-    expect([...ADAPTER_GROUPS[4]!].sort()).toEqual(['dataproject', 'ersteliga', 'mvlsz']);
+    expect([...ADAPTER_GROUPS[4]!].sort()).toEqual(['dataproject', 'ersteliga', 'mvlsz', 'uefa-nt']);
   });
 });
 
