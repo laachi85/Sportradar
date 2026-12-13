@@ -1,6 +1,6 @@
 import { isLogoUrl } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
-import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, NO_TV_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -108,7 +108,7 @@ export async function refresh(env: Env, now = new Date(), group = now.getUTCHour
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
   const notRun = existing.filter((e) => !only?.includes(e.runKey)).map(publicEvent);
-  const result = await runPipeline(makeCtx(now, env), only, notRun);
+  const result = await runPipeline(makeCtx(now, env), only, notRun, { tv: !NO_TV_GROUPS.has(group) });
   const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });

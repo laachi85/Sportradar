@@ -253,14 +253,21 @@ export function tvEventRedundant(o: SportEvent, e: SportEvent): boolean {
  * @param context a most nem futó adapterek korábban mentett eseményei: a TV-műsor ezekhez is párosít,
  *   és ezek mellett sem készül külön TV-esemény. A visszaadott eseménylistába nem kerülnek bele.
  */
-export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = []): Promise<PipelineResult> {
+/**
+ * 12-13 14:07 az E csoport első futása „exceededCpu” lett (2050 ms CPU; a többi futás 0,4–1,6 s, ennek nagyobb része a
+ * 11 MB-os TV-műsor feldolgozása és párosítása). Az E csoportban ezért nincs TV-műsor: a közvetítéseket és a TV-ből jövő
+ * eseményeket a következő órai futás frissíti (az E csoport eseményeit kontextusként párosítja).
+ */
+export const NO_TV_GROUPS = new Set([4]);
+
+export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = [], opts: { tv?: boolean } = {}): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
   const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
   let programs: TvProgram[] = [];
   const tvStarted = new Date().toISOString();
-  let tvRun: RunResult;
-  try {
+  let tvRun: RunResult | null = null;
+  if (opts.tv !== false) try {
     programs = await fetchTvPrograms(ctx);
     const evs = tvEvents(programs, ctx.now);
     tvRun = { key: 'porthu', events: evs, run: { source: 'porthu', startedAt: tvStarted, ok: true, error: null, items: programs.length } };
@@ -268,7 +275,7 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
     const msg = e instanceof Error ? e.message : String(e);
     tvRun = { key: 'porthu', events: [], run: { source: 'porthu', startedAt: tvStarted, ok: false, error: msg.slice(0, 500), items: 0 } };
   }
-  runs.push(tvRun);
+  if (tvRun) runs.push(tvRun);
 
   const runKeyOf = new Map<string, string>();
   for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
@@ -283,6 +290,7 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
     (e) =>
       !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
   );
-  const broadcasts = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
-  return { runs, events, broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
+  const tvOk = tvRun?.run.ok ?? false;
+  const broadcasts = tvOk ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
+  return { runs, events, broadcasts, tvOk, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }

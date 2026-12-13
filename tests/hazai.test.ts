@@ -3,7 +3,7 @@ import { hunbasket, parseHunbasket } from '../shared/adapters/hunbasket';
 import { ersteLiga, parseCalovo } from '../shared/adapters/ersteliga';
 import { mvlsz, pickCompetitions } from '../shared/adapters/mvlsz';
 import { MLSZ_LEAGUES, makeMlszLeague } from '../shared/adapters/handball-basket-hun';
-import { ADAPTER_GROUPS, tvEventRedundant } from '../shared/pipeline';
+import { ADAPTER_GROUPS, NO_TV_GROUPS, runPipeline, tvEventRedundant } from '../shared/pipeline';
 import { fixture, fixtureCtx } from './helpers';
 
 // Valódi hunbasket.hu „összevont menetrend – teljes” oldal (2026-12-13), kivágva a 12-08 és 01-09 közötti 58 meccsre.
@@ -190,5 +190,23 @@ describe('Vízilabda OB I, Magyar Kupa (waterpolo.hu nyilvános API)', () => {
     expect(tvEventRedundant(o, tv('Vízilabda: E.ON férfi OB I – FTC Telekom - BVSC mérkőzés'))).toBe(true);
     expect(tvEventRedundant(o, tv('Vízilabda Bajnokok Ligája – Pro Recco - Olympiakosz mérkőzés'))).toBe(false);
     expect(tvEventRedundant(o, tv('Női vízilabda OB I – UVSE - Dunaújváros mérkőzés'))).toBe(false);
+  });
+});
+
+describe('E csoport TV-műsor nélkül (CPU-keret)', () => {
+  it('csak az E csoport hagyja ki a TV-műsort', () => {
+    expect([...NO_TV_GROUPS]).toEqual([4]);
+  });
+  it('tv: false → nincs port.hu-lekérés, nincs porthu-futás, a közvetítések nem íródnak újra', async () => {
+    const ctx = fixtureCtx('2026-11-24T08:00:00Z', [
+      [/ivr\.waterpolo\.hu\/api\/public\/competitions\?/, 'waterpolo_competitions.json'],
+      [/ivr\.waterpolo\.hu\/api\/public\/games\?/, 'waterpolo_games.json'],
+    ]);
+    const res = await runPipeline(ctx, ['mvlsz'], [], { tv: false });
+    expect(ctx.calls.some((u) => u.includes('port.hu'))).toBe(false);
+    expect(res.runs.map((r) => r.key)).toEqual(['mvlsz']);
+    expect(res.tvOk).toBe(false);
+    expect(res.broadcasts).toEqual([]);
+    expect(res.events.length).toBeGreaterThan(0);
   });
 });

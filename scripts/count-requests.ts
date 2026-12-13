@@ -1,5 +1,5 @@
 /** Lekérésszám csoportonként (Cloudflare ingyenes csomag: 50 külső lekérés / futás). Használat: tsx scripts/count-requests.ts 3 */
-import { ADAPTER_GROUPS, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, runPipeline, NO_TV_GROUPS } from '../shared/pipeline';
 
 const g = Number(process.argv[2] ?? 3);
 const calls: string[] = [];
@@ -18,7 +18,7 @@ const ctx = {
     return r.arrayBuffer();
   },
 };
-const res = await runPipeline(ctx, ADAPTER_GROUPS[g]);
+const res = await runPipeline(ctx, ADAPTER_GROUPS[g], [], { tv: !NO_TV_GROUPS.has(g) });
 const by = new Map<string, number>();
 for (const u of calls) by.set(new URL(u).host, (by.get(new URL(u).host) ?? 0) + 1);
 for (const r of res.runs) if (!r.run.ok) console.log('HIBA', r.key, r.run.error?.slice(0, 100));
