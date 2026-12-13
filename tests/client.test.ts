@@ -290,7 +290,7 @@ describe('szervezői logó TV-műsorból jött eseménynél', () => {
     expect(orgSeries('darts-tv', 'Darts: WDF világbajnokság')).toBe('darts-tv');
     expect(orgSeries('snooker-tv', 'Snooker: Skót Open – 1. forduló')).toBe('wst');
     expect(orgSeries('snooker-tv', 'Snooker: World Seniors Championship')).toBe('snooker-tv');
-    expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.png');
+    expect(orgLogo('darts-tv', 'Darts: PDC Világbajnokság')?.light).toBe('/logos/org/pdc.svg');
     expect(orgLogo('wta')?.dark).toBe('/logos/org/wta-dark.png');
   });
 });
@@ -363,7 +363,7 @@ describe('Szervezői logók fájljai (08:00)', () => {
   it('minden logó és sötét változata létezik; IBSF, WT, Bundesliga fehér feliratú változatot kap színes kártyán', () => {
     const missing = Object.values(ORG_LOGO).flatMap((l) => [l.light, l.dark]).filter((f) => !existsSync(`public${f}`));
     expect(missing).toEqual([]);
-    for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.png$/);
+    for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.(png|svg)$/);
   });
 });
 
@@ -373,7 +373,7 @@ describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
   const item = (id: string) => CATALOG.flatMap((g) => g.items).find((i) => i.id === id)!;
   it('saját logó ahol van; ismétlődő vagy hiányzó logó helyett a szakág ikonja', () => {
     const soccer = item('soccer');
-    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.png');
+    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.svg');
     expect(leagueMark(soccer, ['wc']).logo).toBeNull();
     const ski = item('ski');
     expect(leagueMark(ski, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
@@ -392,6 +392,36 @@ describe('Kiegészítő csapatlogók (08:44 Laachi: sportsdataverse + football-l
     const official = { sport: 'soccer' as const, name: 'Real Betis', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/244.png', seenAt: '' };
     const [e] = enrichSides([tv], [official, ...extra.map((t) => ({ ...t, seenAt: '' }))]);
     expect(e!.participants.map((p) => p.logo)).toEqual([expect.stringContaining('a.espncdn.com'), official.logo]);
+  });
+});
+
+describe('09:20: kézilabdás klublogók az API-Sports csapatlistáiból (public/data/teams-apisports.json)', () => {
+  const teams = (JSON.parse(readFileSync('public/data/teams-apisports.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[]).map((t) => ({ ...t, seenAt: '' }));
+  const tv = (name: string) => ({ id: name, sport: 'handball', series: 'handball-tv', name, venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T17:00:00Z' }) as unknown as SportEvent;
+  it.each([
+    'Kézilabda: K&H Liga, férfiak – BEPELOG Dabas - Liqui Moly NEKA, 12. forduló',
+    'Kézilabda: K&H Liga, férfiak – Csurgói KK - One Veszprém HC, 13. forduló',
+    'Kézilabda: Német bajnokság – THW Kiel - Melsungen, 17. forduló',
+  ])('%s → mindkét klub logót kap', (name) => {
+    const out = enrichSides([tv(name)], teams)[0]!;
+    expect(out.participants).toHaveLength(2);
+    for (const p of out.participants) expect(p.logo).toMatch(/^https:\/\/media\.api-sports\.io\/handball\/teams\/\d+\.png$/);
+  });
+  it('csak engedélyezett logóhost', () => {
+    for (const t of teams) expect(isLogoUrl(t.logo)).toBe(true);
+  });
+});
+
+describe('09:30: kosár- és hokiklubok logói az API-Sportsból', () => {
+  const teams = (JSON.parse(readFileSync('public/data/teams-apisports.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[]).map((t) => ({ ...t, seenAt: '' }));
+  const tv = (sport: string, name: string) => ({ id: name, sport, series: `${sport}-tv`, name, venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T17:00:00Z' }) as unknown as SportEvent;
+  it.each([
+    ['basketball', 'Férfi kosárlabda NB I – Falco KC Szombathely - NHSZ-Szolnoki Olajbányász mérkőzés'],
+    ['hockey', 'Jégkorong: Erste Liga – Hydro Fehérvár AV19 - DVTK Jegesmedvék'],
+  ])('%s: %s → mindkét klub logót kap', (sport, name) => {
+    const out = enrichSides([tv(sport, name)], teams)[0]!;
+    expect(out.participants).toHaveLength(2);
+    for (const p of out.participants) expect(p.logo).toMatch(/^https:\/\/media\.api-sports\.io\/(basketball|hockey)\/teams\/\d+\.png$/);
   });
 });
 
