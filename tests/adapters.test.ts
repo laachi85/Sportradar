@@ -4,7 +4,7 @@ import { motoGp, motoGpName } from '../shared/adapters/motogp';
 import { espnAtp, espnWta } from '../shared/adapters/tennis';
 import { worldAquatics } from '../shared/adapters/worldAquatics';
 import { worldAthletics, splitVenue } from '../shared/adapters/worldAthletics';
-import { makeFisAdapter, parseFisCalendarHtml, parseIcs, disciplineHu } from '../shared/adapters/fis';
+import { fisCalendar, disciplineHu } from '../shared/adapters/fis';
 import { ibu } from '../shared/adapters/ibu';
 import { isu, isuNameHu } from '../shared/adapters/isu';
 import { fixture, fixtureCtx } from './helpers';
@@ -113,36 +113,39 @@ describe('World Aquatics', () => {
   });
 });
 
-describe('FIS', () => {
-  it('naptár-HTML: állomások dátummal, országgal, törlésjelzővel', () => {
-    const rows = parseFisCalendarHtml(fixture('fis_AL.html'));
-    expect(rows.length).toBeGreaterThan(30);
-    expect(rows[0]).toMatchObject({ place: 'Soelden', country: 'AUT', startDate: '2026-10-24', endDate: '2026-10-25', cancelled: false });
-    expect(rows.find((r) => r.eventId === '62939')).toMatchObject({ place: 'Beaver Creek', startDate: '2026-12-01', endDate: '2026-12-06' });
-  });
-
-  it('iCal: futamonkénti UTC-időpont, nem, versenyszám', () => {
-    const races = parseIcs(fixture('fis_AL_62939.ics'));
-    expect(races[0]).toMatchObject({ uid: 'AL131700', start: '2026-12-01T19:00:00.000Z', gender: 'Men', event: 'Downhill Training Training' });
+describe('FIS (api.fis-ski.com naptár-ZIP)', () => {
+  it('versenyszám-nevek magyarul, csapatváltozattal', () => {
     expect(disciplineHu('Giant Slalom')).toBe('óriás-műlesiklás');
-    expect(disciplineHu('Super G')).toBe('szuper-G');
+    expect(disciplineHu(' Super G ')).toBe('szuper-G');
+    expect(disciplineHu('Freeski Halfpipe')).toBe('félcső');
+    expect(disciplineHu('Aerials Team')).toBe('akrobatika, csapat');
+    expect(disciplineHu('Individual Gundersen')).toBe('Gundersen');
     expect(disciplineHu('Ismeretlen szám')).toBe('Ismeretlen szám');
   });
 
-  it('közeli állomás futamonként (edzések nélkül), a többi napra pontosan', async () => {
-    const ctx = fixtureCtx('2026-11-28T10:00:00Z', [
-      [/calendar-results\.html\?sectorcode=AL/, 'fis_AL.html'],
-      [/icalendar-feed.*eventid=62939/, 'fis_AL_62939.ics'],
-    ]);
-    const evs = await makeFisAdapter('AL').run(ctx);
-    const bc = evs.filter((e) => e.venue === 'Beaver Creek' && e.startDate <= '2026-12-07');
-    expect(bc.length).toBeGreaterThan(0);
-    expect(bc.every((e) => !e.allDay)).toBe(true);
-    expect(bc.some((e) => /training/i.test(e.name))).toBe(false);
-    expect(bc[0]!.name).toMatch(/^Beaver Creek: férfi /);
-    // Más közeli állomás iCal-je nem elérhető a tesztben: napra pontosan megmarad.
-    const later = evs.find((e) => e.venue === 'Val Gardena-Groeden Südtirol' || e.venue?.startsWith('Val Gardena'));
-    expect(later?.allDay).toBe(true);
+  it('egy lekérés, mind a hat szakág Világkupa- és vb-futamai, napra pontosan', async () => {
+    const ctx = fixtureCtx('2026-12-13T10:00:00Z', [[/api\.fis-ski\.com\/data-feeds\/calendar/, 'fis_calendar.zip']]);
+    const evs = await fisCalendar.run(ctx);
+    expect(ctx.calls).toEqual(['https://api.fis-ski.com/data-feeds/calendar']);
+    expect(new Set(evs.map((e) => e.series))).toEqual(new Set(['fis-al', 'fis-cc', 'fis-jp', 'fis-nk', 'fis-fs', 'fis-sb']));
+    expect(evs.every((e) => e.allDay && e.source === 'fis' && e.sport === 'winter')).toBe(true);
+    // A mintában szakáganként 5 nem vk-futam is van (FIS, edzés): ezek nem kerülnek be.
+    expect(evs.some((e) => /El Colorado|Falls Creek/.test(e.venue ?? ''))).toBe(false);
+    const vdi = evs.find((e) => e.id === 'fis:race:131707');
+    expect(vdi).toMatchObject({ name: "Val d'Isere: férfi műlesiklás", startDate: '2026-12-13', endDate: '2026-12-13', country: 'FRA', status: 'live' });
+    expect(vdi?.sourceUrl).toBe('https://www.fis-ski.com/DB/general/results.html?sectorcode=AL&raceid=131707');
+    expect(evs.find((e) => e.id === 'fis:race:135921')).toMatchObject({ name: 'Val Gardena-Groeden Südtirol: férfi lesiklás', status: 'upcoming' });
+    // Törölt futam: „Cancelled…” megjegyzés.
+    expect(evs.filter((e) => e.status === 'cancelled').length).toBeGreaterThan(0);
+    // Világbajnokság a névben jelölve.
+    expect(evs.some((e) => /, vb: /.test(e.name))).toBe(true);
+    // Nincs NUL bájt vagy kitöltő szóköz a mezőkben.
+    expect(evs.every((e) => !/\0|^\s|\s$/.test(e.name) && !/\0/.test(e.venue ?? ''))).toBe(true);
+  });
+
+  it('hiányzó vagy hibás ZIP hibát ad (az utolsó jó adat marad)', async () => {
+    await expect(fisCalendar.run(fixtureCtx('2026-12-13T10:00:00Z', []))).rejects.toThrow(/503/);
+    await expect(fisCalendar.run(fixtureCtx('2026-12-13T10:00:00Z', [[/data-feeds/, 'porthu_init.json']]))).rejects.toThrow(/ZIP/);
   });
 });
 

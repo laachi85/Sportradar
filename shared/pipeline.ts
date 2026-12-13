@@ -39,7 +39,7 @@ import { wt } from './adapters/wt';
 import { worldAthletics } from './adapters/worldAthletics';
 import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
-import { makeFisAdapter } from './adapters/fis';
+import { fisCalendar } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
 import { ehf, euroleague, mlszNb1 } from './adapters/handball-basket-hun';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, tvEvents } from './adapters/porthu';
@@ -59,12 +59,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'worldaquatics', adapter: worldAquatics },
   { key: 'ijf', adapter: ijf },
   { key: 'worldathletics', adapter: worldAthletics },
-  { key: 'fis-al', adapter: makeFisAdapter('AL') },
-  { key: 'fis-cc', adapter: makeFisAdapter('CC') },
-  { key: 'fis-jp', adapter: makeFisAdapter('JP') },
-  { key: 'fis-nk', adapter: makeFisAdapter('NK') },
-  { key: 'fis-fs', adapter: makeFisAdapter('FS') },
-  { key: 'fis-sb', adapter: makeFisAdapter('SB') },
+  { key: 'fis', adapter: fisCalendar },
   { key: 'ibu', adapter: ibu },
   { key: 'isu', adapter: isu },
   { key: 'mlsz', adapter: mlszNb1 },
@@ -121,15 +116,16 @@ const OWN_ESPN = ['espn-f1', 'espn-atp', 'espn-wta'];
 const isC = (k: string) => /^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) || k === 'uci' || k === 'uipm' || k === 'fie';
 // 22:55: a FIS futamidőket 18 napra előre kérjük, ezért két szakág átkerül a B és a C csoportba (12-12 mérés a TV-vel: A 42, B 45, C 40; plusz 2 csapatlista B-ben és C-ben).
 // 12-13: API-Sports (2-2 lekérés): a kézi a B-be, a röpi marad az A-ban (A ≈ 46, B ≈ 44).
-const TO_B = new Set(['fis-fs', 'fis-sb', 'apisports-hb']);
+const TO_B = new Set(['apisports-hb']);
 const TO_C = new Set<string>();
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 const isD = (k: string) => GROUP_D.includes(k);
 /**
- * Élesben (Cloudflare) 403-mal tiltott források, 2026-12-13 mérés: a FIS (mind a hat szakág) és a MotoGP API.
- * Nem kerüljük meg; ezek a sorozatok a TV-műsorból jönnek (porthu.ts FIS_TV, MotoGP), a lekéréskeret pedig felszabadul.
+ * Élesben (Cloudflare) 403-mal tiltott források, 2026-12-13 mérés: a MotoGP API.
+ * Nem kerüljük meg; ez a sorozat a TV-műsorból jön (porthu.ts), a lekéréskeret pedig felszabadul.
+ * A FIS 12-13 óta a hivatalos api.fis-ski.com-ról jön (egy ZIP, egy lekérés), az a Cloudflare-ről is elérhető.
  */
-export const CF_BLOCKED = new Set(['fis-al', 'fis-cc', 'fis-jp', 'fis-nk', 'fis-fs', 'fis-sb', 'motogp']);
+export const CF_BLOCKED = new Set(['motogp']);
 
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
