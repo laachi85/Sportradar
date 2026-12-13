@@ -4,7 +4,7 @@ import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
-import { broadcastsByEvent, useEvents } from './lib/api';
+import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
 import { makeVisible, useFollow } from './lib/follow';
@@ -68,10 +68,11 @@ export function App() {
   };
 
   const data = state.kind === 'ready' ? state.data : null;
+  const extraTeams = useExtraTeams();
   const visible = useMemo(() => makeVisible(follow), [follow]);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const merged = mergeCompetitions(enrichSides(data.events, data.teams).filter(visible));
+    const merged = mergeCompetitions(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams]).filter(visible));
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
     for (const e of sorted) {
@@ -92,7 +93,7 @@ export function App() {
       toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
     };
-  }, [data, visible, now, dark, fav, toggle]);
+  }, [data, extraTeams, visible, now, dark, fav, toggle]);
 
   if (onboard) {
     return (
