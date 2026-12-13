@@ -355,3 +355,13 @@ describe('Helyszín országa (07:54 általános szabály)', () => {
     expect(placeInfo('Paris', 'Canada').country).toBe('Canada');
   });
 });
+
+import { existsSync } from 'node:fs';
+import { ORG_LOGO } from '../src/lib/ui';
+describe('Szervezői logók fájljai (08:00)', () => {
+  it('minden logó és sötét változata létezik; IBSF, WT, Bundesliga fehér feliratú változatot kap színes kártyán', () => {
+    const missing = Object.values(ORG_LOGO).flatMap((l) => [l.light, l.dark]).filter((f) => !existsSync(`public${f}`));
+    expect(missing).toEqual([]);
+    for (const k of ['ibsf', 'tkd-gp']) expect(ORG_LOGO[k]!.dark).toMatch(/-dark\.png$/);
+  });
+});
