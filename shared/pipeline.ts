@@ -170,7 +170,8 @@ const isE = (k: string) => GROUP_E.includes(k);
  * ami egyik csoportba sem fér (A 43, B 40, C 36, D 44, E 30 + 5 élőben). Ezért külön csoport, saját cronnal
  * (EXTRA_SOCCER_CRON, kétóránként :37-kor), hogy a többi forrás 5 órás frissítése ne lassuljon.
  */
-export const GROUP_F: string[] = ESPN_LEAGUES.filter((l) => /^espn-(bundesliga2|dfb-pokal|liga-portugal|taca-portugal|super-lig|saudi-pro|championship|scottish-prem|copa-del-rey|supercopa|coppa-italia|supercoppa|efl-cup|fa-cup)$/.test(l.key)).map((l) => l.key);
+const F_KEYS = ['bundesliga2', 'dfb-pokal', 'dfl-supercup', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'kings-cup', 'championship', 'efl-cup', 'fa-cup', 'community-shield', 'scottish-prem', 'scottish-cup', 'scottish-league-cup', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'coupe-de-france', 'trophee-champions'];
+export const GROUP_F: string[] = F_KEYS.map((k) => `espn-${k}`).filter((k) => ESPN_LEAGUES.some((l) => l.key === k));
 const isF = (k: string) => GROUP_F.includes(k);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
@@ -181,6 +182,11 @@ const ALL_GROUPS: string[][] = [
 ];
 export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => !CF_BLOCKED.has(k)));
 /** A külön cronon futó foci-csoport (GROUP_F); nem része az óránkénti forgásnak. */
+/**
+ * 12-13 21:37: 21 sorozat (ligák 2 havi + kupák 1–2 éves lekérés + 2 forduló-lista) egy futásban decemberben ≈ 50 lenne,
+ * ezért két felére bontva váltakozva fut (a cron 2 óránként, így egy sorozat 4 óránként frissül, a többi csoport 5 óránként).
+ */
+export const EXTRA_SOCCER_GROUPS: string[][] = [0, 1].map((h) => GROUP_F.filter((k, i) => i % 2 === h && !CF_BLOCKED.has(k)));
 export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
