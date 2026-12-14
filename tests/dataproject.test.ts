@@ -45,6 +45,16 @@ describe('MRSZ DataProject: röpi Extraliga és Magyar Kupa', () => {
     expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'hun-vb-women', '2026-12-13T16:00:00+00:00'), dp)).toBe(true);
     expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'hun-vb-men', '2026-12-13T16:00:00+00:00'), dp)).toBe(false);
     expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'cev-cl', '2026-12-13T16:00:00+00:00'), dp)).toBe(false);
-    expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'hun-vb-women', '2026-12-14T16:00:00+00:00'), dp)).toBe(false);
+  });
+  // 12-14 Laachi: „Győr – TFSE” (API-Sports, férfi MK negyeddöntő, 12-15 19:15) a szövetség menetrendjében nincs
+  // (a férfi MK negyeddöntőjében csak MEAFC–Kaposvár, a női MK-ban Győr nem szerepel), és a 12-13-i KNRC–SZBBRA is
+  // a KHG KNRC–Szent Benedek RA mellett maradt. Ha a szövetségi menetrend az adott sorozatban ad meccset, az API-Sports
+  // magyar röpimeccse más időpontban sem kell (a DataProject a teljes idényt adja).
+  it('API-Sports magyar röpimeccse más időpontban is felesleges, ha a sorozatban van szövetségi menetrend', () => {
+    const ev = (source: SportEvent['source'], series: string, start: string) => ({ source, series, start }) as SportEvent;
+    const dp = [ev('dataproject', 'hun-vb-men', '2026-12-15T17:00:00.000Z')];
+    expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'hun-vb-men', '2026-12-15T18:15:00+00:00'), dp)).toBe(true);
+    // A másik sorozatban (női) nincs szövetségi meccs: ott az API-Sports marad tartaléknak.
+    expect(isApiSportsHunVolleyDuplicate(ev('apisports', 'hun-vb-women', '2026-12-15T18:15:00+00:00'), dp)).toBe(false);
   });
 });

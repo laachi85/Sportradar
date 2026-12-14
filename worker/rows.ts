@@ -1,4 +1,5 @@
 import type { Broadcast, SportEvent } from '../shared/types';
+import { isUnreliableTeamLogo } from '../shared/catalog';
 import type { StoredEvent } from '../shared/reconcile';
 /** D1-sorok és átalakításuk (index.ts és push.ts közösen). */
 
@@ -56,7 +57,9 @@ export function rowToEvent(r: EventRow): StoredEvent {
 
 export function publicEvent(e: StoredEvent): SportEvent {
   const { runKey: _r, firstSeen: _f, updatedAt: _u, missCount: _m, ...rest } = e;
-  return rest;
+  // 12-14: a korábban tárolt API-Sports-röpilogók (fehér háttér, helyőrző) ne jussanak ki; a kliens a katalógusból pótol.
+  if (!rest.participants.some((p) => p.logo && isUnreliableTeamLogo(p.logo))) return rest;
+  return { ...rest, participants: rest.participants.map(({ logo, ...p }) => (logo && !isUnreliableTeamLogo(logo) ? { ...p, logo } : p)) };
 }
 
 

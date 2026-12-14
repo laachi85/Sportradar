@@ -421,6 +421,14 @@ export const isLogoUrl = (u: string): boolean => {
 };
 
 /**
+ * 12-14 Laachi: a röpikártyákon fehér hátterű és „image not available” csapatlogó, és ugyanannak a klubnak kétféle logója
+ * jelent meg. Mind az API-Sports röpis képtárából jött (media.api-sports.io/volley): hiányzó logónál a fényképezőgépes
+ * helyőrzőt adja, több klubnál fehér négyzetes hátteret, és a „Vasas” alatt az anyaegyesület jelét, nem a röpicsapatét.
+ * Ezeket nem használjuk; a magyar klubok jele a szövetség (DataProject) katalógusából jön, név szerint.
+ */
+export const isUnreliableTeamLogo = (u: string): boolean => u.startsWith('https://media.api-sports.io/volley/');
+
+/**
  * 22:16 Laachi: a Duna World sportközvetítéskor M4 Sport+-ként sugároz, a port.hu ilyenkor mindkét csatornán listázza ugyanazt.
  * Ha ugyanaz az adás (esemény, kezdés ±10 perc) az M4 Sport+-on is szerepel, a Duna World sor kimarad; ha csak a Duna Worldön van, marad.
  */

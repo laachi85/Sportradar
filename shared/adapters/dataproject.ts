@@ -134,10 +134,12 @@ export const dataproject: Adapter = {
 
 /**
  * Az API-Sports (csak tegnap–ma–holnap) magyar röpimeccse felesleges, ha a szövetségi lap ugyanabban a sorozatban
- * ugyanarra az időre (±20 perc) már ad meccset. A csapatnevek a két forrásban eltérnek (ékezet, rövidítés), ezért időre párosítunk.
+ * ad meccset (12-13-tól ±20 percre párosítottunk, de a csapatnevek eltérnek, és az API-Sports nem létező meccset is adott).
  */
 export function isApiSportsHunVolleyDuplicate(e: SportEvent, official: SportEvent[]): boolean {
   if (e.source !== 'apisports' || !e.series.startsWith('hun-vb-')) return false;
-  const t = Date.parse(e.start);
-  return official.some((o) => o.source === 'dataproject' && o.series === e.series && Math.abs(Date.parse(o.start) - t) <= 20 * 60_000);
+  // 12-14: a szövetségi menetrend a sorozat teljes idényét adja; ha van belőle meccs, az API-Sports csak tartalék
+  // (más időpontban is: „Győr – TFSE” a szövetségnél nem létezett). Ha a DataProject egy sorozatból semmit nem ad
+  // (pl. új idény, új ID), az API-Sports-meccsek maradnak.
+  return official.some((o) => o.source === 'dataproject' && o.series === e.series);
 }

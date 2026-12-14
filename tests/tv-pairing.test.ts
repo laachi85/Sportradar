@@ -93,3 +93,27 @@ describe('TV-adás párosítása a hivatalos meccshez', () => {
     expect(other.events.find((e) => e.source === 'porthu')!.series).toBe('snooker-tv');
   });
 });
+
+// 12-14 Laachi: a női BL Vasas Óbuda–Levallois kétszer jelent meg: a hivatalos (API-Sports, 18:30, TV nélkül) és a port.hu
+// adásából készült TV-esemény (18:15, Match4). A port.hu a címbe tévesen „férfiak”-at írt, a hivatalos név „Női…”, ezért
+// a nem-ellenőrzés minden párosítást megakadályozott.
+describe('Röpi BL: téves nem a TV-címben', () => {
+  const vasas = timedEvent(
+    { id: 'apisports:volleyball:211653', sport: 'volleyball', series: 'cev-cl', name: 'Női Bajnokok Ligája · 3. forduló: Vasas – Levallois Paris SC', start: '2026-12-15T17:30:00Z', end: null, participants: [{ name: 'Vasas' }, { name: 'Levallois Paris SC' }], source: 'apisports', fetchedAt: '' },
+    NOW,
+  );
+  const p = prog({ channel: 'Match4', title: 'Röplabda: Bajnokok Ligája férfiak', episode: '3. forduló: Vasas Óbuda - Levallois Paris', start: '2026-12-15T17:15:00Z', end: '2026-12-15T19:30:00Z' });
+
+  it('mindkét csapatnév egyezik: az adás a hivatalos meccshez kerül, nincs külön TV-esemény', () => {
+    const r = run([p], [vasas]);
+    expect(r.events.map((e) => e.id)).toEqual(['apisports:volleyball:211653']);
+    expect(r.broadcasts).toMatchObject([{ eventId: 'apisports:volleyball:211653', channel: 'Match4' }]);
+  });
+
+  it('ha a csapatnevek nem egyeznek, a nem továbbra is kizár (női meccshez nem kötünk férfiadást)', () => {
+    const other = { ...vasas, id: 'x', name: 'Női Bajnokok Ligája · 3. forduló: Fenerbahçe – Conegliano', participants: [{ name: 'Fenerbahçe' }, { name: 'Conegliano' }] };
+    const p2 = prog({ channel: 'Match4', title: 'Röplabda: Bajnokok Ligája férfiak', episode: '3. forduló', start: '2026-12-15T17:15:00Z', end: '2026-12-15T19:30:00Z' });
+    const r = run([p2], [other]);
+    expect(r.broadcasts.filter((b) => b.eventId === 'x')).toEqual([]);
+  });
+});
