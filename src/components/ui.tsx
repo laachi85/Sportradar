@@ -240,12 +240,51 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
  */
 function opticalSize(ev: SyntheticEvent<HTMLImageElement>) {
   const img = ev.currentTarget;
-  const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
-  const base = 0.84;
-  const w = r >= 1 ? Math.min(1, base * Math.sqrt(r)) : Math.min(1, base / Math.sqrt(r)) * r;
-  const h = r >= 1 ? w / r : Math.min(1, base / Math.sqrt(r));
-  img.style.width = `${w * 100}%`;
-  img.style.height = `${h * 100}%`;
+  const nw = img.naturalWidth || 1;
+  const nh = img.naturalHeight || 1;
+  // 12-14 Laachi: a logók egyforma méretűnek látsszanak. A kép átlátszó szélét levágjuk (a tartalom
+  // befoglaló dobozát mérjük), így a sok üres hellyel rajzolt logó sem lesz kisebb a többinél.
+  let [cx, cy, cw, ch] = [0, 0, nw, nh];
+  try {
+    const S = 64;
+    const k0 = S / Math.max(nw, nh);
+    const w0 = Math.max(1, Math.round(nw * k0));
+    const h0 = Math.max(1, Math.round(nh * k0));
+    const cv = document.createElement('canvas');
+    cv.width = w0;
+    cv.height = h0;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    if (g) {
+      g.drawImage(img, 0, 0, w0, h0);
+      const d = g.getImageData(0, 0, w0, h0).data;
+      let x1 = w0, y1 = h0, x2 = -1, y2 = -1;
+      for (let y = 0; y < h0; y++)
+        for (let x = 0; x < w0; x++)
+          if (d[(y * w0 + x) * 4 + 3]! > 24) {
+            if (x < x1) x1 = x;
+            if (x > x2) x2 = x;
+            if (y < y1) y1 = y;
+            if (y > y2) y2 = y;
+          }
+      if (x2 >= x1 && y2 >= y1) [cx, cy, cw, ch] = [x1 / k0, y1 / k0, (x2 - x1 + 1) / k0, (y2 - y1 + 1) / k0];
+    }
+  } catch {
+    /* idegen forrású kép: marad a teljes kép */
+  }
+  const box = img.parentElement?.clientWidth || 28;
+  const r = cw / ch;
+  const base = 0.84 * box;
+  // Egyforma felület (base²), a doboznál sosem nagyobb tartalom.
+  let tw = base * Math.sqrt(r);
+  let th = base / Math.sqrt(r);
+  const fit = Math.min(1, box / tw, box / th);
+  tw *= fit;
+  th *= fit;
+  const k = tw / cw;
+  img.style.width = `${nw * k}px`;
+  img.style.height = `${nh * k}px`;
+  img.style.maxWidth = 'none';
+  img.style.transform = `translate(${(nw / 2 - (cx + cw / 2)) * k}px, ${(nh / 2 - (cy + ch / 2)) * k}px)`;
 }
 
 const hasCrests = (e: SportEvent) => e.participants.length === 2 && e.participants.every((p) => p.logo || flagUrl(p.country ?? null));
