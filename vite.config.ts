@@ -29,12 +29,12 @@ export default defineConfig({
         importScripts: ['/push-sw.js'],
         // Zászlók és logók nem kerülnek az előtöltésbe (sok fájl); használatkor gyorsítótárazzuk őket.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['flags/**', 'logos/**'],
+        globIgnores: ['flags/**', 'logos/**', 'gear/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/flags/') || url.pathname.startsWith('/logos/') || url.pathname.startsWith('/api/logo'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/flags/') || url.pathname.startsWith('/logos/') || url.pathname.startsWith('/gear/') || url.pathname.startsWith('/api/logo'),
             handler: 'CacheFirst',
             options: { cacheName: 'images', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 86400 } },
           },
