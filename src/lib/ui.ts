@@ -94,7 +94,7 @@ export const TV_LOGO: Record<string, string> = {
   'M4 Sport': 'm4-sport', 'M4 Sport+': 'm4-sport-plus', Sport1: 'sport1', Sport2: 'sport2', 'Eurosport 1': 'eurosport-1',
   'Eurosport 2': 'eurosport-2', Arena4: 'arena4', Match4: 'match4', 'Spíler1 TV': 'spiler-1', 'Spíler2 TV': 'spiler-2',
 };
-export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus', 'arena4', 'match4']);
+export const TV_SQUARE = new Set(['m4-sport', 'm4-sport-plus']);
 /**
  * Négyzetbe illő csatornajel. Ahol a hivatalos logó eleve négyzetes, azt használjuk; ahol széles,
  * a hivatalos logó elemeiből (első betű vagy jel + szám) raktuk össze, Laachi kérésére (2026-12-12).
@@ -111,6 +111,9 @@ sq('Spíler1 TV', 'spiler-1-light.svg', 'spiler-1-dark.svg');
 sq('Spíler2 TV', 'spiler-2-light.svg', 'spiler-2-dark.svg');
 sq('Sport1', 'sport1-light.svg', 'sport1-dark.svg');
 sq('Sport2', 'sport2-light.svg', 'sport2-dark.svg');
+// 12-14 Laachi: a 2026. szeptember 5-i Network4-arculatváltás új logói (hu.wikipedia: Arena4 2026.svg, Match4 2026.svg); jel = a logó „4”-ese.
+sq('Arena4', 'arena4.svg');
+sq('Match4', 'match4.svg');
 sq('M2 / Petőfi TV', 'm2-light.png', 'm2-dark.png');
 sq('Duna', 'duna-light.svg', 'duna-dark.svg');
 sq('Duna World', 'dunaworld-light.svg', 'dunaworld-dark.svg');
@@ -126,8 +129,6 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
   if (s) return onDark ? s.dark : s.light;
   const k = TV_LOGO[channel];
   if (!k) return null;
-  // Az Arena4 és a Match4 felirata a saját színes sávján van, ezért mindig az eredeti, fehér feliratos változat kell.
-  if (k === 'arena4' || k === 'match4') return `/logos/tv/tv-${k}-dark.png`;
   if (TV_SQUARE.has(k)) return `/logos/tv/tv-${k}-${onDark ? 'dark' : 'light'}.png`;
   return null;
 }
@@ -135,8 +136,8 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
 export const STREAM: Record<string, StreamOpt> = {
   'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
   'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
-  Arena4: { name: 'NET4+', note: 'előfizetéssel', url: null },
-  Match4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+  Arena4: { name: 'Network4', note: 'előfizetéssel', url: null },
+  Match4: { name: 'Network4', note: 'előfizetéssel', url: null },
 };
 
 export type { StreamOpt } from '../../shared/catalog';
