@@ -14,7 +14,7 @@ const prog = (p: Partial<TvProgram>): TvProgram => ({
 });
 
 describe('Német kézi (HBL)', () => {
-  it('a TV-adás a „Német bajnokság, DHB-Kupa” sorba kerül, a női nem', () => {
+  it('a TV-adás a hbl sorozatba kerül, a női nem', () => {
     expect(classifyProgram('Kézilabda: Német bajnokság')).toEqual({ sport: 'handball', tvSeries: 'hbl' });
     expect(classifyProgram('Kézilabda: Német Kupa')).toEqual({ sport: 'handball', tvSeries: 'hbl' });
     expect(classifyProgram('Női kézilabda: Német bajnokság')).toEqual({ sport: 'handball' });
@@ -62,10 +62,10 @@ describe('Német kézi (HBL)', () => {
 
   it('Követés: a kézilabda alatt, az EHF után áll; a szűkített követés is megkapja', () => {
     const hb = FOLLOW_ITEMS.find((i) => i.id === 'handball')!;
-    expect(hb.lg.map((l) => l.label)).toEqual(['Férfi NB I, Magyar Kupa', 'Női NB I, Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság', 'EHF Bajnokok Ligája, Európa-liga', 'Német bajnokság, DHB-Kupa']);
-    const f = keepTvLeagues({ items: ['handball'], leagues: { handball: ['Férfi NB I, Magyar Kupa'] } }, 1);
-    expect(f.leagues.handball).toEqual(['Férfi NB I, Magyar Kupa', 'Német bajnokság, DHB-Kupa']);
-    const off = keepTvLeagues({ items: ['handball'], leagues: { handball: ['Férfi NB I, Magyar Kupa'] }, tvOff: ['handball'] }, 1);
-    expect(off.leagues.handball).toEqual(['Férfi NB I, Magyar Kupa']);
+    expect(hb.lg.map((l) => l.label)).toEqual(['Férfi NB I', 'Női NB I', 'Férfi Magyar Kupa', 'Női Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság', 'EHF Bajnokok Ligája, Európa-liga', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
+    const f = keepTvLeagues({ items: ['handball'], leagues: { handball: ['Férfi NB I'] } }, 1);
+    expect(f.leagues.handball).toEqual(['Férfi NB I', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
+    const off = keepTvLeagues({ items: ['handball'], leagues: { handball: ['Férfi NB I'] }, tvOff: ['handball'] }, 1);
+    expect(off.leagues.handball).toEqual(['Férfi NB I']);
   });
 });
