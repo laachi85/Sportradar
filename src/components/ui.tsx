@@ -365,8 +365,43 @@ export function Hero({ e }: { e: SportEvent }) {
       </span>
       <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
-<BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
+      <Pairings list={app.matches.get(e.id)} />
+      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
+  );
+}
+
+/**
+ * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítások (pl. PDC-vb esti blokk). Legfeljebb 3 sor, a lezajlottak
+ * kimaradnak; az épp zajló félkövér, élő ponttal. A teljes lista a részletlapon.
+ */
+const PAIR_MAX = 3;
+function Pairings({ list }: { list?: SportEvent[] }) {
+  const app = useApp();
+  if (!list?.length) return null;
+  const now = app.now.getTime();
+  const left = list.filter((m) => liveState(m, now, app.today) !== 'finished');
+  // a zajlónál újabb kezdés már a következő meccs: az előző befejeződött (a forrás eredményt nem ad azonnal)
+  const cur = left.filter((m, i) => liveState(m, now, app.today) === 'live' && !(left[i + 1] && Date.parse(left[i + 1]!.start) <= now));
+  const rest = left.filter((m) => !(liveState(m, now, app.today) === 'live' && !cur.includes(m)));
+  if (!rest.length) return null;
+  const shown = rest.slice(0, PAIR_MAX);
+  return (
+    <span className="a-pairs">
+      {shown.map((m) => {
+        const live = cur.includes(m);
+        return (
+          <span key={m.id} className={`a-pair${live ? ' on' : ''}`}>
+            <span className="tnum">{fmtTime(m.start)}</span>
+            <span className="ell">
+              {live && <i className="a-dot" aria-label="élő" />}
+              {m.participants[0]!.name} – {m.participants[1]!.name}
+            </span>
+          </span>
+        );
+      })}
+      {rest.length > PAIR_MAX && <span className="a-pair more">+{rest.length - PAIR_MAX} további meccs</span>}
+    </span>
   );
 }
 

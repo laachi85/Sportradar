@@ -168,7 +168,7 @@ export function streamsFor(series: string, channels: string[]): StreamOpt[] {
 
 export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
 
-const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600 };
+const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600, darts: 60 };
 
 const isMatch = (e: SportEvent) => e.participants.length === 2;
 

@@ -1,4 +1,4 @@
-import { enrichSides, huNations, mergeCompetitions, mergeJointTennis } from './lib/merge';
+import { enrichSides, huNations, mergeCompetitions, mergeJointTennis, tvWindowMatches } from './lib/merge';
 import { Empty } from './components/Empty';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
@@ -85,6 +85,12 @@ export function App() {
       const p0 = parentIdOf(e.id);
       const p = p0 ? (joint.alias.get(p0) ?? p0) : null;
       if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
+    }
+    // A verseny napi TV-adása megkapja az adás idejére eső meccseket (kártya és részletlap).
+    for (const [tv, comp] of merged.tvComp) {
+      const ev = sorted.find((x) => x.id === tv);
+      const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? []) : [];
+      if (list.length) matches.set(tv, list);
     }
     return {
       events: sorted.filter((e) => !isSubEvent(e.id) || e.featured),
