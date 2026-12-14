@@ -718,6 +718,4 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-w-slogo{width:40px;height:40px;object-fit:contain}
 /* 12-14 Laachi: csak streamen nézhető csatorna (Spíler X) jele alatt a szolgáltató (TV2 Play) jele */
 .sh-w-logo.sh-w-dual{display:flex;flex-direction:column;justify-content:center;gap:6px}
-.sh-w-dual .tvq{width:40px;height:40px}
-.sh-w-dual .tvq img{width:40px;height:40px;max-width:40px;max-height:40px}
-.sh-w-sub{width:26px;height:26px;object-fit:contain}
+.sh-w-sub{width:40px;height:40px;object-fit:contain}
