@@ -104,7 +104,12 @@ export function App() {
       if (currentPair(list, now.getTime(), today)?.m.featured) hideTv.add(tv);
     }
     return {
-      events: sorted.filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id)),
+      // A közvetítés kártyája a meccs idejét mutatja, a sorrend is ahhoz igazodik (20:15-ös meccs a 20:00-s után).
+      events: sorted
+        .filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id))
+        .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
+        .sort((a, b) => a.t.localeCompare(b.t))
+        .map((x) => x.e),
       matches,
       covered: merged.coveredDays,
       bmap: broadcastsByEvent(extraB.length ? [...data.broadcasts, ...extraB] : data.broadcasts),

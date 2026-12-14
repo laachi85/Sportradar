@@ -562,7 +562,8 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
     out.push(
       <div key={e.id} className="b-item">
         <span className="b-time tnum">
-          {fmtTime(e.start)}
+          {/* 12-14 Laachi: a közvetítés kártyája a meccset mutatja, így az idő is a meccsé (egy idő látszik). */}
+          {fmtTime(shownAs(e, app).start)}
           {/* 13-12 09:26 Laachi: a Naptárban az Élő bal oldalt, az időpont alatt. */}
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
         </span>
