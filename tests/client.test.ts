@@ -107,6 +107,7 @@ describe('stream', () => {
     expect(streamsFor('hun-nb1', ['M4 Sport', 'M4 Sport+']).map((s) => s.name)).toEqual(['m4sport.hu']);
     expect(streamsFor('epl', [])).toEqual([]);
     expect(streamsFor('epl', ['Spíler1 TV', 'Spíler2 TV']).map((s) => s.name)).toEqual(['TV2 Play Prémium']);
+    expect(streamsFor('epl', ['Spíler X3']).map((s) => s.name)).toEqual(['TV2 Play Prémium']);
   });
 });
 

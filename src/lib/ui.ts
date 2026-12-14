@@ -147,7 +147,7 @@ import type { StreamOpt } from '../../shared/catalog';
 
 /** Az esemény streamlehetőségei: a csatornák streamje és a sorozat jogdíj szerinti streamje, ismétlés nélkül. */
 export function streamsFor(series: string, channels: string[]): StreamOpt[] {
-  const all = [...channels.flatMap((c) => (STREAM[c] ? [STREAM[c]!] : [])), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
+  const all = [...channels.flatMap((c) => { const st = STREAM[c] ?? (/^Spíler X\d+$/.test(c) ? STREAM['Spíler1 TV'] : undefined); return st ? [st] : []; }), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
   return [...new Map(all.map((s) => [s.name, s])).values()];
 }
 

@@ -51,6 +51,7 @@ import { ersteLiga } from './adapters/ersteliga';
 import { mvlsz } from './adapters/mvlsz';
 import { europeanAquatics } from './adapters/europeanAquatics';
 import { dropCoveredMajors, majors } from './adapters/majors';
+import { fetchTv2PlayPrograms } from './adapters/tv2play';
 import { type TvProgram, fetchTvPrograms, genderOf, matchBroadcasts, teamTokens, tvEvents } from './adapters/porthu';
 import { eventDiscipline, sledKind } from './winter';
 import { addDays } from './time';
@@ -208,6 +209,8 @@ export interface PipelineResult {
   rawIds: Set<string>;
   broadcasts: Broadcast[];
   tvOk: boolean;
+  /** A Spíler X (TV2 Play) műsorát ebben a futásban sikerült-e lekérni; ha nem, a tárolt Spíler X-sorok maradnak. */
+  tv2playOk: boolean;
 }
 
 async function runOne(key: string, adapter: Adapter, ctx: FetchContext): Promise<RunResult> {
@@ -381,7 +384,7 @@ export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], 
  * @param context a most nem futó adapterek korábban mentett eseményei: a TV-műsor ezekhez is párosít,
  *   és ezek mellett sem készül külön TV-esemény. A visszaadott eseménylistába nem kerülnek bele.
  */
-export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = []): Promise<PipelineResult> {
+export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = [], opts: { tv2play?: boolean } = {}): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
   const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
@@ -397,6 +400,17 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
     tvRun = { key: 'porthu', events: [], run: { source: 'porthu', startedAt: tvStarted, ok: false, error: msg.slice(0, 500), items: 0 } };
   }
   runs.push(tvRun);
+  // 12-14: a Spíler X (TV2 Play) adásai csak párosításra kellenek, önálló esemény nem lesz belőlük (ezért a tvEvents után).
+  // Hibánál a korábban tárolt Spíler X-sorok maradnak (tv2playOk: false).
+  let tv2playOk = false;
+  if (opts.tv2play && tvRun.run.ok) {
+    try {
+      programs = [...programs, ...(await fetchTv2PlayPrograms(ctx))];
+      tv2playOk = true;
+    } catch (e) {
+      console.warn('tv2play', e instanceof Error ? e.message : e);
+    }
+  }
 
   const runKeyOf = new Map<string, string>();
   for (const r of runs) for (const e of r.events) runKeyOf.set(e.id, r.key);
@@ -416,5 +430,5 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
     .map((e) => adoptIsuContext(e, isuDays));
   const matched = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];
   const paired = pairTvWithOfficial(events, ctxEvents, matched);
-  return { runs, events: paired.events, broadcasts: paired.broadcasts, tvOk: tvRun.run.ok, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
+  return { runs, events: paired.events, broadcasts: paired.broadcasts, tvOk: tvRun.run.ok, tv2playOk, runKeyOf, rawIds: new Set(runKeyOf.keys()) };
 }
