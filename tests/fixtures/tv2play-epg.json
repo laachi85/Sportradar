@@ -1,0 +1,92 @@
+[
+ {
+  "epgId": "7082951",
+  "broadcastTime": "2026-12-20T00:00:00",
+  "title": "Premier League TV",
+  "titlePart": "Premier League TV",
+  "length": 840,
+  "live": true,
+  "epgChannel": "spilerx8"
+ },
+ {
+  "epgId": "1797721200",
+  "broadcastTime": "2026-12-20T20:00:00",
+  "title": "Premier League TV",
+  "titlePart": "Premier League TV",
+  "length": 239,
+  "live": true,
+  "epgChannel": "spilerx8"
+ },
+ {
+  "epgId": "7110533",
+  "broadcastTime": "2026-12-20T16:45:00",
+  "title": "Saudi Super Cup 2026",
+  "titlePart": "NAS-KHO Al Nassr - Al Khlolood",
+  "length": 130,
+  "live": true,
+  "epgChannel": "spilerx4"
+ },
+ {
+  "epgId": "7105045",
+  "broadcastTime": "2026-12-20T13:55:00",
+  "title": "La Liga Hypermotion 2026/2027",
+  "titlePart": "ALB-MLL Albacete BP - RCD Mallorca",
+  "length": 117,
+  "live": true,
+  "epgChannel": "spilerx3"
+ },
+ {
+  "epgId": "7105047",
+  "broadcastTime": "2026-12-20T18:25:00",
+  "title": "La Liga Hypermotion 2026/2027",
+  "titlePart": "SPO-LEG Real Sporting - CD Leganes ",
+  "length": 117,
+  "live": true,
+  "epgChannel": "spilerx3"
+ },
+ {
+  "epgId": "7099846",
+  "broadcastTime": "2026-12-20T14:55:00",
+  "title": "Premier League 2026/2027",
+  "titlePart": "NFO-EVE Nottingham Forest - Everton ",
+  "length": 123,
+  "live": true,
+  "epgChannel": "spilerx2"
+ },
+ {
+  "epgId": "7099868",
+  "broadcastTime": "2026-12-20T18:25:00",
+  "title": "La Liga 2026/2027",
+  "titlePart": "GET-LEV Getafe CF - Levante UD",
+  "length": 123,
+  "live": true,
+  "epgChannel": "spilerx2"
+ },
+ {
+  "epgId": "7099840",
+  "broadcastTime": "2026-12-20T14:55:00",
+  "title": "Premier League 2026/2027",
+  "titlePart": "BHA-IPS Brighton - Ipswich Town",
+  "length": 123,
+  "live": true,
+  "epgChannel": "spilerx1"
+ },
+ {
+  "epgId": "7104893",
+  "broadcastTime": "2026-12-20T20:55:00",
+  "title": "La Liga Hypermotion 2026/2027",
+  "titlePart": "CAS-GRA CD Castellon - Granada CF",
+  "length": 117,
+  "live": true,
+  "epgChannel": "spilerx1"
+ },
+ {
+  "epgId": "7018448",
+  "broadcastTime": "2026-12-20T04:50:00",
+  "title": "Szabadtéri sportok világa",
+  "titlePart": "",
+  "length": 26,
+  "live": false,
+  "epgChannel": "spiler1tv"
+ }
+]

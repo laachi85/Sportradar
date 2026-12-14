@@ -109,6 +109,8 @@ sq('Eurosport 1', 'eurosport-1-light.svg', 'eurosport-1-dark.svg');
 sq('Eurosport 2', 'eurosport-2-light.svg', 'eurosport-2-dark.svg');
 sq('Spíler1 TV', 'spiler-1-light.svg', 'spiler-1-dark.svg');
 sq('Spíler2 TV', 'spiler-2-light.svg', 'spiler-2-dark.svg');
+// 12-14: a Spíler X1…X8 (TV2 Play) csatornák egy közös jelet kapnak.
+for (let n = 1; n <= 8; n++) sq(`Spíler X${n}`, 'spiler-x-light.svg', 'spiler-x-dark.svg');
 sq('Sport1', 'sport1-light.svg', 'sport1-dark.svg');
 sq('Sport2', 'sport2-light.svg', 'sport2-dark.svg');
 // 12-14 Laachi: a 2026. szeptember 5-i Network4-arculatváltás új logói (hu.wikipedia: Arena4 2026.svg, Match4 2026.svg); jel = a logó „4”-ese.
@@ -133,12 +135,27 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
   return null;
 }
 
+// 12-14 Laachi: a streamsor elején a szolgáltató jele (Network4: Laachi küldte; TV2 Play: a tv2play.hu saját jele; m4sport.hu: az M4 Sport jele).
+const M4_LOGO = { light: '/logos/tv-sq/m4-sport-light.png', dark: '/logos/tv-sq/m4-sport-dark.png' };
+const N4_LOGO = { light: '/logos/stream/network4-light.svg', dark: '/logos/stream/network4-dark.svg' };
+const TV2PLAY_LOGO = { light: '/logos/stream/tv2play.svg', dark: '/logos/stream/tv2play.svg' };
 export const STREAM: Record<string, StreamOpt> = {
-  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
-  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
-  Arena4: { name: 'Network4', note: 'előfizetéssel', url: null },
-  Match4: { name: 'Network4', note: 'előfizetéssel', url: null },
+  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
+  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
+  Arena4: { name: 'Network4', note: 'előfizetéssel', url: null, logo: N4_LOGO },
+  Match4: { name: 'Network4', note: 'előfizetéssel', url: null, logo: N4_LOGO },
+  // 12-14 Laachi: a Spíler csatornák élőben nézhetők a TV2 Play Prémiumon (2022-03 óta).
+  'Spíler1 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
+  'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
 };
+
+/**
+ * 12-14 Laachi: a Spíler X nem TV-csatorna, csak a TV2 Play Prémiumon, előfizetéssel nézhető; a részletlapon ezért
+ * „Online” adásként jelenik meg, a szolgáltató nevével.
+ */
+export const STREAM_ONLY: Record<string, string> = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`Spíler X${n}`, 'TV2 Play Prémium, előfizetéssel']),
+);
 
 export type { StreamOpt } from '../../shared/catalog';
 import type { StreamOpt } from '../../shared/catalog';

@@ -1,5 +1,6 @@
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
+import { isTv2PlayChannel } from '../shared/adapters/tv2play';
 import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
@@ -65,7 +66,8 @@ export async function refresh(env: Env, now = new Date(), group: number | 'F' = 
   // kontextusba kerülnek, különben a TV-adásuk erre az órára külön „Egyéb TV-közvetítés” lesz (Fradi–Puskás, 20:07 UTC).
   // A friss futás azonos azonosítójú eseményei a pipeline-ban felülírják ezeket.
   const notRun = existing.filter((e) => !only?.includes(e.runKey) || e.status !== 'cancelled').map(publicEvent);
-  const result = await runPipeline(makeCtx(now, env), only, notRun);
+  // A Spíler X műsora (7 alkérés) csak a foci-csoportban fér a keretbe; a többi futás a tárolt sorait nem bántja.
+  const result = await runPipeline(makeCtx(now, env), only, notRun, { tv2play: group === 'F' });
   const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
@@ -122,6 +124,7 @@ export async function refresh(env: Env, now = new Date(), group: number | 'F' = 
     for (const k of oldB.keys()) {
       if (newKeys.has(k)) continue;
       const [eventId, channel, start] = k.split('\u0000') as [string, string, string];
+      if (!result.tv2playOk && isTv2PlayChannel(channel)) continue;
       stmts.push(delOne.bind(eventId, channel, start));
     }
   }

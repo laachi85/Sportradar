@@ -714,3 +714,10 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-hero:not(:has(.a-hero-bar)) .a-hero-n{margin-bottom:auto}
 /* 12-14 Laachi: az alcímnek is legyen rendes helye, ne tapadjon az alsó sávra. */
 .a-hero-n{padding-bottom:14px}
+/* 12-14 Laachi: a streamsor elején a szolgáltató jele (a TV-jel méretében) */
+.sh-w-slogo{width:40px;height:40px;object-fit:contain}
+/* 12-14 Laachi: csak streamen nézhető csatorna (Spíler X) jele alatt a szolgáltató (TV2 Play) jele */
+.sh-w-logo.sh-w-dual{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.sh-w-sub{width:40px;height:40px;object-fit:contain}
+/* 12-14: a széles streamjel (RTL+) a cella szélességéig nőhet */
+.sh-w-slogo[src*='rtlplus']{width:56px}

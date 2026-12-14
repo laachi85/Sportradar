@@ -147,6 +147,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'seriea', sport: 'soccer', name: 'Serie A', featured: false, sources: ['espn'] },
   { id: 'ligue1', sport: 'soccer', name: 'Ligue 1', featured: false, sources: ['espn'] },
   // 12-13 Laachi: a TV-ben látható további foci saját menetrenddel (ESPN, külön F csoport).
+  { id: 'laliga2', sport: 'soccer', name: 'Spanyol másodosztály (LaLiga 2)', featured: false, sources: ['espn'] },
   { id: 'bundesliga2', sport: 'soccer', name: 'Bundesliga 2', featured: false, sources: ['espn'] },
   { id: 'dfb-pokal', sport: 'soccer', name: 'Német Kupa (DFB-Pokal)', featured: false, sources: ['espn'] },
   { id: 'championship', sport: 'soccer', name: 'Angol másodosztály (Championship)', featured: false, sources: ['espn'] },
@@ -386,16 +387,20 @@ export interface StreamOpt {
   name: string;
   note: string;
   url: string | null;
+  /** 12-14 Laachi: a szolgáltató jele a streamsor elején (világos/sötét téma). */
+  logo?: { light: string; dark: string };
 }
 
 /**
  * Jogdíj alapján ismert stream (nincs meccsenkénti műsor). Laachi 2026-12-12: RTL+ Prémium a BL-, EL- és KL-meccseknél.
  * BL 2026/27: 203 meccsből 192 élő az RTL+ Prémiumon; EL és KL élőben csak ott.
  */
+// 12-14: az RTL+ jele Laachi SVG-jéből (public/logos/stream/rtlplus-*.svg).
+const RTLPLUS_LOGO = { light: '/logos/stream/rtlplus-light.svg', dark: '/logos/stream/rtlplus-dark.svg' };
 export const SERIES_STREAM: Record<string, StreamOpt> = {
-  ucl: { name: 'RTL+ Prémium', note: 'előfizetéssel, a legtöbb meccs', url: null },
-  uel: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
-  uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null },
+  ucl: { name: 'RTL+ Prémium', note: 'előfizetéssel, a legtöbb meccs', url: null, logo: RTLPLUS_LOGO },
+  uel: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null, logo: RTLPLUS_LOGO },
+  uecl: { name: 'RTL+ Prémium', note: 'előfizetéssel', url: null, logo: RTLPLUS_LOGO },
   // 12-13 Laachi küldte: a Magyar Röplabda Szövetség saját TV-je élőben és visszanézhetően, ingyenes regisztrációval.
   // Nem minden meccs (12-13 mérés: a női Extraliga kb. 13/15, a férfi kb. 5/9 meccse), előre csak a következő 5 adás látszik.
   'hun-vb-men': { name: 'hunvolley.tv', note: 'ingyenes regisztrációval, sok meccs', url: 'https://hunvolley.tv/' },

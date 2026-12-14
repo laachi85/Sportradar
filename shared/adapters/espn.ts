@@ -35,6 +35,8 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   { key: 'espn-ligue1', path: 'soccer/fra.1', sport: 'soccer', series: 'ligue1', minutes: 115, stageFrom: { fd: 'FL1' } },
   // 12-13 Laachi: a TV-ben látható további foci saját menetrenddel (eddig csak „Egyéb TV-közvetítés” volt). Élő próba 12-13:
   // mind a 13 kód ad meccset; a török kupa és a portugál ligakupa nincs az ESPN-ben (tur.cup, por.liga_cup üres).
+  // 12-14 Laachi: a Spíler X élőben adja a spanyol másodosztályt.
+  { key: 'espn-laliga2', path: 'soccer/esp.2', sport: 'soccer', series: 'laliga2', minutes: 115 },
   { key: 'espn-bundesliga2', path: 'soccer/ger.2', sport: 'soccer', series: 'bundesliga2', minutes: 115 },
   { key: 'espn-dfb-pokal', path: 'soccer/ger.dfb_pokal', sport: 'soccer', series: 'dfb-pokal', minutes: 130, span: 'year' },
   { key: 'espn-liga-portugal', path: 'soccer/por.1', sport: 'soccer', series: 'liga-portugal', minutes: 115, stageFrom: { fd: 'PPL' } },
