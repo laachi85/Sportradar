@@ -1,8 +1,8 @@
-import { enrichSides, huNations, mergeCompetitions, mergeJointTennis } from './lib/merge';
+import { enrichSides, huNations, mergeCompetitions, mergeJointTennis, tvWindowMatches } from './lib/merge';
 import { Empty } from './components/Empty';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
-import type { SportEvent } from '../shared/types';
+import type { Broadcast, SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
 import { addTvStages } from './lib/title';
 import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
@@ -12,7 +12,7 @@ import { usePushSync } from './lib/push';
 import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
 import { EventSheet } from './components/EventSheet';
-import { Icon } from './components/ui';
+import { Icon, currentPair } from './components/ui';
 import type { IconName } from './lib/icons';
 import { Today } from './views/Today';
 import { Day } from './views/Day';
@@ -86,11 +86,33 @@ export function App() {
       const p = p0 ? (joint.alias.get(p0) ?? p0) : null;
       if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
     }
+    // A verseny napi TV-adása megkapja az adás idejére eső meccseket (kártya és részletlap).
+    for (const [tv, comp] of merged.tvComp) {
+      const ev = sorted.find((x) => x.id === tv);
+      const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? []) : [];
+      if (list.length) matches.set(tv, list);
+    }
+    // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
+    // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
+    const extraB: Broadcast[] = [];
+    const hideTv = new Set<string>();
+    const today = budapestDate(now);
+    for (const [tv, list] of matches) {
+      if (!merged.tvComp.has(tv)) continue;
+      const own = data.broadcasts.filter((b) => b.eventId === tv);
+      for (const m of list) if (m.featured) for (const b of own) extraB.push({ ...b, eventId: m.id });
+      if (currentPair(list, now.getTime(), today)?.m.featured) hideTv.add(tv);
+    }
     return {
-      events: sorted.filter((e) => !isSubEvent(e.id) || e.featured),
+      // A közvetítés kártyája a meccs idejét mutatja, a sorrend is ahhoz igazodik (20:15-ös meccs a 20:00-s után).
+      events: sorted
+        .filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id))
+        .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
+        .sort((a, b) => a.t.localeCompare(b.t))
+        .map((x) => x.e),
       matches,
       covered: merged.coveredDays,
-      bmap: broadcastsByEvent(data.broadcasts),
+      bmap: broadcastsByEvent(extraB.length ? [...data.broadcasts, ...extraB] : data.broadcasts),
       sources: data.sources,
       generatedAt: data.generatedAt,
       now,

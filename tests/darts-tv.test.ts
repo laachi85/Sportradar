@@ -31,3 +31,12 @@ describe('Darts a Sport1-en (12-14)', () => {
     expect(out.events[0]).toMatchObject({ id: 'porthu:x', series: 'pdc' });
   });
 });
+
+describe('Párosítások a közvetítés kártyáján (12-14)', () => {
+  it('csak az adás idejére eső meccsek (15 perccel előtte kezdve)', async () => {
+    const { tvWindowMatches } = await import('../src/lib/merge');
+    const m = (id: string, start: string) => ({ ...match, id: `pdc:10873:m:${id}`, start });
+    const list = [m('a', '2026-12-14T13:45:00.000Z'), m('b', '2026-12-14T18:50:00.000Z'), m('c', '2026-12-14T19:15:00.000Z'), m('d', '2026-12-14T22:15:00.000Z'), m('e', '2026-12-14T23:00:00.000Z')];
+    expect(tvWindowMatches(tv, list).map((x) => x.id.slice(-1))).toEqual(['b', 'c', 'd']);
+  });
+});

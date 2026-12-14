@@ -57,9 +57,11 @@ export function isSameCompetition(allDay: SportEvent, tv: SportEvent): boolean {
  * a közvetítés megkapja a verseny helyszínét és országát, a verseny pedig azon a napon,
  * amikor időponttal is szerepel, nem jelenik meg külön.
  */
-export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[]; coveredDays: Map<string, Set<string>> } {
+export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[]; coveredDays: Map<string, Set<string>>; tvComp: Map<string, string> } {
   const allDay = events.filter((e) => e.allDay);
   const coveredDays = new Map<string, Set<string>>();
+  /** TV-adás id → az egész napos verseny id-je, amelynek aznapi közvetítése (a kártyán az adás idejére eső meccsek). */
+  const tvComp = new Map<string, string>();
   const out = events.map((e0) => {
     // 12-13 Laachi: a TV-cím városa a helyszín (a régebben mentett TV-eseményeknél még nincs venue).
     const e = e0.source === 'porthu' && !e0.venue && !e0.allDay ? { ...e0, venue: tvTitlePlace(e0.name)?.place ?? null } : e0;
@@ -71,11 +73,12 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
     const days = coveredDays.get(c.id) ?? new Set<string>();
     days.add(e.startDate);
     coveredDays.set(c.id, days);
+    if (e.source === 'porthu') tvComp.set(e.id, c.id);
     // A TV-címből vett város helyett a hivatalos helyszín (ékezettel, országgal: „Val d'Isère”, „Titisee-Neustadt”).
     if (e.source === 'porthu' && c.venue) return { ...e, venue: c.venue, country: c.country ?? e.country };
     return { ...e, venue: e.venue ?? c.venue, country: e.country ?? c.country };
   });
-  return { events: out, coveredDays };
+  return { events: out, coveredDays, tvComp };
 }
 
 const CLUB_WORDS = new Set(['fc', 'cf', 'sc', 'ac', 'afc', 'sk', 'fk', 'kc', 'hc', 'se', 'tc', 'club', 'de', 'the', 'kk', 'cd', 'ssc', 'vfb', 'vfl', 'tsg', 'sv', 'calcio', 'rc', 'ud', 'sd', 'ca', 'bc', 'csm']);
@@ -178,4 +181,14 @@ export function mergeJointTennis(events: SportEvent[]): { events: SportEvent[]; 
   }
   if (!alias.size) return { events, alias };
   return { events: events.filter((e) => !alias.has(e.id)).map((e) => joint.get(e.id) ?? e), alias };
+}
+
+/**
+ * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítások. A verseny meccsei közül azok, amelyek az adás ideje alatt
+ * kezdődnek (15 perccel korábbtól, mert a stúdió előbb kapcsol). Vége nélküli adásnál 4 óra.
+ */
+export function tvWindowMatches(tv: SportEvent, matches: SportEvent[]): SportEvent[] {
+  const s = Date.parse(tv.start) - 15 * 60_000;
+  const end = tv.end ? Date.parse(tv.end) : Date.parse(tv.start) + 240 * 60_000;
+  return matches.filter((m) => !m.allDay && m.participants.length === 2 && Date.parse(m.start) >= s && Date.parse(m.start) < end);
 }

@@ -338,6 +338,7 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
 export function Hero({ e }: { e: SportEvent }) {
   const app = useApp();
   const st = liveState(e, app.now.getTime(), app.today);
+  const d = shownAs(e, app);
   const chs = channels(app.bmap, e.id);
   return (
     <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
@@ -363,23 +364,49 @@ export function Hero({ e }: { e: SportEvent }) {
           }
         />
       </span>
-      <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
-      <Teams e={e} className="a-hero-n" size={32} />
-<BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
+      <span className="a-hero-t tnum">{fmtTime(d.start)}</span>
+      <Teams e={d} className="a-hero-n" size={32} />
+      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
   );
 }
 
+/**
+ * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítás (pl. PDC-vb esti blokk). 21:50: egy sor, a műsoridő szerint
+ * frissül (az épp zajló, élő ponttal, különben a következő), hogy a kártya ne legyen nagyobb a többinél. Minden meccs a részletlapon.
+ */
+/** Az adás épp zajló meccse (live), különben a következő; null, ha az adás meccsei mind lezajlottak. */
+export function currentPair(list: SportEvent[] | undefined, now: number, today: string): { m: SportEvent; live: boolean } | null {
+  if (!list?.length) return null;
+  const left = list.filter((m) => liveState(m, now, today) !== 'finished');
+  // a zajlónál újabb kezdés már a következő meccs: az előző befejeződött (a forrás eredményt nem ad azonnal)
+  const i = left.findIndex((m, k) => liveState(m, now, today) === 'live' && !(left[k + 1] && Date.parse(left[k + 1]!.start) <= now));
+  if (i >= 0) return { m: left[i]!, live: true };
+  const next = left.find((m) => liveState(m, now, today) === 'upcoming');
+  return next ? { m: next, live: false } : null;
+}
+
+/**
+ * 12-14 21:54 Laachi: a közvetítés kártyája úgy nézzen ki, mint egy meccskártya. Ha az adásnak van épp zajló (vagy következő)
+ * meccse, a kártya azt mutatja (két fél zászlóval, a meccs ideje); a sorozat, a csatorna és a lap az adásé marad.
+ */
+export function shownAs(e: SportEvent, app: { matches: Map<string, SportEvent[]>; now: Date; today: string }): SportEvent {
+  const c = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
+  return c ? { ...e, name: c.m.name, participants: c.m.participants, start: c.m.start } : e;
+}
+
 /** Lista sor: idő, sportág, név, első csatorna. */
-export function Row({ e }: { e: SportEvent }) {
+export function Row({ e: tv }: { e: SportEvent }) {
   const app = useApp();
-  const st = liveState(e, app.now.getTime(), app.today);
+  // 12-14 Laachi: a közvetítés sora is meccssorként, az adás épp zajló (vagy következő) meccsével (shownAs).
+  const e = shownAs(tv, app);
+  const st = liveState(tv, app.now.getTime(), app.today);
   const chs = channels(app.bmap, e.id);
   const p = place(e);
   const t = titleParts(e);
   const sub = [kickerText(t), t.sub || (p && !e.name.includes(p) ? p : '')].filter(Boolean).join(' · ');
   return (
-    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
+    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)}>
       <span className="a-row-t tnum">
         {fmtTime(e.start)}
         {st === 'live' && <i className="a-dot" aria-label="élő" />}
@@ -535,7 +562,8 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
     out.push(
       <div key={e.id} className="b-item">
         <span className="b-time tnum">
-          {fmtTime(e.start)}
+          {/* 12-14 Laachi: a közvetítés kártyája a meccset mutatja, így az idő is a meccsé (egy idő látszik). */}
+          {fmtTime(shownAs(e, app).start)}
           {/* 13-12 09:26 Laachi: a Naptárban az Élő bal oldalt, az időpont alatt. */}
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
         </span>
@@ -564,7 +592,7 @@ function Block({ e }: { e: SportEvent }) {
           mid={st === 'cancelled' ? <span className="b-tag">Elmarad</span> : st === 'postponed' ? <span className="b-tag">Elhalasztva</span> : null}
         />
       </span>
-      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
+      <Teams e={shownAs(e, app)} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
 <BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
     </button>
   );
