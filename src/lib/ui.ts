@@ -137,6 +137,9 @@ export const STREAM: Record<string, StreamOpt> = {
   'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
   Arena4: { name: 'NET4+', note: 'előfizetéssel', url: null },
   Match4: { name: 'NET4+', note: 'előfizetéssel', url: null },
+  // 12-14 Laachi: a Spíler csatornák élőben nézhetők a TV2 Play Prémiumon (2022-03 óta).
+  'Spíler1 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null },
+  'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null },
 };
 
 export type { StreamOpt } from '../../shared/catalog';
