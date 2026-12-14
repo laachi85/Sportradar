@@ -372,10 +372,10 @@ export function Hero({ e }: { e: SportEvent }) {
 }
 
 /**
- * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítások (pl. PDC-vb esti blokk). Legfeljebb 3 sor, a lezajlottak
- * kimaradnak; az épp zajló félkövér, élő ponttal. A teljes lista a részletlapon.
+ * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítás (pl. PDC-vb esti blokk). 21:50: egy sor, a műsoridő szerint
+ * frissül (az épp zajló, élő ponttal, különben a következő), hogy a kártya ne legyen nagyobb a többinél. Minden meccs a részletlapon.
  */
-const PAIR_MAX = 3;
+const PAIR_MAX = 1;
 function Pairings({ list }: { list?: SportEvent[] }) {
   const app = useApp();
   if (!list?.length) return null;
@@ -392,7 +392,7 @@ function Pairings({ list }: { list?: SportEvent[] }) {
         const live = cur.includes(m);
         return (
           <span key={m.id} className={`a-pair${live ? ' on' : ''}`}>
-            <span className="tnum">{fmtTime(m.start)}</span>
+            {!live && <span className="tnum">{fmtTime(m.start)}</span>}
             <span className="ell">
               {live && <i className="a-dot" aria-label="élő" />}
               {m.participants[0]!.name} – {m.participants[1]!.name}
@@ -400,7 +400,6 @@ function Pairings({ list }: { list?: SportEvent[] }) {
           </span>
         );
       })}
-      {rest.length > PAIR_MAX && <span className="a-pair more">+{rest.length - PAIR_MAX} további meccs</span>}
     </span>
   );
 }

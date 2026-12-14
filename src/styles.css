@@ -725,10 +725,9 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 /* 12-14: a széles streamjel (RTL+) a cella szélességéig nőhet */
 .sh-w-slogo[src*='rtlplus']{width:56px}
 /* 12-14 Laachi: aznapi párosítások a közvetítés kártyáján (adás idejére eső meccsek) */
-.a-pairs{display:flex;flex-direction:column;gap:2px;margin:8px 0 14px;font-size:13px;line-height:18px;min-width:0}
-.a-pair{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;min-width:0;opacity:.85}
+.a-pairs{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font-size:13px;line-height:18px;min-width:0}
+.a-pair{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 6px;align-items:center;min-width:0;opacity:.85}
 .a-pair>.tnum{font-weight:600}
 .a-pair .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.a-pair.on{opacity:1;font-weight:700}
+.a-pair.on{opacity:1;font-weight:700;grid-template-columns:minmax(0,1fr)}
 .a-pair .a-dot{width:7px;height:7px;margin:0 7px 1px 1px;vertical-align:middle}
-.a-pair.more{display:block;padding-left:40px;opacity:.7}

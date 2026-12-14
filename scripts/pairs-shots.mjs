@@ -10,11 +10,12 @@ for (const theme of ['dark', 'light']) for (const w of [320, 390]) {
   const p = await ctx.newPage();
   await p.clock.setFixedTime(new Date('2026-12-14T20:20:00Z'));
   p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://localhost:4173/#/ma');
+  await p.goto(`http://localhost:4173/#/ma`);
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('sr.follow.v2', JSON.stringify({ items: ['darts', 'snooker'], leagues: {} })); localStorage.setItem('sr.onboarded', '1'); });
   await p.reload(); await p.waitForTimeout(1200);
   const info = await p.evaluate(() => [...document.querySelectorAll('.a-hero')].map((h) => ({ t: h.innerText.replace(/\n+/g, ' | ').slice(0, 200), hgt: Math.round(h.getBoundingClientRect().height) })));
-  console.log(theme, w, JSON.stringify(info));
+  const bare = await p.evaluate(() => { const h = document.querySelector('.a-hero').cloneNode(true); h.classList.remove('pairs2'); h.querySelector('.a-pairs')?.remove(); h.style.minHeight = '0'; document.querySelector('.a-hero').parentElement.append(h); const r = Math.round(h.getBoundingClientRect().height); h.remove(); return r; });
+  console.log(theme, w, info.map((x) => x.hgt).join(','), 'párosítás nélkül (min-height nélkül):', bare);
   await p.locator('.a-hero').first().screenshot({ path: `${out}hero-${w}-${theme}.png` });
   await p.locator('.a-hero').first().click(); await p.waitForTimeout(800);
   await p.screenshot({ path: `${out}lap-${w}-${theme}.png` });
