@@ -16,6 +16,7 @@ import { fiaWec } from './adapters/wec';
 import { uefa, uefaNt } from './adapters/uefa';
 import { uww } from './adapters/uww';
 import { pdc, wst } from './adapters/darts-snooker';
+import { isSubEvent } from './catalog';
 import { formulaE } from './adapters/formulae';
 import { ibsf } from './adapters/ibsf';
 import { worldCurling } from './adapters/curling';
@@ -243,6 +244,11 @@ export function dedupe(events: SportEvent[]): SportEvent[] {
 /** Egy hivatalos esemény mellett felesleges-e a TV-műsorból készült esemény (azonos sportág, ±45 perc, nem, csapat). */
 export function tvEventRedundant(o: SportEvent, e: SportEvent): boolean {
   if (o.sport !== e.sport || Math.abs(Date.parse(o.start) - Date.parse(e.start)) > 45 * 60_000) return false;
+  // 12-14 Laachi („megy a Sport1-en a darts és nincs az appban”): a többnapos verseny rejtett meccse (PDC-vb, snooker
+  // „:m:” alesemény, csak a verseny lapján látszik) nem teheti feleslegessé a verseny párosítás nélküli napi adását
+  // („Darts: PDC Világbajnokság – 4. nap”), különben aznap semmi sem jelzi a kártyákon, hogy épp megy a TV-ben.
+  // A tenisz kivétel: ott a torna kapszulája nyitja a napi meccseket (mergeCompetitions).
+  if (isSubEvent(o.id ?? '') && !o.featured && o.sport !== 'tennis' && !/ - /.test(e.name)) return false;
   // Női futam mellett a férfi futam TV-eseménye nem felesleges (és fordítva). A sorozat is jelzi a nemet („hun-hb-women”).
   const g1 = genderOf(o.name) ?? seriesGender(o.series);
   const g2 = genderOf(e.name);
