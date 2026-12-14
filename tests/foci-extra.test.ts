@@ -5,18 +5,19 @@ import { SERIES } from '../shared/catalog';
 import { BY_ID, keepTvLeagues, makeVisible, TV_TO_OWN, toggleLeague, type FollowState } from '../src/lib/follow';
 
 // 12-13 Laachi: német, portugál, török… foci saját menetrenddel (ESPN), külön cronon futó F csoportban.
-const KEYS = ['bundesliga2', 'dfb-pokal', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'championship', 'scottish-prem', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'efl-cup', 'fa-cup', 'community-shield', 'dfl-supercup', 'coupe-de-france', 'trophee-champions', 'scottish-cup', 'scottish-league-cup', 'kings-cup'];
+const KEYS = ['laliga2', 'bundesliga2', 'dfb-pokal', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'championship', 'scottish-prem', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'efl-cup', 'fa-cup', 'community-shield', 'dfl-supercup', 'coupe-de-france', 'trophee-champions', 'scottish-cup', 'scottish-league-cup', 'kings-cup'];
 
 describe('TV-ben látható további foci', () => {
-  it('mind a 21 sorozat az F csoportban van, két félre bontva, és egyik óránkénti csoportban sem', () => {
-    expect(GROUP_F).toHaveLength(21);
+  it('mind a 22 sorozat az F csoportban van, két félre bontva, és egyik óránkénti csoportban sem', () => {
+    expect(GROUP_F).toHaveLength(22);
     expect(EXTRA_SOCCER_GROUP).toEqual(GROUP_F);
     expect([...EXTRA_SOCCER_GROUPS[0]!, ...EXTRA_SOCCER_GROUPS[1]!].sort()).toEqual([...GROUP_F].sort());
     for (const k of GROUP_F) expect(ADAPTER_GROUPS.flat()).not.toContain(k);
     // Legrosszabb eset (nov–dec): liga 2 hónap, kupa 2 év, + forduló-lista + TV-műsor; félcsoportonként 45 alatt
     for (const half of EXTRA_SOCCER_GROUPS) {
       const ls = ESPN_LEAGUES.filter((l) => half.includes(l.key));
-      expect(ls.reduce((n, l) => n + 2 + (l.stageFrom ? 1 : 0), 1)).toBeLessThanOrEqual(45);
+      // + a Spíler X (TV2 Play) műsora legfeljebb 7 nap = 7 lekérés
+      expect(ls.reduce((n, l) => n + 2 + (l.stageFrom ? 1 : 0), 1 + 7)).toBeLessThanOrEqual(45);
     }
   });
   it('éves lekérés (kupák): novembertől a következő év is, a folyó hónap előtti meccs nem', async () => {
@@ -56,7 +57,9 @@ describe('TV-ben látható további foci', () => {
     expect(after.leagues.soccer).not.toContain('Bundesliga');
     // egyszer fut: utána ki lehet kapcsolni, és kikapcsolva marad
     const off = toggleLeague(after, 'soccer', 'Török bajnokság');
-    expect(keepTvLeagues(off, 2)).toBe(off);
+    expect(keepTvLeagues(off, 4)).toBe(off);
+    // 12-14: a 4. körben a spanyol másodosztály jön be
+    expect(keepTvLeagues(off, 3).leagues.soccer).toContain('Spanyol másodosztály');
     // aki az első átállást már megkapta (tvlg 1), annál csak a második kör új versenyei jönnek, a kikapcsolt marad ki
     const v2 = keepTvLeagues(off, 1);
     expect(v2.leagues.soccer).toContain('Skót Kupa');
@@ -77,7 +80,7 @@ describe('Követés: klubfoci rendje', () => {
     const club = labels.slice(labels.indexOf('Premier League'));
     expect(club).toEqual([
       'Premier League', 'Angol másodosztály', 'FA-kupa', 'Angol Ligakupa', 'Angol Szuperkupa',
-      'La Liga', 'Spanyol Kupa', 'Spanyol Szuperkupa',
+      'La Liga', 'Spanyol másodosztály', 'Spanyol Kupa', 'Spanyol Szuperkupa',
       'Bundesliga', 'Bundesliga 2', 'Német Kupa', 'Német Szuperkupa',
       'Serie A', 'Olasz Kupa', 'Olasz Szuperkupa',
       'Ligue 1', 'Francia Kupa', 'Francia Szuperkupa',

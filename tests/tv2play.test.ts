@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { fetchTv2PlayPrograms, isTv2PlayChannel, parseTv2Play } from '../shared/adapters/tv2play';
-import { matchBroadcasts } from '../shared/adapters/porthu';
+import { matchBroadcasts, tvEvents } from '../shared/adapters/porthu';
 import { timedEvent } from '../shared/adapters/common';
 
 // 12-14 Laachi: a Spíler X (TV2 Play Prémium) élő focimeccsei közvetítésként a hivatalos meccsekhez.
@@ -22,6 +22,11 @@ describe('Spíler X (TV2 Play)', () => {
       participants: [{ name: 'Brighton & Hove Albion' }, { name: 'Ipswich Town' }], source: 'espn', fetchedAt: NOW.toISOString() } as never, NOW);
     const b = matchBroadcasts([ev], parseTv2Play(rows), NOW);
     expect(b.map((x) => x.channel)).toContain('Spíler X1');
+  });
+
+  it('hivatalos forrás nélküli meccs (szaúdi Szuperkupa) TV-eseményként', () => {
+    const ev = tvEvents(parseTv2Play(rows), NOW).find((e) => e.name.includes('Al Nassr'))!;
+    expect(ev).toMatchObject({ sport: 'soccer', series: 'soccer-tv', start: '2026-12-20T15:45:00.000Z' });
   });
 
   it('üres napnál megáll', async () => {

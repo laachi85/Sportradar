@@ -147,6 +147,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'seriea', sport: 'soccer', name: 'Serie A', featured: false, sources: ['espn'] },
   { id: 'ligue1', sport: 'soccer', name: 'Ligue 1', featured: false, sources: ['espn'] },
   // 12-13 Laachi: a TV-ben látható további foci saját menetrenddel (ESPN, külön F csoport).
+  { id: 'laliga2', sport: 'soccer', name: 'Spanyol másodosztály (LaLiga 2)', featured: false, sources: ['espn'] },
   { id: 'bundesliga2', sport: 'soccer', name: 'Bundesliga 2', featured: false, sources: ['espn'] },
   { id: 'dfb-pokal', sport: 'soccer', name: 'Német Kupa (DFB-Pokal)', featured: false, sources: ['espn'] },
   { id: 'championship', sport: 'soccer', name: 'Angol másodosztály (Championship)', featured: false, sources: ['espn'] },

@@ -171,7 +171,7 @@ const isE = (k: string) => GROUP_E.includes(k);
  * ami egyik csoportba sem fér (A 43, B 40, C 36, D 44, E 30 + 5 élőben). Ezért külön csoport, saját cronnal
  * (EXTRA_SOCCER_CRON, kétóránként :37-kor), hogy a többi forrás 5 órás frissítése ne lassuljon.
  */
-const F_KEYS = ['bundesliga2', 'dfb-pokal', 'dfl-supercup', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'kings-cup', 'championship', 'efl-cup', 'fa-cup', 'community-shield', 'scottish-prem', 'scottish-cup', 'scottish-league-cup', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'coupe-de-france', 'trophee-champions'];
+const F_KEYS = ['laliga2', 'bundesliga2', 'dfb-pokal', 'dfl-supercup', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'kings-cup', 'championship', 'efl-cup', 'fa-cup', 'community-shield', 'scottish-prem', 'scottish-cup', 'scottish-league-cup', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'coupe-de-france', 'trophee-champions'];
 export const GROUP_F: string[] = F_KEYS.map((k) => `espn-${k}`).filter((k) => ESPN_LEAGUES.some((l) => l.key === k));
 const isF = (k: string) => GROUP_F.includes(k);
 const ALL_GROUPS: string[][] = [
@@ -405,8 +405,12 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   let tv2playOk = false;
   if (opts.tv2play && tvRun.run.ok) {
     try {
-      programs = [...programs, ...(await fetchTv2PlayPrograms(ctx))];
+      const t2 = await fetchTv2PlayPrograms(ctx);
+      programs = [...programs, ...t2];
       tv2playOk = true;
+      // 12-14 Laachi „vegyük fel”: amelyik Spíler X-meccsnek nincs hivatalos forrása (pl. szaúdi Szuperkupa), TV-eseményként
+      // jelenik meg; saját futáskulccsal, hogy a Spíler X nélküli futások ne töröljék.
+      runs.push({ key: 'tv2play', events: tvEvents(t2, ctx.now), run: { source: 'porthu', startedAt: tvStarted, ok: true, error: null, items: t2.length } });
     } catch (e) {
       console.warn('tv2play', e instanceof Error ? e.message : e);
     }
