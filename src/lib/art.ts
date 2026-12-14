@@ -16,7 +16,20 @@ const ART: Partial<Record<SportId, string>> = {
   tennis: `<rect x="20" y="15" width="160" height="90" ${L}/><path d="M100 15v90M20 32h160M20 88h160M55 32v56M145 32v56M55 60h90" ${L}/>`,
   swimming: rep(6, (i) => `<path d="M0 ${12 + i * 20}h200" ${L} stroke-dasharray="${i % 2 ? '2 6' : '14 6'}"/>`),
   waterpolo: `<rect x="10" y="10" width="180" height="100" ${L}/><path d="M100 10v100M40 10v100M160 10v100" ${L} stroke-dasharray="4 5"/><circle cx="100" cy="60" r="10" ${L}/>`,
-  winter: rep(7, (i) => `<path d="M${-40 + i * 40} 0l120 120" ${L}/>`) + `<path d="M60 30l8 -12M120 70l8 -12M90 95l8-12" ${L} stroke-width="3"/>`,
+  // 12-14 Laachi „Oké”: a régi ferde-vonalas minta helyett felülnézeti lejtő, óriás-műlesikló kapukkal és kanyargó sínyommal.
+  winter: (() => {
+    const y = (x: number) => 30 + 0.3 * x;
+    const g = [26, 70, 114, 158].map((x, i) => [x, y(x) + (i % 2 ? 14 : -14)] as const);
+    const pts = [[0, y(0)] as const, ...g, [200, y(200) + 14] as const];
+    // Catmull–Rom görbe a kapukon át: egyenletes kanyarok, nincs túllendülés.
+    const track = (dy: number) => `M${pts[0]![0]} ${pts[0]![1] + dy}` + pts.slice(1).map((p, i) => {
+      const a = pts[Math.max(0, i - 1)]!, b = pts[i]!, c = pts[Math.min(pts.length - 1, i + 2)]!;
+      return ` C${(b[0] + (p[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (p[1] - a[1]) / 6 + dy).toFixed(1)} ${(p[0] - (c[0] - b[0]) / 6).toFixed(1)} ${(p[1] - (c[1] - b[1]) / 6 + dy).toFixed(1)} ${p[0]} ${(p[1] + dy).toFixed(1)}`;
+    }).join('');
+    return `<path d="M0 ${y(0) - 26}L200 ${y(200) - 26}M0 ${y(0) + 26}L200 ${y(200) + 26}" ${L}/>` +
+      `<path d="${track(-2)}" ${L}/><path d="${track(2)}" ${L}/>` +
+      g.map(([x, yy]) => `<path d="M${x - 8} ${yy + 4}v-17M${x + 8} ${yy + 4}v-17" ${L} stroke-width="2"/><rect x="${x - 8}" y="${yy - 13}" width="16" height="9" ${L}/>`).join('');
+  })(),
   biathlon: rep(4, (i) => `<circle cx="150" cy="60" r="${10 + i * 12}" ${L}/>`) + rep(5, (i) => `<circle cx="${20 + i * 18}" cy="100" r="5" ${L}/>`),
   figureskating: `<rect x="15" y="15" width="170" height="90" rx="40" ${L}/><path d="M100 15v90" ${L}/><circle cx="100" cy="60" r="16" ${L}/><path d="M30 85c40-60 90 20 140-40" ${L} stroke-width="2.4"/>`,
   speedskating: `<rect x="10" y="20" width="180" height="80" rx="40" ${L}/><rect x="30" y="35" width="140" height="50" rx="25" ${L}/><path d="M60 20v15M140 85v15" ${L}/>`,
