@@ -3,13 +3,13 @@ import type { SportEvent, SportId } from '../../shared/types';
 import { TZ } from '../../shared/time';
 import { countryFromHu, flagUrl, placeInfo } from './flags';
 
-/** Kártyaszín sportáganként: mindegyiken a fehér szöveg legalább 4,5:1. Motorsport grafit (a piros nem jelent mást). */
+/** Kártyaszín sportáganként (12-14): mind a 45 más, a legközelebbi pár is látható különbség (OKLab ≥ 7), fehér szöveg ≥ 4,5:1. Motorsport grafit; piros árnyalat nincs, az az élő jelzésé. tests/card-art.test.ts őrzi. */
 export const FILL: Record<SportId, string> = {
-  motorsport: '#3F3F46', tennis: '#3F6212', athletics: '#C2410C', swimming: '#0369A1', waterpolo: '#1D4ED8',
-  winter: '#0F766E', biathlon: '#881337', figureskating: '#BE185D', speedskating: '#0E7490', soccer: '#15803D',
-  handball: '#B45309', basketball: '#9A3412', volleyball: '#1E40AF', hockey: '#334155', americanfootball: '#7C2D12', rugby: '#3F6212',
-  baseball: '#57534E', golf: '#166534', cycling: '#A16207', combat: '#27272A', darts: '#9F1239', snooker: '#065F46', pentathlon: '#155E75', fencing: '#475569', gymnastics: '#7E22CE', climbing: '#9A3412', surfing: '#0E7490', canoe: '#1D4ED8', tabletennis: '#B91C1C', rowing: '#0F766E', archery: '#A16207', shooting: '#57534E', weightlifting: '#7C2D12', triathlon: '#0369A1', equestrian: '#78350F', sailing: '#1E40AF', badminton: '#4D7C0F', squash: '#9D174D', taekwondo: '#B91C1C', padel: '#0F766E', cricket: '#3F6212', fieldhockey: '#166534', horseracing: '#713F12', othersport: '#475569',
-  multisport: '#3F3F46',
+  motorsport: '#3F3F46', tennis: '#5D7102', athletics: '#9F4305', swimming: '#4D70C3', waterpolo: '#2A3BD9',
+  winter: '#086D50', biathlon: '#730234', figureskating: '#B52E71', speedskating: '#0D6275', soccer: '#016D02',
+  handball: '#A56301', basketball: '#7F3401', volleyball: '#2926A6', hockey: '#495B96', americanfootball: '#501C26', rugby: '#003C00',
+  baseball: '#604D3C', golf: '#025401', cycling: '#7D7648', combat: '#2A2B2E', darts: '#8C1886', snooker: '#025447', pentathlon: '#02496B', fencing: '#6B7296', gymnastics: '#772DBA', climbing: '#7B5AB8', surfing: '#03759F', canoe: '#0C5CC0', tabletennis: '#2069EF', rowing: '#014999', archery: '#505804', shooting: '#656563', weightlifting: '#3E287A', triathlon: '#003256', equestrian: '#7C5A16', sailing: '#05237C', badminton: '#0C8700', squash: '#702863', taekwondo: '#A246A9', padel: '#427F7D', cricket: '#3B4316', fieldhockey: '#0B8658', horseracing: '#5B2F02', othersport: '#4C4373',
+  multisport: '#4E42B0',
 };
 
 const SHORT: Record<string, string> = {
