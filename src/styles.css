@@ -442,6 +442,7 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .f2-clear{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--chip);font-size:14px;font-weight:700}
 .f2-clear .i{width:16px;height:16px}
 .a-top>.f2-acts{flex:none;justify-content:flex-end;display:flex;align-items:center;gap:8px}
+.f2-top .f2-clear:not(.f2-undo){width:104px;justify-content:center}
 .f2-undo{width:44px;padding:0;justify-content:center}
 .f2-sub{margin:0 0 16px}
 /* 21:13 Laachi: a csapatlogókat ne vágja körbe a kör alak (a zászló marad kerek) */
