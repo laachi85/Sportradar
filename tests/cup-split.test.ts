@@ -8,9 +8,9 @@ const label = (item: string, e: SportEvent) => BY_ID.get(item)!.lg[rowOf(BY_ID.g
 
 describe('Követés: bajnokság és kupa külön sorban', () => {
   it('a név dönt: Kupa → kupasor, a többi → bajnokság', () => {
-    expect(label('handball', ev('handball', 'hun-hb-men', 'NB I · 13. forduló: Csurgói KK – One Veszprém HC'))).toBe('Férfi NB I');
+    expect(label('handball', ev('handball', 'hun-hb-men', 'NB I · 13. forduló: Csurgói KK – One Veszprém HC'))).toBe('K&H Férfi Liga (NB I)');
     expect(label('handball', ev('handball', 'hun-hb-men', 'Magyar Kupa · Negyeddöntő: Gyöngyös – Veszprém'))).toBe('Férfi Magyar Kupa');
-    expect(label('handball', ev('handball', 'hun-hb-women', 'Női NB I · 10. forduló: Kisvárda – Budaörs'))).toBe('Női NB I');
+    expect(label('handball', ev('handball', 'hun-hb-women', 'Női NB I · 10. forduló: Kisvárda – Budaörs'))).toBe('K&H Női Liga (NB I)');
     expect(label('handball', ev('handball', 'hun-hb-women', 'Női Magyar Kupa · 3. forduló: Eszterházy – Kisvárda'))).toBe('Női Magyar Kupa');
     expect(label('volleyball', ev('volleyball', 'hun-vb-men', 'Magyar Kupa · Negyeddöntő: Kaposvár – MEAFC'))).toBe('Férfi Magyar Kupa');
     expect(label('volleyball', ev('volleyball', 'hun-vb-women', 'Női Extraliga · 9. forduló: Vasas – Békéscsaba'))).toBe('Női Extraliga');
@@ -20,14 +20,14 @@ describe('Követés: bajnokság és kupa külön sorban', () => {
   });
 
   it('csak a bajnokság bekapcsolva: a kupameccs nem látszik', () => {
-    const vis = makeVisible({ items: ['handball'], leagues: { handball: ['Női NB I'] } });
+    const vis = makeVisible({ items: ['handball'], leagues: { handball: ['K&H Női Liga (NB I)'] } });
     expect(vis(ev('handball', 'hun-hb-women', 'Női NB I · 10. forduló: Kisvárda – Budaörs'))).toBe(true);
     expect(vis(ev('handball', 'hun-hb-women', 'Női Magyar Kupa · 3. forduló: Eszterházy – Kisvárda'))).toBe(false);
   });
 
   it('a régi közös sor mindkét új sort bekapcsolja', () => {
     const f = upgradeLabels({ items: ['handball', 'volleyball'], leagues: { handball: ['Női NB I, Magyar Kupa', 'Német bajnokság, DHB-Kupa'], volleyball: ['Férfi Extraliga, Magyar Kupa'] } });
-    expect(f.leagues.handball).toEqual(['Női NB I', 'Női Magyar Kupa', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
+    expect(f.leagues.handball).toEqual(['K&H Női Liga (NB I)', 'Női Magyar Kupa', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
     expect(f.leagues.volleyball).toEqual(['Férfi Extraliga', 'Férfi Magyar Kupa']);
   });
 });

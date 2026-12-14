@@ -100,7 +100,7 @@ const RAW: FollowGroup[] = [
       { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [H('Erste Liga', 'hun-hockey'), H('Magyar Kupa', 'hun-hockey-cup'), KS('wc', 'iihf'), E('Spengler-kupa', 'spengler'), P('NHL', 'nhl')] },
       {
         id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL',
-        lg: [H('Férfi NB I', 'hun-hb-men'), H('Női NB I', 'hun-hb-women'), HC('Férfi Magyar Kupa', 'hun-hb-men'), HC('Női Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság', 'hbl'), PC('Német Kupa, Szuperkupa', 'hbl')],
+        lg: [H('K&H Férfi Liga (NB I)', 'hun-hb-men'), H('K&H Női Liga (NB I)', 'hun-hb-women'), HC('Férfi Magyar Kupa', 'hun-hb-men'), HC('Női Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság', 'hbl'), PC('Német Kupa, Szuperkupa', 'hbl')],
       },
       {
         id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA',

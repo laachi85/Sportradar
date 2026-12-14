@@ -54,12 +54,16 @@ export function mkszStatus(s?: string | null): EventStatus | null {
   return null;
 }
 
-/** „NB I Női” → „Női NB I”, „Magyar Kupa Férfi” → „Magyar Kupa”, a többi verseny nem kell. */
+/** „NB I Női” → „K&H Női Liga” (névadó nélkül „Női NB I”), „Magyar Kupa Férfi” → „Magyar Kupa”, a többi verseny nem kell. */
 export function mkszComp(m: MkszMatch): { comp: string; series: string } | null {
   if (m.korosztalyNev && m.korosztalyNev !== 'Felnőtt') return null;
   const women = m.nem === 'N';
   const series = women ? 'hun-hb-women' : 'hun-hb-men';
-  if (m.globalisVersenyKod === 'NBI' && /^NB I\b(?!I)/.test(m.foversenyNev ?? '')) return { comp: women ? 'Női NB I' : 'NB I', series };
+  if (m.globalisVersenyKod === 'NBI' && /^NB I\b(?!I)/.test(m.foversenyNev ?? '')) {
+    // 12-14 Laachi: a liga névadós neve („K&H Női Liga”), ahogy az MKSZ az alversenyben adja; névadó nélkül „NB I”.
+    const lg = /^(.+?\s(?:Férfi|Női)\sLiga)\b/.exec(m.alversenyNev?.trim() ?? '')?.[1];
+    return { comp: lg ?? (women ? 'Női NB I' : 'NB I'), series };
+  }
   if (m.globalisVersenyKod === 'MAGYAR_KUPA') return { comp: women ? 'Női Magyar Kupa' : 'Magyar Kupa', series };
   return null;
 }

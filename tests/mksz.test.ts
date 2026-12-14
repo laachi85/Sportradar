@@ -25,7 +25,7 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
     expect(dabas).toMatchObject({
       sport: 'handball',
       series: 'hun-hb-men',
-      name: 'NB I · 12. forduló: BEPELOG Dabas – LIQUI MOLY NEKA',
+      name: 'K&H Férfi Liga · 12. forduló: BEPELOG Dabas – LIQUI MOLY NEKA',
       start: '2026-12-13T17:00:00.000Z',
       venue: 'OBO Aréna, Dabas',
       country: 'HUN',
@@ -35,7 +35,7 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
     });
     expect(ev.find((e) => e.id === 'mksz:32021471296')).toMatchObject({ series: 'hun-hb-men', name: 'Magyar Kupa · Negyeddöntő: HE-DO B. Braun Gyöngyös – One Veszprém HC', start: '2026-12-15T17:30:00.000Z' });
     expect(ev.find((e) => e.id === 'mksz:32021470678')).toMatchObject({ series: 'hun-hb-women', name: 'Női Magyar Kupa · 3. forduló: Eszterházy SC – Kisvárda Master Good SE' });
-    expect(ev.filter((e) => e.series === 'hun-hb-women' && /^Női NB I( · [^:]+)?: /.test(e.name))).toHaveLength(5);
+    expect(ev.filter((e) => e.series === 'hun-hb-women' && /^K&H Női Liga( · [^:]+)?: /.test(e.name))).toHaveLength(5);
     expect(ev.some((e) => e.id === 'mksz:1')).toBe(false);
   });
   it('csapatnév: cégforma le, írásmód egységes', () => {
@@ -82,5 +82,13 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
     // Párosítás nélküli műsorcímnél (egész napos közvetítés) a hivatalos meccs mellett a TV-esemény továbbra is felesleges.
     const darts = { ...dabas, sport: 'darts', series: 'pdc-wc', name: 'Darts-világbajnokság · legjobb 128: Ian White – Kam Weng Cheng', participants: [{ name: 'Ian White' }, { name: 'Kam Weng Cheng' }] };
     expect(tvEventRedundant(darts as never, { ...(tv('Darts: PDC Világbajnokság – 3. nap', '2026-12-13T17:30:00.000Z') as object), sport: 'darts' } as never)).toBe(true);
+  });
+});
+
+describe('MKSZ: a liga névadós neve', () => {
+  it('az alverseny névadós nevét használja, névadó nélkül NB I', async () => {
+    const { mkszComp } = await import('../shared/adapters/mksz');
+    expect(mkszComp({ globalisVersenyKod: 'NBI', foversenyNev: 'NB I Női', nem: 'N', alversenyNev: 'K&H Női Liga' } as never)?.comp).toBe('K&H Női Liga');
+    expect(mkszComp({ globalisVersenyKod: 'NBI', foversenyNev: 'NB I Férfi', nem: 'F', alversenyNev: 'Alapszakasz' } as never)?.comp).toBe('NB I');
   });
 });
