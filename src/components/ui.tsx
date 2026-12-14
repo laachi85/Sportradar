@@ -66,11 +66,14 @@ export function tvShort(c: string): string {
  * Kártya alsó sávja (Naptár és Ma kiemelt kártya). 12-13 12:11 Laachi (felülírja a 12-12 21:43-at):
  * helyszín BALRA, közvetítés JOBBRA; helyszín nélkül a közvetítés is jobbra marad.
  */
-function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; stream: string | undefined; place?: string; className: string }) {
-  if (!chs.length && !stream && !pl) return null;
+function BroadcastBar({ chs, stream, place: pl, className, pair }: { chs: string[]; stream: string | undefined; place?: string; className: string; pair?: ReactNode }) {
+  if (!chs.length && !stream && !pl && !pair) return null;
   return (
     <span className={className}>
-      {pl && (
+      {/* 12-14 Laachi: a közvetítés sávjában a helyszín helyén az adás épp zajló (vagy következő) párosítása, így a kártya nem nő. */}
+      {pair ? (
+        <span className="bb-place bb-pair">{pair}</span>
+      ) : pl && (
         <span className="bb-place">
           <Icon name="pin" className="i pin" />
           <span className="ell">{pl}</span>
@@ -365,8 +368,7 @@ export function Hero({ e }: { e: SportEvent }) {
       </span>
       <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
       <Teams e={e} className="a-hero-n" size={32} />
-      <Pairings list={app.matches.get(e.id)} />
-      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
+      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} pair={pairNode(app.matches.get(e.id))} className="b-blk-bar a-hero-bar" />
     </button>
   );
 }
@@ -375,34 +377,31 @@ export function Hero({ e }: { e: SportEvent }) {
  * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítás (pl. PDC-vb esti blokk). 21:50: egy sor, a műsoridő szerint
  * frissül (az épp zajló, élő ponttal, különben a következő), hogy a kártya ne legyen nagyobb a többinél. Minden meccs a részletlapon.
  */
-const PAIR_MAX = 1;
-function Pairings({ list }: { list?: SportEvent[] }) {
-  const app = useApp();
+/** Az adás épp zajló meccse (live), különben a következő; null, ha az adás meccsei mind lezajlottak. */
+export function currentPair(list: SportEvent[] | undefined, now: number, today: string): { m: SportEvent; live: boolean } | null {
   if (!list?.length) return null;
-  const now = app.now.getTime();
-  const left = list.filter((m) => liveState(m, now, app.today) !== 'finished');
+  const left = list.filter((m) => liveState(m, now, today) !== 'finished');
   // a zajlónál újabb kezdés már a következő meccs: az előző befejeződött (a forrás eredményt nem ad azonnal)
-  const cur = left.filter((m, i) => liveState(m, now, app.today) === 'live' && !(left[i + 1] && Date.parse(left[i + 1]!.start) <= now));
-  const rest = left.filter((m) => !(liveState(m, now, app.today) === 'live' && !cur.includes(m)));
-  if (!rest.length) return null;
-  const shown = rest.slice(0, PAIR_MAX);
+  const i = left.findIndex((m, k) => liveState(m, now, today) === 'live' && !(left[k + 1] && Date.parse(left[k + 1]!.start) <= now));
+  if (i >= 0) return { m: left[i]!, live: true };
+  const next = left.find((m) => liveState(m, now, today) === 'upcoming');
+  return next ? { m: next, live: false } : null;
+}
+const pairText = (m: SportEvent) => `${m.participants[0]!.name} – ${m.participants[1]!.name}`;
+
+/** A sávba kerülő párosítás: élő ponttal, vagy a kezdési idővel. */
+function Pairing({ list }: { list?: SportEvent[] }) {
+  const app = useApp();
+  const c = currentPair(list, app.now.getTime(), app.today);
+  if (!c) return null;
   return (
-    <span className="a-pairs">
-      {shown.map((m) => {
-        const live = cur.includes(m);
-        return (
-          <span key={m.id} className={`a-pair${live ? ' on' : ''}`}>
-            {!live && <span className="tnum">{fmtTime(m.start)}</span>}
-            <span className="ell">
-              {live && <i className="a-dot" aria-label="élő" />}
-              {m.participants[0]!.name} – {m.participants[1]!.name}
-            </span>
-          </span>
-        );
-      })}
-    </span>
+    <>
+      {c.live ? <i className="a-dot" aria-label="élő" /> : <b className="tnum">{fmtTime(c.m.start)}</b>}
+      <span className="ell">{pairText(c.m)}</span>
+    </>
   );
 }
+const pairNode = (list?: SportEvent[]) => (list?.length ? <Pairing list={list} /> : undefined);
 
 /** Lista sor: idő, sportág, név, első csatorna. */
 export function Row({ e }: { e: SportEvent }) {
@@ -412,6 +411,8 @@ export function Row({ e }: { e: SportEvent }) {
   const p = place(e);
   const t = titleParts(e);
   const sub = [kickerText(t), t.sub || (p && !e.name.includes(p) ? p : '')].filter(Boolean).join(' · ');
+  // 12-14 Laachi: a közvetítés sorában az adás épp zajló (vagy következő) párosítása, a műsoridő szerint frissül.
+  const pair = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
   return (
     <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-row-t tnum">
@@ -436,7 +437,14 @@ export function Row({ e }: { e: SportEvent }) {
         <small>
           <span className="ell">
             {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
-            {sub}
+            {pair ? (
+              <>
+                {pair.live ? <i className="a-dot sm" aria-label="élő" /> : `${fmtTime(pair.m.start)} `}
+                {pairText(pair.m)}
+              </>
+            ) : (
+              sub
+            )}
           </span>
         </small>
       </span>
@@ -599,7 +607,7 @@ function Block({ e }: { e: SportEvent }) {
         />
       </span>
       <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
-<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
+<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} pair={pairNode(app.matches.get(e.id))} className="b-blk-bar" />
     </button>
   );
 }

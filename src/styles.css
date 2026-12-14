@@ -724,10 +724,8 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-w-sub{width:40px;height:40px;object-fit:contain}
 /* 12-14: a széles streamjel (RTL+) a cella szélességéig nőhet */
 .sh-w-slogo[src*='rtlplus']{width:56px}
-/* 12-14 Laachi: aznapi párosítások a közvetítés kártyáján (adás idejére eső meccsek) */
-.a-pairs{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font-size:13px;line-height:18px;min-width:0}
-.a-pair{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 6px;align-items:center;min-width:0;opacity:.85}
-.a-pair>.tnum{font-weight:600}
-.a-pair .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.a-pair.on{opacity:1;font-weight:700;grid-template-columns:minmax(0,1fr)}
-.a-pair .a-dot{width:7px;height:7px;margin:0 7px 1px 1px;vertical-align:middle}
+/* 12-14 Laachi: a közvetítés sávjában a helyszín helyén az adás párosítása (élő pont vagy kezdési idő) */
+.bb-pair{gap:7px}
+.bb-pair .a-dot{width:7px;height:7px;flex:none;box-shadow:none}
+.bb-pair b{flex:none;font-weight:700}
+.a-dot.sm{width:6px;height:6px;margin:0 6px 1px 0;vertical-align:middle;box-shadow:none}
