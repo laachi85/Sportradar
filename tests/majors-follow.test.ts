@@ -65,7 +65,7 @@ describe('Követés: egységes nagy torna sorok', () => {
 describe('Követés: régi címkék átírása (semmi nem vész el)', () => {
   it('összevont sor → mindhárom új sor; meglévő címke marad; ismeretlen címke elhagyva', () => {
     const f = upgradeLabels({ items: ['handball', 'soccer', 'volleyball'], leagues: { handball: ['Férfi NB I, Magyar Kupa', 'Vb, Eb, olimpia'], soccer: ['Világbajnokság', 'U21-es Eb', 'nincs ilyen'], volleyball: ['Eb, Európa-liga'] } });
-    expect(f.leagues.handball).toEqual(['Férfi NB I, Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság']);
+    expect(f.leagues.handball).toEqual(['K&H Férfi Liga (NB I)', 'Férfi Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság']);
     expect(f.leagues.soccer).toEqual(['Világbajnokság', 'U21-es Európa-bajnokság']);
     expect(f.leagues.volleyball).toEqual(['Európa-bajnokság', 'Európa-liga']);
     expect(upgradeLabels(f)).toBe(f); // második futás nem változtat

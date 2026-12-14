@@ -21,6 +21,8 @@ export interface League {
   series: string[];
   sec: Section;
   kind?: Kind;
+  /** 12-14 Laachi: a sor csak a sorozat ilyen nevű eseményeit fogja (pl. a kupa a bajnokságtól külön sorban, egy forrásból). */
+  re?: RegExp;
 }
 export interface FollowItem {
   id: string;
@@ -59,6 +61,10 @@ const H = (label: string, ...series: string[]): League => ({ label, series, sec:
 const W = (label: string, ...series: string[]): League => ({ label, series, sec: 'world' });
 const E = (label: string, ...series: string[]): League => ({ label, series, sec: 'europe' });
 const P = (label: string, ...series: string[]): League => ({ label, series, sec: 'pro' });
+/** Kupasor: ugyanabból a sorozatból a „Kupa” nevű események (a bajnokság sora a többit kapja). */
+const CUP = /Kupa|Pokal/i;
+const HC = (label: string, ...series: string[]): League => ({ label, series, sec: 'hun', re: CUP });
+const PC = (label: string, ...series: string[]): League => ({ label, series, sec: 'pro', re: CUP });
 const K = (kind: Kind, ...series: string[]): League => ({ label: KIND_LABEL[kind], series, sec: kind === 'og' || kind === 'wc' ? 'world' : 'europe', kind });
 /** Sorozat szinten teljes torna (pl. a foci-vb sorozata csak a vb), a név nem kell hozzá. */
 const KS = (kind: Kind, ...series: string[]): League => ({ label: KIND_LABEL[kind], series, sec: kind === 'og' || kind === 'wc' ? 'world' : 'europe' });
@@ -94,7 +100,7 @@ const RAW: FollowGroup[] = [
       { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [H('Erste Liga', 'hun-hockey'), H('Magyar Kupa', 'hun-hockey-cup'), KS('wc', 'iihf'), E('Spengler-kupa', 'spengler'), P('NHL', 'nhl')] },
       {
         id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL',
-        lg: [H('Férfi NB I, Magyar Kupa', 'hun-hb-men'), H('Női NB I, Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság, DHB-Kupa', 'hbl')],
+        lg: [H('K&H Férfi Liga (NB I)', 'hun-hb-men'), H('K&H Női Liga (NB I)', 'hun-hb-women'), HC('Férfi Magyar Kupa', 'hun-hb-men'), HC('Női Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság', 'hbl'), PC('Német Kupa, Szuperkupa', 'hbl')],
       },
       {
         id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA',
@@ -111,7 +117,7 @@ const RAW: FollowGroup[] = [
       },
       {
         id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV',
-        lg: [H('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), H('Női Extraliga, Magyar Kupa', 'hun-vb-women'), K('og', 'fivb-champs'), K('wc', 'fivb-champs'), K('ec', 'cev-nt'), E('Európa-liga', 'cev-nt'), E('Bajnokok Ligája', 'cev-cl'), E('CEV Kupa, Challenge Kupa', 'cev-cups'), E('Strandröplabda', 'cev-beach')],
+        lg: [H('Férfi Extraliga', 'hun-vb-men'), H('Női Extraliga', 'hun-vb-women'), HC('Férfi Magyar Kupa', 'hun-vb-men'), HC('Női Magyar Kupa', 'hun-vb-women'), K('og', 'fivb-champs'), K('wc', 'fivb-champs'), K('ec', 'cev-nt'), E('Európa-liga', 'cev-nt'), E('Bajnokok Ligája', 'cev-cl'), E('CEV Kupa, Challenge Kupa', 'cev-cups'), E('Strandröplabda', 'cev-beach')],
       },
       {
         id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · European Aquatics',
@@ -284,7 +290,9 @@ export function rowOf(it: FollowItem, e: Pick<SportEvent, 'series' | 'name'>): n
     const i = it.lg.findIndex((l) => l.kind === k && (l.series.includes(e.series) || tv));
     if (i >= 0) return i;
   }
-  const own = it.lg.findIndex((l) => !l.kind && l.series.includes(e.series));
+  const named = it.lg.findIndex((l) => !l.kind && l.re && l.series.includes(e.series) && l.re.test(e.name ?? ''));
+  if (named >= 0) return named;
+  const own = it.lg.findIndex((l) => !l.kind && !l.re && l.series.includes(e.series));
   if (own >= 0) return own;
   return it.lg.findIndex((l) => l.series.includes(e.series));
 }
@@ -333,11 +341,15 @@ const OLD_LABELS: Record<string, Record<string, string[]>> = {
   americanfootball: { 'Olimpia (flag football)': ['af-og'] },
   baseball: { 'Olimpia (baseball, softball)': ['baseball-og'] },
   fieldhockey: { 'Eb, Pánamerikai Játékok': ['fih-champs'] },
-  handball: { 'Vb, Eb, olimpia': ['hb-champs'], 'EHF (Eb, vb, BL)': ['ehf'] },
+  handball: {
+    'Vb, Eb, olimpia': ['hb-champs'], 'EHF (Eb, vb, BL)': ['ehf'],
+    // 12-14 Laachi: a bajnokság és a kupa külön sorban; a régi közös sor mindkettőt bekapcsolja
+    'Férfi NB I, Magyar Kupa': ['hun-hb-men'], 'Női NB I, Magyar Kupa': ['hun-hb-women'], 'Német bajnokság, DHB-Kupa': ['hbl'],
+  },
   basketball: { 'Vb, Eb, olimpia': ['bb-champs'] },
   cricket: { 'Válogatottak és ICC-világesemények': ['cricket-intl'] },
   soccer: { 'U21-es Eb': ['euro-u21'], 'Női Eb': ['euro-women'] },
-  volleyball: { 'Vb, olimpia': ['fivb-champs'], 'Eb, Európa-liga': ['cev-nt'] },
+  volleyball: { 'Vb, olimpia': ['fivb-champs'], 'Eb, Európa-liga': ['cev-nt'], 'Férfi Extraliga, Magyar Kupa': ['hun-vb-men'], 'Női Extraliga, Magyar Kupa': ['hun-vb-women'] },
   waterpolo: { 'World Aquatics (vb, világkupa)': ['wa-waterpolo'], Eb: ['ea-wp-champs'] },
   tabletennis: { 'Vb és világkupa': ['tt-world'], 'Eb és Európa Játékok': ['tt-euro'] },
   squash: { 'Vb, World Tour Finals': ['psa-champs'], 'PSA World Tour': ['psa-tour'] },

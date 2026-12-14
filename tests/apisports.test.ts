@@ -47,7 +47,7 @@ describe('API-Sports (kézi, röpi)', () => {
     ]);
     const ev = await apiSportsHandball.run(ctx);
     expect(headers).toEqual(['teszt', 'teszt']);
-    expect(ev.map((e) => e.name)).toEqual(['NB I · 12. forduló: Dabas – NEKA', 'Női Magyar Kupa: Eszterházy – Kisvárdai KC']);
+    expect(ev.map((e) => e.name)).toEqual(['K&H Férfi Liga · 12. forduló: Dabas – NEKA', 'Női Magyar Kupa: Eszterházy – Kisvárdai KC']);
     expect(ev[0]).toMatchObject({ series: 'hun-hb-men', start: '2026-12-13T17:00:00.000Z', status: 'upcoming', featured: true });
     expect(ev[0]!.participants[0]).toEqual({ name: 'Dabas', logo: 'https://media.api-sports.io/handball/teams/410.png' });
     expect(ev[1]!.series).toBe('hun-hb-women');
@@ -79,6 +79,6 @@ describe('API-Sports (kézi, röpi)', () => {
     const { ctx } = ctxWith([[/handball.*date=2026-12-13/, 'apisports_handball.json']]);
     const limited = JSON.stringify({ errors: { rateLimit: 'Too many requests' }, response: [] });
     const c2 = { ...ctx, sleep: async () => {}, fetchText: async (u: string, i?: { headers?: Record<string, string> }) => (/12-14/.test(u) ? limited : ctx.fetchText(u, i)) };
-    expect((await apiSportsHandball.run(c2)).map((e) => e.name)).toEqual(['NB I · 12. forduló: Dabas – NEKA']);
+    expect((await apiSportsHandball.run(c2)).map((e) => e.name)).toEqual(['K&H Férfi Liga · 12. forduló: Dabas – NEKA']);
   });
 });

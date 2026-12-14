@@ -175,8 +175,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'ehf', sport: 'handball', name: 'EHF (Eb, vb, BL)', featured: true, sources: ['ehf'] },
   // 12-13 Laachi: német kézi (Bundesliga, DHB-Kupa): API-Sports ma–holnap + a TV-műsor adásai (porthu tvSeries).
   { id: 'hbl', sport: 'handball', name: 'Német bajnokság (Bundesliga), DHB-Kupa', featured: false, sources: ['apisports', 'porthu'] },
-  { id: 'hun-hb-men', sport: 'handball', name: 'Férfi kézilabda NB I, Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
-  { id: 'hun-hb-women', sport: 'handball', name: 'Női kézilabda NB I, Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
+  { id: 'hun-hb-men', sport: 'handball', name: 'Férfi kézilabda K&H Liga (NB I), Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
+  { id: 'hun-hb-women', sport: 'handball', name: 'Női kézilabda K&H Liga (NB I), Magyar Kupa', featured: true, sources: ['mksz', 'apisports'] },
   { id: 'handball-tv', sport: 'handball', name: 'Kézilabda (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'hun-bb-men', sport: 'basketball', name: 'Férfi kosárlabda NB I A', featured: true, sources: ['mkosz'] },
   { id: 'hun-bb-women', sport: 'basketball', name: 'Női kosárlabda NB I A', featured: true, sources: ['mkosz'] },

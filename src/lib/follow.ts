@@ -82,7 +82,7 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[] }[] = [
   // 12-13 21:37: a lefedett országok többi kupája és szuperkupája
   { v: 2, item: 'soccer', labels: ['Angol Szuperkupa', 'Német Szuperkupa', 'Francia Kupa', 'Francia Szuperkupa', 'Skót Kupa', 'Skót Ligakupa', 'Szaúdi Király-kupa'] },
   // 12-13: a német kézi saját sort kapott (eddig „Egyéb TV-közvetítések”).
-  { v: 3, item: 'handball', labels: ['Német bajnokság, DHB-Kupa'] },
+  { v: 3, item: 'handball', labels: ['Német bajnokság', 'Német Kupa, Szuperkupa'] },
   // 12-14: a spanyol másodosztály saját sort kapott (a Spíler X adja; eddig „Egyéb TV-közvetítések” lett volna).
   { v: 4, item: 'soccer', labels: ['Spanyol másodosztály'] },
 ];

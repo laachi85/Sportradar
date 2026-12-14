@@ -18,9 +18,9 @@ const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 type Kind = { comp: string; series: string; women: boolean };
 
 const HANDBALL: Record<number, Kind> = {
-  49: { comp: 'NB I', series: 'hun-hb-men', women: false },
+  49: { comp: 'K&H Férfi Liga', series: 'hun-hb-men', women: false },
   51: { comp: 'Magyar Kupa', series: 'hun-hb-men', women: false },
-  50: { comp: 'Női NB I', series: 'hun-hb-women', women: true },
+  50: { comp: 'K&H Női Liga', series: 'hun-hb-women', women: true },
   52: { comp: 'Női Magyar Kupa', series: 'hun-hb-women', women: true },
   // 12-13 Laachi: a német bajnokság (TV-ben látható) saját sort kap. Teljes menetrend nyilvánosan nincs (handball.net API
   // és az opel-hbl.de Sportradar-widgetje zárt), így itt csak ma és holnap; a távolabbi meccseket a TV-műsor hozza (porthu → hbl).
