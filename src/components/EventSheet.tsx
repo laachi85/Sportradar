@@ -46,8 +46,9 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
     ? streamsFor(
         ev.series,
         broadcasts.map((b) => b.channel),
-      )
+      ).filter((s) => !broadcasts.some((b) => STREAM_ONLY[b.channel]?.startsWith(s.name)))
     : [];
+  // 12-14 Laachi: a Spíler X sora már a TV2 Play Prémiumot mondja, külön TV2 Play-sor mellette fölösleges.
   // 21:15 Laachi: a részletlapon a helyszín mellett a város és az ország neve is, ha tudjuk.
   // 21:15 / 21:52 Laachi: helyszín, város és ország; az ország a helyszínből is kitalálható.
   const pi = placeInfo(ev?.venue, ev?.country);
