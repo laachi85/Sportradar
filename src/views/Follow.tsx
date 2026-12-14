@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Empty } from '../components/Empty';
-import { CATALOG, type FollowItem, type FollowState, setAllLeagues, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
+import { CATALOG, SECTION_LABEL, type FollowItem, type FollowState, type League, setAllLeagues, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Icon, SportGlyph, orgSize } from '../components/ui';
 
@@ -74,25 +74,31 @@ export function Follow({ first, follow, save, onDone, dark }: Props) {
                 {nSel < nAll ? 'Mind be' : 'Mind ki'}
               </button>
             </div>
-            {s.lg.map((l) => {
+            {s.lg.map((l, i) => {
               const lon = sel.includes(l.label);
-              const m = leagueMark(s, l.series);
+              const m = leagueMark(s, l);
+              // 12-14 Laachi: szakaszok (Hazai, Világverseny, Európai, Ligák és profi sorozatok), minden listában
+              const head = sectioned(s) && (i === 0 || s.lg[i - 1]!.sec !== l.sec);
               return (
-                <button key={l.label} type="button" className={`f2-l${lon ? ' on' : ''}`} aria-pressed={lon} onClick={() => save(toggleLeague(follow, s.id, l.label))}>
-                  <span className="f2-lm" aria-hidden="true">
-                    {m.logo ? (
-                      <img src={dark ? m.logo.dark : m.logo.light} alt="" width={m.w} height={m.h} style={{ width: m.w, height: m.h }} />
-                    ) : (
-                      <SportGlyph e={{ sport: s.sport, series: m.series }} />
-                    )}
-                  </span>
-                  <span className="f2-lt">{l.label}</span>
-                  <span className="f2-lc" aria-hidden="true">
-                    <Icon name="check" />
-                  </span>
-                </button>
+                <Fragment key={l.label}>
+                  {head && <h3 className="a-cap f2-lsec">{SECTION_LABEL[l.sec]}</h3>}
+                  <button type="button" className={`f2-l${lon ? ' on' : ''}`} aria-pressed={lon} onClick={() => save(toggleLeague(follow, s.id, l.label))}>
+                    <span className="f2-lm" aria-hidden="true">
+                      {m.logo ? (
+                        <img src={dark ? m.logo.dark : m.logo.light} alt="" width={m.w} height={m.h} style={{ width: m.w, height: m.h }} />
+                      ) : (
+                        <SportGlyph e={{ sport: m.sport, series: m.series }} />
+                      )}
+                    </span>
+                    <span className="f2-lt">{l.label}</span>
+                    <span className="f2-lc" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </button>
+                </Fragment>
               );
             })}
+            {hasTv && sectioned(s) && <h3 className="a-cap f2-lsec">Egyéb</h3>}
             {hasTv && (
               <button type="button" className={`f2-l f2-ltv${tvOn ? ' on' : ''}`} aria-pressed={tvOn} onClick={() => save(toggleTv(follow, s.id))}>
                 <span className="f2-lm" aria-hidden="true">
@@ -218,17 +224,25 @@ export function Follow({ first, follow, save, onDone, dark }: Props) {
   );
 }
 
+/** Szakaszcímek minden versenylistában (egységes kép, egy szakasznál is). */
+export function sectioned(item: FollowItem) {
+  return item.lg.length > 1;
+}
+
 /**
  * 08:02 Laachi: logós, jól átlátható versenyválasztó. A verseny hivatalos logója; ha ugyanaz a logó több versenynél
  * is szerepelne (pl. FIS minden szakágnál), a szakág ikonja különbözteti meg; ha logó nincs, a sportág ikonja.
+ * 12-14: az Olimpia sor mindenhol az olimpia jelét kapja.
  */
-export function leagueMark(item: FollowItem, series: string[]) {
+export function leagueMark(item: FollowItem, l: League) {
+  const series = l.series;
+  if (l.kind === 'og' || series.some((x) => /-og$|^og-/.test(x))) return { logo: null, sport: 'multisport' as const, series: 'og-summer', w: 0, h: 0 };
   const logoOf = (ss: string[]) => ss.map((x) => orgLogo(x)).find(Boolean) ?? null;
   const logo = logoOf(series);
   const dupLogo = logo && item.lg.filter((o) => logoOf(o.series)?.light === logo.light).length > 1;
-  if (!logo || dupLogo) return { logo: null, series: series[0] ?? item.id, w: 0, h: 0 };
+  if (!logo || dupLogo) return { logo: null, sport: item.sport, series: series[0] ?? item.id, w: 0, h: 0 };
   const { width, height } = orgSize(orgRatio(logo.light), 1);
   // a választóban nagyobb: kétszeres terület
   const k = Math.min(1.5, 56 / width, 36 / height);
-  return { logo, series: series[0] ?? item.id, w: Math.round(width * k), h: Math.round(height * k) };
+  return { logo, sport: item.sport, series: series[0] ?? item.id, w: Math.round(width * k), h: Math.round(height * k) };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BY_ID, ITEMS, makeVisible, tvSeriesOf, type FollowState } from '../../shared/follow';
+import { BY_ID, ITEMS, tvSeriesOf, upgradeLabels, type FollowState } from '../../shared/follow';
 import { SERIES } from '../../shared/catalog';
 import type { SportEvent, SportId } from '../../shared/types';
 export * from '../../shared/follow';
@@ -25,6 +25,9 @@ const OLD: Record<string, { to: string; lg?: string[] }[]> = {
   winter: [{ to: 'ski' }, { to: 'luge' }, { to: 'bob' }, { to: 'curling' }],
 };
 
+/** A sí 12-14 előtti szakágcímkéi (az upgradeLabels írja át őket az új sorokra). */
+const OLD_SKI = ['Alpesi sí', 'Sífutás', 'Síugrás', 'Északi összetett', 'Freestyle sí', 'Snowboard'];
+
 export function migrate(v: FollowState): FollowState {
   if (!v.items || v.items.every((x) => BY_ID.has(x))) return v;
   const items = new Set<string>();
@@ -41,7 +44,7 @@ export function migrate(v: FollowState): FollowState {
         if (m.to === 'curling' && !oldWinter.includes('Curling')) continue;
         if ((m.to === 'luge' || m.to === 'bob') && !oldWinter.includes('Szánkó, bob, szkeleton')) continue;
         if (m.to === 'ski') {
-          const lg = oldWinter.filter((l) => BY_ID.get('ski')!.lg.some((x) => x.label === l));
+          const lg = oldWinter.filter((l) => BY_ID.get('ski')!.lg.some((x) => x.label === l) || OLD_SKI.includes(l));
           if (!lg.length) continue;
           leagues.ski = lg;
         }
@@ -101,7 +104,7 @@ function read(): FollowState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const v = JSON.parse(raw) as Partial<FollowState> & { tvlg?: number };
-      const m = migrate({ items: Array.isArray(v.items) ? v.items : null, leagues: v.leagues ?? {} });
+      const m = upgradeLabels(migrate({ items: Array.isArray(v.items) ? v.items : null, leagues: v.leagues ?? {} }));
       const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x) => BY_ID.has(x)) : [];
       const base: FollowState = { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}) };
       const done = typeof v.tvlg === 'number' ? v.tvlg : 0;
@@ -197,14 +200,25 @@ export function followedSports(f: FollowState): SportId[] {
   return [...new Set((f.items ?? []).filter((id) => !empty(id)).map((id) => BY_ID.get(id)?.sport).filter((x): x is SportId => !!x))];
 }
 
-/** A követett sorozatok listája, ha a követés sorozatra szűkít (iCal). */
-export function followedSeries(f: FollowState): string[] {
+/**
+ * A követett sorozatok listája, ha a követés sorozatra szűkít (iCal). 12-14: egy sorozat akkor van benne, ha bármelyik
+ * kiválasztott sor fedi; a vb/Eb/olimpia szétválasztása (név szerint) az iCal-ben nem érvényesül, ott a sorozat egésze jön.
+ */
+export function followedSeries(f0: FollowState): string[] {
+  const f = upgradeLabels(f0);
   const out = new Set<string>();
   for (const id of f.items ?? []) {
     const it = BY_ID.get(id);
     if (!it) continue;
-    const vis = makeVisible({ items: [id], leagues: f.leagues, tvOff: f.tvOff });
-    for (const s of SERIES) if (s.sport === it.sport && vis({ sport: s.sport, series: s.id } as SportEvent)) out.add(s.id);
+    const chosen = f.leagues[id];
+    const tvOn = !f.tvOff?.includes(id);
+    const inItem = (s: string) => s && (!it.only || it.only.includes(s));
+    if (it.lg.length < 2 || (!chosen && tvOn)) {
+      for (const s of SERIES) if (s.sport === it.sport && inItem(s.id)) out.add(s.id);
+      continue;
+    }
+    for (const l of it.lg) if (!chosen || chosen.includes(l.label)) for (const s of l.series) out.add(s);
+    if (tvOn) for (const s of tvSeriesOf(it)) out.add(s);
   }
   return [...out];
 }

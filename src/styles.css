@@ -695,3 +695,6 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .nt-lead{padding:0 0 14px}
 .nt-off{min-height:44px;width:100%;color:var(--muted);font-size:14px;font-weight:600}
 .set-s .nt-it:last-of-type{border-bottom:1px solid var(--line);margin-bottom:12px}
+/* 12-14 Laachi: a versenylista szakaszai (Hazai, Világverseny, Európai, Ligák és profi sorozatok) */
+.f2-lsec{margin:10px 2px 0}
+.f2-lgh+.f2-lsec{margin-top:0}

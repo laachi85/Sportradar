@@ -8,9 +8,19 @@ import type { SportEvent, SportId } from './types';
  * A „lg” versenyek csak ott vannak, ahol az adat tényleg szétválasztható; a TV-műsorból jövő
  * események a sportág követésével mindig látszanak.
  */
+/**
+ * 12-14 Laachi: a nagy tornák (olimpia, vb, Eb) mindenhol ugyanazzal a névvel és külön sorban, a versenyek szakaszokba tagolva.
+ * kind: a sor csak a sorozat ilyen típusú eseményeit fogja (a név alapján, champKind); kind nélkül a sorozat többi eseményét.
+ */
+export type Kind = 'og' | 'wc' | 'ec' | 'eg';
+export type Section = 'hun' | 'world' | 'europe' | 'pro';
+export const SECTION_LABEL: Record<Section, string> = { hun: 'Hazai', world: 'Világverseny', europe: 'Európai', pro: 'Ligák és profi sorozatok' };
+export const KIND_LABEL: Record<Kind, string> = { og: 'Olimpia', wc: 'Világbajnokság', ec: 'Európa-bajnokság', eg: 'Európa Játékok' };
 export interface League {
   label: string;
   series: string[];
+  sec: Section;
+  kind?: Kind;
 }
 export interface FollowItem {
   id: string;
@@ -30,53 +40,99 @@ export interface FollowGroup {
   items: FollowItem[];
 }
 
-const L = (label: string, ...series: string[]): League => ({ label, series });
+/**
+ * Az esemény nagy torna-e, és melyik. Csak ott számít, ahol a tételnek van ilyen sora az esemény sorozatára
+ * (így pl. az Euroligában az „Olimpia Milano” nem olimpia). Selejtező és kvalifikáció nem a torna maga, kivéve a foci
+ * Eb-t, amely sorozat szinten (euro) jön, nem név alapján.
+ */
+export function champKind(name: string | undefined): Kind | null {
+  if (!name) return null;
+  const s = name.toLowerCase();
+  if (/olimpia|olimpiai játék|olympic/.test(s) && !/kvalifik|selejtez|qualif/.test(s)) return 'og';
+  if (/európa játék|european games/.test(s)) return 'eg';
+  if (/világbajnok|(^|[\s(-])vb\b|world championship|sudirman/.test(s)) return 'wc';
+  if (/európa-bajnok|európa bajnok|(^|[\s(-])eb\b|european championship/.test(s)) return 'ec';
+  return null;
+}
+
+const H = (label: string, ...series: string[]): League => ({ label, series, sec: 'hun' });
+const W = (label: string, ...series: string[]): League => ({ label, series, sec: 'world' });
+const E = (label: string, ...series: string[]): League => ({ label, series, sec: 'europe' });
+const P = (label: string, ...series: string[]): League => ({ label, series, sec: 'pro' });
+const K = (kind: Kind, ...series: string[]): League => ({ label: KIND_LABEL[kind], series, sec: kind === 'og' || kind === 'wc' ? 'world' : 'europe', kind });
+/** Sorozat szinten teljes torna (pl. a foci-vb sorozata csak a vb), a név nem kell hozzá. */
+const KS = (kind: Kind, ...series: string[]): League => ({ label: KIND_LABEL[kind], series, sec: kind === 'og' || kind === 'wc' ? 'world' : 'europe' });
 
 /**
  * 13-12 09:22 Laachi: rend a listában. Egy elv mindenhol:
  * - csoport = sportcsalád; a csoporton belül a tételek ábécérendben (az „Egyéb sportok a TV-ben” mindig a végén);
  * - tétel = egy sportág (egy szakszövetség sportága), sosem egy sorozat, sosem több sportág összevonva;
- * - a sportág sorozatai, ligái, szakágai a „Versenyek” alatt, ha legalább kettő van;
- *   sorrendjük: magyar → világesemény → európai → klub- és profi sorozatok.
+ * - a sportág versenyei a „Versenyek” alatt, szakaszokban: Hazai → Világverseny → Európai → Ligák és profi sorozatok
+ *   (12-14 Laachi). A Világverseny eleje mindig Olimpia, Világbajnokság; az Európaié Európa-bajnokság, Európa Játékok.
  *   12-13 Laachi: a klubfociban országonként együtt: első osztály → másodosztály → kupa → szuperkupa; az országok sorrendje
  *   a nagy ötös (angol, spanyol, német, olasz, francia), utána a többi európai ábécérendben, a végén az Európán kívüli.
- * Teszt: tests/client.test.ts „Követés: rendszer”.
+ * Teszt: tests/client.test.ts „Követés: rendszer”, tests/majors-follow.test.ts.
  */
 const RAW: FollowGroup[] = [
   {
-    // 12-13 Laachi: „… valamint olimpiák”. A játékok egésze itt; a sportágak olimpiai tornái a sportágaknál (vb, Eb mellett).
+    // 12-13 Laachi: „… valamint olimpiák”. Itt a játékok egésze; a sportágak olimpiai versenyei a sportágaknál, az „Olimpia” sorban.
     g: 'Olimpia',
     items: [
-      { id: 'multisport', name: 'Olimpia, Európa Játékok', sport: 'multisport', org: 'NOB · EOC', lg: [L('Nyári olimpia (Los Angeles 2028)', 'og-summer'), L('Téli olimpia (Francia-Alpok 2030)', 'og-winter'), L('Európa Játékok', 'european-games')] },
+      {
+        id: 'multisport', name: 'Olimpia, Európa Játékok', sport: 'multisport', org: 'NOB · EOC',
+        note: 'A játékok egésze: megnyitó, záróünnepség. Az egyes sportágak olimpiai versenyei a sportágnál, az Olimpia sorban.',
+        lg: [W('Nyári olimpia (Los Angeles 2028)', 'og-summer'), W('Téli olimpia (Francia-Alpok 2030)', 'og-winter'), E('Európa Játékok', 'european-games')],
+      },
     ],
   },
   {
     g: 'Csapatsportok',
     items: [
-      { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [L('Olimpia (flag football)', 'af-og'), L('NFL', 'nfl')] },
-      { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [L('Olimpia (baseball, softball)', 'baseball-og'), L('MLB', 'mlb')] },
-      { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [L('FIH Pro League', 'fih-pro-league'), L('Eb, Pánamerikai Játékok', 'fih-champs'), L('Euro Hockey League', 'fih-club')] },
-      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [L('Erste Liga', 'hun-hockey'), L('Magyar Kupa', 'hun-hockey-cup'), L('Világbajnokság', 'iihf'), L('Spengler-kupa', 'spengler'), L('NHL', 'nhl')] },
-      { id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL', lg: [L('Férfi NB I, Magyar Kupa', 'hun-hb-men'), L('Női NB I, Magyar Kupa', 'hun-hb-women'), L('Vb, Eb, olimpia', 'hb-champs'), L('EHF (Eb, vb, BL)', 'ehf'), L('Német bajnokság, DHB-Kupa', 'hbl')] },
-      { id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA', lg: [L('Férfi NB I A', 'hun-bb-men'), L('Női NB I A', 'hun-bb-women'), L('Vb, Eb, olimpia', 'bb-champs'), L('Euroliga', 'euroleague'), L('NBA', 'nba')] },
-      { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [L('Válogatottak és ICC-világesemények', 'cricket-intl'), L('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
+      { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [KS('og', 'af-og'), P('NFL', 'nfl')] },
+      { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [KS('og', 'baseball-og'), P('MLB', 'mlb')] },
+      { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [K('og', 'fih-champs'), W('FIH Pro League', 'fih-pro-league'), W('Pánamerikai Játékok', 'fih-champs'), K('ec', 'fih-champs'), E('Euro Hockey League', 'fih-club')] },
+      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [H('Erste Liga', 'hun-hockey'), H('Magyar Kupa', 'hun-hockey-cup'), KS('wc', 'iihf'), E('Spengler-kupa', 'spengler'), P('NHL', 'nhl')] },
+      {
+        id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL',
+        lg: [H('Férfi NB I, Magyar Kupa', 'hun-hb-men'), H('Női NB I, Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság, DHB-Kupa', 'hbl')],
+      },
+      {
+        id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA',
+        lg: [H('Férfi NB I A', 'hun-bb-men'), H('Női NB I A', 'hun-bb-women'), K('og', 'bb-champs'), K('wc', 'bb-champs'), K('ec', 'bb-champs'), E('Euroliga', 'euroleague'), P('NBA', 'nba')],
+      },
+      { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [K('og', 'cricket-intl'), W('Válogatottak és ICC-tornák', 'cricket-intl'), P('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       {
         id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · FIFA · UEFA · Premier League · LaLiga · DFL · Serie A · LFP · Liga Portugal · TFF · SPL',
-        lg: [L('NB I', 'hun-nb1'), L('NB II', 'hun-nb2'), L('Női NB I', 'hun-soccer-women'), L('Férfi futsal NB I', 'hun-futsal-men'), L('Női futsal NB I', 'hun-futsal-women'), L('Világbajnokság', 'wc'), L('Olimpia', 'soccer-og'), L('Európa-bajnokság', 'euro'), L('Nemzetek Ligája', 'unl'), L('U21-es Eb', 'euro-u21'), L('Női Eb', 'euro-women'), L('Bajnokok Ligája', 'ucl'), L('Európa-liga', 'uel'), L('Konferencialiga', 'uecl'), L('Női Bajnokok Ligája', 'uwcl'), L('Futsal Bajnokok Ligája', 'futsal-cl'), L('Premier League', 'epl'), L('Angol másodosztály', 'championship'), L('FA-kupa', 'fa-cup'), L('Angol Ligakupa', 'efl-cup'), L('Angol Szuperkupa', 'community-shield'), L('La Liga', 'laliga'), L('Spanyol Kupa', 'copa-del-rey'), L('Spanyol Szuperkupa', 'supercopa'), L('Bundesliga', 'bundesliga'), L('Bundesliga 2', 'bundesliga2'), L('Német Kupa', 'dfb-pokal'), L('Német Szuperkupa', 'dfl-supercup'), L('Serie A', 'seriea'), L('Olasz Kupa', 'coppa-italia'), L('Olasz Szuperkupa', 'supercoppa'), L('Ligue 1', 'ligue1'), L('Francia Kupa', 'coupe-de-france'), L('Francia Szuperkupa', 'trophee-champions'), L('Portugál bajnokság', 'liga-portugal'), L('Portugál Kupa', 'taca-portugal'), L('Skót bajnokság', 'scottish-prem'), L('Skót Kupa', 'scottish-cup'), L('Skót Ligakupa', 'scottish-league-cup'), L('Török bajnokság', 'super-lig'), L('Szaúdi bajnokság', 'saudi-pro'), L('Szaúdi Király-kupa', 'kings-cup')],
+        lg: [H('NB I', 'hun-nb1'), H('NB II', 'hun-nb2'), H('Női NB I', 'hun-soccer-women'), H('Férfi futsal NB I', 'hun-futsal-men'), H('Női futsal NB I', 'hun-futsal-women'), KS('og', 'soccer-og'), KS('wc', 'wc'), KS('ec', 'euro'), E('Nemzetek Ligája', 'unl'), E('U21-es Európa-bajnokság', 'euro-u21'), E('Női Európa-bajnokság', 'euro-women'), E('Bajnokok Ligája', 'ucl'), E('Európa-liga', 'uel'), E('Konferencialiga', 'uecl'), E('Női Bajnokok Ligája', 'uwcl'), E('Futsal Bajnokok Ligája', 'futsal-cl'), P('Premier League', 'epl'), P('Angol másodosztály', 'championship'), P('FA-kupa', 'fa-cup'), P('Angol Ligakupa', 'efl-cup'), P('Angol Szuperkupa', 'community-shield'), P('La Liga', 'laliga'), P('Spanyol Kupa', 'copa-del-rey'), P('Spanyol Szuperkupa', 'supercopa'), P('Bundesliga', 'bundesliga'), P('Bundesliga 2', 'bundesliga2'), P('Német Kupa', 'dfb-pokal'), P('Német Szuperkupa', 'dfl-supercup'), P('Serie A', 'seriea'), P('Olasz Kupa', 'coppa-italia'), P('Olasz Szuperkupa', 'supercoppa'), P('Ligue 1', 'ligue1'), P('Francia Kupa', 'coupe-de-france'), P('Francia Szuperkupa', 'trophee-champions'), P('Portugál bajnokság', 'liga-portugal'), P('Portugál Kupa', 'taca-portugal'), P('Skót bajnokság', 'scottish-prem'), P('Skót Kupa', 'scottish-cup'), P('Skót Ligakupa', 'scottish-league-cup'), P('Török bajnokság', 'super-lig'), P('Szaúdi bajnokság', 'saudi-pro'), P('Szaúdi Király-kupa', 'kings-cup')],
       },
-      { id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC', lg: [L('Világbajnokság', 'rugby-wc'), L('Hat Nemzet', 'six-nations'), L('Bajnokok Kupája', 'rugby-cc'), L('Challenge Kupa', 'rugby-chc'), L('Premiership', 'rugby-prem'), L('Top 14', 'top14'), L('URC', 'urc')] },
-      { id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV', lg: [L('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), L('Női Extraliga, Magyar Kupa', 'hun-vb-women'), L('Vb, olimpia', 'fivb-champs'), L('Eb, Európa-liga', 'cev-nt'), L('Bajnokok Ligája', 'cev-cl'), L('CEV Kupa, Challenge Kupa', 'cev-cups'), L('Strandröplabda', 'cev-beach')] },
-      { id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · European Aquatics', lg: [L('Férfi OB I', 'hun-wp-men'), L('Női OB I', 'hun-wp-women'), L('Férfi Magyar Kupa', 'hun-wp-cup-men'), L('Női Magyar Kupa', 'hun-wp-cup-women'), L('World Aquatics (vb, világkupa)', 'wa-waterpolo'), L('Eb', 'ea-wp-champs'), L('Korosztályos Eb-k', 'ea-wp-youth'), L('Bajnokok Ligája', 'ea-wp-cl'), L('Euro Kupa, Conference és Challenger Kupa', 'ea-wp-cups')] },
+      {
+        id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC',
+        lg: [K('og', 'rugby-wc'), K('wc', 'rugby-wc'), E('Hat Nemzet', 'six-nations'), E('Bajnokok Kupája', 'rugby-cc'), E('Challenge Kupa', 'rugby-chc'), P('Premiership', 'rugby-prem'), P('Top 14', 'top14'), P('URC', 'urc')],
+      },
+      {
+        id: 'volleyball', name: 'Röplabda', sport: 'volleyball', org: 'MRSZ · FIVB · CEV',
+        lg: [H('Férfi Extraliga, Magyar Kupa', 'hun-vb-men'), H('Női Extraliga, Magyar Kupa', 'hun-vb-women'), K('og', 'fivb-champs'), K('wc', 'fivb-champs'), K('ec', 'cev-nt'), E('Európa-liga', 'cev-nt'), E('Bajnokok Ligája', 'cev-cl'), E('CEV Kupa, Challenge Kupa', 'cev-cups'), E('Strandröplabda', 'cev-beach')],
+      },
+      {
+        id: 'waterpolo', name: 'Vízilabda', sport: 'waterpolo', org: 'MVLSZ · World Aquatics · European Aquatics',
+        lg: [H('Férfi OB I', 'hun-wp-men'), H('Női OB I', 'hun-wp-women'), H('Férfi Magyar Kupa', 'hun-wp-cup-men'), H('Női Magyar Kupa', 'hun-wp-cup-women'), K('og', 'wa-waterpolo'), K('wc', 'wa-waterpolo'), W('Világkupa', 'wa-waterpolo'), KS('ec', 'ea-wp-champs'), E('Korosztályos Eb-k', 'ea-wp-youth'), E('Bajnokok Ligája', 'ea-wp-cl'), E('Euro Kupa, Conference és Challenger Kupa', 'ea-wp-cups')],
+      },
     ],
   },
   {
     g: 'Ütős sportok',
     items: [
-      { id: 'tabletennis', name: 'Asztalitenisz', sport: 'tabletennis', org: 'MOATSZ · ITTF · ETTU · WTT', lg: [L('OB és TOP 10', 'tt-hun'), L('Vb és világkupa', 'tt-world'), L('Eb és Európa Játékok', 'tt-euro'), L('WTT-versenyek', 'tt-wtt')] },
+      {
+        id: 'tabletennis', name: 'Asztalitenisz', sport: 'tabletennis', org: 'MOATSZ · ITTF · ETTU · WTT',
+        lg: [H('OB és TOP 10', 'tt-hun'), K('og', 'tt-world'), K('wc', 'tt-world'), W('Világkupa', 'tt-world'), W('WTT-versenyek', 'tt-wtt'), K('ec', 'tt-euro'), K('eg', 'tt-euro')],
+      },
       { id: 'padel', name: 'Padel', sport: 'padel', org: 'Premier Padel', lg: [] },
-      { id: 'squash', name: 'Squash', sport: 'squash', org: 'PSA', lg: [L('Vb, World Tour Finals', 'psa-champs'), L('PSA World Tour', 'psa-tour')] },
-      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [L('Grand Slam', 'grand-slam'), L('Olimpia', 'tennis-og'), L('ATP', 'atp'), L('WTA', 'wta')] },
-      { id: 'badminton', name: 'Tollaslabda', sport: 'badminton', org: 'BWF', lg: [L('Magyar rendezésű versenyek', 'bwf-hun'), L('Vb, Sudirman-kupa, World Tour Finals', 'bwf-champs'), L('BWF World Tour', 'bwf-tour')] },
+      { id: 'squash', name: 'Squash', sport: 'squash', org: 'PSA', lg: [K('og', 'psa-champs'), K('wc', 'psa-champs'), P('PSA World Tour és döntő', 'psa-tour', 'psa-champs')] },
+      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [KS('og', 'tennis-og'), P('Grand Slam', 'grand-slam'), P('ATP', 'atp'), P('WTA', 'wta')] },
+      {
+        id: 'badminton', name: 'Tollaslabda', sport: 'badminton', org: 'BWF',
+        lg: [H('Magyar rendezésű versenyek', 'bwf-hun'), K('og', 'bwf-champs'), K('wc', 'bwf-champs'), W('BWF World Tour és döntő', 'bwf-tour', 'bwf-champs'), K('ec', 'bwf-champs'), K('eg', 'bwf-champs')],
+      },
     ],
   },
   {
@@ -86,73 +142,82 @@ const RAW: FollowGroup[] = [
         id: 'autosport', name: 'Autóverseny', sport: 'motorsport', org: 'FIA · IndyCar · NASCAR',
         only: ['f1', 'f2', 'f3', 'formulae', 'wec', 'wrc', 'indycar', 'nascar', 'motorsport-tv'],
         tv: /^(?!.*(Motokrossz|Motocross|Superstock|Speedway|Salakmotor))/i,
-        lg: [L('Forma–1', 'f1'), L('Formula 2', 'f2'), L('Formula 3', 'f3'), L('Formula E', 'formulae'), L('Hosszútávú-vb (WEC)', 'wec'), L('Rali-vb (WRC)', 'wrc'), L('IndyCar', 'indycar'), L('NASCAR', 'nascar')],
+        lg: [W('Forma–1', 'f1'), W('Formula 2', 'f2'), W('Formula 3', 'f3'), W('Formula E', 'formulae'), W('Hosszútávú-vb (WEC)', 'wec'), W('Rali-vb (WRC)', 'wrc'), P('IndyCar', 'indycar'), P('NASCAR', 'nascar')],
       },
       {
         id: 'motorbike', name: 'Motorverseny', sport: 'motorsport', org: 'FIM',
         only: ['motogp', 'worldsbk', 'motorsport-tv'],
         tv: /Motokrossz|Motocross|Superstock|Speedway|Salakmotor|Dakar/i,
-        lg: [L('MotoGP', 'motogp'), L('Superbike-vb', 'worldsbk')],
+        lg: [W('MotoGP', 'motogp'), W('Superbike-vb', 'worldsbk')],
       },
     ],
   },
   {
     g: 'Téli sportok',
     items: [
-      { id: 'biathlon', name: 'Biatlon', sport: 'biathlon', org: 'IBU', lg: [L('Világbajnokság', 'ibu-ch'), L('Világkupa', 'ibu-wc')] },
-      { id: 'bob', name: 'Bob és szkeleton', sport: 'winter', org: 'IBSF', only: ['ibsf', 'ibsf-ec', 'winter-tv'], tv: /^(Bob|Szkeleton)/i, lg: [L('Világkupa, vb, Eb', 'ibsf'), L('Európa-kupa', 'ibsf-ec')] },
-      { id: 'curling', name: 'Curling', sport: 'winter', org: 'World Curling', only: ['curling'], lg: [] },
-      { id: 'speedskating', name: 'Gyorskorcsolya', sport: 'speedskating', org: 'ISU', lg: [L('Rövidpálya', 'isu-st'), L('Hosszúpálya', 'isu-ss')] },
-      { id: 'figureskating', name: 'Műkorcsolya', sport: 'figureskating', org: 'ISU', lg: [] },
+      { id: 'biathlon', name: 'Biatlon', sport: 'biathlon', org: 'IBU', lg: [KS('wc', 'ibu-ch'), W('Világkupa', 'ibu-wc')] },
+      { id: 'bob', name: 'Bob és szkeleton', sport: 'winter', org: 'IBSF', only: ['ibsf', 'ibsf-ec', 'winter-tv'], tv: /^(Bob|Szkeleton)/i, lg: [K('wc', 'ibsf'), W('Világkupa', 'ibsf'), K('ec', 'ibsf'), E('Európa-kupa', 'ibsf-ec')] },
+      { id: 'curling', name: 'Curling', sport: 'winter', org: 'World Curling', only: ['curling'], lg: [K('wc', 'curling'), K('ec', 'curling')] },
+      { id: 'speedskating', name: 'Gyorskorcsolya', sport: 'speedskating', org: 'ISU', lg: [K('wc', 'isu-st', 'isu-ss'), W('Rövidpálya-világkupa', 'isu-st'), W('Hosszúpálya-világkupa', 'isu-ss'), K('ec', 'isu-st', 'isu-ss')] },
+      { id: 'figureskating', name: 'Műkorcsolya', sport: 'figureskating', org: 'ISU', lg: [K('wc', 'isu-fs'), W('Grand Prix, Négy kontinens', 'isu-fs'), K('ec', 'isu-fs')] },
       {
         id: 'ski', name: 'Sí és snowboard', sport: 'winter', org: 'FIS', only: ['fis-al', 'fis-cc', 'fis-jp', 'fis-nk', 'fis-fs', 'fis-sb', 'winter-tv'], tv: /^(?!(Bob|Szkeleton|Szánkó))/i,
-        lg: [L('Alpesi sí', 'fis-al'), L('Sífutás', 'fis-cc'), L('Síugrás', 'fis-jp'), L('Északi összetett', 'fis-nk'), L('Freestyle sí', 'fis-fs'), L('Snowboard', 'fis-sb')],
+        lg: [K('wc', 'fis-al', 'fis-cc', 'fis-jp', 'fis-nk', 'fis-fs', 'fis-sb'), W('Alpesi sí-világkupa', 'fis-al'), W('Sífutó-világkupa', 'fis-cc'), W('Síugró-világkupa', 'fis-jp'), W('Északi összetett világkupa', 'fis-nk'), W('Freestyle-világkupa', 'fis-fs'), W('Snowboard-világkupa', 'fis-sb')],
       },
-      { id: 'luge', name: 'Szánkó', sport: 'winter', org: 'FIL', only: ['fil', 'winter-tv'], tv: /^Szánkó/i, lg: [] },
+      { id: 'luge', name: 'Szánkó', sport: 'winter', org: 'FIL', only: ['fil', 'winter-tv'], tv: /^Szánkó/i, lg: [K('wc', 'fil'), W('Világkupa', 'fil')] },
     ],
   },
   {
     g: 'Vízi sportok',
     items: [
-      { id: 'rowing', name: 'Evezés', sport: 'rowing', org: 'MESZ · World Rowing', lg: [L('Országos bajnokságok', 'rowing-hun'), L('Vb, Eb, világkupa', 'rowing-intl')] },
-      { id: 'canoe', name: 'Kajak-kenu', sport: 'canoe', org: 'MKKSZ · ICF', lg: [L('Magyar bajnokság', 'canoe-ob'), L('Vb és világkupa', 'canoe-world'), L('Eb és Európa Játékok', 'canoe-euro')] },
-      { id: 'surfing', name: 'Szörf', sport: 'surfing', org: 'WSL', lg: [] },
-      { id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · European Aquatics', lg: [L('Vizes vb', 'wa-championships'), L('Medencés úszás', 'wa-swimming'), L('Nyílt vízi úszás', 'wa-openwater'), L('Műugrás', 'wa-diving'), L('Szinkronúszás', 'wa-artistic'), L('Úszó-Eb', 'ea-swimming'), L('Műugró-Eb', 'ea-diving'), L('Szinkronúszó-Eb', 'ea-artistic'), L('Nyílt vízi Eb, Európa-kupa', 'ea-openwater')] },
-      { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP · World Sailing', lg: [L('Olimpia', 'sailing-og'), L('SailGP', 'sailgp')] },
+      { id: 'rowing', name: 'Evezés', sport: 'rowing', org: 'MESZ · World Rowing', lg: [H('Országos bajnokságok', 'rowing-hun'), K('og', 'rowing-intl'), K('wc', 'rowing-intl'), W('Világkupa', 'rowing-intl'), K('ec', 'rowing-intl')] },
+      { id: 'canoe', name: 'Kajak-kenu', sport: 'canoe', org: 'MKKSZ · ICF', lg: [H('Magyar bajnokság', 'canoe-ob'), K('og', 'canoe-world'), K('wc', 'canoe-world'), W('Világkupa', 'canoe-world'), K('ec', 'canoe-euro'), K('eg', 'canoe-euro')] },
+      { id: 'surfing', name: 'Szörf', sport: 'surfing', org: 'WSL', lg: [K('og', 'wsl-ct'), P('WSL Championship Tour', 'wsl-ct')] },
+      {
+        id: 'swimming', name: 'Úszás', sport: 'swimming', org: 'World Aquatics · European Aquatics',
+        lg: [K('og', 'wa-swimming', 'wa-openwater', 'wa-diving', 'wa-artistic'), KS('wc', 'wa-championships'), W('Úszó-világkupa', 'wa-swimming'), W('Nyílt vízi világkupa', 'wa-openwater'), W('Műugró-világkupa', 'wa-diving'), W('Szinkronúszó-világkupa', 'wa-artistic'), K('ec', 'ea-swimming', 'ea-diving', 'ea-artistic', 'ea-openwater'), E('Nyílt vízi Európa-kupa', 'ea-openwater')],
+      },
+      { id: 'sailing', name: 'Vitorlázás', sport: 'sailing', org: 'SailGP · World Sailing', lg: [KS('og', 'sailing-og'), P('SailGP', 'sailgp')] },
     ],
   },
   {
     g: 'Állóképességi sportok',
     items: [
-      { id: 'athletics', name: 'Atlétika', sport: 'athletics', org: 'World Athletics', lg: [L('Világ- és Európa-bajnokság, olimpia', 'athletics-champs'), L('Gyémánt Liga', 'diamond-league'), L('Országúti futás', 'athletics-road'), L('Egyéb versenyek', 'athletics-other')] },
-      { id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI', lg: [L('Országúti', 'uci-road'), L('Ciklokrossz', 'uci-cx'), L('Pálya', 'uci-track'), L('Hegyikerékpár', 'uci-mtb'), L('BMX', 'uci-bmx'), L('Gravel', 'uci-gravel')] },
-      { id: 'pentathlon', name: 'Öttusa', sport: 'pentathlon', org: 'UIPM', lg: [] },
-      { id: 'triathlon', name: 'Triatlon', sport: 'triathlon', org: 'World Triathlon · PTO', lg: [L('Vb, Eb, olimpia', 'tri-champs'), L('T50 vb-sorozat', 'tri-wtcs'), L('T100 (hosszú táv)', 'tri-t100'), L('Világkupa, Európa-kupa', 'tri-wc')] },
+      { id: 'athletics', name: 'Atlétika', sport: 'athletics', org: 'World Athletics', lg: [K('og', 'athletics-champs'), K('wc', 'athletics-champs'), W('Gyémánt Liga', 'diamond-league'), W('Országúti futás', 'athletics-road'), W('Egyéb versenyek', 'athletics-other'), K('ec', 'athletics-champs')] },
+      {
+        id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI',
+        lg: [K('og', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), K('wc', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), W('Országúti', 'uci-road'), W('Ciklokrossz', 'uci-cx'), W('Pálya', 'uci-track'), W('Hegyikerékpár', 'uci-mtb'), W('BMX', 'uci-bmx'), W('Gravel', 'uci-gravel')],
+      },
+      { id: 'pentathlon', name: 'Öttusa', sport: 'pentathlon', org: 'UIPM', lg: [K('og', 'uipm'), K('wc', 'uipm'), W('Világkupa', 'uipm'), K('ec', 'uipm')] },
+      { id: 'triathlon', name: 'Triatlon', sport: 'triathlon', org: 'World Triathlon · PTO', lg: [K('og', 'tri-champs'), K('wc', 'tri-champs'), W('T50 vb-sorozat', 'tri-wtcs'), W('T100 (hosszú táv)', 'tri-t100'), W('Világkupa, Európa-kupa', 'tri-wc'), K('ec', 'tri-champs'), K('eg', 'tri-champs')] },
     ],
   },
   {
     g: 'Küzdősportok',
     items: [
-      { id: 'wrestling', name: 'Birkózás', sport: 'combat', org: 'UWW', lg: [], only: ['uww'] },
-      { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', lg: [], only: ['ijf'] },
-      { id: 'combat', name: 'MMA és ökölvívás', sport: 'combat', org: 'UFC · World Boxing', lg: [L('Ökölvívás: olimpia', 'boxing-champs'), L('UFC', 'ufc')], only: ['ufc', 'boxing-champs', 'combat-tv'] },
-      { id: 'taekwondo', name: 'Taekwondo', sport: 'taekwondo', org: 'World Taekwondo', lg: [L('Vb, Eb', 'tkd-champs'), L('Grand Prix, Grand Slam', 'tkd-gp')] },
-      { id: 'fencing', name: 'Vívás', sport: 'fencing', org: 'FIE', lg: [] },
+      { id: 'wrestling', name: 'Birkózás', sport: 'combat', org: 'UWW', only: ['uww'], lg: [K('og', 'uww'), K('wc', 'uww'), W('Ranglistaversenyek', 'uww'), K('ec', 'uww')] },
+      { id: 'judo', name: 'Cselgáncs', sport: 'combat', org: 'IJF', only: ['ijf'], lg: [K('og', 'ijf'), K('wc', 'ijf'), W('World Judo Tour', 'ijf'), K('ec', 'ijf')] },
+      { id: 'combat', name: 'MMA és ökölvívás', sport: 'combat', org: 'UFC · World Boxing', only: ['ufc', 'boxing-champs', 'combat-tv'], lg: [KS('og', 'boxing-champs'), P('UFC', 'ufc')] },
+      { id: 'taekwondo', name: 'Taekwondo', sport: 'taekwondo', org: 'World Taekwondo', lg: [K('og', 'tkd-champs'), K('wc', 'tkd-champs'), W('Grand Prix, Grand Slam', 'tkd-gp'), K('ec', 'tkd-champs')] },
+      { id: 'fencing', name: 'Vívás', sport: 'fencing', org: 'FIE', lg: [K('og', 'fie'), K('wc', 'fie'), W('Világkupa, Grand Prix', 'fie'), K('ec', 'fie')] },
     ],
   },
   {
     g: 'További sportágak',
     items: [
-      { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [] },
-      { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [L('Olimpia', 'golf-og'), L('PGA Tour', 'pga'), L('DP World Tour', 'dpwt')] },
-      { id: 'archery', name: 'Íjászat', sport: 'archery', org: 'World Archery', lg: [L('Vb, Eb, olimpia', 'archery-champs'), L('Világkupa', 'archery-wc')] },
-      { id: 'equestrian', name: 'Lovassport', sport: 'equestrian', org: 'FEI', lg: [L('Vb, Eb', 'fei-champs'), L('Világkupa-döntők', 'fei-wc')] },
+      { id: 'darts', name: 'Darts', sport: 'darts', org: 'PDC', lg: [K('wc', 'pdc'), K('ec', 'pdc'), P('Premier League, tévés főversenyek', 'pdc')] },
+      { id: 'golf', name: 'Golf', sport: 'golf', org: 'PGA Tour · DP World Tour', lg: [KS('og', 'golf-og'), P('PGA Tour', 'pga'), P('DP World Tour', 'dpwt')] },
+      { id: 'archery', name: 'Íjászat', sport: 'archery', org: 'World Archery', lg: [K('og', 'archery-champs'), K('wc', 'archery-champs'), W('Világkupa', 'archery-wc'), K('ec', 'archery-champs')] },
+      { id: 'equestrian', name: 'Lovassport', sport: 'equestrian', org: 'FEI', lg: [K('og', 'fei-champs'), K('wc', 'fei-champs'), W('Világkupa-döntők', 'fei-wc'), K('ec', 'fei-champs')] },
       { id: 'horseracing', name: 'Lóverseny', sport: 'horseracing', org: 'TV-műsor', lg: [] },
-      { id: 'snooker', name: 'Snooker', sport: 'snooker', org: 'WST', lg: [] },
-      { id: 'shooting', name: 'Sportlövészet', sport: 'shooting', org: 'ISSF', lg: [L('Vb', 'issf-champs'), L('Világkupa, Grand Prix', 'issf-wc')] },
-      { id: 'climbing', name: 'Sportmászás', sport: 'climbing', org: 'World Climbing', lg: [L('Vb, Eb, olimpia', 'climbing-champs'), L('Világkupa', 'climbing-wc')] },
-      { id: 'weightlifting', name: 'Súlyemelés', sport: 'weightlifting', org: 'IWF', lg: [L('Vb, Eb, Európa Játékok', 'iwf-champs'), L('Olimpiai kvalifikáció', 'iwf-qual')] },
-      { id: 'gymnastics', name: 'Torna', sport: 'gymnastics', org: 'FIG', lg: [L('Szertorna', 'fig-artistic'), L('Ritmikus gimnasztika', 'fig-rhythmic'), L('Gumiasztal', 'fig-trampoline'), L('Akrobatikus torna, aerobik, parkour', 'fig-other')] },
+      { id: 'snooker', name: 'Snooker', sport: 'snooker', org: 'WST', lg: [K('wc', 'wst'), P('Masters, ranglistaversenyek', 'wst')] },
+      { id: 'shooting', name: 'Sportlövészet', sport: 'shooting', org: 'ISSF', lg: [K('og', 'issf-champs'), K('wc', 'issf-champs'), W('Világkupa, Grand Prix', 'issf-wc')] },
+      { id: 'climbing', name: 'Sportmászás', sport: 'climbing', org: 'World Climbing', lg: [K('og', 'climbing-champs'), K('wc', 'climbing-champs'), W('Világkupa', 'climbing-wc'), K('ec', 'climbing-champs')] },
+      { id: 'weightlifting', name: 'Súlyemelés', sport: 'weightlifting', org: 'IWF', lg: [K('og', 'iwf-champs'), K('wc', 'iwf-champs'), W('Olimpiai kvalifikáció', 'iwf-qual'), K('ec', 'iwf-champs'), K('eg', 'iwf-champs')] },
+      {
+        id: 'gymnastics', name: 'Torna', sport: 'gymnastics', org: 'FIG',
+        lg: [K('og', 'fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other'), K('wc', 'fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other'), W('Szertorna-világkupa', 'fig-artistic'), W('Ritmikus gimnasztika-világkupa', 'fig-rhythmic'), W('Gumiasztal-világkupa', 'fig-trampoline'), W('Akrobatikus torna, aerobik, parkour', 'fig-other'), K('ec', 'fig-artistic', 'fig-rhythmic', 'fig-trampoline', 'fig-other')],
+      },
       {
         id: 'othersport', name: 'Egyéb sportok a TV-ben', sport: 'othersport', org: 'TV-műsor',
         // 09:18 Laachi: tudni kell, mit kapcsol be. A lista a porthu.ts classifyProgram „othersport” mintájával és a catchAllSport gyűjtővel egyezik.
@@ -207,34 +272,112 @@ export function tvNote(it: FollowItem): string {
   return `Magyar TV-közvetítések, amelyek nem tartoznak a fenti versenyekhez${ex ? `, ${ex}` : ''}.`;
 }
 
+/**
+ * Melyik versenysorhoz tartozik az esemény a tételen belül: előbb a nagy torna sora (champKind), aztán a sorozat
+ * típus nélküli sora, végül a sorozat első sora. -1: a tétel egyik sorához sem (TV-sorozat → „Egyéb TV-közvetítések”).
+ * A TV-műsorból jövő vb/Eb/olimpia-adás is a torna sorához kerül, ha a tételnek van ilyen sora.
+ */
+export function rowOf(it: FollowItem, e: Pick<SportEvent, 'series' | 'name'>): number {
+  const k = champKind(e.name);
+  const tv = TV_SERIES.has(e.series);
+  if (k) {
+    const i = it.lg.findIndex((l) => l.kind === k && (l.series.includes(e.series) || tv));
+    if (i >= 0) return i;
+  }
+  const own = it.lg.findIndex((l) => !l.kind && l.series.includes(e.series));
+  if (own >= 0) return own;
+  return it.lg.findIndex((l) => l.series.includes(e.series));
+}
+
 /** Az esemény látszik-e a követés alapján. */
-export function makeVisible(f: FollowState): (e: SportEvent) => boolean {
-  const allowed = new Map<SportId, { only: Set<string> | null; series: Set<string> | null; tv: RegExp | null }[]>();
+export function makeVisible(f0: FollowState): (e: SportEvent) => boolean {
+  const f = upgradeLabels(f0);
+  type Rule = { it: FollowItem; only: Set<string> | null; tv: RegExp | null; on: Set<number> | null; tvOn: boolean };
+  const allowed = new Map<SportId, Rule[]>();
   for (const id of f.items ?? []) {
     const it = BY_ID.get(id);
     if (!it) continue;
-    let series: Set<string> | null = null;
     const chosen = f.leagues[id];
     const tvOn = !f.tvOff?.includes(id);
     // 12-13 Laachi: a versenyek üresre is kapcsolhatók, és az „Egyéb TV-közvetítések” is kikapcsolható
+    let on: Set<number> | null = null;
     if (it.lg.length > 1 && (chosen || !tvOn)) {
-      const mapped = new Set(it.lg.flatMap((l) => l.series));
-      series = new Set(it.lg.filter((l) => !chosen || chosen.includes(l.label)).flatMap((l) => l.series));
-      // A TV-műsorból jövő sorozat, ha nem önálló verseny, a „Egyéb TV-közvetítések” sorral jár.
-      if (tvOn) for (const s of SERIES) if (s.sport === it.sport && s.tvOnly && !mapped.has(s.id)) series.add(s.id);
-      if (!series.size) continue;
+      on = new Set(it.lg.map((l, i) => (!chosen || chosen.includes(l.label) ? i : -1)).filter((i) => i >= 0));
+      if (!on.size && !tvOn) continue;
     }
     const arr = allowed.get(it.sport) ?? [];
-    arr.push({ only: it.only ? new Set(it.only) : null, series, tv: it.tv ?? null });
+    arr.push({ it, only: it.only ? new Set(it.only) : null, tv: it.tv ?? null, on, tvOn });
     allowed.set(it.sport, arr);
   }
   return (e) => {
     const rules = allowed.get(e.sport);
     if (!rules) return false;
-    return rules.some(
-      (r) => (!r.only || r.only.has(e.series)) && (!r.series || r.series.has(e.series)) && (!r.tv || !e.name || !TV_SERIES.has(e.series) || r.tv.test(e.name)),
-    );
+    return rules.some((r) => {
+      if (r.only && !r.only.has(e.series)) return false;
+      if (r.tv && e.name && TV_SERIES.has(e.series) && !r.tv.test(e.name)) return false;
+      if (!r.on) return true;
+      const i = rowOf(r.it, e);
+      if (i >= 0) return r.on.has(i);
+      // A TV-műsorból jövő sorozat, ha nem önálló verseny, az „Egyéb TV-közvetítések” sorral jár.
+      return r.tvOn && TV_SERIES.has(e.series);
+    });
   };
+}
+
+/**
+ * 12-14: a Követés versenysorai új nevet kaptak (pl. „Vb, Eb, olimpia” → Olimpia, Világbajnokság, Európa-bajnokság).
+ * A régi címkék sorozatai alapján minden új sor bekapcsol, amely a régi választás valamelyik sorozatát fedi,
+ * így egy korábban követett esemény sem tűnik el. Ismeretlen címke elhagyva. Kliens és worker is használja.
+ */
+const OLD_LABELS: Record<string, Record<string, string[]>> = {
+  americanfootball: { 'Olimpia (flag football)': ['af-og'] },
+  baseball: { 'Olimpia (baseball, softball)': ['baseball-og'] },
+  fieldhockey: { 'Eb, Pánamerikai Játékok': ['fih-champs'] },
+  handball: { 'Vb, Eb, olimpia': ['hb-champs'], 'EHF (Eb, vb, BL)': ['ehf'] },
+  basketball: { 'Vb, Eb, olimpia': ['bb-champs'] },
+  cricket: { 'Válogatottak és ICC-világesemények': ['cricket-intl'] },
+  soccer: { 'U21-es Eb': ['euro-u21'], 'Női Eb': ['euro-women'] },
+  volleyball: { 'Vb, olimpia': ['fivb-champs'], 'Eb, Európa-liga': ['cev-nt'] },
+  waterpolo: { 'World Aquatics (vb, világkupa)': ['wa-waterpolo'], Eb: ['ea-wp-champs'] },
+  tabletennis: { 'Vb és világkupa': ['tt-world'], 'Eb és Európa Játékok': ['tt-euro'] },
+  squash: { 'Vb, World Tour Finals': ['psa-champs'], 'PSA World Tour': ['psa-tour'] },
+  badminton: { 'Vb, Sudirman-kupa, World Tour Finals': ['bwf-champs'], 'BWF World Tour': ['bwf-tour'] },
+  biathlon: { 'Világbajnokság': ['ibu-ch'] },
+  bob: { 'Világkupa, vb, Eb': ['ibsf'] },
+  speedskating: { 'Rövidpálya': ['isu-st'], 'Hosszúpálya': ['isu-ss'] },
+  ski: { 'Alpesi sí': ['fis-al'], 'Sífutás': ['fis-cc'], 'Síugrás': ['fis-jp'], 'Északi összetett': ['fis-nk'], 'Freestyle sí': ['fis-fs'], 'Snowboard': ['fis-sb'] },
+  rowing: { 'Vb, Eb, világkupa': ['rowing-intl'] },
+  canoe: { 'Vb és világkupa': ['canoe-world'], 'Eb és Európa Játékok': ['canoe-euro'] },
+  swimming: {
+    'Vizes vb': ['wa-championships'], 'Medencés úszás': ['wa-swimming'], 'Nyílt vízi úszás': ['wa-openwater'], 'Műugrás': ['wa-diving'], 'Szinkronúszás': ['wa-artistic'],
+    'Úszó-Eb': ['ea-swimming'], 'Műugró-Eb': ['ea-diving'], 'Szinkronúszó-Eb': ['ea-artistic'], 'Nyílt vízi Eb, Európa-kupa': ['ea-openwater'],
+  },
+  sailing: { Olimpia: ['sailing-og'] },
+  athletics: { 'Világ- és Európa-bajnokság, olimpia': ['athletics-champs'] },
+  triathlon: { 'Vb, Eb, olimpia': ['tri-champs'] },
+  combat: { 'Ökölvívás: olimpia': ['boxing-champs'] },
+  taekwondo: { 'Vb, Eb': ['tkd-champs'] },
+  archery: { 'Vb, Eb, olimpia': ['archery-champs'] },
+  equestrian: { 'Vb, Eb': ['fei-champs'] },
+  shooting: { Vb: ['issf-champs'] },
+  climbing: { 'Vb, Eb, olimpia': ['climbing-champs'] },
+  weightlifting: { 'Vb, Eb, Európa Játékok': ['iwf-champs'] },
+  gymnastics: { Szertorna: ['fig-artistic'], 'Ritmikus gimnasztika': ['fig-rhythmic'], Gumiasztal: ['fig-trampoline'] },
+};
+export function upgradeLabels(f: FollowState): FollowState {
+  let leagues: Record<string, string[]> | null = null;
+  for (const [id, chosen] of Object.entries(f.leagues)) {
+    const it = BY_ID.get(id);
+    if (!it) continue;
+    const labels = new Set(it.lg.map((l) => l.label));
+    if (chosen.every((l) => labels.has(l))) continue;
+    // a régi választás sorozatai (a megmaradt címkékéi is), és minden új sor, amely ezek közül bármelyiket fedi
+    const old = OLD_LABELS[id] ?? {};
+    const series = new Set(chosen.flatMap((l) => old[l] ?? it.lg.find((x) => x.label === l)?.series ?? []));
+    const keep = new Set(chosen.filter((l) => labels.has(l) && !old[l]));
+    (leagues ??= { ...f.leagues })[id] = it.lg.filter((l) => keep.has(l.label) || l.series.some((s) => series.has(s))).map((l) => l.label);
+  }
+  return leagues ? { ...f, leagues } : f;
 }
 
 const TV_SERIES = new Set(SERIES.filter((s) => s.tvOnly).map((s) => s.id));
