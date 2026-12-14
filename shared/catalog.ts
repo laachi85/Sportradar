@@ -387,6 +387,8 @@ export interface StreamOpt {
   name: string;
   note: string;
   url: string | null;
+  /** 12-14 Laachi: a szolgáltató jele a streamsor elején (világos/sötét téma). */
+  logo?: { light: string; dark: string };
 }
 
 /**

@@ -212,7 +212,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                   const body = (
                     <>
                       <span className="sh-w-logo sh-w-stream">
-                        <Icon name="play" />
+                        {s.logo ? <img className="sh-w-slogo" src={dark ? s.logo.dark : s.logo.light} alt="" /> : <Icon name="play" />}
                       </span>
                       <span className="sh-w-b">
                         <span className="sh-w-t">{s.name}</span>

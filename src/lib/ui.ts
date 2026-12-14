@@ -135,14 +135,18 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
   return null;
 }
 
+// 12-14 Laachi: a streamsor elején a szolgáltató jele (Network4: Laachi küldte; TV2 Play: a tv2play.hu saját jele; m4sport.hu: az M4 Sport jele).
+const M4_LOGO = { light: '/logos/tv-sq/m4-sport-light.png', dark: '/logos/tv-sq/m4-sport-dark.png' };
+const N4_LOGO = { light: '/logos/stream/network4-light.svg', dark: '/logos/stream/network4-dark.svg' };
+const TV2PLAY_LOGO = { light: '/logos/stream/tv2play.svg', dark: '/logos/stream/tv2play.svg' };
 export const STREAM: Record<string, StreamOpt> = {
-  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
-  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/' },
-  Arena4: { name: 'Network4', note: 'előfizetéssel', url: null },
-  Match4: { name: 'Network4', note: 'előfizetéssel', url: null },
+  'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
+  'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
+  Arena4: { name: 'Network4', note: 'előfizetéssel', url: null, logo: N4_LOGO },
+  Match4: { name: 'Network4', note: 'előfizetéssel', url: null, logo: N4_LOGO },
   // 12-14 Laachi: a Spíler csatornák élőben nézhetők a TV2 Play Prémiumon (2022-03 óta).
-  'Spíler1 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null },
-  'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null },
+  'Spíler1 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
+  'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
 };
 
 export type { StreamOpt } from '../../shared/catalog';
