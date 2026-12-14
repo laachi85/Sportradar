@@ -149,12 +149,20 @@ export const STREAM: Record<string, StreamOpt> = {
   'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
 };
 
+/**
+ * 12-14 Laachi: a Spíler X nem TV-csatorna, csak a TV2 Play Prémiumon, előfizetéssel nézhető; a részletlapon ezért
+ * „Online” adásként jelenik meg, a szolgáltató nevével.
+ */
+export const STREAM_ONLY: Record<string, string> = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`Spíler X${n}`, 'TV2 Play Prémium, előfizetéssel']),
+);
+
 export type { StreamOpt } from '../../shared/catalog';
 import type { StreamOpt } from '../../shared/catalog';
 
 /** Az esemény streamlehetőségei: a csatornák streamje és a sorozat jogdíj szerinti streamje, ismétlés nélkül. */
 export function streamsFor(series: string, channels: string[]): StreamOpt[] {
-  const all = [...channels.flatMap((c) => { const st = STREAM[c] ?? (/^Spíler X\d+$/.test(c) ? STREAM['Spíler1 TV'] : undefined); return st ? [st] : []; }), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
+  const all = [...channels.flatMap((c) => (STREAM[c] ? [STREAM[c]!] : [])), ...(SERIES_STREAM[series] ? [SERIES_STREAM[series]!] : [])];
   return [...new Map(all.map((s) => [s.name, s])).values()];
 }
 

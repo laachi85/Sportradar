@@ -3,7 +3,7 @@ import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
-import { streamsFor, liveState, until, untilShort } from '../lib/ui';
+import { STREAM_ONLY, streamsFor, liveState, until, untilShort } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, HeadRow, Icon, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
@@ -201,8 +201,12 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                     <span className="sh-w-b">
                       <span className="sh-w-t">{b.programTitle || b.channel}</span>
                       <span className="sh-w-m tnum">
-                        <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
-                        {b.channel} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
+                        {STREAM_ONLY[b.channel] ? (
+                          <span className="sh-w-tag">Online</span>
+                        ) : (
+                          <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
+                        )}
+                        {b.channel}{STREAM_ONLY[b.channel] ? ` · ${STREAM_ONLY[b.channel]}` : ''} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
                         {fmtTime(b.start)}
                       </span>
                     </span>
