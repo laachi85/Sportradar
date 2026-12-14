@@ -700,5 +700,5 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f2-lgh+.f2-lsec{margin-top:0}
 
 /* 12-14: sportszer a kártya jobb alsó sarkában (kisebb, a fejléc logója alá nem lóg) */
-.gear{position:absolute;right:-4px;bottom:-6px;width:76px;height:76px;opacity:.3;pointer-events:none}
-.a-hero .gear,.sh-head .gear{width:104px;height:104px;right:-6px;bottom:-8px}
+.gear{position:absolute;right:-6px;bottom:-8px;width:106px;height:106px;opacity:.3;pointer-events:none}
+.a-hero .gear,.sh-head .gear{width:144px;height:144px;right:-10px;bottom:-12px}
