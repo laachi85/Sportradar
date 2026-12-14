@@ -1,0 +1,60 @@
+name: logo-fetch-spiler (ideiglenes)
+on:
+  push:
+    branches: [logo-fetch-spiler]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    if: "!contains(github.event.head_commit.message, 'letöltött')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Spíler logók keresése és letöltése
+        run: |
+          mkdir -p out && cd out
+          UA="SportRadar-logo-fetch/1.0 (github.com/laachi85)"
+          for w in hu.wikipedia.org commons.wikimedia.org en.wikipedia.org; do
+            for q in "Spíler" "Spiler"; do
+              curl -s -A "$UA" -G "https://$w/w/api.php" --data-urlencode "action=query" --data-urlencode "list=search" --data-urlencode "srnamespace=6" --data-urlencode "srlimit=50" --data-urlencode "srsearch=$q" --data-urlencode "format=json" -o "search-$w-$q.json"
+              sleep 2
+            done
+          done
+          for t in "Spíler_X" "Spíler_Extra" "Spíler1_TV" "Spíler2_TV" "Spíler_TV"; do
+            curl -s -A "$UA" -G "https://hu.wikipedia.org/w/api.php" --data-urlencode "action=query" --data-urlencode "titles=$t" --data-urlencode "prop=images|pageimages" --data-urlencode "piprop=original" --data-urlencode "format=json" -o "page-$t.json"
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json, glob, re, urllib.parse, subprocess, time
+          names = set()
+          for f in glob.glob('search-*.json') + glob.glob('page-*.json'):
+              try:
+                  d = json.load(open(f))
+              except Exception:
+                  continue
+              q = d.get('query', {})
+              w = f.split('-')[1] if f.startswith('search-') else 'hu.wikipedia.org'
+              for r in q.get('search', []):
+                  names.add((w, r['title']))
+              for p in q.get('pages', {}).values():
+                  for im in p.get('images', []):
+                      names.add(('hu.wikipedia.org', im['title']))
+          open('names.txt', 'w').write('\n'.join(f'{w}\t{n}' for w, n in sorted(names)))
+          for w, n in sorted(names):
+              if not re.search(r'(?i)sp[ií]ler', n):
+                  continue
+              fn = n.split(':', 1)[1].replace(' ', '_')
+              out = 'file-' + re.sub(r'[^A-Za-z0-9_.-]', '_', fn)
+              for host in [w, 'commons.wikimedia.org']:
+                  url = f'https://{host}/wiki/Special:FilePath/{urllib.parse.quote(fn)}'
+                  subprocess.run(['curl', '-sL', '-A', 'SportRadar-logo-fetch/1.0', '-o', out, '-w', '%{http_code} ' + url + '\n', url])
+                  time.sleep(2)
+                  head = open(out, 'rb').read(8)
+                  if head.startswith((b'<?xml', b'<svg', b'\x89PNG')):
+                      break
+          PY
+          ls -la
+      - name: Eredmény visszaírása
+        run: |
+          git config user.name bot && git config user.email bot@example.com
+          git add out && git commit -m "letöltött Spíler logók" && git push
