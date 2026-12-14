@@ -712,3 +712,5 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-hero-when,.a-hero-t{margin-top:18px}
 .a-hero-when .a-hero-t{margin-top:0}
 .a-hero:not(:has(.a-hero-bar)) .a-hero-n{margin-bottom:auto}
+/* 12-14 Laachi: az alcímnek is legyen rendes helye, ne tapadjon az alsó sávra. */
+.a-hero-n{padding-bottom:14px}
