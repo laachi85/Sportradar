@@ -101,7 +101,8 @@ interface ApiGame {
   teams?: { home?: { name?: string; logo?: string }; away?: { name?: string; logo?: string } };
 }
 
-const logoOf = (u?: string) => (u && /^https:\/\/media\.api-sports\.io\/(handball|volley)\/teams\/\d+\.png$/.test(u) ? { logo: u } : {});
+// 12-14: a röpis képtár logói nem tiszták (catalog.ts isUnreliableTeamLogo), csak a kézisekét használjuk.
+const logoOf = (u?: string) => (u && /^https:\/\/media\.api-sports\.io\/handball\/teams\/\d+\.png$/.test(u) ? { logo: u } : {});
 
 function makeApiSports(sport: SportId, host: string, kinds: Record<number, Kind>, minutes: number): Adapter {
   return {

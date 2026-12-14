@@ -1,4 +1,4 @@
-import { isLogoUrl } from './catalog';
+import { isLogoUrl, isUnreliableTeamLogo } from './catalog';
 import { parseMlszRound } from './adapters/handball-basket-hun';
 import type { SportEvent, SportId, TeamLogo } from './types';
 
@@ -72,7 +72,7 @@ export function parseDataprojectTeams(sport: SportId, html: string, seenAt: stri
 /** A futás eseményeinek résztvevői, amelyeknél a forrás hivatalos logót adott (pl. az EHF klubok, ha épp játszanak). */
 export function logosFromEvents(events: SportEvent[], seenAt: string): TeamLogo[] {
   const out: TeamLogo[] = [];
-  for (const e of events) for (const p of e.participants) if (p.logo && isLogoUrl(p.logo)) out.push({ sport: e.sport, name: p.name, logo: p.logo, seenAt });
+  for (const e of events) for (const p of e.participants) if (p.logo && isLogoUrl(p.logo) && !isUnreliableTeamLogo(p.logo)) out.push({ sport: e.sport, name: p.name, logo: p.logo, seenAt });
   return out;
 }
 

@@ -405,7 +405,10 @@ export function matchBroadcasts(events: SportEvent[], programs: TvProgram[], now
       if (evDisc && c.disc === undefined) c.disc = winterDiscipline(p.title);
       const pDisc = evDisc ? c.disc : null;
       if (evDisc && pDisc && pDisc !== evDisc) continue;
-      if (evGender && pg && evGender !== pg) continue;
+      // 12-14 Laachi: a port.hu a női BL Vasas Óbuda–Levallois adását „férfiak”-nak írta, így a hivatalos meccs mellett külön
+      // TV-esemény is lett. Percre pontos meccsnél, ha a műsorban mindkét csapat neve szerepel, a név dönt, nem a nem-szó
+      // (ugyanaz a két klub férfi- és női csapata nem játszik egy időben). Csapatnév nélküli műsornál a nem továbbra is kizár.
+      if (evGender && pg && evGender !== pg && !(teams && !ev.allDay && teams.every((tk) => tk.some((t) => padded.includes(` ${t} `))))) continue;
       let ok: boolean;
       if (ev.source === 'porthu') {
         // A TV-ből készült esemény saját adásai: azonos cím és kezdés.

@@ -1,4 +1,4 @@
-import { isLogoUrl } from '../shared/catalog';
+import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
@@ -207,9 +207,9 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
       }),
     ),
     sources: await latestRuns(env),
-    teams: (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results.map(
-      (t): TeamLogo => ({ sport: t.sport as TeamLogo['sport'], name: t.name, logo: t.logo, seenAt: t.seen_at }),
-    ),
+    teams: (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results
+      .filter((t) => !isUnreliableTeamLogo(t.logo))
+      .map((t): TeamLogo => ({ sport: t.sport as TeamLogo['sport'], name: t.name, logo: t.logo, seenAt: t.seen_at })),
   };
   return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
 }
