@@ -704,3 +704,11 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .art-w.g{-webkit-mask-image:none;mask-image:none}
 .gear{position:absolute;right:-8px;top:50%;width:136px;height:136px;transform:translateY(-50%);opacity:.24;pointer-events:none}
 .a-hero .gear,.sh-head .gear{width:190px;height:190px;right:-14px}
+/* 12-14 Laachi: egyforma jelméret (a teli kör zászló optikailag nagyobb a logónál), egyforma magas alsó sáv
+   (csak helyszín vagy közvetítés is), és felülről építkező nagy kártya, hogy a kezdési idő ne hullámozzon. */
+:is(.a-hero,.b-blk,.sh-head) .crest.fl{transform:scale(.88)}
+.b-blk-bar{min-height:0;height:42px}
+.a-hero-bar{min-height:0;height:50px;margin-top:auto}
+.a-hero-when,.a-hero-t{margin-top:18px}
+.a-hero-when .a-hero-t{margin-top:0}
+.a-hero:not(:has(.a-hero-bar)) .a-hero-n{margin-bottom:auto}
