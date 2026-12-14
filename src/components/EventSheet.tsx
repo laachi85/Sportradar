@@ -196,8 +196,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
               <div className="sh-info sh-watch">
                 {broadcasts.map((b) => (
                   <div key={`${b.channel}-${b.start}`} className="sh-w">
-                    <span className="sh-w-logo">
+                    <span className={`sh-w-logo${STREAM_ONLY[b.channel] ? ' sh-w-dual' : ''}`}>
                       <TvLogo channel={b.channel} onDark={dark} />
+                      {/* 12-14 Laachi: a Spíler X alatt a TV2 Play jele, ahol nézhető */}
+                      {STREAM_ONLY[b.channel] && <img className="sh-w-sub" src="/logos/stream/tv2play.svg" alt="TV2 Play" />}
                     </span>
                     <span className="sh-w-b">
                       <span className="sh-w-t">{b.programTitle || b.channel}</span>
