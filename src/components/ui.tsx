@@ -37,7 +37,7 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
 export function Art({ sport }: { sport: SportEvent['sport'] }) {
   return (
     <span className="art-w" aria-hidden="true">
-      <img className="gear" src={`/gear/${sport}.png`} alt="" width={224} height={224} loading="lazy" decoding="async" />
+      <img className="gear" src={`/gear/${sport}.png`} alt="" width={224} height={224} decoding="async" />
     </span>
   );
 }
