@@ -2,7 +2,7 @@ import { enrichSides, huNations, mergeCompetitions, mergeJointTennis, tvWindowMa
 import { Empty } from './components/Empty';
 import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
-import type { SportEvent } from '../shared/types';
+import type { Broadcast, SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
 import { addTvStages } from './lib/title';
 import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
@@ -12,7 +12,7 @@ import { usePushSync } from './lib/push';
 import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
 import { EventSheet } from './components/EventSheet';
-import { Icon } from './components/ui';
+import { Icon, currentPair } from './components/ui';
 import type { IconName } from './lib/icons';
 import { Today } from './views/Today';
 import { Day } from './views/Day';
@@ -92,11 +92,22 @@ export function App() {
       const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? []) : [];
       if (list.length) matches.set(tv, list);
     }
+    // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
+    // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
+    const extraB: Broadcast[] = [];
+    const hideTv = new Set<string>();
+    const today = budapestDate(now);
+    for (const [tv, list] of matches) {
+      if (!merged.tvComp.has(tv)) continue;
+      const own = data.broadcasts.filter((b) => b.eventId === tv);
+      for (const m of list) if (m.featured) for (const b of own) extraB.push({ ...b, eventId: m.id });
+      if (currentPair(list, now.getTime(), today)?.m.featured) hideTv.add(tv);
+    }
     return {
-      events: sorted.filter((e) => !isSubEvent(e.id) || e.featured),
+      events: sorted.filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id)),
       matches,
       covered: merged.coveredDays,
-      bmap: broadcastsByEvent(data.broadcasts),
+      bmap: broadcastsByEvent(extraB.length ? [...data.broadcasts, ...extraB] : data.broadcasts),
       sources: data.sources,
       generatedAt: data.generatedAt,
       now,

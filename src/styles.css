@@ -724,8 +724,3 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-w-sub{width:40px;height:40px;object-fit:contain}
 /* 12-14: a széles streamjel (RTL+) a cella szélességéig nőhet */
 .sh-w-slogo[src*='rtlplus']{width:56px}
-/* 12-14 Laachi: a közvetítés sávjában a helyszín helyén az adás párosítása (élő pont vagy kezdési idő) */
-.bb-pair{gap:7px}
-.bb-pair .a-dot{width:7px;height:7px;flex:none;box-shadow:none}
-.bb-pair b{flex:none;font-weight:700}
-.a-dot.sm{width:6px;height:6px;margin:0 6px 1px 0;vertical-align:middle;box-shadow:none}

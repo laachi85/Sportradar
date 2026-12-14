@@ -66,14 +66,11 @@ export function tvShort(c: string): string {
  * Kártya alsó sávja (Naptár és Ma kiemelt kártya). 12-13 12:11 Laachi (felülírja a 12-12 21:43-at):
  * helyszín BALRA, közvetítés JOBBRA; helyszín nélkül a közvetítés is jobbra marad.
  */
-function BroadcastBar({ chs, stream, place: pl, className, pair }: { chs: string[]; stream: string | undefined; place?: string; className: string; pair?: ReactNode }) {
-  if (!chs.length && !stream && !pl && !pair) return null;
+function BroadcastBar({ chs, stream, place: pl, className }: { chs: string[]; stream: string | undefined; place?: string; className: string }) {
+  if (!chs.length && !stream && !pl) return null;
   return (
     <span className={className}>
-      {/* 12-14 Laachi: a közvetítés sávjában a helyszín helyén az adás épp zajló (vagy következő) párosítása, így a kártya nem nő. */}
-      {pair ? (
-        <span className="bb-place bb-pair">{pair}</span>
-      ) : pl && (
+      {pl && (
         <span className="bb-place">
           <Icon name="pin" className="i pin" />
           <span className="ell">{pl}</span>
@@ -341,6 +338,7 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
 export function Hero({ e }: { e: SportEvent }) {
   const app = useApp();
   const st = liveState(e, app.now.getTime(), app.today);
+  const d = shownAs(e, app);
   const chs = channels(app.bmap, e.id);
   return (
     <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
@@ -366,9 +364,9 @@ export function Hero({ e }: { e: SportEvent }) {
           }
         />
       </span>
-      <span className="a-hero-t tnum">{fmtTime(e.start)}</span>
-      <Teams e={e} className="a-hero-n" size={32} />
-      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} pair={pairNode(app.matches.get(e.id))} className="b-blk-bar a-hero-bar" />
+      <span className="a-hero-t tnum">{fmtTime(d.start)}</span>
+      <Teams e={d} className="a-hero-n" size={32} />
+      <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
   );
 }
@@ -387,34 +385,28 @@ export function currentPair(list: SportEvent[] | undefined, now: number, today: 
   const next = left.find((m) => liveState(m, now, today) === 'upcoming');
   return next ? { m: next, live: false } : null;
 }
-const pairText = (m: SportEvent) => `${m.participants[0]!.name} – ${m.participants[1]!.name}`;
 
-/** A sávba kerülő párosítás: élő ponttal, vagy a kezdési idővel. */
-function Pairing({ list }: { list?: SportEvent[] }) {
-  const app = useApp();
-  const c = currentPair(list, app.now.getTime(), app.today);
-  if (!c) return null;
-  return (
-    <>
-      {c.live ? <i className="a-dot" aria-label="élő" /> : <b className="tnum">{fmtTime(c.m.start)}</b>}
-      <span className="ell">{pairText(c.m)}</span>
-    </>
-  );
+/**
+ * 12-14 21:54 Laachi: a közvetítés kártyája úgy nézzen ki, mint egy meccskártya. Ha az adásnak van épp zajló (vagy következő)
+ * meccse, a kártya azt mutatja (két fél zászlóval, a meccs ideje); a sorozat, a csatorna és a lap az adásé marad.
+ */
+export function shownAs(e: SportEvent, app: { matches: Map<string, SportEvent[]>; now: Date; today: string }): SportEvent {
+  const c = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
+  return c ? { ...e, name: c.m.name, participants: c.m.participants, start: c.m.start } : e;
 }
-const pairNode = (list?: SportEvent[]) => (list?.length ? <Pairing list={list} /> : undefined);
 
 /** Lista sor: idő, sportág, név, első csatorna. */
-export function Row({ e }: { e: SportEvent }) {
+export function Row({ e: tv }: { e: SportEvent }) {
   const app = useApp();
-  const st = liveState(e, app.now.getTime(), app.today);
+  // 12-14 Laachi: a közvetítés sora is meccssorként, az adás épp zajló (vagy következő) meccsével (shownAs).
+  const e = shownAs(tv, app);
+  const st = liveState(tv, app.now.getTime(), app.today);
   const chs = channels(app.bmap, e.id);
   const p = place(e);
   const t = titleParts(e);
   const sub = [kickerText(t), t.sub || (p && !e.name.includes(p) ? p : '')].filter(Boolean).join(' · ');
-  // 12-14 Laachi: a közvetítés sorában az adás épp zajló (vagy következő) párosítása, a műsoridő szerint frissül.
-  const pair = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
   return (
-    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
+    <button type="button" className={`a-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)}>
       <span className="a-row-t tnum">
         {fmtTime(e.start)}
         {st === 'live' && <i className="a-dot" aria-label="élő" />}
@@ -437,14 +429,7 @@ export function Row({ e }: { e: SportEvent }) {
         <small>
           <span className="ell">
             {st === 'cancelled' ? 'Elmarad · ' : st === 'postponed' ? 'Elhalasztva · ' : ''}
-            {pair ? (
-              <>
-                {pair.live ? <i className="a-dot sm" aria-label="élő" /> : `${fmtTime(pair.m.start)} `}
-                {pairText(pair.m)}
-              </>
-            ) : (
-              sub
-            )}
+            {sub}
           </span>
         </small>
       </span>
@@ -606,8 +591,8 @@ function Block({ e }: { e: SportEvent }) {
           mid={st === 'cancelled' ? <span className="b-tag">Elmarad</span> : st === 'postponed' ? <span className="b-tag">Elhalasztva</span> : null}
         />
       </span>
-      <Teams e={e} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
-<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} pair={pairNode(app.matches.get(e.id))} className="b-blk-bar" />
+      <Teams e={shownAs(e, app)} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
+<BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
     </button>
   );
 }
