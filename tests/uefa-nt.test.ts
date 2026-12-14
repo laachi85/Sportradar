@@ -70,8 +70,8 @@ describe('Válogatott Eb-k selejtezőkkel (UEFA)', () => {
     const names = soccer.lg.map((l) => l.label);
     expect(names.indexOf('Világbajnokság')).toBeLessThan(names.indexOf('Európa-bajnokság'));
     expect(names.indexOf('Európa-bajnokság')).toBeLessThan(names.indexOf('Bajnokok Ligája'));
-    expect(names).toContain('U21-es Eb');
-    expect(names).toContain('Női Eb');
+    expect(names).toContain('U21-es Európa-bajnokság');
+    expect(names).toContain('Női Európa-bajnokság');
     for (const id of ['euro', 'euro-u21', 'euro-women']) expect(SERIES.find((s) => s.id === id)?.sport).toBe('soccer');
     // Csak az Eb-t követve a magyar selejtező látszik, a BL nem.
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
