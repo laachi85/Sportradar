@@ -34,10 +34,13 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
  * 12-14 Laachi: a kártya jobb alsó sarkában a sportág generált sportszer-rajza (fehér vonal, átlátszó PNG, public/gear).
  * A pályarajz (artSvg) tartalék marad, ha egy sportágnak nincs képe.
  */
+/** A képek CacheFirst gyorsítótárban vannak (vite.config): képcserénél ezt növelni kell, különben a telefon a régit mutatja. */
+export const GEAR_V = 3;
+
 export function Art({ sport }: { sport: SportEvent['sport'] }) {
   return (
     <span className="art-w" aria-hidden="true">
-      <img className="gear" src={`/gear/${sport}.png`} alt="" width={224} height={224} decoding="async" />
+      <img className="gear" src={`/gear/${sport}.png?v=${GEAR_V}`} alt="" width={224} height={224} decoding="async" />
     </span>
   );
 }
