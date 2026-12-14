@@ -700,5 +700,7 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f2-lgh+.f2-lsec{margin-top:0}
 
 /* 12-14: sportszer a kártya jobb alsó sarkában (kisebb, a fejléc logója alá nem lóg) */
-.gear{position:absolute;right:-8px;bottom:-12px;width:136px;height:136px;opacity:.24;pointer-events:none}
-.a-hero .gear,.sh-head .gear{width:190px;height:190px;right:-14px;bottom:-18px}
+/* 12-14 Laachi: a rajz függőlegesen a kártya közepén, egyforma méretben, maszk nélkül (a maszk a kártya méretétől függően halványította). */
+.art-w.g{-webkit-mask-image:none;mask-image:none}
+.gear{position:absolute;right:-8px;top:50%;width:136px;height:136px;transform:translateY(-50%);opacity:.24;pointer-events:none}
+.a-hero .gear,.sh-head .gear{width:190px;height:190px;right:-14px}
