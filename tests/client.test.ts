@@ -39,7 +39,7 @@ describe('követés', () => {
   });
   it('versenyszűrés: a TV-műsorból jövő sorozat megmarad', () => {
     let f = toggleItem({ items: null, leagues: {} }, 'soccer');
-    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Eb', 'Női Eb', ...TV_TO_OWN.flatMap((m) => m.labels)]) f = toggleLeague(f, 'soccer', l);
+    for (const l of ['NB II', 'Női NB I', 'Férfi futsal NB I', 'Női futsal NB I', 'Bajnokok Ligája', 'Európa-liga', 'Konferencialiga', 'Nemzetek Ligája', 'Világbajnokság', 'Olimpia', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Női Bajnokok Ligája', 'Futsal Bajnokok Ligája', 'Európa-bajnokság', 'U21-es Európa-bajnokság', 'Női Európa-bajnokság', ...TV_TO_OWN.flatMap((m) => m.labels)]) f = toggleLeague(f, 'soccer', l);
     expect(f.leagues.soccer).toEqual(['NB I']);
     const vis = makeVisible(f);
     expect(vis(ev({ sport: 'soccer', series: 'hun-nb1' }))).toBe(true);
@@ -405,16 +405,18 @@ describe('Szervezői logók fájljai (08:00)', () => {
 });
 
 import { leagueMark } from '../src/views/Follow';
-import { CATALOG } from '../src/lib/follow';
+import { CATALOG, upgradeLabels } from '../src/lib/follow';
 describe('Logós versenyválasztó (08:11 Laachi: vízszintes sorok)', () => {
   const item = (id: string) => CATALOG.flatMap((g) => g.items).find((i) => i.id === id)!;
   it('saját logó ahol van; ismétlődő vagy hiányzó logó helyett a szakág ikonja', () => {
     const soccer = item('soccer');
-    expect(leagueMark(soccer, ['ucl']).logo?.light).toBe('/logos/org/ucl.svg');
-    expect(leagueMark(soccer, ['wc']).logo).toBeNull();
+    const row = (it: ReturnType<typeof item>, label: string) => it.lg.find((l) => l.label === label)!;
+    expect(leagueMark(soccer, row(soccer, 'Bajnokok Ligája')).logo?.light).toBe('/logos/org/ucl.svg');
+    expect(leagueMark(soccer, row(soccer, 'Világbajnokság')).logo).toBeNull();
     const ski = item('ski');
-    expect(leagueMark(ski, ['fis-al']).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
-    expect(leagueMark(item('swimming'), ['wa-diving']).logo).toBeNull();
+    expect(leagueMark(ski, row(ski, 'Alpesi sí-világkupa')).logo).toBeNull(); // FIS-logó minden szakágnál ismétlődne
+    // 12-14: az Olimpia sor mindenhol az olimpia jelét kapja
+    expect(leagueMark(soccer, row(soccer, 'Olimpia')).sport).toBe('multisport');
   });
 });
 
@@ -484,8 +486,9 @@ describe('Követés: rendszer (13-12 09:22 Laachi: rend a listában)', () => {
     for (const it of ITEMS) {
       const own = SERIES.filter((s) => s.sport === it.sport && !tvOnly.has(s.id) && (!it.only || it.only.includes(s.id))).map((s) => s.id);
       const listed = new Set(it.lg.flatMap((l) => l.series));
-      if (own.length >= 2) missing.push(...own.filter((x) => !listed.has(x)).map((x) => `${it.id}:${x}`));
-      else expect(it.lg.length, it.id).toBe(0);
+      // 12-14: egy sorozatú sportágnak is lehet versenylistája (Olimpia, Világbajnokság…), de akkor minden saját sorozat benne van
+      if (it.lg.length) missing.push(...own.filter((x) => !listed.has(x)).map((x) => `${it.id}:${x}`));
+      else expect(own.length, it.id).toBeLessThan(2);
     }
     expect(missing).toEqual([]);
     // nincs sorozat két tételben (a vegyes TV-sorozatot cím szerint osztjuk)
@@ -507,7 +510,7 @@ describe('Követés: rendszer (13-12 09:22 Laachi: rend a listában)', () => {
   it('a régi követés átíródik az új tételekre', () => {
     expect(migrate({ items: ['f1', 'motogp', 'soccer'], leagues: {} })).toEqual({ items: ['soccer', 'autosport', 'motorbike'], leagues: { autosport: ['Forma–1'], motorbike: ['MotoGP'] } });
     expect(migrate({ items: ['f1', 'f2f3'], leagues: { f2f3: ['Formula 2'] } })).toEqual({ items: ['autosport'], leagues: { autosport: ['Forma–1', 'Formula 2'] } });
-    expect(migrate({ items: ['winter'], leagues: { winter: ['Alpesi sí', 'Curling'] } })).toEqual({ items: ['curling', 'ski'], leagues: { ski: ['Alpesi sí'] } });
+    expect(upgradeLabels(migrate({ items: ['winter'], leagues: { winter: ['Alpesi sí', 'Curling'] } }))).toEqual({ items: ['curling', 'ski'], leagues: { ski: ['Világbajnokság', 'Alpesi sí-világkupa'] } });
     const ok = { items: ['soccer'], leagues: {} };
     expect(migrate(ok)).toBe(ok);
   });
