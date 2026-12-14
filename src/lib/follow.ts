@@ -189,11 +189,33 @@ function withTv(f: FollowState, id: string, on: boolean): FollowState {
   return next;
 }
 
-/** Csoportszintű kapcsoló: a csoport minden tétele be vagy ki (a többi csoport érintetlen). */
+/**
+ * Csoportszintű kapcsoló: a csoport minden tétele be vagy ki (a többi csoport érintetlen).
+ * 12-14 Laachi: a „Mind be” teljesen bekapcsol: a tétel minden versenye és az Egyéb TV-közvetítések sor is.
+ */
 export function setGroup(f: FollowState, ids: string[], on: boolean): FollowState {
   const cur = new Set(f.items ?? []);
   for (const id of ids) on ? cur.add(id) : cur.delete(id);
-  return { ...f, items: ITEMS.filter((i) => cur.has(i.id)).map((i) => i.id) };
+  let next: FollowState = { ...f, items: ITEMS.filter((i) => cur.has(i.id)).map((i) => i.id) };
+  if (on) for (const id of ids) next = setAllLeagues(next, id, true);
+  return next;
+}
+
+/** A tétel teljesen be van-e kapcsolva: követett, nincs versenyszűkítés, és a TV-sor sincs kikapcsolva. */
+export function isFull(f: FollowState, id: string): boolean {
+  const it = BY_ID.get(id);
+  if (!it || !(f.items ?? []).includes(id)) return false;
+  const sel = f.leagues[id];
+  return (!sel || it.lg.every((l) => sel.includes(l.label))) && !f.tvOff?.includes(id);
+}
+
+/**
+ * 12-14 Laachi: a Követés fő kapcsolója MINDENT be- vagy kikapcsol: minden sportág, minden verseny, minden
+ * Egyéb TV-közvetítések sor. Kikapcsolásnál a versenyszűkítés is törlődik, így egy sportág újra bekapcsolva teljes.
+ */
+export function setEverything(f: FollowState, on: boolean): FollowState {
+  const { tvOff: _tv, ...rest } = f;
+  return { ...rest, items: on ? ITEMS.map((i) => i.id) : [], leagues: {} };
 }
 
 /** A követett sportágak listája (az iCal-hivatkozáshoz). */

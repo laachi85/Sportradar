@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Empty } from '../components/Empty';
-import { CATALOG, SECTION_LABEL, type FollowItem, type FollowState, type League, setAllLeagues, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
+import { CATALOG, ITEMS, SECTION_LABEL, type FollowItem, type FollowState, type League, isFull, setAllLeagues, setEverything, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Icon, SportGlyph, orgSize } from '../components/ui';
 
@@ -24,6 +24,7 @@ export function Follow({ first, follow, save, onDone, dark }: Props) {
   const nq = norm(q.trim());
   const groups = CATALOG.map((g) => ({ g: g.g, items: g.items.filter((s) => !nq || norm(`${s.name} ${s.org} ${s.note ?? ''} ${s.lg.map((l) => l.label).join(' ')}`).includes(nq)) })).filter((g) => g.items.length);
   const n = on.size;
+  const allOn = ITEMS.every((s) => isFull(follow, s.id));
 
   const row = (s: FollowItem) => {
     const isOn = on.has(s.id);
@@ -125,35 +126,36 @@ export function Follow({ first, follow, save, onDone, dark }: Props) {
         <div>
           <h1>{first ? 'Mit követsz?' : 'Követés'}</h1>
         </div>
-        {/* 20:34 Laachi: a fő Mind ki a fejlécbe, a Beállítások helyére (az saját fület kapott) */}
-        {undo ? (
+        {/* 20:34 Laachi: a fő kapcsoló a fejlécben. 12-14 Laachi: egy nyomás MINDENT be, egy MINDENT ki
+            (sportágak, versenyek, Egyéb TV-közvetítések); utána a Visszavonás ikon mellette, amíg mást nem változtatsz. */}
+        <div className="f2-acts">
+          {undo && (
+            <button
+              type="button"
+              className="f2-clear f2-undo"
+              aria-label="Visszavonás"
+              title="Visszavonás"
+              onClick={() => {
+                save(undo);
+                setUndo(null);
+              }}
+            >
+              <Icon name="undo" />
+            </button>
+          )}
           <button
             type="button"
             className="f2-clear"
             onClick={() => {
-              save(undo);
-              setUndo(null);
+              setUndo(follow);
+              setOpen(null);
+              save(setEverything(follow, !allOn));
             }}
           >
-            <Icon name="undo" />
-            Visszavonás
+            <Icon name={allOn ? 'x' : 'check'} />
+            {allOn ? 'Mind ki' : 'Mind be'}
           </button>
-        ) : (
-          n > 0 && (
-            <button
-              type="button"
-              className="f2-clear"
-              onClick={() => {
-                setUndo(follow);
-                setOpen(null);
-                save({ ...follow, items: [] });
-              }}
-            >
-              <Icon name="x" />
-              Mind ki
-            </button>
-          )
-        )}
+        </div>
       </header>
       <div className="f2-sub">
         <p className="fw-sub">Csak ezek jelennek meg a naptárban és a reggeli összefoglalóban.</p>
@@ -186,7 +188,7 @@ export function Follow({ first, follow, save, onDone, dark }: Props) {
               <h2>{g.g}</h2>
               {g.items.length > 1 && (() => {
                 const ids = g.items.map((s) => s.id);
-                const all = ids.every((id) => on.has(id));
+                const all = ids.every((id) => isFull(follow, id));
                 return (
                   <button
                     type="button"

@@ -2,7 +2,7 @@ import { titleParts } from '../src/lib/title';
 import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { pickToday } from '../src/lib/today';
-import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, toggleTv, tvSeriesOf, BY_ID, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate, TV_TO_OWN } from '../src/lib/follow';
+import { makeVisible, toggleItem, toggleLeague, setAllLeagues, setGroup, setEverything, isFull, toggleTv, tvSeriesOf, BY_ID, followedSports, followedSeries, ITEMS, CATALOG as FOLLOW_CATALOG, migrate, TV_TO_OWN } from '../src/lib/follow';
 import { flagCode } from '../src/lib/flags';
 
 const ev = (p: Partial<SportEvent>): SportEvent => ({
@@ -84,6 +84,29 @@ describe('követés', () => {
     expect(tvSeriesOf(BY_ID.get('padel')!)).toEqual([]);
     expect(tvSeriesOf(BY_ID.get('soccer')!)).toEqual(['soccer-tv']);
     expect(tvSeriesOf(BY_ID.get('autosport')!)).toEqual(['motorsport-tv']);
+  });
+});
+
+describe('Követés fő kapcsoló', () => {
+  it('Mind be: minden sportág, minden verseny, minden TV-sor; Mind ki: semmi; csoport Mind be is teljes', () => {
+    let f = toggleTv(setAllLeagues(toggleItem({ items: null, leagues: {} }, 'soccer'), 'soccer', false), 'soccer');
+    f = toggleLeague(f, 'soccer', 'Világbajnokság');
+    const all = setEverything({ ...f, tvOff: ['soccer', 'handball'] }, true);
+    expect(all.items).toEqual(ITEMS.map((i) => i.id));
+    expect(all.leagues).toEqual({});
+    expect(all.tvOff).toBeUndefined();
+    expect(ITEMS.every((i) => isFull(all, i.id))).toBe(true);
+    const vis = makeVisible(all);
+    expect(vis(ev({ sport: 'soccer', series: 'epl' }))).toBe(true);
+    expect(vis(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
+    const none = setEverything(all, false);
+    expect(none.items).toEqual([]);
+    expect(makeVisible(none)(ev({ sport: 'soccer', series: 'epl' }))).toBe(false);
+    expect(ITEMS.some((i) => isFull(none, i.id))).toBe(false);
+    // csoport: szűkített foci + Mind be → teljes
+    const ids = FOLLOW_CATALOG.find((g) => g.g === 'Csapatsportok')!.items.map((i) => i.id);
+    const g = setGroup({ items: ['soccer'], leagues: { soccer: ['Világbajnokság'] }, tvOff: ['soccer'] }, ids, true);
+    expect(ids.every((id) => isFull(g, id))).toBe(true);
   });
 });
 
