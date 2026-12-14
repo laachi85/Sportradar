@@ -33,3 +33,10 @@ describe('sportági kártya: saját rajz és saját szín', () => {
   });
   it('motorsport grafit marad', () => expect(FILL.motorsport).toBe('#3F3F46'));
 });
+
+describe('sportszer-rajz a kártya sarkában', () => {
+  it('minden sportágnak van átlátszó PNG-je (public/gear)', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const s of SPORTS) expect(existsSync(`public/gear/${s.id}.png`), s.id).toBe(true);
+  });
+});

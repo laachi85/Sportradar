@@ -30,9 +30,19 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
   );
 }
 
+/**
+ * 12-14 Laachi: a kártya jobb alsó sarkában a sportág generált sportszer-rajza (fehér vonal, átlátszó PNG, public/gear).
+ * A pályarajz (artSvg) tartalék marad, ha egy sportágnak nincs képe.
+ */
 export function Art({ sport }: { sport: SportEvent['sport'] }) {
-  return <span className="art-w" aria-hidden="true" dangerouslySetInnerHTML={{ __html: artSvg(sport) }} />;
+  return (
+    <span className="art-w" aria-hidden="true">
+      <img className="gear" src={`/gear/${sport}.png`} alt="" width={224} height={224} loading="lazy" decoding="async" />
+    </span>
+  );
 }
+/** Pályarajz (régi kártyadísz) — tartalék, a teszt őrzi. */
+export const fieldArt = artSvg;
 
 export function Flag({ country, small = false }: { country: string | null; small?: boolean }) {
   const src = flagUrl(country);
