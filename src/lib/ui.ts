@@ -139,6 +139,8 @@ export function tvSquare(channel: string, onDark: boolean): string | null {
 const M4_LOGO = { light: '/logos/tv-sq/m4-sport-light.png', dark: '/logos/tv-sq/m4-sport-dark.png' };
 const N4_LOGO = { light: '/logos/stream/network4-light.svg', dark: '/logos/stream/network4-dark.svg' };
 const TV2PLAY_LOGO = { light: '/logos/stream/tv2play.svg', dark: '/logos/stream/tv2play.svg' };
+// 12-15 Laachi: az Eurosport 1 és 2 élőben az HBO Maxon is megy (Sport kiegészítővel, help.hbomax.com/hu „Sport az HBO Maxon”).
+const HBOMAX_LOGO = { light: '/logos/stream/hbomax-light.svg', dark: '/logos/stream/hbomax-dark.svg' };
 export const STREAM: Record<string, StreamOpt> = {
   'M4 Sport': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
   'M4 Sport+': { name: 'm4sport.hu', note: 'ingyenes', url: 'https://m4sport.hu/', logo: M4_LOGO },
@@ -147,6 +149,8 @@ export const STREAM: Record<string, StreamOpt> = {
   // 12-14 Laachi: a Spíler csatornák élőben nézhetők a TV2 Play Prémiumon (2022-03 óta).
   'Spíler1 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
   'Spíler2 TV': { name: 'TV2 Play Prémium', note: 'előfizetéssel', url: null, logo: TV2PLAY_LOGO },
+  'Eurosport 1': { name: 'HBO Max', note: 'Sport kiegészítővel', url: null, logo: HBOMAX_LOGO },
+  'Eurosport 2': { name: 'HBO Max', note: 'Sport kiegészítővel', url: null, logo: HBOMAX_LOGO },
 };
 
 /**
