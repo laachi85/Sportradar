@@ -22,7 +22,7 @@ const FAMILY: [RegExp, string][] = [
   [/\bfelcso|\bhalfpipe/, 'hp'],
   [/\bslopestyle/, 'ss'],
   [/\bbig air/, 'ba'],
-  [/\bski ?cross|\bskicross/, 'skx'],
+  [/\bski ?cross|\bskicross|\bsi ?krossz?/, 'skx'],
   [/\bsnowboard ?cross|\bsbx\b/, 'sbx'],
   [/\bmogul/, 'mo'],
   [/\bakrobatika|\baerials/, 'ae'],

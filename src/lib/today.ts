@@ -19,7 +19,8 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const finished = timed.filter((e) => e.startDate === today && st(e) === 'finished').reverse();
   const done = finished.length;
   // Ma zajló egész napos esemény; az időpont nélküli meccs is ide tartozik, csak nem „Élő” (ui.ts liveState).
-  const multi = events.filter((e) => e.allDay && e.startDate <= today && today <= e.endDate && !['postponed', 'cancelled'].includes(st(e)) && !covered?.get(e.id)?.has(today));
+  // 12-15 Laachi: az elmaradt verseny is látsszon („Elmarad” jellel), ne csak a részletlapon; a Naptár is így mutatja.
+  const multi = events.filter((e) => e.allDay && e.startDate <= today && today <= e.endDate && !covered?.get(e.id)?.has(today));
   const days = [1, 2, 3].map((i) => addDays(today, i)).map((d) => ({ d, list: timed.filter((e) => e.startDate === d) })).filter((x) => x.list.length);
   return { heroes, rest, done, finished, multi, days };
 }

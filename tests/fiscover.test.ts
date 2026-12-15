@@ -18,6 +18,8 @@ describe('FIS-futam és TV-közvetítés összevonása', () => {
   it('versenyszám-család magyar és angol névből', () => {
     expect(disciplineFamily('Óriás-műlesiklás 1. futam')).toBe('gs');
     expect(disciplineFamily('férfi óriás-műlesiklás')).toBe('gs');
+    expect(disciplineFamily('férfi síkrossz')).toBe('skx');
+    expect(disciplineFamily('Síkrossz-világkupa, férfiak')).toBe('skx');
     expect(disciplineFamily('Szuperóriás-műlesiklás')).toBe('sg');
     expect(disciplineFamily('szuper-G')).toBe('sg');
     expect(disciplineFamily('Műlesiklás 2. futam')).toBe('sl');

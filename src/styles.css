@@ -530,6 +530,7 @@ html:has(dialog.sheet[open]){overflow:hidden}
 .a-comp-ln .i{width:16px;height:16px;flex:none}
 .a-comp-ln .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-comp-ln img,.a-comp-ln .fl{width:16px;height:16px;flex:none}
+.a-comp-st{flex:none;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
 .a-comp-nth{margin-left:auto;flex:none;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:12px;font-weight:700}
 .a-comp-prog{height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .a-comp-prog i{display:block;height:100%;border-radius:2px;background:var(--lime)}

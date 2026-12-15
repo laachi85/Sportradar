@@ -125,6 +125,9 @@ describe('FIS (api.fis-ski.com naptár-ZIP)', () => {
   it('versenyszám-nevek magyarul, csapatváltozattal', () => {
     expect(disciplineHu('Giant Slalom')).toBe('óriás-műlesiklás');
     expect(disciplineHu(' Super G ')).toBe('szuper-G');
+    // 12-15 Laachi: magyarul síkrossz, nem „skicross”.
+    expect(disciplineHu('Ski Cross')).toBe('síkrossz');
+    expect(disciplineHu('Ski Cross Team')).toBe('síkrossz, csapat');
     expect(disciplineHu('Freeski Halfpipe')).toBe('félcső');
     expect(disciplineHu('Aerials Team')).toBe('akrobatika, csapat');
     expect(disciplineHu('Individual Gundersen')).toBe('Gundersen');

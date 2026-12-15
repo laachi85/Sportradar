@@ -34,6 +34,10 @@ describe('Ma oldal', () => {
     expect(r.rest.map((e) => e.id)).toEqual([...lives.map((e) => e.id), 'm']);
     expect(r.finished.map((e) => e.id)).toEqual(['d']);
   });
+  it('az elmaradt egész napos verseny is a zajló versenyek közt van (Elmarad jellel)', () => {
+    const skx = ev({ id: 'fis:race:1', allDay: true, status: 'cancelled', startDate: '2026-12-12', endDate: '2026-12-12' });
+    expect(pickToday([skx], now, '2026-12-12').multi.map((e) => e.id)).toEqual(['fis:race:1']);
+  });
   it('az éjfél előtt kezdődött, még élő esemény is a Ma még listában van', () => {
     const night = ev({ id: 'n', start: '2026-12-11T22:30:00Z', end: '2026-12-12T19:00:00Z', startDate: '2026-12-11', endDate: '2026-12-12' });
     expect(pickToday([night], now, '2026-12-12').rest.map((e) => e.id)).toEqual(['n']);

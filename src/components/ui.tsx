@@ -458,13 +458,15 @@ export function Comp({ e, day }: { e: SportEvent; day?: string }) {
   // 21:52 Laachi: ország a helyszínből is (pl. „Reggio Calabria, Italy” → Olaszország, zászlóval)
   const pi = placeInfo(e.venue, e.country);
   const where = [...pi.parts.slice(-2), countryName(pi.country)].filter(Boolean).join(', ');
+  // 12-15 Laachi: az elmaradt verseny a kártyán is látszik, nem csak a részletlapon (mint a Naptár meccskártyáin).
+  const st = e.status === 'cancelled' ? 'Elmarad' : e.status === 'postponed' ? 'Elhalasztva' : null;
   return (
-    <button type="button" className="a-comp" style={sc(e)} onClick={() => app.openEvent(e)}>
+    <button type="button" className={`a-comp${st ? ' off' : ''}`} style={sc(e)} onClick={() => app.openEvent(e)}>
       <span className="a-comp-top hd">
-        <HeadRow e={e} onColor={app.dark} />
+        <HeadRow e={e} onColor={app.dark} mid={st ? <span className="a-comp-st">{st}</span> : null} />
       </span>
       <span className="a-comp-tt">
-        <b className="a-comp-t">{t.title}</b>
+        <b className={`a-comp-t${e.status === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         {t.sub && <small className="a-comp-sub">{t.sub}</small>}
       </span>
       {/* 22:20 Laachi: a helyszín a cím alatt, a dátum elválasztója fölött. */}
