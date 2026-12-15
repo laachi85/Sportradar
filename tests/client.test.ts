@@ -24,6 +24,24 @@ describe('Ma oldal', () => {
     const later = ev({ id: 'm', start: '2026-12-12T20:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12' });
     expect(pickToday([live, later, ev({ id: 'h' })], now, '2026-12-12').heroes.map((e) => e.id)).toEqual(['l', 'm']);
   });
+  // 12-15 Laachi: „Miért hiányoznak események a Ma még listából, ha a Naptárban benne vannak?”
+  it('a Ma még lista minden hátralévő mai eseményt tartalmaz, akkor is, ha 5-nél több élő van', () => {
+    const lives = [0, 1, 2, 3, 4, 5, 6].map((i) => ev({ id: `l${i}`, start: `2026-12-12T17:${10 + i}:00Z`, startDate: '2026-12-12', endDate: '2026-12-12' }));
+    const later = ev({ id: 'm', start: '2026-12-12T20:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12' });
+    const done = ev({ id: 'd', start: '2026-12-12T08:00:00Z', startDate: '2026-12-12', endDate: '2026-12-12' });
+    const r = pickToday([done, ...lives, later], now, '2026-12-12');
+    expect(r.heroes).toHaveLength(5);
+    expect(r.rest.map((e) => e.id)).toEqual([...lives.map((e) => e.id), 'm']);
+    expect(r.finished.map((e) => e.id)).toEqual(['d']);
+  });
+  it('az elmaradt egész napos verseny is a zajló versenyek közt van (Elmarad jellel)', () => {
+    const skx = ev({ id: 'fis:race:1', allDay: true, status: 'cancelled', startDate: '2026-12-12', endDate: '2026-12-12' });
+    expect(pickToday([skx], now, '2026-12-12').multi.map((e) => e.id)).toEqual(['fis:race:1']);
+  });
+  it('az éjfél előtt kezdődött, még élő esemény is a Ma még listában van', () => {
+    const night = ev({ id: 'n', start: '2026-12-11T22:30:00Z', end: '2026-12-12T19:00:00Z', startDate: '2026-12-11', endDate: '2026-12-12' });
+    expect(pickToday([night], now, '2026-12-12').rest.map((e) => e.id)).toEqual(['n']);
+  });
 });
 
 describe('követés', () => {

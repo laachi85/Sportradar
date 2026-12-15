@@ -41,7 +41,7 @@ const DISCIPLINE_HU: [RegExp, string][] = [
   [/^Dual Moguls/i, 'páros mogul'],
   [/^Moguls/i, 'mogul'],
   [/^Aerials/i, 'akrobatika'],
-  [/^Ski Cross/i, 'skicross'],
+  [/^Ski Cross/i, 'síkrossz'],
   [/^Snowboard Cross/i, 'snowboard cross'],
   [/Sprint Qualification/i, 'sprint selejtező'],
   [/Team Sprint/i, 'csapatsprint'],
