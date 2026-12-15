@@ -12,7 +12,9 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const live = timed.filter((e) => st(e) === 'live');
   const next = timed.filter((e) => e.startDate === today && st(e) === 'upcoming').slice(0, 4);
   const heroes = [...live, ...next].slice(0, 5);
-  const rest = timed.filter((e) => e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e)) && !heroes.includes(e));
+  // 12-15 Laachi: a „Ma még” a nap TELJES hátralévő listája, mint a Naptár: az élők (az éjfél előtt kezdődöttek is) és a
+  // következők, a nagy kártyákon lévők is. Korábban a kártyák eseményei kimaradtak, az 5 fölötti élők pedig sehol sem látszottak.
+  const rest = timed.filter((e) => st(e) === 'live' || (e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e))));
   // A ma lezajlottak is látszanak (kiszürkítve), a legutóbbi elöl.
   const finished = timed.filter((e) => e.startDate === today && st(e) === 'finished').reverse();
   const done = finished.length;
