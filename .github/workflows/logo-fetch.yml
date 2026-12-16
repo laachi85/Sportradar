@@ -13,87 +13,77 @@ jobs:
         run: |
           set +e
           mkdir -p out && cd out
-          cat > queries.txt <<'Q'
-          JUG|VK Jug Dubrovnik vaterpolo
-          MLA|HAVK Mladost Zagreb vaterpolo
-          PRI|VK Primorje Erste banka Rijeka
-          RAD|VK Radnički Kragujevac vaterpolo
-          PAR|VK Partizan vaterpolo
-          SBC|VK Šabac vaterpolo klub
-          SOL|VK Solaris Šibenik
+          cat > sites.txt <<'S'
+          JUG|https://jug.hr
+          MLA|https://havk-mladost.hr
+          RAD|https://www.kvkradnicki.com
+          PAR|https://waterpolopartizan.rs
+          SBC|https://vksabac.com
+          SOL|https://vksolaris.hr
+          JHN|http://www.pvkjadran.com
+          SAB|https://www.nataciosabadell.com
+          SZOL|https://vizilabda-szolnok.hu
+          HON|http://www.honved-vizilabda.hu
+          KIN|http://www.sportkinef.ru
+          S
+          cat > titles.txt <<'T'
+          PRI|VK Primorje
           ZAD|VK Zadar 1952
           KOT|VPK Primorac Kotor
-          JHN|PVK Jadran Herceg Novi
-          BDC|VK Budućnost Podgorica vaterpolo
-          BUD|VK Budva vaterpolo
-          SAB|CN Sabadell waterpolo
-          TER|Club Natació Terrassa
-          BAR|Club Natació Atlètic Barceloneta
-          AIX|Pays d'Aix Natation water-polo
-          STR|Team Strasbourg water-polo
-          LIL|Lille Université Club water-polo
-          GNA|Grand Nancy Aqua Club water-polo
-          ETH|Ethnikos Piraeus water polo
-          GLY|ANO Glyfada polo
-          ALI|NAO Alimou polo
-          APO|Apollon Smyrnis polo
-          POS|Circolo Nautico Posillipo pallanuoto
-          SAV|Rari Nantes Savona pallanuoto
+          BDC|VK Budućnost Podgorica
+          BUD|VK Budva
+          TER|CN Terrassa
+          AIX|Pays d'Aix Natation
+          STR|Team Strasbourg
+          LIL|Lille UC
+          ETH|Ethnikos Piraeus Water Polo Club
+          GLY|A.N.O. Glyfada
+          POS|CN Posillipo
+          SAV|Rari Nantes Savona
           TRI|Pallanuoto Trieste
-          AKK|De Akker Team Bologna pallanuoto
-          ORI|Orizzonte Catania pallanuoto
-          WSH|White Sharks Hannover Wasserball
-          DUI|ASC Duisburg Wasserball
-          ENK|Enka Spor Kulübü su topu
-          DIB|CS Dinamo București polo
-          SZOL|Szolnoki Dózsa vízilabda
-          HON|Honvéd vízilabda szakosztály
-          EGER|ONE Eger vízilabda
-          SZVE|Szegedi Vízilabda Egyesület
-          DFVE|DFVE Dunaújváros vízilabda
-          SOSC|Szentesi SOSC vízilabda
-          KAPO|Kaposvári Vízilabda Klub
-          DUN|Dunaújvárosi Főiskola Vízilabda Egyesület
-          BHSE|Budapesti Honvéd vízilabda
-          OLT|Olymp Tbilisi water polo
-          DIN|Dinamo Tbilisi water polo
-          IBT|Iberia Tbilisi water polo
-          SIN|Sintez Kazan water polo
-          SPV|Spartak Volgograd water polo
-          URA|Uralochka Zlatoust water polo
-          KIN|Kinef Kirishi water polo
-          ZVZ|ZV de Zaan waterpolo
-          GZC|GZC Donk waterpolo
-          AND|Club Natació Sant Andreu
-          SAB2|Club Natació Sabadell
-          SPM|A-Polo Sport Management waterpolo
-          Q
-          cat > find.py <<'F'
-          import re,urllib.request,urllib.parse,time
-          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
-          BAD=re.compile(r'wikipedia|facebook|instagram|twitter|x\.com|youtube|linkedin|tiktok|flashscore|sofascore|eurosport|wikidata|europeanaquatics|len\.eu|microplus|transfermarkt|duckduckgo|bing\.com|google')
-          out=open('sites.txt','w')
-          for line in open('queries.txt'):
+          AKK|De Akker Team
+          ORI|Orizzonte Catania
+          WSH|White Sharks Hannover
+          DUI|ASC Duisburg
+          ENK|Enka SK
+          DIB|CS Dinamo București
+          EGER|Egri VK
+          SZVE|Szegedi VE
+          SOSC|Szentesi VK
+          KAPO|Kaposvári VK
+          OLT|Olimpi Tbilisi
+          DIN|WPC Dinamo Tbilisi
+          SIN|Sintez Kazan
+          SPV|Spartak Volgograd
+          URA|Uralochka Zlatoust
+          ZVZ|ZV De Zaan
+          NBG|VK Novi Beograd
+          AND|CN Sant Andreu
+          GAL|Galatasaray S.K.
+          T
+          cat > wiki.py <<'W'
+          import json,urllib.request,urllib.parse,re,time
+          UA={'User-Agent':'sportradar-logo-fetch/1.0 (personal hobby project)'}
+          out=open('sites.txt','a')
+          for line in open('titles.txt'):
               line=line.strip()
               if not line: continue
-              code,q=line.split('|',1)
-              url=None
-              for eng in ['https://html.duckduckgo.com/html/?q=','https://www.bing.com/search?q=']:
+              code,t=line.split('|',1)
+              for lang in ['en']:
                   try:
-                      h=urllib.request.urlopen(urllib.request.Request(eng+urllib.parse.quote(q),headers=UA),timeout=20).read().decode('utf-8','replace')
-                  except Exception as e:
-                      print(code,'search ERR',eng,e); continue
-                  links=re.findall(r'uddg=([^&"]+)',h) or re.findall(r'<h2><a href="(https?://[^"]+)"',h)
-                  links=[urllib.parse.unquote(l) for l in links]
-                  links=[l for l in links if l.startswith('http') and not BAD.search(l)]
-                  if links: url=links[0]; break
-                  time.sleep(2)
-              print(code,q,'->',url)
-              if url: out.write(f'{code}|{url}\n')
-              time.sleep(2)
+                      r=json.load(urllib.request.urlopen(urllib.request.Request('https://'+lang+'.wikipedia.org/w/api.php?'+urllib.parse.urlencode({'action':'parse','page':t,'prop':'wikitext','redirects':1,'format':'json','section':0}),headers=UA),timeout=30))
+                      w=r.get('parse',{}).get('wikitext',{}).get('*','')
+                      m=re.search(r'\|\s*website\s*=\s*[^\n]*?((?:https?://)?[a-z0-9.-]+\.[a-z]{2,}[^\s|\]}]*)',w,re.I)
+                      print(code,t,'->',m.group(1) if m else None)
+                      if m:
+                          u=m.group(1); u=u if u.startswith('http') else 'https://'+u
+                          out.write(f'{code}|{u}\n')
+                  except Exception as e: print(code,'wiki ERR',e)
+                  time.sleep(3)
           out.close()
-          F
-          python3 find.py
+          W
+          python3 wiki.py
+          cat sites.txt
           cat > scrape.py <<'P'
           import re,urllib.request,urllib.parse,os
           UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
