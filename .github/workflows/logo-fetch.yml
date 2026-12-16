@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Letöltés
         run: |
+          set +e
           mkdir -p out && cd out
           UA="sportradar-logo/1.0 (personal hobby project)"
           cat > titles.txt <<'T'
@@ -64,11 +65,11 @@ jobs:
             lang=$(echo "$lang" | xargs); i=$((i+1))
             curl -sG -A "$UA" "https://$lang.wikipedia.org/w/api.php" --data-urlencode "titles=$t" -d action=query -d format=json -d redirects=1 -d prop='pageimages|images' -d piprop=original -d imlimit=60 -o "q-$i.json"
             echo "$i|$lang|$t" >> index.txt
-            sleep 2
-            for f in $( (jq -r '.query.pages[].original.source // empty' "q-$i.json" | sed 's#.*/##;s#?.*##'; jq -r '.query.pages[].images[]?.title' "q-$i.json" | grep -iE 'logo|\.svg' | grep -viE 'flag|commons-logo|wiki|edit|icon|question|symbol|ambox|pictogram|disambig|portal|text_document|crystal' | sed 's#^[^:]*:##') | sed 's/ /_/g' | sort -u | head -6); do
+            sleep 3
+            for f in $( (jq -r 2>/dev/null '.query.pages[].original.source // empty' "q-$i.json" | sed 's#.*/##;s#?.*##'; jq -r 2>/dev/null '.query.pages[].images[]?.title' "q-$i.json" | grep -iE 'logo|\.svg' | grep -viE 'flag|commons-logo|wiki|edit|icon|question|symbol|ambox|pictogram|disambig|portal|text_document|crystal' | sed 's#^[^:]*:##') | sed 's/ /_/g' | sort -u | head -6); do
               safe=$(echo "$f" | tr -c 'A-Za-z0-9._-' '_')
               curl -sL -A "$UA" "https://$lang.wikipedia.org/wiki/Special:FilePath/$f" -o "f-$i-$safe"
-              sleep 2
+              sleep 3
             done
           done < titles.txt
           cat > clubs.txt <<'C'
@@ -189,17 +190,17 @@ jobs:
           while IFS='|' read -r code name; do
             code=$(echo "$code" | xargs); c=$(echo "$code" | tr '/' '-')
             curl -sG -A "$UA" "https://en.wikipedia.org/w/api.php" --data-urlencode "srsearch=$name water polo" -d action=query -d list=search -d srlimit=1 -d format=json -o "s-$c.json"
-            sleep 2
-            t=$(jq -r '.query.search[0].title // empty' "s-$c.json")
+            sleep 3
+            t=$(jq -r 2>/dev/null '.query.search[0].title // empty' "s-$c.json")
             [ -z "$t" ] && continue
             curl -sG -A "$UA" "https://en.wikipedia.org/w/api.php" --data-urlencode "titles=$t" -d action=query -d format=json -d redirects=1 -d prop=pageimages -d piprop=original -o "p-$c.json"
-            sleep 2
-            src=$(jq -r '.query.pages[].original.source // empty' "p-$c.json")
+            sleep 3
+            src=$(jq -r 2>/dev/null '.query.pages[].original.source // empty' "p-$c.json")
             [ -z "$src" ] && continue
             f=$(echo "$src" | sed 's#.*/##;s#?.*##')
             echo "$code|$name|$t|$f" >> clubs-index.txt
             curl -sL -A "$UA" "https://en.wikipedia.org/wiki/Special:FilePath/$f" -o "w-$c-$(echo "$f" | tr -c 'A-Za-z0-9._-' '_')"
-            sleep 2
+            sleep 3
           done < clubs.txt
           ls -la | head -400
           cd .. && tar czf out.tgz out && echo '=====B64=====' && base64 -w0 out.tgz && echo && echo '=====END====='
