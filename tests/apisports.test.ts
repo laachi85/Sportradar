@@ -31,7 +31,7 @@ describe('API-Sports (kézi, röpi)', () => {
   it('kártyacím: fejléc MKSZ · Kézilabda, cím a párosítás, alcím a verseny', async () => {
     const { titleParts } = await import('../src/lib/title');
     const t = titleParts({ name: 'Női NB I: Győr – FTC', series: 'hun-hb-women', sport: 'handball', venue: null, participants: [{ name: 'Győr' }, { name: 'FTC' }] });
-    expect(t).toMatchObject({ league: 'MKSZ', sport: 'Kézilabda', title: 'Győr – FTC', sub: 'Női NB I' });
+    expect(t).toMatchObject({ league: 'MKSZ', sport: 'Kézilabda', title: 'Győr – FTC', sub: 'Női NB I · Alapszakasz' });
   });
   it('státusz', () => {
     expect(apiStatus('NS')).toBeNull();

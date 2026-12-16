@@ -63,7 +63,7 @@ describe('Forduló és szakasz egységes magyar formában', () => {
   it('kártya: a cím a párosítás, az alcím a verseny és a szakasz', () => {
     const e = (series: string, name: string) => ({ name, series, sport: 'handball', venue: null, participants: [{ name: 'A' }, { name: 'B' }] }) as never;
     expect(titleParts(e('hun-hb-men', 'NB I · 12. forduló: Dabas – NEKA'))).toMatchObject({ title: 'Dabas – NEKA', sub: 'NB I · 12. forduló' });
-    expect(titleParts(e('ucl', 'Ligaszakasz: Arsenal – Sabah FK'))).toMatchObject({ title: 'Arsenal – Sabah FK', sub: 'Ligaszakasz' });
+    expect(titleParts(e('ucl', 'Ligaszakasz: Arsenal – Sabah FK'))).toMatchObject({ title: 'Arsenal – Sabah FK', sub: 'Bajnokok Ligája · Ligaszakasz' });
   });
 });
 

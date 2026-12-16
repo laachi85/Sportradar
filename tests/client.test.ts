@@ -306,7 +306,7 @@ describe('23:09–23:10 helyszín nem cím', () => {
   it('tenisz: a torna és a kör alcím, a cím a párosítás', () => {
     const t = titleParts({ name: 'Next Gen ATP Finals · elődöntő: Darwin Blanch – Jan Kumstat', series: 'atp', sport: 'tennis', venue: 'Centre Court, Reggio Calabria, Italy', participants: [{ name: 'Darwin Blanch' }, { name: 'Jan Kumstat' }], allDay: false } as never);
     expect(t.title).toBe('Darwin Blanch – Jan Kumstat');
-    expect(t.sub).toBe('Next Gen ATP Finals · elődöntő');
+    expect(t.sub).toBe('Next Gen ATP Finals · Elődöntő');
   });
 });
 
