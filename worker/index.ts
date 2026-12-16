@@ -1,7 +1,7 @@
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
-import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, refreshGroup, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -262,7 +262,10 @@ export default {
       if (url.pathname === '/api/refresh' && req.method === 'POST') {
         const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
         if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return Response.json({ error: 'Nincs jogosultság.' }, { status: 401 });
-        return Response.json(await refresh(env));
+        // 12-16 Laachi: élesítés után az érintett forrás csoportja azonnal futhat (?source=kulcs vagy ?group=0..4|F), nem kell 5 órát várni.
+        const g = refreshGroup(url.searchParams.get('source'), url.searchParams.get('group'));
+        if (g === null) return Response.json({ error: 'Ismeretlen forrás vagy csoport.' }, { status: 400 });
+        return Response.json(await refresh(env, new Date(), g));
       }
       if (url.pathname.startsWith('/api/push')) {
         const r = await apiPush(req, env, url);
