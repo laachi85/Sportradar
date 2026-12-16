@@ -639,3 +639,15 @@ describe('12-16 Laachi: röpilogók rossz minősége (DataProject 40 px)', () =>
     expect(upsizeLogo('https://a.espncdn.com/i/teamlogos/soccer/500/86.png')).toBe('https://a.espncdn.com/i/teamlogos/soccer/500/86.png');
   });
 });
+
+import { ADAPTER_GROUPS, refreshGroup } from '../shared/pipeline';
+describe('12-16: kézi frissítés csoportja', () => {
+  it('forráskulcs → a csoportja; ismeretlen → null; paraméter nélkül az óra', () => {
+    const g = refreshGroup('europeanaquatics', null);
+    expect(typeof g === 'number' && ADAPTER_GROUPS[g]!.includes('europeanaquatics')).toBe(true);
+    expect(refreshGroup('nincs-ilyen', null)).toBeNull();
+    expect(refreshGroup(null, '9')).toBeNull();
+    expect(refreshGroup(null, 'F')).toBe('F');
+    expect(refreshGroup(null, null, new Date('2026-12-16T19:30:00Z'))).toBe(19 % ADAPTER_GROUPS.length);
+  });
+});

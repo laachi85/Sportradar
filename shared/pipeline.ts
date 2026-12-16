@@ -189,6 +189,19 @@ export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => 
  * ezért két felére bontva váltakozva fut (a cron 2 óránként, így egy sorozat 4 óránként frissül, a többi csoport 5 óránként).
  */
 export const EXTRA_SOCCER_GROUPS: string[][] = [0, 1].map((h) => GROUP_F.filter((k, i) => i % 2 === h && !CF_BLOCKED.has(k)));
+
+/** A kézi frissítés csoportja: forráskulcs alapján (pl. europeanaquatics), csoportszámmal, vagy paraméter nélkül az óra szerinti. */
+export function refreshGroup(source: string | null, group: string | null, now = new Date()): number | 'F' | null {
+  if (source) {
+    const i = ADAPTER_GROUPS.findIndex((g) => g.includes(source));
+    if (i >= 0) return i;
+    return EXTRA_SOCCER_GROUPS.some((g) => g.includes(source)) ? 'F' : null;
+  }
+  if (group === 'F') return 'F';
+  if (group !== null) return /^\d$/.test(group) && Number(group) < ADAPTER_GROUPS.length ? Number(group) : null;
+  return now.getUTCHours() % ADAPTER_GROUPS.length;
+}
+
 export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
