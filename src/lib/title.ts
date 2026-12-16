@@ -203,7 +203,78 @@ type TitleInput = Pick<SportEvent, 'name' | 'series' | 'sport' | 'venue' | 'part
  * a két fél neve (A – B) érintetlen, és a cím sosem ürül ki.
  */
 export function titleParts(e: TitleInput): TitleParts {
-  return dedupeParts(titlePartsRaw(e), e);
+  return unify(dedupeParts(titlePartsRaw(e), e), e);
+}
+
+/**
+ * 12-16 Laachi: minden kártya leírása egy rendszerben épül: „Verseny · Szakasz” (Scottish Open · 2. kör, Serie A · 16. forduló,
+ * K&H Férfi Liga · 13. forduló, Világkupa). A verseny neve mindig szövegként áll itt (a fejlécben sokszor csak a logója van);
+ * ha a fejléc szövege ugyanez, ott marad el, hogy semmi ne álljon kétszer. Bajnoki meccsnél ismeretlen fordulóval „Alapszakasz”.
+ */
+const TEAM_SPORTS = new Set(['soccer', 'basketball', 'hockey', 'handball', 'volleyball', 'waterpolo', 'americanfootball', 'rugby', 'futsal', 'baseball']);
+/** Kupa vagy torna: ott nincs alapszakasz. */
+const CUPLIKE = /kupa|cup|coppa|copa|coupe|pokal|taça|trophy|shield|szuperkupa|világbajnokság|európa-bajnokság|(?<!\p{L})(?:vb|eb)(?!\p{L})|olimpia|torna|masters|open(?!\p{L})/iu;
+/** A sorozat versenyneve, ha a forrás csak a szakaszt adja (ESPN-ligák) vagy semmit. */
+const COMP: Record<string, string> = { 'fih-pro-league': 'Pro League', 'fih-club': 'EuroHockey Liga' };
+/** Egy futam (nem párosítás) versenye, ha a név nem mondja (FIS-futam, bob, szánkó). */
+const RACE_COMP: Record<string, string> = { ibsf: 'Világkupa', 'ibsf-ec': 'Európa-kupa', fil: 'Világkupa' };
+const GENDER_SEG = /^(?:férfiak|nők|férfi|női|vegyes)$/i;
+const isStageSeg = (x: string) => HAS_STAGE.test(x) || GENDER_SEG.test(x.trim()) || /^legjobb \d+/i.test(x.trim()) || /^\d+\.?$/.test(x.trim()) || /\d+\. nap$/i.test(x.trim());
+/** Angol (TV) szakágnév → magyar, a FIS/FIL TV-címekhez („Világkupa férfiak – Downhill” → „Férfi lesiklás”). */
+const DISC: [RegExp, string][] = [
+  [/^downhill$/i, 'lesiklás'], [/^super-?g$|^szuperóriás-?műlesiklás$/i, 'szuper-G'], [/^giant slalom$/i, 'óriás-műlesiklás'], [/^slalom$/i, 'műlesiklás'],
+  [/^parallel óriás-?műlesiklás$/i, 'párhuzamos óriás-műlesiklás'], [/^parallel (?:szlalom|slalom|műlesiklás)$/i, 'párhuzamos műlesiklás'],
+  [/^(?:alpine )?combined$/i, 'kombináció'], [/^óriásműlesiklás$/i, 'óriás-műlesiklás'],
+];
+const lowFirst = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase('hu') + s.slice(1) : s);
+
+function compLabel(e: TitleInput): string {
+  if (COMP[e.series]) return COMP[e.series]!;
+  if (KICK[e.series]) return '';
+  const s = SERIES.find((x) => x.id === e.series);
+  if (!s || s.tvOnly) return '';
+  return seriesLabel(e);
+}
+
+function unify(t: TitleParts, e: TitleInput): TitleParts {
+  const s = SERIES.find((x) => x.id === e.series);
+  const tv = !!s?.tvOnly;
+  const match = !!t.sides || e.participants.length === 2;
+  let { league, title, sub } = t;
+  if (match) {
+    const segs = sub ? sub.split(' · ') : [];
+    if (!segs.length || isStageSeg(segs[0]!)) {
+      const comp = tv ? '' : compLabel(e);
+      if (comp && fold(comp) !== fold(segs[0] ?? '')) segs.unshift(comp);
+    }
+    const hasStage = segs.some((x) => isStageSeg(x) && !GENDER_SEG.test(x.trim()));
+    if (!tv && !hasStage && segs.length && TEAM_SPORTS.has(e.sport) && !CUPLIKE.test(segs[0]!)) segs.push('Alapszakasz');
+    sub = segs.map(cap).join(' · ');
+  } else if (!tv) {
+    // „Férfi szkeleton, Európa-kupa” → cím a szám, leírás a verseny
+    const m = /^(.+?),\s*(Európa-kupa|Világkupa|Világbajnokság|Európa-bajnokság)$/i.exec(title);
+    if (m) {
+      title = m[1]!;
+      sub = [cap(m[2]!), sub].filter(Boolean).join(' · ');
+    }
+    // TV-cím: „Világkupa férfiak – Downhill” → „Férfi lesiklás · Világkupa”
+    const w = /^Világkupa(?:\s+(férfiak|nők|férfi és női verseny))?$/i.exec(title);
+    if (w && (w[1] || sub) && !/^\d+\. forduló$/i.test(sub)) {
+      const g = /^férfiak$/i.test(w[1] ?? '') ? 'Férfi' : /^nők$/i.test(w[1] ?? '') ? 'Női' : '';
+      let d = sub.trim();
+      for (const [re, hu] of DISC) if (re.test(d)) { d = hu; break; }
+      d = d ? lowFirst(d) : 'verseny';
+      title = cap([g, d].filter(Boolean).join(' '));
+      sub = 'Világkupa';
+    }
+    const rc = DEFAULT_TYPE[e.series] ?? RACE_COMP[e.series];
+    if (!sub && rc && !fold(title).includes(fold(rc)) && e.startDate === (e.endDate ?? e.startDate) && /^(?:férfi|női|vegyes|egyéni|csapat|\p{Ll})/iu.test(title)) sub = rc;
+  }
+  // A fejléc szövege ne mondja ugyanazt, mint a leírás eleje („Serie A · Labdarúgás” + „Serie A · 16. forduló”).
+  const first = sub.split(' · ')[0] ?? '';
+  if (league && first && fold(first) === fold(league)) league = '';
+  if (league === t.league && title === t.title && sub === t.sub) return t;
+  return { ...t, league, title, sub };
 }
 
 const MONTHS = 'jan(?:uár)?|febr?(?:uár)?|márc(?:ius)?|ápr(?:ilis)?|máj(?:us)?|jún(?:ius)?|júl(?:ius)?|aug(?:usztus)?|szept(?:ember)?|okt(?:óber)?|nov(?:ember)?|dec(?:ember)?';
@@ -267,8 +338,9 @@ function titlePartsRaw(e: TitleInput): TitleParts {
   // Verseny (egész napos / többnapos, nem párosítás): egységes név
   if (!tv && e.participants.length !== 2 && (e.allDay || (e.startDate && e.endDate && e.startDate !== e.endDate) || DEFAULT_TYPE[e.series])) {
     // FIS-futam: „Alta Badia: férfi műlesiklás”; ISU: „Stavanger: Női 500 m” (23:09 Laachi: a város helyszín, nem cím)
-    const pre0 = /^([^:–\d]{2,32}):\s+/.exec(e.name)?.[1];
     const vPlace = (e.venue?.split(',')[0] ?? '').trim();
+    // „3 Zinnen Dolomites: férfi síkrossz”: számmal kezdődő helynév is előtag, ha a helyszín az
+    const pre0 = vPlace && e.name.startsWith(`${vPlace}: `) ? vPlace : /^([^:–\d]{2,32}):\s+/.exec(e.name)?.[1];
     // 12-13 16:28 Laachi: a napra pontos FIS-futam („Titisee-Neustadt: női egyéni verseny”, „Crans Montana, vb: …”) is futam,
     // a város a helyszínsorban áll, nem a címben.
     const prePlace = pre0 && vPlace && fold(pre0.replace(/,\s*vb$/i, '')) === fold(vPlace);
@@ -284,13 +356,16 @@ function titlePartsRaw(e: TitleInput): TitleParts {
   let worldChamps = false;
   // Teniszmeccs: „Torna · kör: A – B” → cím a párosítás, alcím a torna és a kör.
   if (!tv && e.participants.length === 2) {
+    // 12-16: „Snooker: Scottish Open · 2. kör: A – B” — a sportág előtagja nem a torna neve
+    const sp = /^([^:]{2,32}):\s+(?=.*:\s+\S.* – )/.exec(name);
+    if (sp && (fold(sp[1]!) === fold(sport) || fold(sp[1]!) === fold(sportName))) name = name.slice(sp[0].length);
     const st = /^(.+?):\s+(\S.* – .+)$/.exec(name);
     if (st) return { league, sport, title: st[2]!.trim(), sub: cap(st[1]!.trim()) };
   }
   const place = e.venue ? (e.venue.split(',')[0] ?? '').trim() : '';
 
   // „Előtag: maradék” — TV-műsornál a szakág (Darts, Ciklokrossz), máshol a sorozat vagy a helyszín ismétlése.
-  const m = /^([^:–\d]{2,32}):\s+(.+)$/.exec(name);
+  const m = place && name.startsWith(`${place}: `) ? [name, place, name.slice(place.length + 2)] : /^([^:–\d]{2,32}):\s+(.+)$/.exec(name);
   if (m) {
     const [, pre, rest] = m as unknown as [string, string, string];
     const fp = fold(pre);
@@ -401,7 +476,7 @@ export function addTvStages(events: SportEvent[], broadcasts: Broadcast[]): Spor
   if (!byEvent.size) return events;
   return events.map((e) => {
     const st = byEvent.get(e.id);
-    if (!st || e.source === 'porthu' || e.participants.length !== 2 || HAS_STAGE.test(titleParts(e).sub)) return e;
+    if (!st || e.source === 'porthu' || e.participants.length !== 2 || HAS_STAGE.test(dedupeParts(titlePartsRaw(e), e).sub)) return e;
     const m = /^(.+?):\s+(\S.* – .+)$/.exec(e.name);
     return { ...e, name: m ? `${m[1]} · ${st}: ${m[2]}` : `${st}: ${e.name}` };
   });

@@ -22,8 +22,8 @@ describe('TV-cím városa', () => {
   });
   it('a kártya címe tiszta', () => {
     const t = titleParts({ series: 'fis-cc', sport: 'winter', name: 'Sífutás: Világkupa Davos nők – Tömegrajtos', venue: null, participants: [], source: 'porthu', allDay: false });
-    expect(t.title).toBe('Világkupa nők');
-    expect(t.sub).toBe('Tömegrajtos');
+    expect(t.title).toBe('Női tömegrajtos');
+    expect(t.sub).toBe('Világkupa');
   });
   it('a helyszín a címből jön, vagy a hivatalos FIS-futamból', () => {
     const tv = { id: 'porthu:1', sport: 'winter', series: 'fis-al', name: "Alpesi sí: Világkupa Val d'Isere férfiak – Műlesiklás 1. futam", start: '2026-12-13T08:55:00Z', end: null, allDay: false, startDate: '2026-12-13', endDate: '2026-12-13', venue: null, country: null, participants: [], status: null, source: 'porthu' } as unknown as SportEvent;
@@ -39,7 +39,7 @@ describe('napra pontos FIS-futam címe', () => {
   const ev = (name: string, venue: string) => ({ series: 'fis-jp', sport: 'winter', name, venue, participants: [], source: 'fis', allDay: true, startDate: '2026-12-13', endDate: '2026-12-13' }) as never;
   it('a város nincs a címben', () => {
     const t = titleParts(ev('Titisee-Neustadt: női egyéni verseny', 'Titisee-Neustadt'));
-    expect([t.title, t.sub]).toEqual(['Női egyéni verseny', '']);
+    expect([t.title, t.sub]).toEqual(['Női egyéni verseny', 'Világkupa']);
   });
   it('vb: alcímben', () => {
     const t = titleParts(ev('Crans Montana, vb: női szuper-G', 'Crans Montana'));

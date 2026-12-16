@@ -30,7 +30,7 @@ describe('titleParts', () => {
   });
   it('NBA: szervező és sportág, a csapatnevek maradnak', () => {
     const t = titleParts(ev('nba', 'basketball', 'Atlanta Hawks – Boston Celtics', { participants: [{}, {}] }));
-    expect([kicker(t), t.title, t.sub]).toEqual(['NBA · Kosárlabda', 'Atlanta Hawks – Boston Celtics', '']);
+    expect([kicker(t), t.title, t.sub]).toEqual(['Kosárlabda', 'Atlanta Hawks – Boston Celtics', 'NBA · Alapszakasz']);
   });
   it('FIS: a helyszín nem ismétlődik a címben, a sportág nem duplázódik', () => {
     const t = titleParts(ev('fis-al', 'winter', 'Alta Badia: férfi műlesiklás', { venue: 'Alta Badia, ITA' }));
