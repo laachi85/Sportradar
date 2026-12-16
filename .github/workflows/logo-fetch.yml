@@ -1,0 +1,132 @@
+name: logo-fetch (ideiglenes)
+on:
+  push:
+    branches: [claude/project-thread-exx5ff]
+    paths: [.github/workflows/logo-fetch.yml]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Klubok hivatalos oldalainak logói
+        run: |
+          set +e
+          mkdir -p out && cd out
+          cat > sites.txt <<'S'
+          REC|https://www.prorecco.it
+          JSP|https://www.vkjadran.hr
+          JUG|https://www.vkjug.hr
+          MLA|https://www.havkmladost.hr
+          PRI|https://www.vk-primorje.hr
+          NBG|https://www.vknovibeograd.rs
+          RAD|https://www.vkradnicki.rs
+          PAR|https://www.vkpartizan.rs
+          SBC|https://www.vksabac.rs
+          SOL|https://www.vksolaris.hr
+          ZAD|https://www.vkzadar1952.hr
+          KOT|https://www.vpkprimorac.me
+          JHN|https://www.vkjadran.me
+          BDC|https://www.vkbuducnost.me
+          BUD|https://www.vkbudva.me
+          BCN|https://www.cnb.cat
+          MAT|https://www.cnmataro.cat
+          BAR|https://www.cnab.cat
+          SAB|https://www.cnsabadell.com
+          TER|https://www.cnterrassa.cat
+          AND|https://www.cnsantandreu.com
+          CNC|https://www.cncatalunya.cat
+          MAR|https://www.cnmarseille.com
+          AIX|https://www.paysdaixnatation.fr
+          STR|https://www.teamstrasbourg.fr
+          LIL|https://www.lilleuc.fr
+          GNA|https://www.grandnancyac.fr
+          OLY|https://www.olympiacossfp.gr
+          OLY2|https://www.olympiacos.org
+          PAO|https://www.pao.gr
+          PAN|https://www.panionios.gr
+          ETH|https://www.ethnikospiraeus.gr
+          VOU|https://www.nov.gr
+          GLY|https://www.anoglyfadas.gr
+          ALI|https://www.naoalimou.gr
+          YDR|https://www.ydraikos.gr
+          APO|https://www.apollonsmyrnis.gr
+          BRE|https://www.anbrescia.it
+          POS|https://www.cnposillipo.it
+          SAV|https://www.rnsavona.it
+          TRI|https://www.pallanuototrieste.it
+          AKK|https://www.deakker.it
+          ORI|https://www.orizzontecatania.it
+          PAD|https://www.plebiscitopadova.it
+          SIS|https://www.sisroma.it
+          RAP|https://www.rapallonuoto.it
+          SPA|https://www.spandau04.de
+          HAN|https://www.waspo98.de
+          WSH|https://www.whitesharks-hannover.de
+          DUI|https://www.asc-duisburg.de
+          GAL|https://www.galatasaray.org
+          ENK|https://www.enkaspor.org
+          STE|https://www.csasteaua.ro
+          DIB|https://www.csdinamo.ro
+          ORA|https://www.csmoradea.ro
+          ZVZ|https://www.zvdezaan.nl
+          GZC|https://www.gzcdonk.nl
+          FTC|https://www.fradi.hu
+          BVSC|https://www.bvsc.hu
+          UVS|https://www.uvse.hu
+          SZOL|https://www.szolnokivizilabda.hu
+          VSC|https://www.vasassc.hu
+          HON|https://www.honvedvizilabda.hu
+          EGER|https://www.egerivizilabda.hu
+          SZVE|https://www.szegedivizilabda.hu
+          DFVE|https://www.dfve.hu
+          SOSC|https://www.sosc.hu
+          KAPO|https://www.kaposvarivizilabda.hu
+          DUN|https://www.dunaujvarosivizilabda.hu
+          BHSE|https://www.bhse.hu
+          S
+          cat > scrape.py <<'P'
+          import re,urllib.request,urllib.parse,os
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=25)
+          for line in open('sites.txt'):
+              line=line.strip()
+              if not line: continue
+              code,url=line.split('|',1)
+              try:
+                  r=get(url); base=r.geturl(); html=r.read(3_000_000).decode('utf-8','replace')
+              except Exception as e:
+                  print(code,'ERR',e); continue
+              os.makedirs(code,exist_ok=True)
+              open(f'{code}/_url.txt','w').write(base)
+              c=[]
+              for m in re.finditer(r'<img\b[^>]*>',html,re.I):
+                  t=m.group(0)
+                  if re.search(r'logo|crest|grb|stemma|escudo|emblem|brand|header',t,re.I):
+                      s=re.search(r'''(?:data-src|src)=["']([^"']+)''',t)
+                      if s: c.append(s.group(1))
+              for m in re.finditer(r'''<link\b[^>]*rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]*>''',html,re.I):
+                  s=re.search(r'''href=["']([^"']+)''',m.group(0))
+                  if s: c.append(s.group(1))
+              for m in re.finditer(r'''<meta\b[^>]*property=["']og:image["'][^>]*>''',html,re.I):
+                  s=re.search(r'''content=["']([^"']+)''',m.group(0))
+                  if s: c.append(s.group(1))
+              for i,m in enumerate(re.finditer(r'<(?:a|div|span)[^>]*class=["\'][^"\']*logo[^"\']*["\'][^>]*>\s*(<svg\b.*?</svg>)',html,re.I|re.S)):
+                  if i<2: open(f'{code}/inline{i}.svg','w').write(m.group(1))
+              seen=[]
+              for u in c:
+                  u=urllib.parse.urljoin(base,u.strip())
+                  if u in seen or u.startswith('data:'): continue
+                  seen.append(u)
+              for i,u in enumerate(seen[:8]):
+                  ext=os.path.splitext(urllib.parse.urlparse(u).path)[1][:5] or '.bin'
+                  try:
+                      d=get(u).read(5_000_000); open(f'{code}/{i}{ext}','wb').write(d)
+                      open(f'{code}/_url.txt','a').write(f'\n{i}{ext} {u}')
+                  except Exception as e: print(code,'imgERR',u,e)
+              print(code,base,len(seen))
+          P
+          python3 scrape.py
+          du -sh .
+          cd .. && tar czf out.tgz out && echo '=====B64=====' && base64 -w0 out.tgz && echo && echo '=====END====='
