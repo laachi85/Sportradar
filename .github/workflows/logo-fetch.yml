@@ -64,15 +64,142 @@ jobs:
             lang=$(echo "$lang" | xargs); i=$((i+1))
             curl -sG -A "$UA" "https://$lang.wikipedia.org/w/api.php" --data-urlencode "titles=$t" -d action=query -d format=json -d redirects=1 -d prop='pageimages|images' -d piprop=original -d imlimit=60 -o "q-$i.json"
             echo "$i|$lang|$t" >> index.txt
-            sleep 3
+            sleep 2
             for f in $( (jq -r '.query.pages[].original.source // empty' "q-$i.json" | sed 's#.*/##;s#?.*##'; jq -r '.query.pages[].images[]?.title' "q-$i.json" | grep -iE 'logo|\.svg' | grep -viE 'flag|commons-logo|wiki|edit|icon|question|symbol|ambox|pictogram|disambig|portal|text_document|crystal' | sed 's#^[^:]*:##') | sed 's/ /_/g' | sort -u | head -6); do
               safe=$(echo "$f" | tr -c 'A-Za-z0-9._-' '_')
               curl -sL -A "$UA" "https://$lang.wikipedia.org/wiki/Special:FilePath/$f" -o "f-$i-$safe"
-              sleep 3
+              sleep 2
             done
           done < titles.txt
-          ls -la | head -300
-      - uses: actions/upload-artifact@v4
-        with:
-          name: logos
-          path: out
+          cat > clubs.txt <<'C'
+          ASM/BRE|AN BRESCIA
+          ASM/SAB|ASTRALPOOL CN SABADELL
+          ASM/NBG|VK NOVI BEOGRAD TEHNOMANIJA
+          ASM/STR|TEAM STRASBOURG
+          ASM/SPM|A-POLO SPORT MANAGEMENT
+          ASM/BUD|BUDVA BR
+          ASM/ORA|CSM ORADEA
+          ASM/SPA|SPANDAU 04 BERLIN
+          ASM/JSP|VK JADRAN SPLIT
+          ASM/PAO|PANATHINAIKOS AC
+          ASM/HON|ENDO PLUS SERVICE HONVED
+          ASM/BAR|ZODIAC CNAB
+          ASM/MAR|CN MARSEILLE
+          ASF/OLY|OLYMPIACOS SFP
+          ASF/CNC|EPlus CN CATALUNYA
+          ASM/HAN|WASPO 98 HANNOVER
+          ASM/JHN|JADRAN M:TEL HERCEG NOVI
+          ASM/RAD|SPD RADNICKI
+          ASM/REC|PRO RECCO
+          ASM/FTC|FTC TELEKOM WATERPOLO
+          ASM/STE|CSA STEAUA BUCHAREST
+          ASM/MLA|HAVK MLADOST
+          ASM/APO|GS APOLLON SMYRNIS
+          ASM/DUI|ASC DUISBURG
+          ASM/PAR|VK PARTIZAN
+          ASM/SIN|KOS-SINTEZ KAZAN
+          ASF/UVS|UVSE HELIA-D
+          ASM/BCN|CN BARCELONA
+          ASM/VOU|VOULIAGMENI NC
+          ASF/DUN|DUNAUJVAROS
+          ASF/RAP|RAPALLO PALLANUOTO
+          ASF/GZC|GZC DONK
+          ASF/GNA|GRAND NANCY AC
+          ASF/ETH|ETHNIKOS OFPF
+          ASM/POS|CN POSILLIPO
+          ASM/DIB|CS DINAMO BUCURESTI
+          ASF/LIL|LILLE UC
+          ASF/TER|CN TERRASSA
+          ASF/GLY|ANC GLYFADA
+          ASM/GAL|GALATASARAY SK
+          ASM/KOT|VPK PRIMORAC KOTOR
+          ASM/PRI|PRIMORJE ERSTE BANK RIJEKA
+          ASM/SBC|VK SABAC ELIXIR
+          ASM/WSH|WHITE SHARKS HANNOVER
+          ASM/SAV|RARI NANTES SAVONA
+          ASM/AIX|PAYS D'AIX NATATION
+          ASM/DIN|WPC DINAMO TBILISI
+          ASM/ZUG|BVSC MANNA ABC
+          ASM/BDC|BUDUCNOST ONE PODGORICA
+          ASM/JUG|JUG ADRIATIC OSIGURANJE
+          ASM/ENK|ENKA SPORTS CLUB
+          ASF/TRI|PALLANUOTO TRIESTE
+          ASF/ZVZ|ZV DE ZAAN
+          ASM/ADA|ADALAR ASC
+          ASM/YDR|YDRAIKOS NAUTICAL CLUB
+          ASM/VSC|VASAS PLAKET
+          ASM/IBT|WPC IBERIA TBILISI
+          ASM/SVC|SV CANNSTATT 1898
+          ASM/PAN|PANIONIOS GSS
+          ASM/SZVE|SZVE GOODWILL PHARMA FORTACELL
+          ASM/BAN|VK BANJA LUKA
+          ASM/SOL|VK SOLARIS SIBENIK
+          ASM/ZAD|VK ZADAR 1952
+          ASM/SPV|SPARTAK-VOLGOGRAD
+          ASM/MWP|MONTPELLIER WATER POLO
+          ASM/OSP|OSC POTSDAM E.V.
+          ASM/VIT|VITORIA SPORT CLUBE
+          ASM/HSS|HEYBELIADA ASC
+          ASM/AND|CN SANT ANDREU
+          ASM/ZVL|ZVL-1886
+          ASM/MAT|SOLARTRADEX CN MATARO
+          ASM/AKK|DE AKKER BOLOGNA
+          ASM/OLT|OLYMP TBILISI
+          ASM/MCT|CITY OF MANCHESTER
+          ASF/USB|UNION SAINT-BRUNO
+          ASF/KIN|KINEF SURGUTNEFTEGAZ KIRISHI
+          ASF/PBE|POLAR BEARS EDE
+          ASF/PAOK|AC PAOK
+          ASF/SIR|SIRENS AC
+          ASF/GOZ|GOZTEPE SPORT KLUB
+          ASF/URA|DINAMO URALOCHKA
+          ASF/MAT|ASSOLIM CN MATARO
+          ASF/ORI|EKIPE ORIZZONTE
+          ASF/SIS|SIS ROMA
+          ASF/VOJ|VK VOJVODINA
+          ASF/NEV|NEVSEHIR BELEDIYE SK
+          ASF/SNG|SAN GILJAN ASC
+          ASF/BWB|SV BLAU-WEISS BOCHUM
+          ASF/HEH|HAPOEL EMEK HAYARDEN
+          ASF/SSVE|SSV ESSLINGEN
+          ASF/PAL|VATERPOLO KLUB PALILULA
+          ASF/TOU|TOULON METROPOLE WATER POLO 83
+          ASF/NAU|NAUTILUS CIVITAVECCHIA
+          ASF/MED|CLUB ESPORTIU MEDITERRANI
+          ASF/GYO|UNI-GYOR GYVSE
+          ASF/UTR|UZSC UTRECHT
+          ASF/BOG|ASD BOGLIASCO 1951
+          ASF/UAI|CSM UNIREA ALBA IULIA
+          ASF/NOX|NAUTICAL CLUB CHANIA
+          ASF/ZML|ZAVK MLADOST
+          ASF/CNSF|CN SANT FELIU
+          ASM/SLI|SLIEMA ASC TECHFINITY HUB
+          ASM/NEP|NEPTUNES WPSC
+          ASM/ZAI|EVK ZAIBAS
+          ASM/CHM|KVT CHERNO MORE
+          ASM/CAR|CAROUGE NATATION
+          ASM/STP|UKVP STEPP PRAHA
+          ASM/PPA|PAREDES POLO AQUATICO
+          ASM/BRM|AVK BRANIK MARIBOR
+          ASM/HGH|HAPOEL GIVAT HAIM
+          ASM/APN|APOEL NICOSIA
+          ASF/PAD|PLEBISCITO PADOVA
+          ASF/ALI|ALIMOS NAC BETSSON
+          C
+          while IFS='|' read -r code name; do
+            code=$(echo "$code" | xargs); c=$(echo "$code" | tr '/' '-')
+            curl -sG -A "$UA" "https://en.wikipedia.org/w/api.php" --data-urlencode "srsearch=$name water polo" -d action=query -d list=search -d srlimit=1 -d format=json -o "s-$c.json"
+            sleep 2
+            t=$(jq -r '.query.search[0].title // empty' "s-$c.json")
+            [ -z "$t" ] && continue
+            curl -sG -A "$UA" "https://en.wikipedia.org/w/api.php" --data-urlencode "titles=$t" -d action=query -d format=json -d redirects=1 -d prop=pageimages -d piprop=original -o "p-$c.json"
+            sleep 2
+            src=$(jq -r '.query.pages[].original.source // empty' "p-$c.json")
+            [ -z "$src" ] && continue
+            f=$(echo "$src" | sed 's#.*/##;s#?.*##')
+            echo "$code|$name|$t|$f" >> clubs-index.txt
+            curl -sL -A "$UA" "https://en.wikipedia.org/wiki/Special:FilePath/$f" -o "w-$c-$(echo "$f" | tr -c 'A-Za-z0-9._-' '_')"
+            sleep 2
+          done < clubs.txt
+          ls -la | head -400
+          cd .. && tar czf out.tgz out && echo '=====B64=====' && base64 -w0 out.tgz && echo && echo '=====END====='
