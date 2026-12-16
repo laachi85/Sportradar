@@ -100,8 +100,17 @@ const withLogo = (name: string, logo: string | undefined) => (logo ? { name, log
 
 /** 12-16: a 131 klubból egyetlen fehér hátterű kép (Rapallo női csapata) – inkább semmi, mint fehér négyzet. */
 const EA_OPAQUE = new Set(['ASF/RAP']);
-export const eaLogo = (season: string, cat: string, code: string | null): string | undefined =>
-  code && /^[A-Z0-9]{2,6}$/.test(code) && /^AS[MF]$/.test(cat) && !EA_OPAQUE.has(`${cat}/${code}`) ? `https://ea.microplustimingservices.com/EAWP${season.replace('EACLUB', 'Clubs20')}/assets/img/flags_club/${cat}/${code}.png` : undefined;
+/**
+ * 12-16 Laachi: az 53 px-es képek rossz minőségűek. Ahol a klub saját honlapján (vagy a Wikipédián) van nagyobb, átlátszó
+ * hivatalos logó, azt tároljuk (public/logos/teams/wp, csapatkód szerint; a női és férfi csapat ugyanazt a címert viseli).
+ */
+export const EA_LOCAL_LOGO: Record<string, string> = { APO: 'apo.png', BAR: 'bar.png', BCN: 'bcn.png', BRE: 'bre.png', BUD: 'bud.png', BVSC: 'bvsc.svg', CNC: 'cnc.png', DIB: 'dib.png', ETH: 'eth.svg', FTC: 'ftc.png', GAL: 'gal.svg', HON: 'hon.png', JHN: 'jhn.png', JSP: 'jsp.png', JUG: 'jug.png', KIN: 'kin.png', MAR: 'mar.svg', MAT: 'mat.png', MLA: 'mla.png', NBG: 'nbg.png', OLY: 'oly.png', ORA: 'ora.png', ORI: 'ori.png', PAD: 'pad.png', PAN: 'pan.png', PAO: 'pao.svg', PAR: 'par.png', RAD: 'rad.png', RAP: 'rap.png', REC: 'rec.png', SAB: 'sab.png', SAV: 'sav.png', SBC: 'sbc.png', SIS: 'sis.png', SPA: 'spa.png', STE: 'ste.png', UVS: 'uvs.png', VOU: 'vou.png', VSC: 'vsc.svg', YDR: 'ydr.png' };
+export const eaLogo = (season: string, cat: string, code: string | null): string | undefined => {
+  if (!code || !/^[A-Z0-9]{2,6}$/.test(code) || !/^AS[MF]$/.test(cat)) return undefined;
+  const local = EA_LOCAL_LOGO[code === 'ZUG' ? 'BVSC' : code];
+  if (local) return `/logos/teams/wp/${local}`;
+  return EA_OPAQUE.has(`${cat}/${code}`) ? undefined : `https://ea.microplustimingservices.com/EAWP${season.replace('EACLUB', 'Clubs20')}/assets/img/flags_club/${cat}/${code}.png`;
+};
 
 export function eaMatchEvents(rows: EaMatch[], season: string, now: Date): SportEvent[] {
   const fetchedAt = now.toISOString();

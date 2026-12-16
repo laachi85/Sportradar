@@ -108,5 +108,50 @@
 "sport": "hockey",
 "name": "Budapest Jégkorong Akadémia HC",
 "logo": "/logos/teams-as/hockey-278.webp"
+},
+{
+"sport": "waterpolo",
+"name": "FTC Telekom",
+"logo": "/logos/teams/wp/ftc.png"
+},
+{
+"sport": "waterpolo",
+"name": "FTC-Telekom",
+"logo": "/logos/teams/wp/ftc.png"
+},
+{
+"sport": "waterpolo",
+"name": "FTC Telekom Waterpolo",
+"logo": "/logos/teams/wp/ftc.png"
+},
+{
+"sport": "waterpolo",
+"name": "BVSC",
+"logo": "/logos/teams/wp/bvsc.svg"
+},
+{
+"sport": "waterpolo",
+"name": "BVSC Manna ABC",
+"logo": "/logos/teams/wp/bvsc.svg"
+},
+{
+"sport": "waterpolo",
+"name": "UVSE",
+"logo": "/logos/teams/wp/uvs.png"
+},
+{
+"sport": "waterpolo",
+"name": "UVSE Helia-D",
+"logo": "/logos/teams/wp/uvs.png"
+},
+{
+"sport": "waterpolo",
+"name": "BHSE",
+"logo": "/logos/teams/wp/hon.png"
+},
+{
+"sport": "waterpolo",
+"name": "Vasas Plaket",
+"logo": "/logos/teams/wp/vsc.svg"
 }
 ]
