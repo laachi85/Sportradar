@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
 import {
   clubSeasonCode,
   eaCalendarEvents,
   eaChampName,
+  EA_LOCAL_LOGO,
+  eaLogo,
   eaCity,
   eaMatchEvents,
   eaStage,
@@ -89,11 +92,17 @@ describe('European Aquatics', () => {
     });
     expect(e!.name).toContain('Férfi vízilabda BL');
     expect(e!.name).toContain('FTC Telekom Waterpolo – CN Marseille');
-    // 12-16: a klublogó az időmérő képtárából (ugyanaz, amit a European Aquatics widgetje rajzol).
+    // 12-16: a klublogó a klub saját, nagyobb hivatalos logója, ha megvan; különben az időmérő 53 px-es képe.
     expect(e!.participants.map((p) => p.logo)).toEqual([
-      'https://ea.microplustimingservices.com/EAWPClubs2027/assets/img/flags_club/ASM/FTC.png',
+      '/logos/teams/wp/ftc.png',
       'https://ea.microplustimingservices.com/EAWPClubs2027/assets/img/flags_club/ASM/CNM.png',
     ]);
+  });
+
+  it('saját klublogók: minden fájl létezik, a BVSC női csapata (ZUG) is megkapja', () => {
+    for (const f of Object.values(EA_LOCAL_LOGO)) expect(existsSync(`public/logos/teams/wp/${f}`), f).toBe(true);
+    expect(eaLogo('EACLUB27', 'ASF', 'ZUG')).toBe('/logos/teams/wp/bvsc.svg');
+    expect(eaLogo('EACLUB27', 'ASF', 'RAP')).toBe('/logos/teams/wp/rap.png');
   });
 
   it('bajnokságnevek', () => {
