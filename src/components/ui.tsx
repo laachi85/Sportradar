@@ -2,6 +2,7 @@ import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
 import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
+import { upsizeLogo } from '../../shared/catalog';
 import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
@@ -207,7 +208,10 @@ function channels(bmap: Map<string, { channel: string }[]>, id: string): string[
 // Csak a statikus előnézet (512 fájlos keret): a csapatlogók egy közös fájlban, az indítás előtt betöltve.
 const previewLogo = (u: string): string => (window as unknown as { __LOGOS?: Record<string, string> }).__LOGOS?.[u] ?? u;
 // A saját, statikus logók (/logos/teams/…) közvetlenül; a külsők a Workeren át.
-const logoSrc = (u: string) => (u.startsWith('/') ? u : import.meta.env.VITE_LOGO_DIRECT ? previewLogo(u) : `/api/logo?u=${encodeURIComponent(u)}`);
+const logoSrc = (u0: string) => {
+  const u = upsizeLogo(u0);
+  return u.startsWith('/') ? u : import.meta.env.VITE_LOGO_DIRECT ? previewLogo(u) : `/api/logo?u=${encodeURIComponent(u)}`;
+};
 
 /** Csapat jele: a hivatalos logó fehér körön, válogatottnál a zászló. */
 export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['participants'][number]; size?: number; onDark?: boolean }) {

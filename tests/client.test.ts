@@ -480,6 +480,23 @@ describe('Kiegészítő csapatlogók (08:44 Laachi: sportsdataverse + football-l
   });
 });
 
+describe('12-16 Laachi „Mind”: kézzel ellenőrzött pótlások (teams-curated.json: footylogos SVG-k, API-Sports aliasok)', () => {
+  const cur = JSON.parse(readFileSync('public/data/teams-curated.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[];
+  it('minden logó saját fájl vagy engedett host', () => {
+    expect(cur.length).toBeGreaterThan(15);
+    expect(cur.filter((t) => (t.logo.startsWith('/') ? !existsSync(`public${t.logo}`) : !isLogoUrl(t.logo))).map((t) => t.name)).toEqual([]);
+  });
+  it('kupameccs: a kiscsapat a pótlásból kap logót, a nagy csapat hivatalos logója marad', () => {
+    const e = { id: 'espn:x', sport: 'soccer', series: 'copa-del-rey', name: 'Real Ávila – Real Madrid', start: '2026-12-17T18:00:00Z', end: null, allDay: false, startDate: '2026-12-17', endDate: '2026-12-17', venue: null, country: null, participants: [{ name: 'Real Ávila' }, { name: 'Real Madrid', logo: 'https://a.espncdn.com/rm.png' }], status: 'upcoming', featured: false, source: 'espn' } as unknown as SportEvent;
+    const [out] = enrichSides([e], cur.map((t) => ({ ...t, seenAt: '' })));
+    expect(out!.participants.map((p) => p.logo)).toEqual(['/logos/teams/fl/real-avila.svg', 'https://a.espncdn.com/rm.png']);
+  });
+  it('ha a hiányzó félhez sincs pótlás, a meccs változatlan', () => {
+    const e = { id: 'espn:y', sport: 'soccer', series: 'coupe-de-france', name: 'Les Ulis – PSG', participants: [{ name: 'Les Ulis' }, { name: 'PSG', logo: 'https://a.espncdn.com/psg.png' }], allDay: false, source: 'espn' } as unknown as SportEvent;
+    expect(enrichSides([e], cur.map((t) => ({ ...t, seenAt: '' })))[0]).toBe(e);
+  });
+});
+
 describe('09:20: kézilabdás klublogók az API-Sports csapatlistáiból (public/data/teams-apisports.json)', () => {
   const teams = (JSON.parse(readFileSync('public/data/teams-apisports.json', 'utf8')) as { sport: SportEvent['sport']; name: string; logo: string }[]).map((t) => ({ ...t, seenAt: '' }));
   const tv = (name: string) => ({ id: name, sport: 'handball', series: 'handball-tv', name, venue: null, participants: [], allDay: false, source: 'porthu', startDate: '2026-12-13', endDate: '2026-12-13', start: '2026-12-13T17:00:00Z' }) as unknown as SportEvent;
@@ -611,5 +628,14 @@ describe('ATP és WTA közös tornája egy kártyán (Laachi 12-13 „3 igen egy
     expect(mergeJointTennis([atp, wta]).events).toHaveLength(2);
     expect(mergeJointTennis([atp]).events).toHaveLength(1);
     expect(mergeJointTennis([atp, day('x', 'wta', 'Adelaide International', '2027-02-22', '2027-02-28')]).events).toHaveLength(2);
+  });
+});
+
+import { upsizeLogo } from '../shared/catalog';
+describe('12-16 Laachi: röpilogók rossz minősége (DataProject 40 px)', () => {
+  it('a DataProject logó 200 px-es változata, más képhez nem nyúl', () => {
+    expect(upsizeLogo('https://images.dataproject.com/hvf/TeamLogo/100/40/TeamLogo_397.jpg')).toBe('https://images.dataproject.com/hvf/TeamLogo/500/200/TeamLogo_397.jpg');
+    expect(isLogoUrl(upsizeLogo('https://images.dataproject.com/hvf/TeamLogo/100/40/TeamLogo_397.jpg'))).toBe(true);
+    expect(upsizeLogo('https://a.espncdn.com/i/teamlogos/soccer/500/86.png')).toBe('https://a.espncdn.com/i/teamlogos/soccer/500/86.png');
   });
 });

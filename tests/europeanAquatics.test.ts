@@ -89,6 +89,11 @@ describe('European Aquatics', () => {
     });
     expect(e!.name).toContain('Férfi vízilabda BL');
     expect(e!.name).toContain('FTC Telekom Waterpolo – CN Marseille');
+    // 12-16: a klublogó az időmérő képtárából (ugyanaz, amit a European Aquatics widgetje rajzol).
+    expect(e!.participants.map((p) => p.logo)).toEqual([
+      'https://ea.microplustimingservices.com/EAWPClubs2027/assets/img/flags_club/ASM/FTC.png',
+      'https://ea.microplustimingservices.com/EAWPClubs2027/assets/img/flags_club/ASM/CNM.png',
+    ]);
   });
 
   it('bajnokságnevek', () => {

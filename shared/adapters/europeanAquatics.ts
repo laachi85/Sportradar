@@ -92,6 +92,17 @@ export const eaTeam = (s: string) =>
     .map((w) => (ACR.has(w.toLowerCase()) ? w.toUpperCase() : w.replace(/-(\p{L})/gu, (_, c: string) => `-${c.toUpperCase()}`)))
     .join(' ');
 
+/**
+ * 12-16 Laachi „Mind”: a klubok hivatalos logója az időmérő (Microplus) képtárából, ugyanonnan, ahonnan a European Aquatics
+ * saját menetrend-widgetje rajzolja: assets/img/flags_club/{ASM|ASF}/{csapatkód}.png (53×53 PNG, átlátszó).
+ */
+const withLogo = (name: string, logo: string | undefined) => (logo ? { name, logo } : { name });
+
+/** 12-16: a 131 klubból egyetlen fehér hátterű kép (Rapallo női csapata) – inkább semmi, mint fehér négyzet. */
+const EA_OPAQUE = new Set(['ASF/RAP']);
+export const eaLogo = (season: string, cat: string, code: string | null): string | undefined =>
+  code && /^[A-Z0-9]{2,6}$/.test(code) && /^AS[MF]$/.test(cat) && !EA_OPAQUE.has(`${cat}/${code}`) ? `https://ea.microplustimingservices.com/EAWP${season.replace('EACLUB', 'Clubs20')}/assets/img/flags_club/${cat}/${code}.png` : undefined;
+
 export function eaMatchEvents(rows: EaMatch[], season: string, now: Date): SportEvent[] {
   const fetchedAt = now.toISOString();
   const from = addDays(budapestDate(now), -3);
@@ -112,7 +123,7 @@ export function eaMatchEvents(rows: EaMatch[], season: string, now: Date): Sport
       name: withStage(`${g} vízilabda ${comp.hu}`, eaStage(m.OraMatchDescrEng), `${home} – ${away}`),
       venue: city || null,
       country: iso && /^[A-Z]{3}$/.test(iso) ? iso : null,
-      participants: [{ name: home }, { name: away }],
+      participants: [withLogo(home, eaLogo(season, m.OraCatCode, m.OraTeamCodeA)), withLogo(away, eaLogo(season, m.OraCatCode, m.OraTeamCodeB))],
       status: m.OraStatus === 2 ? ('finished' as const) : null,
       featured: /\bFTC\b|\bOSC\b|\bVASAS\b|\bBVSC\b|SZOLNOK|\bUVSE\b|EGER|HUN\b/.test(`${m.OraTeamNameA} ${m.OraTeamNameB} ${m.OraVenue ?? ''}`),
       source: 'europeanaquatics' as const,

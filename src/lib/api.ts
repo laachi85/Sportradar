@@ -92,7 +92,8 @@ export function useExtraTeams(): TeamLogo[] {
       fetch(base + f)
         .then((r) => (r.ok ? (r.json() as Promise<{ sport: TeamLogo['sport']; name: string; logo: string }[]>) : []))
         .catch(() => []);
-    Promise.all([load('teams-extra.json'), load('teams-apisports.json')])
+    // 12-16 Laachi „Mind”: kézzel ellenőrzött pótlások (footylogos.com SVG-k a public/logos/teams/fl alatt, API-Sports név-aliasok).
+    Promise.all([load('teams-curated.json'), load('teams-extra.json'), load('teams-apisports.json')])
       .then((lists) => {
         extraCache = lists.flat().map((t) => ({ ...t, seenAt: '' }));
         setTeams(extraCache);
