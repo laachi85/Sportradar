@@ -1,0 +1,112 @@
+[
+{
+"sport": "soccer",
+"name": "AS Cannes",
+"logo": "/logos/teams/fl/as-cannes.svg"
+},
+{
+"sport": "soccer",
+"name": "Antequera CF",
+"logo": "/logos/teams/fl/antequera-cf.svg"
+},
+{
+"sport": "soccer",
+"name": "Arosa",
+"logo": "/logos/teams/fl/arosa-sc.svg"
+},
+{
+"sport": "soccer",
+"name": "Brechin City",
+"logo": "/logos/teams/fl/brechin-city.png"
+},
+{
+"sport": "soccer",
+"name": "Bressuire",
+"logo": "/logos/teams/fl/fc-bressuire.svg"
+},
+{
+"sport": "soccer",
+"name": "CE Europa",
+"logo": "/logos/teams/fl/ce-europa.svg"
+},
+{
+"sport": "soccer",
+"name": "Chateaubriant",
+"logo": "/logos/teams/fl/voltigeurs-de-chateaubriant.svg"
+},
+{
+"sport": "soccer",
+"name": "Epinal",
+"logo": "/logos/teams/fl/sas-epinal.svg"
+},
+{
+"sport": "soccer",
+"name": "FC Limonest",
+"logo": "/logos/teams/fl/fc-limonest-dardilly-saint-didier.svg"
+},
+{
+"sport": "soccer",
+"name": "Felgueiras 1932",
+"logo": "/logos/teams/fl/felgueiras.svg"
+},
+{
+"sport": "soccer",
+"name": "Mafra",
+"logo": "/logos/teams/fl/cd-mafra.svg"
+},
+{
+"sport": "soccer",
+"name": "Racing Club de France",
+"logo": "/logos/teams/fl/racing-club-de-france.svg"
+},
+{
+"sport": "soccer",
+"name": "Real Ávila",
+"logo": "/logos/teams/fl/real-avila.svg"
+},
+{
+"sport": "soccer",
+"name": "Reus FC Reddis",
+"logo": "/logos/teams/fl/reus-fc-reddis.svg"
+},
+{
+"sport": "soccer",
+"name": "Rouen",
+"logo": "/logos/teams/fl/fc-rouen.svg"
+},
+{
+"sport": "soccer",
+"name": "Saint-Pryvé Saint Hilaire",
+"logo": "/logos/teams/fl/saint-pryve-saint-hilaire.svg"
+},
+{
+"sport": "soccer",
+"name": "Sant Andreu",
+"logo": "/logos/teams/fl/ue-sant-andreu.svg"
+},
+{
+"sport": "soccer",
+"name": "Uniao Leiria",
+"logo": "/logos/teams/fl/uniao-de-leiria.svg"
+},
+{
+"sport": "soccer",
+"name": "Vianense",
+"logo": "/logos/teams/fl/sc-vianense.svg"
+},
+{
+"sport": "rugby",
+"name": "Bristol Rugby",
+"logo": "/logos/teams/fl/bristol-bears.svg"
+},
+{
+"sport": "hockey",
+"name": "UTE",
+"logo": "/logos/teams-as/hockey-279.png"
+},
+{
+"sport": "hockey",
+"name": "Budapest Jégkorong Akadémia HC",
+"logo": "/logos/teams-as/hockey-278.webp"
+}
+]

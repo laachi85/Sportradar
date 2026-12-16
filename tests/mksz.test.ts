@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeMkszApiSports, mksz, mkszTeam } from '../shared/adapters/mksz';
+import { mergeMkszApiSports, mksz, mkszLogo, mkszTeam } from '../shared/adapters/mksz';
 import { apiSportsHandball } from '../shared/adapters/apisports';
 import { dedupe, tvEventRedundant } from '../shared/pipeline';
 import { enrichSides } from '../src/lib/merge';
@@ -70,7 +70,14 @@ describe('MKSZ menetrend (kézi NB I, Magyar Kupa)', () => {
     ];
     const out = enrichSides(ev, teams);
     expect(out.find((e) => e.id === 'mksz:32021423088')!.participants.map((p) => p.logo)).toEqual(['https://x/dabas.png', 'https://x/neka.png']);
-    expect(out.find((e) => e.id === 'mksz:32021423094')!.participants.every((p) => !p.logo)).toBe(true);
+    // 12-16: Balatonfüred saját átlátszó PNG-t kap az MKSZ-től; a PLER JPG-je nem kell, és a katalógusban sincs → logó nélkül.
+    expect(out.find((e) => e.id === 'mksz:32021423094')!.participants.map((p) => p.logo)).toEqual(['https://cdn.mksz.hu/mksz-public/2025/03/18/1151275-Balatonf%C3%BCred_300x300.png', undefined]);
+  });
+  it('MKSZ-logó csak a szövetség PNG-je lehet (a JPG fehér hátterű)', () => {
+    expect(mkszLogo('https://cdn.mksz.hu/mksz-public/2025/03/18/1151275-Balatonf%C3%BCred_300x300.png')).toMatch(/\.png$/);
+    expect(mkszLogo('https://cdn.mksz.hu/mksz-public/2025/03/18/1788667-pler-logo.jpg')).toBeNull();
+    expect(mkszLogo('https://evil.example/x.png')).toBeNull();
+    expect(mkszLogo('https://cdn.mksz.hu/mksz-public/2026/12/16/1623048-fsc.png')).toBeNull(); // fehér hátterű PNG
   });
   it('a TV-ből jött NB I-meccs kiesik, az egyidejű női Eb-meccs adása marad (12-13 élő adat)', async () => {
     const dabas = (await mksz.run(mkCtx())).find((e) => e.id === 'mksz:32021423088')!;

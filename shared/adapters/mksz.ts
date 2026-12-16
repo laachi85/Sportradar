@@ -25,12 +25,28 @@ interface MkszMatch {
   hazaiCsapatNev?: string | null;
   vendegCsapatRovidNev?: string | null;
   vendegCsapatNev?: string | null;
+  hazaiLogoUrl?: string | null;
+  vendegLogoUrl?: string | null;
   hazaiCsapatGol?: number | null;
   vendegCsapatGol?: number | null;
   merkozesDatum?: string | null;
   merkozesStatusz?: string | null;
   fordulo?: number | null;
 }
+
+/**
+ * 12-16 Laachi „Mind”: a klub logója a szövetség képtárából (cdn.mksz.hu), de csak PNG: a JPG-k fehér hátterűek,
+ * a kártyán fehér négyzetként látszanának. 12-16: 41 PNG-ből 37 átlátszó, a 4 fehér hátterűt kihagyjuk.
+ */
+const MKSZ_OPAQUE = new Set(['1287139', '1736510', '1623048', '2294402']); // 12-16: fehér hátterű PNG-k (Békéscsaba, Hajdúnánás, Füzesabony, ENUSE)
+export const mkszLogo = (u: string | null | undefined): string | null => {
+  const m = u && /^https:\/\/cdn\.mksz\.hu\/mksz-public\/\d{4}\/\d{2}\/\d{2}\/(\d+)-[^?#/]+\.png$/i.exec(u);
+  return m && !MKSZ_OPAQUE.has(m[1]!) ? u! : null;
+};
+const mkszSide = (name: string, u: string | null | undefined) => {
+  const logo = mkszLogo(u);
+  return logo ? { name, logo } : { name };
+};
 
 /** A szövetség rövid neveiben vegyes az írásmód: a cégformát levágjuk, a nagybetűs és elírt neveket egységesítjük. */
 const FIX: Record<string, string> = {
@@ -114,7 +130,7 @@ export const mksz: Adapter = {
         name: withStage(k.comp, mkszStage(m), `${home} – ${away}`),
         venue: venueOf(m),
         country: 'HUN',
-        participants: [{ name: home }, { name: away }],
+        participants: [mkszSide(home, m.hazaiLogoUrl), mkszSide(away, m.vendegLogoUrl)],
         status: mkszStatus(m.merkozesStatusz),
         featured: true,
         source: 'mksz' as const,

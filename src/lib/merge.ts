@@ -122,8 +122,9 @@ export function enrichSides(events: SportEvent[], teams: TeamLogo[] = []): Sport
     // 12-13 MKSZ: a szövetség a csapatnevet adja, de logót nem (a sajátja nem átlátszó JPG). Ha egyik félnek sincs képe,
     // ugyanúgy a katalógusból keresünk, és csak akkor írjuk be, ha mindkét félhez egyértelmű a találat.
     if (e.participants.length) {
-      if (e.participants.length !== 2 || e.participants.some((p) => p.logo || p.country)) return e;
-      const logos = e.participants.map((p) => find(e.sport, p.name));
+      // 12-16: akkor is, ha csak az egyik félnek nincs képe (kupameccs: az ESPN a kiscsapathoz nem ad logót).
+      if (e.participants.length !== 2 || e.participants.some((p) => p.country) || e.participants.every((p) => p.logo)) return e;
+      const logos = e.participants.map((p) => p.logo ?? find(e.sport, p.name));
       return logos.every(Boolean) ? { ...e, participants: e.participants.map((p, i) => ({ ...p, logo: logos[i]! })) } : e;
     }
     const sides = titleParts(e).sides;

@@ -415,7 +415,10 @@ export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.sl
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
 export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io',
   // 08:44 Laachi „Mindkettő”: a sportsdataverse logógyűjtemény archív másolatai (csak ahol a hivatalos host nem engedett)
-  'sdv.nyc3.cdn.digitaloceanspaces.com'];
+  'sdv.nyc3.cdn.digitaloceanspaces.com',
+  // 12-16 Laachi „Mind”: vízilabda (European Aquatics időmérője) és kézi (MKSZ) klublogók a szövetségek képtáraiból.
+  // Az MVLSZ (ivr.waterpolo.hu) logói 150 px-es, többnyire nem átlátszó bélyegképek, ezért azokat nem használjuk.
+  'ea.microplustimingservices.com', 'cdn.mksz.hu'];
 export const isLogoUrl = (u: string): boolean => {
   try {
     const x = new URL(u);
