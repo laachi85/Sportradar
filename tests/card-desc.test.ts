@@ -46,3 +46,16 @@ describe('kártyaleírás: Verseny · Szakasz', () => {
     expect(titleParts(out as never).sub).toBe('K&H Férfi Liga · 13. forduló');
   });
 });
+
+describe('TV-blokk a sémában', () => {
+  it('snooker TV-blokk: „Skót Open – 2. forduló” → Scottish Open · 2. kör (napon átnyúló adás is)', () => {
+    const t = titleParts(ev('wst', 'snooker', 'Snooker: Skót Open – 2. forduló', { source: 'porthu', venue: 'Edinburgh', startDate: '2026-12-16', endDate: '2026-12-17' }));
+    expect([t.title, t.sub]).toEqual(['Scottish Open', '2. kör']);
+  });
+});
+describe('darts TV-blokk', () => {
+  it('„PDC Világbajnokság – 5. nap” → Darts-világbajnokság · 5. nap', () => {
+    const t = titleParts(ev('pdc', 'darts', 'Darts: PDC Világbajnokság – 5. nap', { source: 'porthu', startDate: '2026-12-15', endDate: '2026-12-16' }));
+    expect([t.title, t.sub]).toEqual(['Darts-világbajnokság', '5. nap']);
+  });
+});

@@ -218,6 +218,12 @@ const CUPLIKE = /kupa|cup|coppa|copa|coupe|pokal|taça|trophy|shield|szuperkupa|
 const COMP: Record<string, string> = { 'fih-pro-league': 'Pro League', 'fih-club': 'EuroHockey Liga' };
 /** Egy futam (nem párosítás) versenye, ha a név nem mondja (FIS-futam, bob, szánkó). */
 const RACE_COMP: Record<string, string> = { ibsf: 'Világkupa', 'ibsf-ec': 'Európa-kupa', fil: 'Világkupa' };
+const INDIVIDUAL = new Set(['snooker', 'darts', 'tennis']);
+/** A TV-műsor magyarított tornaneve → a hivatalos név, ahogy a meccseken áll („Skót Open” → „Scottish Open”). */
+const HU_EVENT: [RegExp, string][] = [
+  [/^Skót Open\b/, 'Scottish Open'], [/^Angol Open\b/, 'English Open'], [/^Északír Open\b/, 'Northern Ireland Open'], [/^Walesi Open\b/, 'Welsh Open'],
+  [/^Brit Open\b/, 'British Open'], [/^PDC Világbajnokság\b/, 'Darts-világbajnokság'], [/^Német Masters\b/, 'German Masters'],
+];
 const GENDER_SEG = /^(?:férfiak|nők|férfi|női|vegyes)$/i;
 const isStageSeg = (x: string) => HAS_STAGE.test(x) || GENDER_SEG.test(x.trim()) || /^legjobb \d+/i.test(x.trim()) || /^\d+\.?$/.test(x.trim()) || /\d+\. nap$/i.test(x.trim());
 /** Angol (TV) szakágnév → magyar, a FIS/FIL TV-címekhez („Világkupa férfiak – Downhill” → „Férfi lesiklás”). */
@@ -250,7 +256,18 @@ function unify(t: TitleParts, e: TitleInput): TitleParts {
     const hasStage = segs.some((x) => isStageSeg(x) && !GENDER_SEG.test(x.trim()));
     if (!tv && !hasStage && segs.length && TEAM_SPORTS.has(e.sport) && !CUPLIKE.test(segs[0]!)) segs.push('Alapszakasz');
     sub = segs.map(cap).join(' · ');
+    if (INDIVIDUAL.has(e.sport)) sub = sub.replace(/(\d+)\. forduló/g, '$1. kör');
   } else if (!tv) {
+    // 12-16 Laachi: a TV-blokk címe („Skót Open – 2. forduló”) is a sémában: cím a verseny, leírás a szakasz
+    const sp = /^(.+?)\s+–\s+(.+)$/.exec(title);
+    if (sp && isStageSeg(sp[2]!)) {
+      title = sp[1]!;
+      sub = [cap(sp[2]!), sub].filter(Boolean).join(' · ');
+    }
+    // Egyéni sportágban (snooker, darts, tenisz) a forrás „kör”-t mond, a TV-műsor „forduló”-t: egységesen kör
+    if (INDIVIDUAL.has(e.sport)) sub = sub.replace(/(\d+)\. forduló/g, '$1. kör');
+    const en = HU_EVENT.find(([re]) => re.test(title));
+    if (en) title = title.replace(en[0], en[1]);
     // „Férfi szkeleton, Európa-kupa” → cím a szám, leírás a verseny
     const m = /^(.+?),\s*(Európa-kupa|Világkupa|Világbajnokság|Európa-bajnokság)$/i.exec(title);
     if (m) {
