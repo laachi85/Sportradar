@@ -419,6 +419,12 @@ export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incro
   // 12-16 Laachi „Mind”: vízilabda (European Aquatics időmérője) és kézi (MKSZ) klublogók a szövetségek képtáraiból.
   // Az MVLSZ (ivr.waterpolo.hu) logói 150 px-es, többnyire nem átlátszó bélyegképek, ezért azokat nem használjuk.
   'ea.microplustimingservices.com', 'cdn.mksz.hu'];
+/**
+ * 12-16 Laachi: a magyar röpiklubok logói rossz minőségűek. A DataProject képcíme a méretet hordozza
+ * (/TeamLogo/{max}/{px}/…: a versenyoldal 40 px-eset kér); ugyanaz az átlátszó PNG 200 px-ben a /500/200/ úton jön.
+ */
+export const upsizeLogo = (u: string): string => u.replace(/^(https:\/\/images\.dataproject\.com\/[a-z]+\/TeamLogo\/)\d+\/\d+\//, '$1500/200/');
+
 export const isLogoUrl = (u: string): boolean => {
   try {
     const x = new URL(u);

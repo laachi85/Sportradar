@@ -630,3 +630,12 @@ describe('ATP és WTA közös tornája egy kártyán (Laachi 12-13 „3 igen egy
     expect(mergeJointTennis([atp, day('x', 'wta', 'Adelaide International', '2027-02-22', '2027-02-28')]).events).toHaveLength(2);
   });
 });
+
+import { upsizeLogo } from '../shared/catalog';
+describe('12-16 Laachi: röpilogók rossz minősége (DataProject 40 px)', () => {
+  it('a DataProject logó 200 px-es változata, más képhez nem nyúl', () => {
+    expect(upsizeLogo('https://images.dataproject.com/hvf/TeamLogo/100/40/TeamLogo_397.jpg')).toBe('https://images.dataproject.com/hvf/TeamLogo/500/200/TeamLogo_397.jpg');
+    expect(isLogoUrl(upsizeLogo('https://images.dataproject.com/hvf/TeamLogo/100/40/TeamLogo_397.jpg'))).toBe(true);
+    expect(upsizeLogo('https://a.espncdn.com/i/teamlogos/soccer/500/86.png')).toBe('https://a.espncdn.com/i/teamlogos/soccer/500/86.png');
+  });
+});
