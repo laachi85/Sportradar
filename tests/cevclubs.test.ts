@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CEV_COMPETITIONS, cevClubEvents, cevStage, cevTeamName, isApiSportsCevDuplicate, isCevStageCovered, parseCevMatches, zonedLocalToUtc } from '../shared/adapters/cevclubs';
 import type { SportEvent } from '../shared/types';
+import { CEV_TEAM_LOGO } from '../shared/adapters/cevTeams';
+import { existsSync } from 'node:fs';
 
 /** A www-old.cev.eu CompetitionView-lap szerkezete (2026-12-17, ID=1947), két csoport, csoportonként egy meccs. */
 const row = (cid: number, leg: number, m: number, f: Record<string, string>, team: [number, number], mid: number) => {
@@ -57,5 +59,11 @@ describe('CEV klubkupák (www-old.cev.eu)', () => {
     expect(isCevStageCovered(stage, off)).toBe(true);
     expect(isCevStageCovered({ ...stage, name: 'Röplabda Bajnokok Ligája (női, Final Four)' }, off)).toBe(false);
     expect(isCevStageCovered({ ...stage, start: '2027-05-14T22:00:00.000Z', end: '2027-05-15T22:00:00.000Z' }, off)).toBe(false);
+  });
+
+  it('minden csapatlogó-fájl létezik, a Berlin logót kap', () => {
+    for (const f of Object.values(CEV_TEAM_LOGO)) expect(existsSync(`public${f}`), f).toBe(true);
+    const ev = cevClubEvents(CEV_COMPETITIONS[0]!, parseCevMatches(HTML), new Date('2026-12-17T07:00:00Z'));
+    expect(ev.find((e) => e.name.includes('Panathinaikos'))!.participants[1]!.logo).toBe(CEV_TEAM_LOGO['14478']);
   });
 });
