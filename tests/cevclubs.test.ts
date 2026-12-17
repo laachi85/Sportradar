@@ -8,15 +8,15 @@ import { existsSync } from 'node:fs';
 const row = (cid: number, leg: number, m: number, f: Record<string, string>, team: [number, number], mid: number) => {
   const p = `ctl00_Content_Left_${cid}_userControl_RADLIST_Legs_ctrl${leg}_RADLIST_Matches_ctrl${m}`;
   return `<div id="${p}_div_match"><span id="${p}_LB_FederationMatchNumber" style="x">${f.code}</span>
-  <span id="${p}_LB_DataOra" style="color:#464646;font-size:10px;">${f.when}</span><span id="${p}_LB_GMT">Local Time</span>
+  <span id="${p}_LB_DataOra" ><font color="#464646">${f.when}</font></span><span id="${p}_LB_GMT">Local Time</span>
   <span id="${p}_LB_Palasport" style="x">${f.venue}</span>
   <img id="${p}_Image2" src="../Modules/TeamLogos/Teams_WebLogo_32_32.aspx?ID=${team[0]}" align="middle" />
-  <span id="${p}_Label2" style="x">${f.home}</span><span id="${p}_LB_SetCasa" style="x">${f.sh}</span><span id="${p}_LB_SetOspiti" style="x">${f.sa}</span>
+  <span id="${p}_Label2" style="x"><b>${f.home}</b></span><span id="${p}_LB_SetCasa"><b><font color="Red">${f.sh}</font></b></span><span id="${p}_LB_SetOspiti"><b><font color="Red">${f.sa}</font></b></span>
   <img id="${p}_Image3" src="../Modules/TeamLogos/Teams_WebLogo_32_32.aspx?ID=${team[1]}" align="middle" />
   <span id="${p}_Label4" style="x">${f.away}</span><a href='MatchPage.aspx?mID=${mid}&ID=1947&CID=${cid}&PID=1929'>x</a></div>`;
 };
 const HTML = `<input type="hidden" name="ctl00$Content_Left$HF_ChampionshipTextTotal" id="Content_Left_HF_ChampionshipTextTotal" value="Pool APool B" />
-<span id="ctl00_Content_Left_13330_userControl_RADLIST_Legs_ctrl2_LB_LegName" style="font-size:12px;">Leg 2</span>
+<span id="ctl00_Content_Left_13330_userControl_RADLIST_Legs_ctrl2_LB_LegName" ><b>Leg 2</b></span>
 ${row(13330, 2, 0, { code: 'CLVM 23', when: '06/01/2027 19:00', venue: 'National Athletic Center Makis Liougas GLYFADA', home: 'Panathinaikos ATHENS', away: 'BERLIN Recycling Volleys', sh: '0', sa: '0' }, [14531, 14478], 87367)}
 <span id="ctl00_Content_Left_13333_userControl_RADLIST_Legs_ctrl0_LB_LegName" style="font-size:12px;">Leg 1</span>
 ${row(13333, 0, 0, { code: 'CLVM 7', when: '10/12/2026 20:30', venue: 'UTE Volleyball Sporthall BUDAPEST', home: 'UTE BUDAPEST', away: 'Galatasaray Madeş ISTANBUL', sh: '1', sa: '3' }, [99999, 14632], 87300)}`;

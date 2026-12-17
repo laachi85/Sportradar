@@ -117,21 +117,25 @@ export function parseCevMatches(html: string): CevMatch[] {
   const cids: string[] = [];
   for (const m of html.matchAll(/Content_Left_(\d+)_userControl_RADLIST/g)) if (!cids.includes(m[1]!)) cids.push(m[1]!);
   const legs = new Map<string, string>();
-  for (const m of html.matchAll(/Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_LB_LegName"[^>]*>([^<]*)/g)) legs.set(`${m[1]}:${m[2]}`, decode(m[3]!));
+  for (const m of html.matchAll(/Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_LB_LegName"[^>]*>([\s\S]{0,300}?)<\/span>/g)) legs.set(`${m[1]}:${m[2]}`, decode(m[3]!.replace(/<[^>]*>/g, '')));
   const rows = new Map<string, Record<string, string>>();
-  const re = /Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_RADLIST_Matches_ctrl(\d+)_(LB_DataOra|LB_Palasport|Label2|Label4|LB_SetCasa|LB_SetOspiti|LB_FederationMatchNumber|Image2|Image3)"([^>]*)>([^<]*)/g;
+  const row = (k: string): Record<string, string> => {
+    let r = rows.get(k);
+    if (!r) rows.set(k, (r = {}));
+    return r;
+  };
+  // 12-17: az érték belső tagekben is lehet (<b><font>…</font></b>), ezért a záró </span>-ig olvasunk és a tageket eldobjuk.
+  const re = /Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_RADLIST_Matches_ctrl(\d+)_(LB_DataOra|LB_Palasport|Label2|Label4|LB_SetCasa|LB_SetOspiti|LB_FederationMatchNumber)"[^>]*>([\s\S]{0,600}?)<\/span>/g;
   for (const m of html.matchAll(re)) {
-    const key = `${m[1]}:${m[2]}:${m[3]}`;
-    let r = rows.get(key);
-    if (!r) rows.set(key, (r = {}));
-    const f = m[4]!;
-    if (f === 'Image2' || f === 'Image3') {
-      const id = /Teams_WebLogo_\d+_\d+\.aspx\?ID=(\d+)/.exec(m[5]!)?.[1];
-      if (id && !r[f]) r[f] = id;
-    } else {
-      const v = decode(m[6]!);
-      if (v && !r[f]) r[f] = v;
-    }
+    const r = row(`${m[1]}:${m[2]}:${m[3]}`);
+    const v = decode(m[5]!.replace(/<[^>]*>/g, ''));
+    if (v && !r[m[4]!]) r[m[4]!] = v;
+  }
+  const img = /Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_RADLIST_Matches_ctrl(\d+)_(Image2|Image3)"([^>]*)>/g;
+  for (const m of html.matchAll(img)) {
+    const r = row(`${m[1]}:${m[2]}:${m[3]}`);
+    const id = /Teams_WebLogo_\d+_\d+\.aspx\?ID=(\d+)/.exec(m[5]!)?.[1];
+    if (id && !r[m[4]!]) r[m[4]!] = id;
   }
   const ids = new Map<string, string>();
   for (const m of html.matchAll(/Content_Left_(\d+)_userControl_RADLIST_Legs_ctrl(\d+)_RADLIST_Matches_ctrl(\d+)_[\s\S]{0,3000}?MatchPage\.aspx\?mID=(\d+)/g)) {
