@@ -25,7 +25,7 @@ export interface Env {
   VAPID_PRIVATE_JWK?: string;
 }
 
-const UA = 'SportRadar/0.1 (personal sports calendar)';
+const UA = 'SportiCal/0.1 (personal sports calendar)';
 
 function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY' | 'FOOTBALL_DATA_KEY'>) {
   return {
@@ -230,7 +230,7 @@ async function apiFeed(env: Env, url: URL): Promise<Response> {
     new Date(),
     url.host,
   );
-  return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportradar.ics"', 'cache-control': 'public, max-age=900' } });
+  return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportical.ics"', 'cache-control': 'public, max-age=900' } });
 }
 
 /**

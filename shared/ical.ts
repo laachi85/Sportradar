@@ -52,10 +52,10 @@ export function buildIcs(events: SportEvent[], broadcasts: Broadcast[], f: FeedF
   const L: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//SportRadar//HU',
+    'PRODID:-//SportiCal//HU',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${esc(names.length && names.length <= 3 ? `SportRadar: ${names.join(', ')}` : 'SportRadar')}`,
+    `X-WR-CALNAME:${esc(names.length && names.length <= 3 ? `SportiCal: ${names.join(', ')}` : 'SportiCal')}`,
     'X-WR-TIMEZONE:Europe/Budapest',
     'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
     'X-PUBLISHED-TTL:PT6H',

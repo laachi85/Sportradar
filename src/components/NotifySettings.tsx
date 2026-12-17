@@ -79,7 +79,7 @@ export function NotifyView({ mode, prefs, enable, test, onEnable, onChange, onTe
         <p className="set-note">iPhone-on csak a kezdőképernyőről indított app kaphat értesítést. Safariban koppints a Megosztás gombra, majd a „Főképernyőhöz adás” pontra, és onnan nyisd meg.</p>
       )}
       {mode === 'denied' && (
-        <p className="set-note">Ezen a telefonon tiltva vannak a SportRadar értesítései. A telefon Beállítások → Értesítések menüjében engedélyezheted újra.</p>
+        <p className="set-note">Ezen a telefonon tiltva vannak a SportiCal értesítései. A telefon Beállítások → Értesítések menüjében engedélyezheted újra.</p>
       )}
       {mode === 'unsupported' && <p className="set-note">Ez a böngésző nem tud értesítést fogadni.</p>}
       {mode === 'on' && (

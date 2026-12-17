@@ -4,14 +4,14 @@ self.addEventListener('push', (event) => {
   try {
     d = event.data ? event.data.json() : {};
   } catch {
-    d = { title: 'SportRadar', body: event.data ? event.data.text() : '' };
+    d = { title: 'SportiCal', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(d.title || 'SportRadar', {
+    self.registration.showNotification(d.title || 'SportiCal', {
       body: d.body || '',
       tag: d.tag,
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
       lang: 'hu',
       data: { url: d.url || '/#/ma' },
     }),
