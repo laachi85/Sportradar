@@ -38,6 +38,7 @@ import { wrc } from './adapters/wrc';
 import { spengler } from './adapters/spengler';
 import { fih } from './adapters/fih';
 import { dataproject, isApiSportsHunVolleyDuplicate } from './adapters/dataproject';
+import { cevclubs, isApiSportsCevDuplicate, isCevStageCovered } from './adapters/cevclubs';
 import { f2f3 } from './adapters/f2f3';
 import { espnCricket } from './adapters/cricket';
 import { wt } from './adapters/wt';
@@ -126,6 +127,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'apisports-hb', adapter: apiSportsHandball },
   { key: 'apisports-vb', adapter: apiSportsVolleyball },
   { key: 'dataproject', adapter: dataproject },
+  { key: 'cevclubs', adapter: cevclubs },
   { key: 'majors', adapter: majors },
 ];
 
@@ -144,7 +146,7 @@ const isC = (k: string) => (/^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) 
 // 12-13 (forduló): az öt rögbiliga (ESPN 2 + rugby365 forduló-lista 1 = 3 lekérés ligánként) a C-ből (élőben 47) a B-be (25 → ≈ 40).
 const RUGBY_ROUNDS = ['espn-rugby-prem', 'espn-rugby-top14', 'espn-rugby-urc', 'espn-rugby-cc', 'espn-rugby-chc'];
 const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz', ...RUGBY_ROUNDS]);
-const TO_C = new Set<string>();
+const TO_C = new Set<string>(['cevclubs']); // 12-17: CEV klubkupák (6 lekérés)
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women', 'majors', 'spengler'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 // 12-13: a női futsal NB I (MLSZ, legfeljebb 3 lekérés) a D-be, mert tavasszal az A-ban az öt MLSZ-liga együtt kb. 16 lekérés + kosár 1.
@@ -205,7 +207,7 @@ export function refreshGroup(source: string | null, group: string | null, now = 
 export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'spengler', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'spengler', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'cevclubs', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
 
 export interface RunResult {
   key: string;
@@ -444,11 +446,15 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
   // A magyar röpiben a szövetségi menetrend (DataProject) mellett az API-Sports meccse felesleges; a nyers azonosító
   // a rawIds-ben marad, így a korábban tárolt API-Sports-változat törlődik.
   const vbOfficial = [...merged, ...ctxEvents].filter((e) => e.source === 'dataproject');
+  const cevOfficial = [...merged, ...ctxEvents].filter((e) => e.source === 'cevclubs');
   const isuDays = [...merged, ...ctxEvents].filter((e) => e.source === 'isu' && e.allDay);
   const events = merged
     .filter(
       (e) =>
-        !isApiSportsHunVolleyDuplicate(e, vbOfficial) && (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
+        !isApiSportsHunVolleyDuplicate(e, vbOfficial) &&
+        !isApiSportsCevDuplicate(e, cevOfficial) &&
+        !isCevStageCovered(e, cevOfficial) &&
+        (e.source !== 'porthu' || !official.some((o) => tvEventRedundant(o, e))),
     )
     .map((e) => adoptIsuContext(e, isuDays));
   const matched = tvRun.run.ok ? matchBroadcasts([...events, ...ctxEvents], programs, ctx.now) : [];

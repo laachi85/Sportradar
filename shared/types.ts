@@ -93,6 +93,7 @@ export type SourceId =
   | 'f2f3'
   | 'apisports'
   | 'dataproject'
+  | 'cevclubs'
   | 'fis'
   | 'isu'
   | 'ibu'
