@@ -80,7 +80,7 @@ export async function apiPush(req: Request, env: Env, url: URL): Promise<Respons
     const b = (await req.json().catch(() => null)) as { endpoint?: string } | null;
     const sub = b?.endpoint ? await env.DB.prepare('SELECT * FROM push_subs WHERE endpoint = ?1').bind(b.endpoint).first<SubRow>() : null;
     if (!sub) return bad('Ez a telefon nincs feliratkozva.', 404);
-    const payload: PushPayload = { title: 'SportRadar', body: 'Így fognak kinézni az értesítések.', url: '/#/beallitasok', tag: 'test' };
+    const payload: PushPayload = { title: 'SportiCal', body: 'Így fognak kinézni az értesítések.', url: '/#/beallitasok', tag: 'test' };
     const r = await sendPush({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload, k, { subject: SUBJECT, ttl: 300, urgency: 'high' });
     if (r.gone) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(sub.endpoint).run();
     return r.status < 300 ? Response.json({ ok: true }) : bad(`A push-szolgáltatás nem fogadta (${r.status}).`, 502);

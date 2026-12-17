@@ -116,7 +116,7 @@ describe('Értesítések: tervezés', () => {
     it('a kedvenc, a TV-ben élő és a kiemelt kerül előre, a többi szám', () => {
       const r = planPushes(base({ now: at8, todayEvents: day, follow: { items: ['soccer', 'biathlon'], leagues: {} }, known }));
       const d = r.send.find((s) => s.key === 'd:2026-12-15')!;
-      expect(d.payload.title).toBe('Ma a SportRadarban');
+      expect(d.payload.title).toBe('Ma a SportiCalban');
       expect(d.payload.body).toBe('19:00 Ferencváros – Real Madrid (M4 Sport)\n20:45 Bayern – PSG\nBiatlon Vk, Hochfilzen\n+ még 1 esemény a követett sportágaidban');
     });
 

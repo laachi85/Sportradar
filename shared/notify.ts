@@ -223,5 +223,5 @@ function digest(inp: PlanInput, today: string): PlannedPush | null {
   const rest = list.length - top.length;
   if (rest > 0) lines.push(`+ még ${rest} esemény a követett sportágaidban`);
   const alsoKeys = list.filter((e) => favSet.has(e.id) && e.allDay).map((e) => `r:${e.id}`);
-  return { key: `d:${today}`, payload: { title: 'Ma a SportRadarban', body: lines.join('\n'), url: URL_MA, tag: `d-${today}` }, urgency: 'normal', ttl: 4 * 3600, alsoKeys };
+  return { key: `d:${today}`, payload: { title: 'Ma a SportiCalban', body: lines.join('\n'), url: URL_MA, tag: `d-${today}` }, urgency: 'normal', ttl: 4 * 3600, alsoKeys };
 }

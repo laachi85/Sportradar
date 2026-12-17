@@ -1,4 +1,4 @@
-# SportRadar – multisport naptár
+# SportiCal – multisport naptár
 
 Mobilra optimalizált, telepíthető (PWA) sportnaptár. Minden időpont magyar idő szerint (Europe/Budapest),
 magyar TV-közvetítésekkel, ahol azok megerősítettek. Regisztráció nincs; a kedvencek és beállítások a böngészőben maradnak.
