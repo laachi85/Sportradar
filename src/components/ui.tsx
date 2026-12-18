@@ -503,6 +503,7 @@ function RowNew({ e: tv, v }: { e: SportEvent; v: 'a' | 'b' }) {
 export function Row({ e: tv }: { e: SportEvent }) {
   const rv = typeof localStorage !== 'undefined' ? localStorage.getItem('sr.rowv') : null;
   if (rv === 'a' || rv === 'b') return <RowNew e={tv} v={rv} />;
+  if (rv === 'd') return <RowD e={tv} />;
   return <RowOld e={tv} />;
 }
 
@@ -706,6 +707,149 @@ function Block({ e }: { e: SportEvent }) {
       </span>
       <Teams e={shownAs(e, app)} className={`b-blk-n${st === 'cancelled' ? ' strike' : ''}`} size={28} />
 <BroadcastBar chs={chs} stream={stream} place={p && !titleParts(e).title.includes(p) ? p : undefined} className="b-blk-bar" />
+    </button>
+  );
+}
+
+/** MOCKUP: a sor adatai a csoportosításhoz és az új sorokhoz. */
+export function rowInfo(e: SportEvent): { sport: string; comp: string; stage: string } {
+  const t = titleParts(e);
+  const sport = t.sport || t.league;
+  const { comp: comp0, stage } = splitSub(t.sub);
+  const tour = e.sport === 'tennis' && t.league && !comp0.includes(t.league) ? `${t.league} ` : '';
+  return { sport, comp: comp0 ? tour + compShort(comp0, sport) : '', stage };
+}
+
+/** MOCKUP C: versenyenként csoportosított lista (fejléc: sportág + verseny + szervezői logó; alatta a meccsek). */
+export function GroupedList({ list }: { list: SportEvent[] }) {
+  const app = useApp();
+  const groups: { key: string; e: SportEvent; items: SportEvent[] }[] = [];
+  for (const tv of list) {
+    const e = shownAs(tv, app);
+    const ri = rowInfo(e);
+    const key = `${e.sport}|${ri.comp || ri.sport}|${e.series}`;
+    const g = groups.find((x) => x.key === key);
+    if (g) g.items.push(tv);
+    else groups.push({ key, e, items: [tv] });
+  }
+  return (
+    <div className="g-list">
+      {groups.map((g) => {
+        const ri = rowInfo(g.e);
+        const stages = new Set(g.items.map((x) => rowInfo(shownAs(x, app)).stage));
+        const common = stages.size === 1 ? [...stages][0]! : '';
+        return (
+          <section key={g.key} className="g-card" style={sc(g.e)}>
+            <header className="g-h">
+              <span className="g-ic" aria-hidden="true">
+                <SportGlyph e={g.e} className="i si" />
+              </span>
+              <span className="g-ht ell">
+                <b>{ri.sport}</b>
+                {[ri.comp, common].filter(Boolean).map((x) => (
+                  <span key={x}> · {x}</span>
+                ))}
+              </span>
+              <span className="g-org">
+                <OrgMark e={g.e} onColor={app.dark} />
+              </span>
+            </header>
+            {g.items.map((tv) => (
+              <GRow key={tv.id} tv={tv} showStage={!common} />
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function GRow({ tv, showStage }: { tv: SportEvent; showStage: boolean }) {
+  const app = useApp();
+  const e = shownAs(tv, app);
+  const st = liveState(tv, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  const t = titleParts(e);
+  const ri = rowInfo(e);
+  const m = matchSides(e, t.sides);
+  const pi = placeInfo(e.venue, e.country);
+  const where = pi.parts[0] && !t.title.includes(pi.parts[0]) ? pi.parts[0] : '';
+  return (
+    <button type="button" className={`g-row ${st}${chs[0] ? ' has-tv' : ''}`} onClick={() => app.openEvent(tv)}>
+      <span className="g-t tnum">
+        {fmtTime(e.start)}
+        {st === 'live' && <i className="a-dot" aria-label="élő" />}
+      </span>
+      <span className="g-m">
+        {m ? (
+          <span className="g-pair">
+            {m.sides.map((p, i) => (
+              <span key={p.name} className="g-in">
+                {i > 0 && <span className="g-dash">–</span>}
+                {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
+                <span>{p.name}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="g-pair">
+            {t.title}
+            {where && <span className="g-dash"> · {where}</span>}
+          </span>
+        )}
+        {showStage && ri.stage && <small className="g-sub">{ri.stage}</small>}
+      </span>
+      {chs[0] && (
+        <span className="g-tv">
+          <TvLogo channel={chs[0]} onDark={app.dark} />
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** MOCKUP D: egysoros, mint most, de elöl MINDIG a sportág nagy színes ikonja; zászló a név mellett; alatta Sportág · Verseny · Szakasz. */
+export function RowD({ e: tv }: { e: SportEvent }) {
+  const app = useApp();
+  const e = shownAs(tv, app);
+  const st = liveState(tv, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  const t = titleParts(e);
+  const ri = rowInfo(e);
+  const m = matchSides(e, t.sides);
+  return (
+    <button type="button" className={`a-row d-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)}>
+      <span className="a-row-t tnum">
+        {fmtTime(e.start)}
+        {st === 'live' && <i className="a-dot" aria-label="élő" />}
+      </span>
+      <span className="a-row-ic d-ic">
+        <SportGlyph e={e} />
+      </span>
+      <span className="a-row-m">
+        <b className="d-pair">
+          {m
+            ? m.sides.map((p, i) => (
+                <span key={p.name} className="d-in">
+                  {i > 0 && <span className="g-dash">–</span>}
+                  {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
+                  <span>{p.name}</span>
+                </span>
+              ))
+            : t.title}
+        </b>
+        <small>
+          <span className="ell">
+            <b className="d-sp">{ri.sport}</b>
+            {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
+          </span>
+        </small>
+      </span>
+      {chs[0] && (
+        <span className="a-row-tv">
+          <TvLogo channel={chs[0]} onDark={app.dark} />
+        </span>
+      )}
     </button>
   );
 }

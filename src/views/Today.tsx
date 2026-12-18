@@ -4,7 +4,7 @@ import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
 import { pickToday } from '../lib/today';
 import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
-import { Comps, CompsTitle, Hero, Icon, Row } from '../components/ui';
+import { Comps, CompsTitle, GroupedList, Hero, Icon, Row } from '../components/ui';
 import { Empty } from '../components/Empty';
 
 /**
@@ -159,11 +159,15 @@ export function Today() {
           <h2 className="a-h2">{rest.length ? 'Ma még' : 'Ma'}</h2>
           {/* 21:35 Laachi: a becsukott „lezajlott” sor a mai események elején */}
           {finished.length > 0 && <Finished list={finished} />}
-          <div className="a-list">
-            {rest.map((e) => (
-              <Row key={e.id} e={e} />
-            ))}
-          </div>
+          {localStorage.getItem('sr.rowv') === 'c' ? (
+            <GroupedList list={rest} />
+          ) : (
+            <div className="a-list">
+              {rest.map((e) => (
+                <Row key={e.id} e={e} />
+              ))}
+            </div>
+          )}
         </section>
       )}
       {multi.length > 0 && (
