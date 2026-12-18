@@ -35,7 +35,7 @@ export function hunbasketScore(html: string): { score: [number, number] | null; 
  *   hivatalos (OraOfficial 1) eredmény mindig vége.
  * - wp: magyar vízilabda (ivr.waterpolo.hu games/{id}), status scheduled/completed (az élő érték még nem ismert).
  */
-export type LiveSrc = 'pdc' | 'wst' | 'ea' | 'wp';
+export type LiveSrc = 'pdc' | 'wst' | 'ea' | 'wp' | 'wa';
 
 export interface LiveReq {
   src: LiveSrc;
@@ -51,6 +51,8 @@ export function liveRequest(url: URL): LiveReq | null {
   if (src === 'pdc' && /^\d{1,8}$/.test(t)) return { src, urls: [`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${t}`], key: `pdc/${t}` };
   if (src === 'wst' && /^[0-9a-f-]{36}$/.test(t)) return { src, urls: [`https://tournaments.snooker.web.gc.wstservices.co.uk/v2/${t}`], key: `wst/${t}` };
   if (src === 'ea' && /^EACLUB\d{2}$/.test(t)) return { src, urls: [`https://ea.microplustimingservices.com/api/wp/${t}/get/schedule/*/*/*/*/*`], key: `ea/${t}` };
+  // World Aquatics (vízilabda-vk és Division 1): a futó versenyek eredményei egy listában (/fina/results/live)
+  if (src === 'wa' && /^\d{3,6}$/.test(t)) return { src, urls: ['https://api.worldaquatics.com/fina/results/live'], key: `wa/${t}` };
   if (src === 'wp') {
     const ids = [...new Set((url.searchParams.get('ids') ?? '').split(',').filter((x) => /^\d{3,9}$/.test(x)))].sort();
     if (!ids.length || ids.length > 12) return null;
@@ -151,5 +153,36 @@ export function wpLive(games: WpGame[]): Record<string, LiveInfo> {
     else if (g.status === 'completed') out[id] = { state: 'post', score, label: 'Vége' };
     else if (g.status && !/^(scheduled|planned|draft)$/.test(g.status)) out[id] = { state: 'in', score, label: 'Élő' };
   }
+  return out;
+}
+
+interface WaHeat {
+  PhaseType?: string;
+  Name?: string;
+  UtcDateTime?: string;
+  ResultStatus?: string;
+  Results?: { FinalScoreHome?: string | number | null; FinalScoreAway?: string | number | null }[];
+}
+/**
+ * World Aquatics /fina/results/live → a verseny (compId) meccsei „Match N” szerint (az esemény-id „…:wp:m:N”).
+ * 12-18: a még le nem játszott C csoportos meccsek is „OFFICIAL 0–0”-val jöttek, ezért a 0–0-s és a jövőbeli „vége” kimarad.
+ */
+export function waLive(body: { content?: { id?: number; schedule?: { events?: { Heats?: WaHeat[] } | null }[] }[] }, compId: string, now: number): Record<string, LiveInfo> {
+  const out: Record<string, LiveInfo> = {};
+  const comp = (body.content ?? []).find((c) => String(c.id) === compId);
+  for (const s of comp?.schedule ?? [])
+    for (const h of s.events?.Heats ?? []) {
+      const n = /\bMatch (\d+)\b/.exec(h.Name ?? '')?.[1];
+      if (h.PhaseType !== '1' || !n || out[n]) continue;
+      const r = h.Results?.[0];
+      const num = (x: unknown) => (x == null || x === '' || Number.isNaN(Number(x)) ? null : Number(x));
+      const a = num(r?.FinalScoreHome);
+      const b = num(r?.FinalScoreAway);
+      const score = sc(a, b);
+      const started = !h.UtcDateTime || Date.parse(`${h.UtcDateTime}Z`) <= now;
+      if (h.ResultStatus === 'OFFICIAL') {
+        if (started && score && !(a === 0 && b === 0)) out[n] = { state: 'post', score, label: 'Vége' };
+      } else if (h.ResultStatus === 'LIVE' && started) out[n] = { state: 'in', score, label: 'Élő' };
+    }
   return out;
 }
