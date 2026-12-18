@@ -760,9 +760,11 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sb.on b{color:var(--lime)}
 .sb b.trail{opacity:.55}
 .a-row.has-sb{padding-right:0;padding-top:0;padding-bottom:0}
-.a-row-sb{align-self:stretch;display:grid;grid-template-rows:1fr 1fr;width:52px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
+.a-row-sb{align-self:stretch;display:grid;grid-template-rows:auto 1fr 1fr;align-items:center;justify-items:center;min-width:52px;padding:8px 8px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
 [data-theme='light'] .a-row-sb{background:rgba(0,0,0,.035)}
-.a-row-sb b{display:grid;place-items:center;font:900 22px/1 'Big Shoulders Display',sans-serif}
+.a-row-sb small{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap;min-height:12px}
+.a-row-sb.on small{color:var(--live)}
+.a-row-sb b{font:900 22px/1 'Big Shoulders Display',sans-serif}
 .a-row-sb.on b{color:var(--live)}
 .a-row-sb b.trail{opacity:.5}
 /* E: az állás az idő/állapot helyén. */

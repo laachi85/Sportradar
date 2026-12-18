@@ -324,7 +324,7 @@ export function ptCls(pts: [string, string], i: number, e: SportEvent): string {
 }
 
 /** IDEIGLENES 12-18: pontszám-irány (d = eredménytábla jobbra, e = állás az idő/állapot helyén). */
-export const SCV = typeof localStorage !== 'undefined' && localStorage.getItem('sr.scv') === 'e' ? 'e' : 'd';
+export const SCV: 'd' | 'e' = 'd';
 
 /** D irány: a két szám egy közös, kétsoros eredménytábla-dobozban, a nevek sorával egy magasságban. */
 export function ScoreBox({ e, pts, className = 'sb' }: { e: SportEvent; pts: [string, string]; className?: string }) {
@@ -630,8 +630,6 @@ export function Row({ e: tv }: { e: SportEvent }) {
           {SCV === 'e' && pts ? scoreLine(pts) : fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
         </span>
-        {/* 12-18: élő meccsnél a perc/szakasz az idő alatt (E iránynál az állás alatt, a kezdés helyén). */}
-        {lv ? <small className="a-row-lv">{lv}</small> : SCV === 'e' && pts && st === 'finished' ? <small className="a-row-lv done">Vége</small> : null}
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
         {chs[0] && (
           <span className="a-row-tvs">
@@ -660,7 +658,17 @@ export function Row({ e: tv }: { e: SportEvent }) {
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
-      {pts && SCV === 'd' && <ScoreBox e={e} pts={pts} className="a-row-sb" />}
+      {/* 12-18 18:39 Laachi: az idő és a TV-jel balra marad; jobbra az eredményoszlop: felül a perc (a felirat sorában), alatta a két szám a két név sorában. */}
+      {pts && (
+        <span className={`a-row-sb ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
+          <small>{lv || (st === 'finished' ? 'Vége' : '')}</small>
+          {pts.map((x, i) => (
+            <b key={i} className={`tnum ${ptCls(pts, i, e)}`}>
+              {x}
+            </b>
+          ))}
+        </span>
+      )}
     </button>
   );
 }
