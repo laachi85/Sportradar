@@ -312,6 +312,21 @@ describe('élő eredmények (ESPN)', () => {
     expect(ehfKey('ehf:202612010101043')).toBe('202612010101043');
   });
 
+  // Ok: élő meccsen (NOR–FRA, 12-18 20:11 UTC) a szünetben a phase „1st half ended”, és az „ended” szó miatt „Vége” lett.
+  it('EHF: „1st half ended” félidő, nem vége; „2nd half ended” élőben még nem vége', () => {
+    const day = (ms: object[]) => ({ days: [{ liveScoreMatches: ms }] });
+    const m = parseEhf(
+      day([
+        { match: { matchID: '1' }, homeStats: { totalGoals: 15 }, guestStats: { totalGoals: 15 }, matchStats: { time: '30:00', phase: '1st half ended', state: 1, isLive: true } },
+        { match: { matchID: '2' }, homeStats: { totalGoals: 28 }, guestStats: { totalGoals: 28 }, matchStats: { time: '60:00', phase: '2nd half ended', state: 1, isLive: true } },
+        { match: { matchID: '3' }, homeStats: { totalGoals: 28 }, guestStats: { totalGoals: 27 }, matchStats: { time: '60:00', phase: '2nd half ended', state: 2, isLive: false } },
+      ]),
+    );
+    expect(m.get('1')).toEqual({ state: 'in', score: ['15', '15'], label: 'Félidő' });
+    expect(m.get('2')).toEqual({ state: 'in', score: ['28', '28'], label: 'Rendes játékidő vége' });
+    expect(m.get('3')).toEqual({ state: 'post', score: ['28', '27'], label: 'Vége' });
+  });
+
   it('UEFA: állás, perc ráadással, félidő, vége', () => {
     const m = parseUefa([
       { id: '2050575', status: 'FINISHED', score: { total: { home: 4, away: 2 } } },

@@ -10,7 +10,8 @@ import { budapestDate } from '../../shared/time';
 export type { LiveInfo };
 
 export const POLL_MS = 30_000;
-const CACHE_KEY = 'sr.live.v1';
+// v2: a v1-ben az EHF félidei „1st half ended” tévesen „Vége” lett, és a vége után nincs több lekérés; a régi tárolót eldobjuk.
+const CACHE_KEY = 'sr.live.v2';
 const KEEP_MS = 36 * 3600_000;
 
 /** Meddig tarthat legfeljebb egy meccs (perc) – ennyi után már nem kérdezünk, ha a forrás nem mondta, hogy vége. */
@@ -113,7 +114,8 @@ export function parseEhf(body: { days?: { liveScoreMatches?: EhfLive[] }[] }): M
         out.set(id, { state: 'post', score: null, label: '', off: 'postponed' });
         continue;
       }
-      if (/ended|final/i.test(phase) || st.state === 2) {
+      // Élőben a szakasz vége is „ended” („1st half ended”): vége csak, ha a meccs már nem élő (state 2 vagy isLive false).
+      if (st.state === 2 || (/ended|final/i.test(phase) && !st.isLive)) {
         out.set(id, { state: 'post', score, label: /extra|overtime|penalt|7m/i.test(phase) ? 'Vége (hosszabbítás)' : 'Vége' });
         continue;
       }
@@ -122,7 +124,7 @@ export function parseEhf(body: { days?: { liveScoreMatches?: EhfLive[] }[] }): M
         continue;
       }
       const mm = /^(\d{1,3}):\d{2}$/.exec(st.time ?? '')?.[1];
-      const label = /half.?time|break|pause/i.test(phase) ? 'Félidő' : /penalt|7m|shoot/i.test(phase) ? 'Hétméteresek' : mm != null ? `${Number(mm) + 1}'` : 'Élő';
+      const label = /half.?time|break|pause|(1st|first) half ended/i.test(phase) ? 'Félidő' : /ended/i.test(phase) ? (/extra|overtime/i.test(phase) ? 'Hosszabbítás vége' : 'Rendes játékidő vége') : /penalt|7m|shoot/i.test(phase) ? 'Hétméteresek' : mm != null ? `${Number(mm) + 1}'` : 'Élő';
       out.set(id, { state: 'in', score, label });
     }
   return out;
@@ -416,6 +418,7 @@ export function shortLabel(l: string): string {
     .replace(/ harmad/, ' h.')
     .replace(/ játékrész/, ' j.')
     .replace(/^Hosszabbítás/, 'Hossz.')
+    .replace(/^Rendes játékidő vége$/, 'Játékidő vége')
     .replace(/^Tizenegyesek/, '11-esek').replace(/^Hétméteresek/, '7-esek');
 }
 
