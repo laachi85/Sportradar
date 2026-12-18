@@ -826,24 +826,21 @@ export function RowD({ e: tv }: { e: SportEvent }) {
       <span className="a-row-ic d-ic">
         <SportGlyph e={e} />
       </span>
-      <span className="a-row-m">
-        <b className="d-pair">
-          {m
-            ? m.sides.map((p, i) => (
-                <span key={p.name} className="d-in">
-                  {i > 0 && <span className="g-dash">–</span>}
-                  {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
-                  <span>{p.name}</span>
-                </span>
-              ))
-            : t.title}
-        </b>
-        <small>
-          <span className="ell">
-            <b className="d-sp">{ri.sport}</b>
-            {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
-          </span>
+      <span className="d-m">
+        <small className="d-k ell">
+          <b className="d-sp">{ri.sport}</b>
+          {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
         </small>
+        {m ? (
+          m.sides.map((p) => (
+            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
+              {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
+              <span className="ell">{p.name}</span>
+            </b>
+          ))
+        ) : (
+          <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
+        )}
       </span>
       {chs[0] && (
         <span className="a-row-tv">

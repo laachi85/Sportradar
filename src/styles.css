@@ -783,3 +783,13 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .d-in .crest{display:inline-block!important;vertical-align:-3px;margin-right:4px}
 .d-in .crest:not(:has(img)){display:none!important}
 .d-sp{font-weight:600;color:var(--ink);font-size:12.5px!important;display:inline!important}
+.a-row.d-row{align-items:center;padding-top:9px;padding-bottom:9px}
+.a-row.d-row.has-tv{padding-top:0;padding-bottom:0}
+.a-row.d-row.has-tv .d-m{padding:9px 0}
+.d-m{min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.d-k{display:block;color:var(--muted);font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.d-side{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;line-height:1.25;min-width:0}
+.d-side .crest{flex:none}
+.d-side .crest:not(:has(img)){display:none!important}
+.d-side .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-title{font-weight:600;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
