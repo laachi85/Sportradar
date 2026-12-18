@@ -24,6 +24,10 @@ const MAX_MIN: Partial<Record<SportId, number>> = {
   rugby: 130,
   handball: 120,
   volleyball: 180,
+  waterpolo: 120,
+  darts: 240,
+  // snooker: egy meccs akár két ülésszakon át tart
+  snooker: 600,
 };
 
 /** Az ESPN-es csapatmeccs kulcsa: „espn:soccer/ita.1:401875016” → liga útvonal és ESPN-azonosító. */
@@ -160,6 +164,22 @@ export function parseUefa(list: UefaLive[]): Map<string, LiveInfo> {
   return out;
 }
 
+/**
+ * 4. kör (Worker-kivonat, /api/live?src=pdc|wst|ea|wp): a csoport lekérdezése (q) és a meccs kulcsa a válasz items-ében.
+ * A magyar vízilabda meccsenként kérhető, ezért ott a q csak „wp”, a lekérés a csoport id-it gyűjti össze.
+ */
+export function xKey(id: string): { q: string; key: string } | null {
+  let m = /^pdc:(\d{1,8}):m:(\d+)$/.exec(id);
+  if (m) return { q: `src=pdc&t=${m[1]}`, key: m[2]! };
+  m = /^wst:([0-9a-f-]{36}):m:([0-9a-f-]{36})$/.exec(id);
+  if (m) return { q: `src=wst&t=${m[1]}`, key: m[2]! };
+  m = /^ea:(EACLUB\d{2}):(.+)$/.exec(id);
+  if (m) return { q: `src=ea&t=${m[1]}`, key: m[2]! };
+  m = /^mvlsz:(\d{3,9})$/.exec(id);
+  if (m) return { q: 'wp', key: m[1]! };
+  return null;
+}
+
 /** hunbasket.hu (kosár NB I) meccs útvonala a forrás-URL-ből: „x2627/whun/whun_135615”. */
 export function hunbasketPath(e: Pick<SportEvent, 'id' | 'sourceUrl'>): string | null {
   if (!/^mkosz:/.test(e.id)) return null;
@@ -215,7 +235,7 @@ export function espnDay(iso: string): string {
 
 /** Kell-e most az eseményre élő adat? */
 export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): boolean {
-  if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id) || ehfKey(e.id) || uefaKey(e.id) || hunbasketPath(e))) return false;
+  if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id) || ehfKey(e.id) || uefaKey(e.id) || hunbasketPath(e) || xKey(e.id))) return false;
   if (info?.state === 'post' || info?.off) return false;
   const s = Date.parse(e.start);
   if (now < s - 10 * 60_000) return false;
@@ -312,6 +332,7 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
     const t = now.getTime();
     const g = new Set<string>();
     const uefa: string[] = [];
+    const wp: string[] = [];
     for (const e of events) {
       if (!wants(e, map.get(e.id), t)) continue;
       const k = espnKey(e.id);
@@ -320,7 +341,13 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
       else if (ehfKey(e.id)) g.add('ehf|all|');
       else if (uefaKey(e.id)) uefa.push(uefaKey(e.id)!);
       else if (hunbasketPath(e)) g.add(`hb|${hunbasketPath(e)}|${e.id}`);
+      else {
+        const x = xKey(e.id);
+        if (x?.q === 'wp') wp.push(x.key);
+        else if (x) g.add(`x|${x.q}|`);
+      }
     }
+    if (wp.length) g.add(`x|src=wp&ids=${[...new Set(wp)].sort().slice(0, 12).join('+')}|`);
     // a UEFA-meccsek egy kérésben (legfeljebb 40), rendezve, hogy a Worker gyorsítótára közös legyen
     if (uefa.length) g.add(`uefa|${[...new Set(uefa)].sort().slice(0, 40).join('+')}|`);
     return [...g].sort().join(',');
@@ -350,6 +377,18 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
               const ev = evRef.current.find((e) => e.id === day);
               const info = ev ? parseHunbasket((await r.json()) as { score?: [number, number] | null; quarters?: string | null }, ev.start, Date.now()) : null;
               if (info) put(day, info);
+              return;
+            }
+            if (kind === 'x') {
+              const r = await fetch(`${LIVE_PROXY}?${path.replaceAll('+', ',')}`);
+              if (!r.ok) return;
+              const items = ((await r.json()) as { items?: Record<string, LiveInfo> }).items ?? {};
+              const isWp = path.startsWith('src=wp&');
+              for (const e of evRef.current) {
+                const k = xKey(e.id);
+                const info = k && (k.q === path || (isWp && k.q === 'wp')) ? items[k.key] : undefined;
+                if (info) put(e.id, info);
+              }
               return;
             }
             if (kind === 'ehf' || kind === 'uefa') {
