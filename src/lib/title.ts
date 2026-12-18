@@ -498,3 +498,27 @@ export function addTvStages(events: SportEvent[], broadcasts: Broadcast[]): Spor
     return { ...e, name: m ? `${m[1]} · ${st}: ${m[2]}` : `${st}: ${e.name}` };
   });
 }
+
+/** A versenynévből elhagyjuk a sportág nevét, ha a sor elején már ott áll („Női kézilabda Eb” → „Női Eb”). */
+export function compShort(comp: string, sport: string): string {
+  const s = sport.split(/[ ,]/)[0]!.toLowerCase();
+  if (s.length < 4) return comp;
+  const out = comp.replace(new RegExp(`(^|\\s)${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[- ]?`, 'i'), '$1').replace(/\s{2,}/g, ' ').trim();
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : comp;
+}
+
+/** „Verseny · Szakasz” szétválasztva: a szakasz a leírás utolsó tagja, ha szakasz-jellegű. */
+function splitSub(sub: string): { comp: string; stage: string } {
+  const segs = sub.split(' · ');
+  if (segs.length > 1) return { comp: segs.slice(0, -1).join(' · '), stage: segs[segs.length - 1]! };
+  return /forduló|döntő|kör|szakasz|hét|csoport|meccs|helyért|legjobb|selejtez/i.test(sub) ? { comp: '', stage: sub } : { comp: sub, stage: '' };
+}
+
+/** A listasor felső sorának adatai: sportág, verseny (a sportág szava nélkül), szakasz. */
+export function rowInfo(e: TitleInput): { sport: string; comp: string; stage: string } {
+  const t = titleParts(e);
+  const sport = t.sport || t.league;
+  const { comp: comp0, stage } = splitSub(t.sub);
+  const tour = e.sport === 'tennis' && t.league && !comp0.includes(t.league) ? `${t.league} ` : '';
+  return { sport, comp: comp0 ? tour + compShort(comp0, sport) : '', stage };
+}
