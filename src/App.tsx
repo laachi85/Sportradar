@@ -11,6 +11,7 @@ import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
 import { usePushSync } from './lib/push';
 import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
+import { useLive, withLive } from './lib/live';
 import { EventSheet } from './components/EventSheet';
 import { Icon, currentPair } from './components/ui';
 import type { IconName } from './lib/icons';
@@ -75,9 +76,13 @@ export function App() {
   const data = state.kind === 'ready' ? state.data : null;
   const extraTeams = useExtraTeams();
   const visible = useMemo(() => makeVisible(follow), [follow]);
+  // 12-18: élő állás csak a követett eseményekre (a böngésző kérdezi az ESPN-t, D1 nélkül).
+  const followed = useMemo(() => (data ? data.events.filter(visible) : []), [data, visible]);
+  const live = useLive(followed, now);
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
-    const joint = mergeJointTennis(addTvStages(huNations(enrichSides(data.events, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
+    const evs = live.size ? data.events.map((e) => withLive(e, live.get(e.id))) : data.events;
+    const joint = mergeJointTennis(addTvStages(huNations(enrichSides(evs, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
     const merged = mergeCompetitions(joint.events);
     const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
     const matches = new Map<string, SportEvent[]>();
@@ -122,7 +127,7 @@ export function App() {
       toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
     };
-  }, [data, extraTeams, visible, now, dark, fav, toggle]);
+  }, [data, live, extraTeams, visible, now, dark, fav, toggle]);
 
   if (onboard) {
     return (
@@ -157,7 +162,7 @@ export function App() {
             {tab === 'naptar' && <Day />}
             {tab === 'beallitasok' && <Settings follow={follow} />}
             <EventSheet
-              ev={open}
+              ev={open ? withLive(open, live.get(open.id)) : null}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
               favorite={open ? app.favs.has(open.id) : false}
               now={now}
