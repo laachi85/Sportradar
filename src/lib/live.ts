@@ -241,6 +241,8 @@ export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): b
   if (now < s - 10 * 60_000) return false;
   const max = (MAX_MIN[e.sport] ?? 180) * 60_000;
   if (now <= s + max) return true;
+  // 12-18: hosszabbítás, szünet, csúszás: amíg a forrás élőnek mondja, legfeljebb 4 órával tovább kérdezünk (különben beragad)
+  if (info?.state === 'in' && now <= s + max + 4 * 3600_000) return true;
   // ma lezajlott, de még nincs végeredményünk: egyszer lekérjük
   return !info && budapestDate(e.start) === budapestDate(new Date(now));
 }
@@ -314,7 +316,8 @@ export function parseEspn(sport: SportId, body: { events?: EspnEvent[] }): Map<s
 function readCache(now: number): Map<string, LiveInfo & { at: number }> {
   try {
     const raw = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, LiveInfo & { at: number }>;
-    return new Map(Object.entries(raw).filter(([, v]) => now - v.at < KEEP_MS));
+    // a régi „élő” állapot (20 percnél régebbi) nem igaz már: eldobjuk, a következő lekérés vagy az idő dönt
+    return new Map(Object.entries(raw).filter(([, v]) => now - v.at < (v.state === 'in' ? 20 * 60_000 : KEEP_MS)));
   } catch {
     return new Map();
   }
