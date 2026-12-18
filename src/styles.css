@@ -742,3 +742,41 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .d-side .crest:not(:has(img)){display:none!important}
 .d-side .ell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d-title{font-weight:600;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 12-18: élő eredmények (src/lib/live.ts). A pontszám a név sorának végén, táblázatos számjeggyel; a perc/szakasz az élő jel mellett. */
+.team>.tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.a-row-tt{display:flex;align-items:center;gap:5px}
+.a-row-t:has(.a-row-lv){flex-direction:column;align-items:flex-start;gap:4px}
+.a-row-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
+.b-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+.sh-mid.scored b{white-space:nowrap}
+/* 12-18 élő eredmények: a szám a név sorában, a név méretében, jobbra igazítva (kártyán és listában ugyanúgy). */
+.tm-flat{display:contents}
+.tm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:inherit;align-items:center}
+.tm-pair>.team{grid-column:1}
+.tm-pair>.pt{grid-column:2;justify-self:end;font:inherit;font-weight:800;min-width:1.7em;text-align:center;line-height:1.25;padding:0 5px;border-radius:7px;background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* 12-18 18:49 Laachi: színes kártyán keret a számnak (sötét csempe, mint az élő pirula). */
+.tm-pair.on>.pt{color:var(--lime)}
+.tm-pair>.pt.trail{color:rgba(255,255,255,.6)}
+.tm-pair.on>.pt.trail{color:color-mix(in srgb,var(--lime) 60%,transparent)}
+.d-m.has-pts{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center}
+.d-kr{display:flex;align-items:baseline;gap:8px;min-width:0}
+.d-kr>.d-k{flex:1;min-width:0}
+.d-m.has-pts>.d-kr{grid-column:1/-1}
+.d-m.has-pts>.d-side{grid-column:1}
+.d-pt{grid-column:2;justify-self:end;text-align:right}
+.d-min{flex:none}
+.d-min{font-size:12.5px;line-height:1.3;font-weight:700;color:var(--muted);white-space:nowrap;margin-bottom:1px}
+.d-pt{font-size:14.5px;line-height:1.25;font-weight:800;min-width:1.2em}
+.d-m.on .d-pt{color:var(--live)}
+/* 12-18 18:49 Laachi: a perc más színű, mint az állás: semleges, félkövér. */
+.d-m.on .d-min{color:var(--ink)}
+.d-pt.trail{opacity:.55}
+/* Ma lista: TV-jel az időpont alatt. */
+.a-row-t{flex-direction:column;align-items:flex-start;gap:4px}
+.a-row-tvs{display:flex}
+.a-row-tvs .tvc{display:flex}
+.a-row-tvs .tvq{width:26px;height:26px;background:none!important;border-radius:0;place-items:center start}
+.a-row-tvs .tvq img{width:26px;height:26px;object-fit:contain}
+.a-row-tvs .tvl{height:14px;max-width:48px}
+.a-row-tvs .tvt{font:600 11px/1.1 'Inter Tight',system-ui,sans-serif;color:var(--muted)}
+.a-row-tvs .tvc small{display:none}

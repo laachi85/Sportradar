@@ -143,6 +143,19 @@ export interface SportEvent {
   fetchedAt: string;
   /** Duplikátumszűrő kulcs: ugyanaz az esemény két forrásból ugyanazt a kulcsot kapja. */
   dedupeKey: string;
+  /** Csak a kliensen: élő állás (src/lib/live.ts), a szerver nem írja. */
+  live?: LiveInfo;
+}
+
+/** 12-18: élő állás a kliensen (ESPN), a D1-be nem kerül. */
+export interface LiveInfo {
+  state: 'pre' | 'in' | 'post';
+  /** A két fél pontszáma a participants sorrendjében (hazai, vendég). */
+  score: [string, string] | null;
+  /** Rövid magyar állapot: „23'”, „Félidő”, „2. negyed 5:12”, „Vége”. */
+  label: string;
+  /** Elhalasztott / elmaradt meccs a forrás szerint. */
+  off?: 'postponed' | 'cancelled';
 }
 
 export type BroadcastKind = 'tv' | 'stream';

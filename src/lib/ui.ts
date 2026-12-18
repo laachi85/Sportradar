@@ -187,6 +187,9 @@ const isMatch = (e: SportEvent) => e.participants.length === 2;
 /** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
 export function liveState(e: SportEvent, now: number, today: string): LiveState {
   if (e.status === 'postponed' || e.status === 'cancelled') return e.status;
+  // 12-18: az élő forrás (ESPN) állapota erősebb az időből becsültnél.
+  if (e.live?.state === 'in') return 'live';
+  if (e.live?.state === 'post') return 'finished';
   if (e.allDay) {
     if (today < e.startDate) return 'upcoming';
     if (today > e.endDate) return 'finished';

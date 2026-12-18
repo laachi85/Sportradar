@@ -66,8 +66,13 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   const status = !ev
     ? ''
     : st === 'live'
-      ? 'Élő'
-      : st === 'upcoming'
+      ? // 12-18: élő forrásnál a perc/szakasz is („Élő · 23'”).
+        ev.live?.label && ev.live.label !== 'Élő'
+        ? `Élő · ${ev.live.label}`
+        : 'Élő'
+      : st === 'finished' && ev.live?.label
+        ? ev.live.label
+        : st === 'upcoming'
         ? ev.allDay
           ? ''
           : untilShort(ev.start, now.getTime())
@@ -81,6 +86,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
       {status}
     </span>
   ) : null;
+  const score = ev?.live?.score ?? null;
   const drag = useSheetDrag(ref, onClose);
   const days = new Map<string, SportEvent[]>();
   for (const m of matches) {
@@ -122,9 +128,13 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                     <b>{p.name}</b>
                   </span>
                 ))}
-                <span className="sh-mid">
-                  <em>{shortDay(budapestDate(ev.start), today)}</em>
-                  <b className="tnum">{fmtTime(ev.start)}</b>
+                <span className={`sh-mid${score ? ' scored' : ''}`}>
+                  <em>
+                    {shortDay(budapestDate(ev.start), today)}
+                    {score && ` ${fmtTime(ev.start)}`}
+                  </em>
+                  {/* 12-18: élő vagy lezajlott meccsnél középen az állás, a kezdés kicsiben fölötte. */}
+                  <b className="tnum">{score ? `${score[0]}–${score[1]}` : fmtTime(ev.start)}</b>
                   {statusTag}
                 </span>
               </div>
@@ -139,6 +149,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             )}
             <h2 id="sheet-title" className={`${st === 'cancelled' ? 'strike' : ''}${duel ? ' vh' : ''}`}>
               {tp.title}
+              {duel && score && <span className="vh">{`, állás ${score[0]}–${score[1]}`}</span>}
             </h2>
             {tp.sub && <p className="sh-sub">{tp.sub}</p>}
           </header>

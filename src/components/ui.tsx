@@ -7,6 +7,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
+import { shortLabel } from '../lib/live';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
@@ -307,6 +308,22 @@ export function Kicker({ e, className }: { e: SportEvent; className?: string }) 
   );
 }
 
+/** „Élő”, élő forrásnál a perccel/szakasszal: „Élő · 23'”, „Élő · Félidő”. */
+export function liveText(e: SportEvent): string {
+  const l = e.live?.label;
+  return l && l !== 'Élő' ? `Élő · ${l}` : 'Élő';
+}
+
+/** 12-18: a pontszám osztályai: vezető/lemaradó fél (döntetlennél egyik sem) és élő/lezajlott (a stílus ezekből dolgozik). */
+export function ptCls(pts: [string, string], i: number, e: SportEvent): string {
+  const a = parseFloat(pts[0]!);
+  const b = parseFloat(pts[1]!);
+  const me = i === 0 ? a : b;
+  const other = i === 0 ? b : a;
+  const side = Number.isNaN(a) || Number.isNaN(b) || a === b ? '' : me > other ? 'lead' : 'trail';
+  return `${side} ${e.live?.state === 'in' ? 'on' : 'done'}`;
+}
+
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
@@ -321,14 +338,24 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
     );
   }
   const { sides: ps, pics } = m;
+  // 12-18: élő/lezajlott meccsnél a pontszám a név sorának végén (ESPN, src/lib/live.ts).
+  const pts = e.live?.score ?? null;
   return (
-    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${t.sub ? `, ${t.sub}` : ''}`}>
-      {ps.map((p) => (
-        <span key={p.name} className="team" aria-hidden="true">
-          {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
-          <span>{p.name}</span>
-        </span>
-      ))}
+    <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${pts ? `, ${pts[0]}–${pts[1]}` : ''}${t.sub ? `, ${t.sub}` : ''}`}>
+      {/* 12-18 18:44 Laachi: ugyanaz, mint a listában: a szám a név sorában, a név méretében, jobbra igazítva. */}
+      <span className={pts ? `tm-pair ${e.live?.state === 'in' ? 'on' : 'done'}` : 'tm-flat'}>
+        {ps.map((p, i) => [
+          <span key={p.name} className="team" aria-hidden="true">
+            {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
+            <span className="tn">{p.name}</span>
+          </span>,
+          pts && (
+            <b key={`pt${i}`} className={`pt tnum ${ptCls(pts, i, e)}`} aria-hidden="true">
+              {pts[i]}
+            </b>
+          ),
+        ])}
+      </span>
       {t.sub && (
         <small className="ttl-sub" aria-hidden="true">
           {t.sub}
@@ -356,9 +383,10 @@ export function Hero({ e }: { e: SportEvent }) {
           kickClass="a-hero-s"
           mid={
             st === 'live' ? (
-              <span className="a-live">
+              // 12-18: a kártya fejlécében kevés a hely: élő forrásnál a pirula a percet/szakaszt mutatja („● 29'”), a pulzáló pont jelzi az élőt.
+              <span className="a-live" aria-label={liveText(d)}>
                 <i aria-hidden="true" />
-                Élő
+                {d.live?.label || 'Élő'}
               </span>
             ) : st === 'upcoming' ? (
               <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
@@ -396,7 +424,7 @@ export function currentPair(list: SportEvent[] | undefined, now: number, today: 
  */
 export function shownAs(e: SportEvent, app: { matches: Map<string, SportEvent[]>; now: Date; today: string }): SportEvent {
   const c = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
-  return c ? { ...e, name: c.m.name, participants: c.m.participants, start: c.m.start } : e;
+  return c ? { ...e, name: c.m.name, participants: c.m.participants, start: c.m.start, live: c.m.live } : e;
 }
 
 /** Lista sor: idő, sportág, név, első csatorna. */
@@ -526,6 +554,8 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
           {fmtTime(shownAs(e, app).start)}
           {/* 13-12 09:26 Laachi: a Naptárban az Élő bal oldalt, az időpont alatt. */}
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
+          {/* 12-18: a perc/szakasz a pirula alatt (a keskeny időoszlopban a pirula maga rövid marad). */}
+          {liveState(e, now, app.today) === 'live' && e.live?.label && e.live.label !== 'Élő' && <small className="b-lv">{e.live.label}</small>}
         </span>
         <Block e={e} />
       </div>,
@@ -573,39 +603,59 @@ export function Row({ e: tv }: { e: SportEvent }) {
   const ri = rowInfo(e);
   const m = matchSides(e, t.sides);
   const off = st === 'cancelled' ? 'Elmarad' : st === 'postponed' ? 'Elhalasztva' : '';
-  const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', ri.sport, ri.comp, ri.stage, t.title, off].filter(Boolean).join(', ');
+  const pts = e.live?.score ?? null;
+  const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
+  const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
+    .filter(Boolean)
+    .join(', ');
   return (
-    <button type="button" className={`a-row d-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
-        {fmtTime(e.start)}
-        {st === 'live' && <i className="a-dot" />}
+        <span className="a-row-tt">
+          {fmtTime(e.start)}
+          {st === 'live' && <i className="a-dot" />}
+        </span>
+        {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
+        {chs[0] && (
+          <span className="a-row-tvs">
+            <TvLogo channel={chs[0]} onDark={app.dark} />
+          </span>
+        )}
       </span>
       <span className="a-row-ic d-ic" aria-hidden="true">
         <SportGlyph e={e} />
       </span>
-      <span className="d-m" aria-hidden="true">
-        <small className="d-k">
-          {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
-          {off && <b className="d-off">{off} · </b>}
-          <b className="d-sp">{ri.sport}</b>
-          {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
-        </small>
+      {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
+        <span className="d-kr">
+          <small className="d-k">
+            {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
+            {off && <b className="d-off">{off} · </b>}
+            <b className="d-sp">{ri.sport}</b>
+            {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
+          </small>
+          {pts && m && (
+            <small className="d-min" title={lv || undefined}>
+              {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
+            </small>
+          )}
+        </span>
         {m ? (
-          m.sides.map((p) => (
+          m.sides.map((p, i) => [
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
-            </b>
-          ))
+            </b>,
+            pts && (
+              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
+                {pts[i]}
+              </b>
+            ),
+          ])
         ) : (
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
-      {chs[0] && (
-        <span className="a-row-tv" aria-hidden="true">
-          <TvLogo channel={chs[0]} onDark={app.dark} />
-        </span>
-      )}
     </button>
   );
 }
