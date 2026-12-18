@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
+import { hunbasketPath, parseHunbasket, parseEhf, parseUefa, ehfKey, uefaKey, shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
 import { liveState } from '../src/lib/ui';
 import type { SportEvent } from '../shared/types';
+import { hunbasketScore, liveUpstream } from '../shared/liveproxy';
 
 // Valódi ESPN-válaszok kivonata (2026-12-17/18, site.api.espn.com scoreboard).
 const comp = (h: string, a: string, hs: string, as: string) => [
@@ -290,5 +291,61 @@ describe('élő eredmények (ESPN)', () => {
         Date.parse('2026-12-18T17:56:00Z'),
       ),
     ).toBe(true);
+  });
+
+  // EHF élő lista (eurohandball.com livescoreapi) és UEFA livescore kivonata; az élő mezők formája a 12-18-i lezajlott és
+  // még el nem kezdett meccsekből és a végpont leírásából.
+  it('EHF: állás, élő perc, félidő, vége', () => {
+    const day = (ms: object[]) => ({ days: [{ liveScoreMatches: ms }] });
+    const m = parseEhf(
+      day([
+        { match: { matchID: '202612010101043' }, homeStats: { totalGoals: 25 }, guestStats: { totalGoals: 27 }, matchStats: { time: '60:00', phase: 'Match ended', state: 2, isLive: false } },
+        { match: { matchID: '202612010101044' }, homeStats: { totalGoals: 14 }, guestStats: { totalGoals: 12 }, matchStats: { time: '34:12', phase: '2nd half', state: 1, isLive: true } },
+        { match: { matchID: '202612010101045' }, homeStats: { totalGoals: 15 }, guestStats: { totalGoals: 15 }, matchStats: { time: '30:00', phase: 'Half-time', state: 1, isLive: true } },
+        { match: { matchID: '202612010101046' }, homeStats: { totalGoals: null }, guestStats: { totalGoals: null }, matchStats: { time: null, phase: null, state: 0, isLive: false } },
+      ]),
+    );
+    expect(m.get('202612010101043')).toEqual({ state: 'post', score: ['25', '27'], label: 'Vége' });
+    expect(m.get('202612010101044')).toEqual({ state: 'in', score: ['14', '12'], label: "35'" });
+    expect(m.get('202612010101045')?.label).toBe('Félidő');
+    expect(m.get('202612010101046')).toEqual({ state: 'pre', score: null, label: '' });
+    expect(ehfKey('ehf:202612010101043')).toBe('202612010101043');
+  });
+
+  it('UEFA: állás, perc ráadással, félidő, vége', () => {
+    const m = parseUefa([
+      { id: '2050575', status: 'FINISHED', score: { total: { home: 4, away: 2 } } },
+      { id: '2050580', status: 'LIVE', phase: 'SECOND_HALF', minute: { normal: 90, injury: 3 }, score: { total: { home: 1, away: 1 } } },
+      { id: '2050581', status: 'LIVE', phase: 'HALF_TIME_BREAK', minute: { normal: 45 }, score: { total: { home: 0, away: 2 } } },
+      { id: '2050582', status: 'UPCOMING' },
+    ]);
+    expect(m.get('2050575')).toEqual({ state: 'post', score: ['4', '2'], label: 'Vége' });
+    expect(m.get('2050580')).toEqual({ state: 'in', score: ['1', '1'], label: "90'+3'" });
+    expect(m.get('2050581')?.label).toBe('Félidő');
+    expect(m.get('2050582')?.state).toBe('pre');
+    expect(uefaKey('uefa:2050575')).toBe('2050575');
+  });
+
+  it('Worker-továbbító: csak az engedett forrás, rendezett és ellenőrzött azonosítók', () => {
+    const u = (q: string) => liveUpstream(new URL(`https://x.dev/api/live?${q}`));
+    expect(u('src=ehf')).toBe('https://www.eurohandball.com/umbraco/api/livescoreapi/GetLiveScoreMatches/1069');
+    expect(u('src=uefa&ids=2050580,2050575,2050580')).toBe('https://match.uefa.com/v5/livescore?matchId=2050575,2050580');
+    expect(u('src=uefa&ids=abc')).toBeNull();
+    expect(u('src=uefa&ids=')).toBeNull();
+    expect(u('src=https://evil.example')).toBeNull();
+  });
+
+  // hunbasket.hu meccsoldal fejléce (2026-12-18, élő: Vasas–Pécs 18–21; vége: Kaposvár–Fót 87–81, negyedekkel).
+  it('kosár NB I (hunbasket): élő állás, a negyedekkel vége', () => {
+    const live = `<div class="main-info-mid-box"><p class="main-info-res">\n            18          -\n            21        </p></div><p class="main-info-quarters">\n        &nbsp;\n            </p>`;
+    const done = `<p class="main-info-res">\n            87          -\n            81        </p>\n <p class="main-info-quarters">\n                    (32-21,21-28,16-17,18-15)            </p>`;
+    expect(hunbasketScore(live)).toEqual({ score: [18, 21], quarters: null });
+    expect(hunbasketScore(done)).toEqual({ score: [87, 81], quarters: '32-21,21-28,16-17,18-15' });
+    expect(hunbasketScore('<p>nincs</p>')).toEqual({ score: null, quarters: null });
+    const start = '2026-12-18T18:30:00.000Z';
+    expect(parseHunbasket(hunbasketScore(live), start, Date.parse('2026-12-18T19:05:00Z'))).toEqual({ state: 'in', score: ['18', '21'], label: 'Élő' });
+    expect(parseHunbasket(hunbasketScore(done), start, Date.parse('2026-12-18T20:30:00Z'))).toEqual({ state: 'post', score: ['87', '81'], label: 'Vége' });
+    expect(hunbasketPath({ id: 'mkosz:whun_135615', sourceUrl: 'https://hunbasket.hu/merkozes/x2627/whun/whun_135615' })).toBe('x2627/whun/whun_135615');
+    expect(hunbasketPath({ id: 'mkosz:x', sourceUrl: 'https://evil.example/merkozes/x2627/whun/whun_1' })).toBeNull();
   });
 });

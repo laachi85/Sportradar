@@ -1,5 +1,5 @@
 /**
- * 12-18 Laachi: élő eredmények, 1. kör (ESPN + Euroliga). A böngésző közvetlenül kérdezi az ESPN-t (CORS *), a szerver és a D1 nem érintett.
+ * 12-18 Laachi: élő eredmények: ESPN és Euroliga közvetlenül, EHF és UEFA a Worker továbbítóján (/api/live) át. A böngésző közvetlenül kérdezi az ESPN-t (CORS *), a szerver és a D1 nem érintett.
  * Csak a követett, épp zajló (vagy ma már lezajlott, de eredmény nélküli) meccsek ligáit kérjük, ligánként egy kérést,
  * 30 másodpercenként, és csak amíg az app előtérben van.
  */
@@ -85,6 +85,95 @@ export function parseEl(g: ElGame): LiveInfo | null {
   return { state: 'in', score, label };
 }
 
+/** EHF-meccs (eurohandball.com) azonosítója: „ehf:202612010101043”. */
+export const ehfKey = (id: string): string | null => /^ehf:(\d{6,})$/.exec(id)?.[1] ?? null;
+/** UEFA-meccs (match.uefa.com) azonosítója: „uefa:2050575”. */
+export const uefaKey = (id: string): string | null => /^uefa:(\d{4,10})$/.exec(id)?.[1] ?? null;
+
+interface EhfLive {
+  match?: { matchID?: string };
+  homeStats?: { totalGoals?: number | null };
+  guestStats?: { totalGoals?: number | null };
+  matchStats?: { time?: string | null; phase?: string | null; state?: number | null; isLive?: boolean };
+}
+
+/** EHF élő lista (a Worker továbbítja, mert a böngészőt nem engedi) → meccsazonosító szerinti állás. */
+export function parseEhf(body: { days?: { liveScoreMatches?: EhfLive[] }[] }): Map<string, LiveInfo> {
+  const out = new Map<string, LiveInfo>();
+  for (const d of body.days ?? [])
+    for (const lm of d.liveScoreMatches ?? []) {
+      const id = lm.match?.matchID;
+      const st = lm.matchStats;
+      if (!id || !st) continue;
+      const h = lm.homeStats?.totalGoals;
+      const g = lm.guestStats?.totalGoals;
+      const score: [string, string] | null = h != null && g != null ? [String(h), String(g)] : null;
+      const phase = st.phase ?? '';
+      if (/postpon/i.test(phase)) {
+        out.set(id, { state: 'post', score: null, label: '', off: 'postponed' });
+        continue;
+      }
+      if (/ended|final/i.test(phase) || st.state === 2) {
+        out.set(id, { state: 'post', score, label: /extra|overtime|penalt|7m/i.test(phase) ? 'Vége (hosszabbítás)' : 'Vége' });
+        continue;
+      }
+      if (!st.isLive) {
+        out.set(id, { state: 'pre', score: null, label: '' });
+        continue;
+      }
+      const mm = /^(\d{1,3}):\d{2}$/.exec(st.time ?? '')?.[1];
+      const label = /half.?time|break|pause/i.test(phase) ? 'Félidő' : /penalt|7m|shoot/i.test(phase) ? 'Hétméteresek' : mm != null ? `${Number(mm) + 1}'` : 'Élő';
+      out.set(id, { state: 'in', score, label });
+    }
+  return out;
+}
+
+interface UefaLive {
+  id?: string;
+  status?: string;
+  phase?: string;
+  minute?: { normal?: number; injury?: number } | null;
+  score?: { total?: { home?: number; away?: number }; penalty?: { home?: number; away?: number } } | null;
+}
+
+/** UEFA élő állás (match.uefa.com/v5/livescore, a Worker továbbítja). */
+export function parseUefa(list: UefaLive[]): Map<string, LiveInfo> {
+  const out = new Map<string, LiveInfo>();
+  for (const m of Array.isArray(list) ? list : []) {
+    if (!m.id) continue;
+    const st = (m.status ?? '').toUpperCase();
+    const tot = m.score?.total;
+    const score: [string, string] | null = tot?.home != null && tot?.away != null ? [String(tot.home), String(tot.away)] : null;
+    const phase = (m.phase ?? '').toUpperCase();
+    if (/POSTPON/.test(st)) out.set(m.id, { state: 'post', score: null, label: '', off: 'postponed' });
+    else if (/CANCEL|ABANDON/.test(st)) out.set(m.id, { state: 'post', score: null, label: '', off: 'cancelled' });
+    else if (st === 'FINISHED') out.set(m.id, { state: 'post', score, label: m.score?.penalty ? 'Vége (11-esek)' : /EXTRA/.test(phase) ? 'Vége (hosszabbítás)' : 'Vége' });
+    else if (st === 'LIVE') {
+      const n = m.minute?.normal;
+      const inj = m.minute?.injury;
+      const label = /HALF_TIME|BREAK/.test(phase) ? 'Félidő' : /PENALTY/.test(phase) ? 'Tizenegyesek' : n ? `${n}'${inj ? `+${inj}'` : ''}` : 'Élő';
+      out.set(m.id, { state: 'in', score, label });
+    } else out.set(m.id, { state: 'pre', score: null, label: '' });
+  }
+  return out;
+}
+
+/** hunbasket.hu (kosár NB I) meccs útvonala a forrás-URL-ből: „x2627/whun/whun_135615”. */
+export function hunbasketPath(e: Pick<SportEvent, 'id' | 'sourceUrl'>): string | null {
+  if (!/^mkosz:/.test(e.id)) return null;
+  return /^https:\/\/hunbasket\.hu\/merkozes\/(x\d{4}\/[a-z0-9]{2,8}\/[a-z0-9]{2,8}_\d{3,9})$/.exec(e.sourceUrl ?? '')?.[1] ?? null;
+}
+
+/** A Worker hunbasket-kivonata → állapot: a negyedek csak a meccs végén jelennek meg, addig az állás élő. */
+export function parseHunbasket(b: { score?: [number, number] | null; quarters?: string | null }, start: string, now: number): LiveInfo | null {
+  if (b.quarters && b.score) return { state: 'post', score: [String(b.score[0]), String(b.score[1])], label: b.quarters.split(',').length > 4 ? 'Vége (hosszabbítás)' : 'Vége' };
+  if (b.score && now >= Date.parse(start)) return { state: 'in', score: [String(b.score[0]), String(b.score[1])], label: 'Élő' };
+  return null;
+}
+
+/** Az élő továbbító címe (a Worker /api/live végpontja; fejlesztésnél a VITE_LIVE_URL felülírhatja). */
+const LIVE_PROXY = (import.meta.env?.VITE_LIVE_URL as string | undefined) ?? '/api/live';
+
 const EL_BASE = 'https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons';
 const EL_CODES = 'sr.elcodes.v1';
 
@@ -124,7 +213,7 @@ export function espnDay(iso: string): string {
 
 /** Kell-e most az eseményre élő adat? */
 export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): boolean {
-  if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id))) return false;
+  if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id) || ehfKey(e.id) || uefaKey(e.id) || hunbasketPath(e))) return false;
   if (info?.state === 'post' || info?.off) return false;
   const s = Date.parse(e.start);
   if (now < s - 10 * 60_000) return false;
@@ -220,11 +309,18 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
   const groupsKey = useMemo(() => {
     const t = now.getTime();
     const g = new Set<string>();
+    const uefa: string[] = [];
     for (const e of events) {
       if (!wants(e, map.get(e.id), t)) continue;
       const k = espnKey(e.id);
-      g.add(k ? `espn|${k.path}|${espnDay(e.start)}` : `el|${elSeason(e.start)}|${elKey(e.id)}`);
+      if (k) g.add(`espn|${k.path}|${espnDay(e.start)}`);
+      else if (elKey(e.id)) g.add(`el|${elSeason(e.start)}|${elKey(e.id)}`);
+      else if (ehfKey(e.id)) g.add('ehf|all|');
+      else if (uefaKey(e.id)) uefa.push(uefaKey(e.id)!);
+      else if (hunbasketPath(e)) g.add(`hb|${hunbasketPath(e)}|${e.id}`);
     }
+    // a UEFA-meccsek egy kérésben (legfeljebb 40), rendezve, hogy a Worker gyorsítótára közös legyen
+    if (uefa.length) g.add(`uefa|${[...new Set(uefa)].sort().slice(0, 40).join('+')}|`);
     return [...g].sort().join(',');
   }, [events, now, map]);
 
@@ -246,6 +342,26 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
             next.set(id, { ...info, at: t });
           };
           try {
+            if (kind === 'hb') {
+              const r = await fetch(`${LIVE_PROXY}?src=hunbasket&g=${encodeURIComponent(path)}`);
+              if (!r.ok) return;
+              const ev = evRef.current.find((e) => e.id === day);
+              const info = ev ? parseHunbasket((await r.json()) as { score?: [number, number] | null; quarters?: string | null }, ev.start, Date.now()) : null;
+              if (info) put(day, info);
+              return;
+            }
+            if (kind === 'ehf' || kind === 'uefa') {
+              const r = await fetch(kind === 'ehf' ? `${LIVE_PROXY}?src=ehf` : `${LIVE_PROXY}?src=uefa&ids=${path.split('+').join(',')}`);
+              if (!r.ok) return;
+              const body: unknown = await r.json();
+              const got = kind === 'ehf' ? parseEhf(body as { days?: { liveScoreMatches?: EhfLive[] }[] }) : parseUefa(body as UefaLive[]);
+              for (const e of evRef.current) {
+                const k = kind === 'ehf' ? ehfKey(e.id) : uefaKey(e.id);
+                const info = k ? got.get(k) : undefined;
+                if (info) put(e.id, info);
+              }
+              return;
+            }
             if (kind === 'el') {
               const code = await elCode(path, day);
               if (code == null) return;
@@ -300,7 +416,7 @@ export function shortLabel(l: string): string {
     .replace(/ harmad/, ' h.')
     .replace(/ játékrész/, ' j.')
     .replace(/^Hosszabbítás/, 'Hossz.')
-    .replace(/^Tizenegyesek/, '11-esek');
+    .replace(/^Tizenegyesek/, '11-esek').replace(/^Hétméteresek/, '7-esek');
 }
 
 /** Az élő adat ráírása az eseményre (állapot is: a forrás „Vége”-je felülírja az időből becsült „Élő”-t). */

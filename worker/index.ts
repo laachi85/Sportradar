@@ -1,3 +1,4 @@
+import { hunbasketScore, liveUpstream } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
@@ -246,6 +247,21 @@ async function apiLogo(url: URL): Promise<Response> {
   return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
 }
 
+async function apiLive(url: URL): Promise<Response> {
+  const g = url.searchParams.get('src') === 'hunbasket' ? (url.searchParams.get('g') ?? '') : null;
+  if (g !== null) {
+    if (!/^x\d{4}\/[a-z0-9]{2,8}\/[a-z0-9]{2,8}_\d{3,9}$/.test(g)) return Response.json({ error: 'Hibás meccs.' }, { status: 400 });
+    const r = await fetch(`https://hunbasket.hu/merkozes/${g}`, { cf: { cacheTtl: 20, cacheEverything: true } });
+    if (!r.ok) return Response.json({ error: 'A forrás nem érhető el.' }, { status: 502 });
+    return Response.json(hunbasketScore(await r.text()), { headers: { 'cache-control': 'public, max-age=15' } });
+  }
+  const u = liveUpstream(url);
+  if (!u) return Response.json({ error: 'Ismeretlen élő forrás.' }, { status: 400 });
+  const r = await fetch(u, { headers: { accept: 'application/json' }, cf: { cacheTtl: 20, cacheEverything: true } });
+  if (!r.ok) return Response.json({ error: 'A forrás nem érhető el.' }, { status: 502 });
+  return new Response(r.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15' } });
+}
+
 /** wrangler.jsonc triggers.crons második eleme. */
 const NOTIFY_CRON = '*/5 * * * *';
 /** 12-13: a TV-ben látható további foci (GROUP_F) kétóránként, a fő frissítéstől fél órával eltolva. */
@@ -258,6 +274,7 @@ export default {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
       if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
       if (url.pathname === '/api/logo' && req.method === 'GET') return await apiLogo(url);
+      if (url.pathname === '/api/live' && req.method === 'GET') return await apiLive(url);
       if (url.pathname === '/api/status' && req.method === 'GET') return Response.json({ sources: await latestRuns(env) });
       if (url.pathname === '/api/refresh' && req.method === 'POST') {
         const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
