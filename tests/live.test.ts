@@ -210,6 +210,17 @@ describe('élő eredmények (ESPN)', () => {
     expect(wants(ev({ allDay: true }), undefined, t('2026-12-18T17:56:00Z'))).toBe(false);
   });
 
+  // Ok: a NOR–FRA kézi-elődöntő (19:30 UTC) hosszabbítással 21:45 körül ért véget; 120 perc után a kliens nem kérdezett többet,
+  // így az utolsó „élő” állapot beragadt, és a meccs a vége után is futóként látszott.
+  it('élő állapotban a szokásos meccshossz után is kérdezünk, amíg a forrás nem mondja, hogy vége', () => {
+    const t = (iso: string) => Date.parse(iso);
+    const e = ev({ id: 'ehf:202612010101061', sport: 'handball', start: '2026-12-18T19:30:00.000Z' });
+    const live = { state: 'in' as const, score: ['30', '30'] as [string, string], label: 'Hosszabbítás vége' };
+    expect(wants(e, live, t('2026-12-18T21:50:00Z'))).toBe(true);
+    expect(wants(e, live, t('2026-12-19T02:00:00Z'))).toBe(false);
+    expect(wants(e, { ...live, state: 'post', label: 'Vége' }, t('2026-12-18T21:50:00Z'))).toBe(false);
+  });
+
   it('a forrás állapota erősebb az időből becsültnél (szünetelő vagy hamar véget ért meccs)', () => {
     const now = Date.parse('2026-12-18T18:10:00Z');
     const e = ev({});
