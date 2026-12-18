@@ -725,3 +725,26 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .sh-w-sub{width:40px;height:40px;object-fit:contain}
 /* 12-14: a széles streamjel (RTL+) a cella szélességéig nőhet */
 .sh-w-slogo[src*='rtlplus']{width:56px}
+/* MOCKUP r2 */
+.a-row.r2{grid-template-columns:58px minmax(0,1fr) auto;align-items:start;padding-top:12px;padding-bottom:12px}
+.a-row.r2.has-tv{padding-top:0;padding-bottom:0}
+.a-row.r2.has-tv>.a-row-t,.a-row.r2.has-tv>.r2-m{padding-top:12px;padding-bottom:12px}
+.a-row.r2 .a-row-t{padding-top:1px}
+.r2-m{min-width:0;display:flex;flex-direction:column;gap:5px;text-align:left}
+.r2-k{display:flex;align-items:flex-start;line-height:1.35;gap:7px;min-width:0;font-size:12.5px;color:var(--muted)}
+.r2-k b{color:var(--ink);font-weight:600}
+.r2-ic{width:20px;height:20px;margin-top:-1px;border-radius:6px;background:var(--sc);color:#fff;display:grid;place-items:center;flex:none}
+.r2-ic .i{width:13px;height:13px}
+.r2-sides{display:flex;flex-direction:column;gap:4px}
+.r2-side{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;line-height:1.2;min-width:0}
+.r2-side .crest{flex:none}
+.r2-title{font-weight:600;font-size:15px;line-height:1.25}
+.r2-meta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+.r2-meta .flag{width:14px;height:14px}
+.r2-line{font-weight:600;font-size:15px;line-height:1.3}
+.r2-in{white-space:normal}
+.r2-in .crest{display:inline-block!important;vertical-align:-3px;margin-right:5px}
+.r2-in .crest:not(:has(img)){display:none!important}
+.r2-dash{font-weight:400;color:var(--muted)}
+.a-row.r2 .a-row-tv{min-height:100%}
+.r2-k .ell{white-space:normal;overflow:visible}

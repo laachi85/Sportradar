@@ -400,7 +400,113 @@ export function shownAs(e: SportEvent, app: { matches: Map<string, SportEvent[]>
 }
 
 /** Lista sor: idő, sportág, név, első csatorna. */
+/** A versenynévből elhagyjuk a sportág nevét, ha a sor elején már ott áll („Női kézilabda Eb” → „Női Eb”). */
+export function compShort(comp: string, sport: string): string {
+  const s = sport.split(/[ ,]/)[0]!.toLowerCase();
+  if (s.length < 4) return comp;
+  const out = comp.replace(new RegExp(`(^|\\s)${s}[- ]?`, 'i'), '$1').replace(/\s{2,}/g, ' ').trim();
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : comp;
+}
+
+/** „Verseny · Szakasz” szétválasztva: a szakasz a leírás utolsó tagja, ha szakasz-jellegű. */
+function splitSub(sub: string): { comp: string; stage: string } {
+  const segs = sub.split(' · ');
+  if (segs.length > 1) return { comp: segs.slice(0, -1).join(' · '), stage: segs[segs.length - 1]! };
+  return /forduló|döntő|kör|szakasz|hét|csoport|meccs|helyért|legjobb|selejtez/i.test(sub) ? { comp: '', stage: sub } : { comp: sub, stage: '' };
+}
+
+/** MOCKUP: listasor új változatai (A: kártyanyelv, B: tömör). */
+function RowNew({ e: tv, v }: { e: SportEvent; v: 'a' | 'b' }) {
+  const app = useApp();
+  const e = shownAs(tv, app);
+  const st = liveState(tv, app.now.getTime(), app.today);
+  const chs = channels(app.bmap, e.id);
+  const t = titleParts(e);
+  const sport = t.sport || t.league;
+  const { comp: comp0, stage } = splitSub(t.sub);
+  const tour = e.sport === 'tennis' && t.league && !comp0.includes(t.league) ? `${t.league} ` : '';
+  const comp = comp0 ? tour + compShort(comp0, sport) : '';
+  const m = matchSides(e, t.sides);
+  const pi = placeInfo(e.venue, e.country);
+  const where = pi.parts[0] && !t.title.includes(pi.parts[0]) ? pi.parts[0] : '';
+  const off = st === 'cancelled' ? 'Elmarad' : st === 'postponed' ? 'Elhalasztva' : '';
+  const kick = (
+    <span className="r2-k">
+      <span className="r2-ic" aria-hidden="true">
+        <SportGlyph e={e} className="i si" />
+      </span>
+      <span className="ell">
+        <b>{sport}</b>
+        {comp && <span> · {comp}</span>}
+        {stage && <span> · {stage}</span>}
+      </span>
+    </span>
+  );
+  const meta = off;
+  return (
+    <button type="button" className={`a-row r2 r2-${v} ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={[fmtTime(e.start), st === 'live' ? 'élő' : '', sport, comp, t.title, stage, off].filter(Boolean).join(', ')}>
+      <span className="a-row-t tnum">
+        {fmtTime(e.start)}
+        {st === 'live' && <i className="a-dot" aria-hidden="true" />}
+      </span>
+      <span className="r2-m" aria-hidden="true">
+        {kick}
+        {m && v === 'a' ? (
+          <span className={`r2-sides${st === 'cancelled' ? ' strike' : ''}`}>
+            {m.sides.map((p) => (
+              <span key={p.name} className="r2-side">
+                {m.pics && <Crest p={p as SportEvent['participants'][number]} size={20} onDark={app.dark} />}
+                <span>{p.name}</span>
+              </span>
+            ))}
+          </span>
+        ) : m ? (
+          <span className={`r2-line${st === 'cancelled' ? ' strike' : ''}`}>
+            {m.sides.map((p, i) => (
+              <span key={p.name} className="r2-in">
+                {i > 0 && <span className="r2-dash"> – </span>}
+                {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
+                <span>{p.name}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className={`r2-title${st === 'cancelled' ? ' strike' : ''}`}>
+            {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
+            {t.title}
+          </span>
+        )}
+        {!m && where && v === 'a' && (
+          <small className="r2-meta">
+            {pi.country && <Flag country={pi.country} small />}
+            {where}
+          </small>
+        )}
+        {!m && where && v === 'b' && (
+          <small className="r2-meta">
+            {pi.country && <Flag country={pi.country} small />}
+            {where}
+          </small>
+        )}
+        {v === 'a' && meta && (m || !where) && <small className="r2-meta">{meta}</small>}
+        {v === 'b' && off && <small className="r2-meta">{off}</small>}
+      </span>
+      {chs[0] && (
+        <span className="a-row-tv">
+          <TvLogo channel={chs[0]} onDark={app.dark} />
+        </span>
+      )}
+    </button>
+  );
+}
+
 export function Row({ e: tv }: { e: SportEvent }) {
+  const rv = typeof localStorage !== 'undefined' ? localStorage.getItem('sr.rowv') : null;
+  if (rv === 'a' || rv === 'b') return <RowNew e={tv} v={rv} />;
+  return <RowOld e={tv} />;
+}
+
+function RowOld({ e: tv }: { e: SportEvent }) {
   const app = useApp();
   // 12-14 Laachi: a közvetítés sora is meccssorként, az adás épp zajló (vagy következő) meccsével (shownAs).
   const e = shownAs(tv, app);
