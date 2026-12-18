@@ -444,7 +444,7 @@ describe('élő eredmények (4. kör: darts, snooker, vízilabda)', () => {
 
 describe('élő eredmények (World Aquatics vízilabda)', () => {
   // 12-18-i /fina/results/live kivonat (női vk Division 1, Coimbra): GRE–HUN 11–15, a még le nem játszott C csoport „OFFICIAL 0–0”.
-  const heat = (n: number, st: string, at: string, h: unknown, a: unknown) => ({ PhaseType: '1', Name: `Group D Match ${n}`, UtcDateTime: at, ResultStatus: st, Results: [{ FinalScoreHome: h, FinalScoreAway: a }] });
+  const heat = (n: number, st: string, at: string, h: string | number | null, a: string | number | null) => ({ PhaseType: '1', Name: `Group D Match ${n}`, UtcDateTime: at, ResultStatus: st, Results: [{ FinalScoreHome: h, FinalScoreAway: a }] });
   const body = {
     content: [
       { id: 5193, schedule: [] },
