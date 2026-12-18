@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hunbasketPath, xKey, parseHunbasket, parseEhf, parseUefa, ehfKey, uefaKey, shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
 import { liveState } from '../src/lib/ui';
 import type { SportEvent } from '../shared/types';
-import { eaLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive } from '../shared/liveproxy';
+import { eaLive, waLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive } from '../shared/liveproxy';
 
 // Valódi ESPN-válaszok kivonata (2026-12-17/18, site.api.espn.com scoreboard).
 const comp = (h: string, a: string, hs: string, as: string) => [
@@ -439,5 +439,32 @@ describe('élő eredmények (4. kör: darts, snooker, vízilabda)', () => {
     expect(got['317239']).toBeUndefined();
     expect(got['317240']?.off).toBe('postponed');
     expect(xKey('mvlsz:317237')).toEqual({ q: 'wp', key: '317237' });
+  });
+});
+
+describe('élő eredmények (World Aquatics vízilabda)', () => {
+  // 12-18-i /fina/results/live kivonat (női vk Division 1, Coimbra): GRE–HUN 11–15, a még le nem játszott C csoport „OFFICIAL 0–0”.
+  const heat = (n: number, st: string, at: string, h: unknown, a: unknown) => ({ PhaseType: '1', Name: `Group D Match ${n}`, UtcDateTime: at, ResultStatus: st, Results: [{ FinalScoreHome: h, FinalScoreAway: a }] });
+  const body = {
+    content: [
+      { id: 5193, schedule: [] },
+      {
+        id: 5763,
+        schedule: [
+          { events: { Heats: [{ PhaseType: '2', Name: 'Group D Standings', ResultStatus: 'LIVE' }, heat(13, 'OFFICIAL', '2026-12-18T14:30:00', '11', 15), heat(15, 'OFFICIAL', '2026-12-18T18:00:00', '0', 0), heat(17, 'LIVE', '2026-12-19T12:00:00', '4', '5'), heat(19, 'OFFICIAL', '2026-12-19T15:30:00', '0', 0)] } },
+          { events: null },
+        ],
+      },
+    ],
+  };
+  it('vége, élő, és a hamis 0–0 / jövőbeli „vége” kimarad', () => {
+    const got = waLive(body, '5763', Date.parse('2026-12-19T12:30:00Z'));
+    expect(got['13']).toEqual({ state: 'post', score: ['11', '15'], label: 'Vége' });
+    expect(got['15']).toBeUndefined();
+    expect(got['17']).toEqual({ state: 'in', score: ['4', '5'], label: 'Élő' });
+    expect(got['19']).toBeUndefined();
+    expect(waLive(body, '9999', Date.now())).toEqual({});
+    expect(xKey('worldaquatics:5763:wp:m:13')).toEqual({ q: 'src=wa&t=5763', key: '13' });
+    expect(liveRequest(new URL('https://x.dev/api/live?src=wa&t=5763'))?.urls).toEqual(['https://api.worldaquatics.com/fina/results/live']);
   });
 });

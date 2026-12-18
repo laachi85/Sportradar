@@ -175,6 +175,8 @@ export function xKey(id: string): { q: string; key: string } | null {
   if (m) return { q: `src=wst&t=${m[1]}`, key: m[2]! };
   m = /^ea:(EACLUB\d{2}):(.+)$/.exec(id);
   if (m) return { q: `src=ea&t=${m[1]}`, key: m[2]! };
+  m = /^worldaquatics:(\d{3,6}):wp:m:(\d{1,3})$/.exec(id);
+  if (m) return { q: `src=wa&t=${m[1]}`, key: m[2]! };
   m = /^mvlsz:(\d{3,9})$/.exec(id);
   if (m) return { q: 'wp', key: m[1]! };
   return null;
