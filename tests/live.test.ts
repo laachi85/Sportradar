@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { hunbasketPath, parseHunbasket, parseEhf, parseUefa, ehfKey, uefaKey, shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
+import { hunbasketPath, xKey, parseHunbasket, parseEhf, parseUefa, ehfKey, uefaKey, shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
 import { liveState } from '../src/lib/ui';
 import type { SportEvent } from '../shared/types';
-import { hunbasketScore, liveUpstream } from '../shared/liveproxy';
+import { eaLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive } from '../shared/liveproxy';
 
 // Valódi ESPN-válaszok kivonata (2026-12-17/18, site.api.espn.com scoreboard).
 const comp = (h: string, a: string, hs: string, as: string) => [
@@ -362,5 +362,71 @@ describe('élő eredmények (ESPN)', () => {
     expect(parseHunbasket(hunbasketScore(done), start, Date.parse('2026-12-18T20:30:00Z'))).toEqual({ state: 'post', score: ['87', '81'], label: 'Vége' });
     expect(hunbasketPath({ id: 'mkosz:whun_135615', sourceUrl: 'https://hunbasket.hu/merkozes/x2627/whun/whun_135615' })).toBe('x2627/whun/whun_135615');
     expect(hunbasketPath({ id: 'mkosz:x', sourceUrl: 'https://evil.example/merkozes/x2627/whun/whun_1' })).toBeNull();
+  });
+});
+
+// 4. kör: a Worker-kivonatok a 12-18-i valódi válaszok mezőivel (PDC-vb, WST Scottish Open élő, EA Euro Kupa, OB I).
+describe('élő eredmények (4. kör: darts, snooker, vízilabda)', () => {
+  it('kérés-ellenőrzés: csak engedett forrás és formájú azonosító', () => {
+    const q = (s: string) => liveRequest(new URL(`https://x.dev/api/live?${s}`));
+    expect(q('src=pdc&t=10873')?.urls).toEqual(['https://tournaments.darts.web.gc.pdcservices.co.uk/v2/10873']);
+    expect(q('src=pdc&t=../x')).toBeNull();
+    expect(q('src=wst&t=df07011a-74f7-490b-b5d0-0f682987c12c')?.key).toBe('wst/df07011a-74f7-490b-b5d0-0f682987c12c');
+    expect(q('src=ea&t=EACLUB27')?.urls[0]).toContain('/api/wp/EACLUB27/get/schedule/');
+    expect(q('src=ea&t=EVIL')).toBeNull();
+    expect(q('src=wp&ids=317237,317236,317237')?.key).toBe('wp/317236,317237');
+    expect(q(`src=wp&ids=${Array.from({ length: 13 }, (_, i) => 100000 + i).join(',')}`)).toBeNull();
+  });
+
+  it('PDC: Result vége szettállással, Live élő, Fixture kimarad', () => {
+    const body = { data: { attributes: { stages: [{ fixtures: [
+      { fixtureID: '518565', status: 'Result', participant1Score: 0, participant2Score: 3 },
+      { fixtureID: '518569', status: 'Live', participant1Score: 2, participant2Score: 1 },
+      { fixtureID: '518568', status: 'Fixture', participant1Score: 0, participant2Score: 0 },
+    ] }] } } };
+    expect(pdcLive(body)).toEqual({ '518565': { state: 'post', score: ['0', '3'], label: 'Vége' }, '518569': { state: 'in', score: ['2', '1'], label: 'Élő' } });
+    expect(xKey('pdc:10873:m:518565')).toEqual({ q: 'src=pdc&t=10873', key: '518565' });
+    expect(xKey('pdc:10873')).toBeNull();
+  });
+
+  it('WST: élő frame-állás és a zajló frame', () => {
+    const got = wstLive({ data: { attributes: { matches: [
+      { matchID: 'a1fc1b4a-494e-4d62-928e-e61f486f6dd9', status: 'Completed', homePlayerScore: 4, awayPlayerScore: 6 },
+      { matchID: 'b2', status: 'Live', homePlayerScore: 3, awayPlayerScore: 3 },
+      { matchID: 'c3', status: 'Scheduled', homePlayerScore: 0, awayPlayerScore: 0 },
+    ] } } });
+    expect(got['a1fc1b4a-494e-4d62-928e-e61f486f6dd9']).toEqual({ state: 'post', score: ['4', '6'], label: 'Vége' });
+    expect(got.b2).toEqual({ state: 'in', score: ['3', '3'], label: '7. frame' });
+    expect(got.c3).toBeUndefined();
+    expect(xKey('wst:df07011a-74f7-490b-b5d0-0f682987c12c:m:a1fc1b4a-494e-4d62-928e-e61f486f6dd9')?.q).toBe('src=wst&t=df07011a-74f7-490b-b5d0-0f682987c12c');
+  });
+
+  it('European Aquatics: beragadt RUNNING + hivatalos = vége; élő; nem kezdődött kimarad', () => {
+    const base = { OraCatCode: 'ASM', OraGaraCode: '2', OraTurCode: 'A01' };
+    const got = eaLive({ Schedule: [
+      { ...base, OraTeamCodeA: 'HON', OraTeamCodeB: 'BUD', OraResA: 12, OraResB: 11, OraStatus: 2, OraScheduleStatus: 'FINISHED', OraOfficial: 1 },
+      { ...base, OraTeamCodeA: 'ZAD', OraTeamCodeB: 'VAS', OraResA: 18, OraResB: 23, OraStatus: 1, OraScheduleStatus: 'RUNNING', OraOfficial: 1 },
+      { ...base, OraTeamCodeA: 'KOT', OraTeamCodeB: 'SBC', OraResA: 5, OraResB: 4, OraStatus: 1, OraScheduleStatus: 'RUNNING', OraOfficial: 0 },
+      { ...base, OraTeamCodeA: 'SAV', OraTeamCodeB: 'SPA', OraResA: null, OraResB: null, OraStatus: 0, OraScheduleStatus: 'SCHEDULED', OraOfficial: 0 },
+    ] });
+    expect(got['ASM:2:A01:HON-BUD']).toEqual({ state: 'post', score: ['12', '11'], label: 'Vége' });
+    expect(got['ASM:2:A01:ZAD-VAS']?.state).toBe('post');
+    expect(got['ASM:2:A01:KOT-SBC']).toEqual({ state: 'in', score: ['5', '4'], label: 'Élő' });
+    expect(got['ASM:2:A01:SAV-SPA']).toBeUndefined();
+    expect(xKey('ea:EACLUB27:ASM:2:A01:KOT-SBC')).toEqual({ q: 'src=ea&t=EACLUB27', key: 'ASM:2:A01:KOT-SBC' });
+  });
+
+  it('magyar vízilabda: completed vége, halasztott, kiírt kimarad', () => {
+    const got = wpLive([
+      { id: 317237, status: 'completed', home_team_score: 18, away_team_score: 17 },
+      { id: 317238, status: 'in_progress', home_team_score: 3, away_team_score: 2 },
+      { id: 317239, status: 'scheduled', home_team_score: null, away_team_score: null },
+      { id: 317240, status: 'scheduled', is_postponed: true },
+    ]);
+    expect(got['317237']).toEqual({ state: 'post', score: ['18', '17'], label: 'Vége' });
+    expect(got['317238']?.state).toBe('in');
+    expect(got['317239']).toBeUndefined();
+    expect(got['317240']?.off).toBe('postponed');
+    expect(xKey('mvlsz:317237')).toEqual({ q: 'wp', key: '317237' });
   });
 });

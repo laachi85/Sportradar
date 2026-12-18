@@ -1,6 +1,6 @@
-import { hunbasketScore, liveUpstream } from '../shared/liveproxy';
+import { eaLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
-import type { ApiEventsResponse, Broadcast, SourceRun, SportEvent, TeamLogo } from '../shared/types';
+import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
 import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, refreshGroup, runPipeline } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
@@ -255,11 +255,46 @@ async function apiLive(url: URL): Promise<Response> {
     if (!r.ok) return Response.json({ error: 'A forrás nem érhető el.' }, { status: 502 });
     return Response.json(hunbasketScore(await r.text()), { headers: { 'cache-control': 'public, max-age=15' } });
   }
+  const lr = liveRequest(url);
+  if (lr) return liveItems(lr);
   const u = liveUpstream(url);
   if (!u) return Response.json({ error: 'Ismeretlen élő forrás.' }, { status: 400 });
   const r = await fetch(u, { headers: { accept: 'application/json' }, cf: { cacheTtl: 20, cacheEverything: true } });
   if (!r.ok) return Response.json({ error: 'A forrás nem érhető el.' }, { status: 502 });
   return new Response(r.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15' } });
+}
+
+/** 4. kör: a Worker bontja a forrást, és csak a meccsenkénti kivonatot adja; a kész kivonat 20 mp-ig a Cache API-ban közös. */
+async function liveItems(lr: LiveReq): Promise<Response> {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const ck = new Request(`https://live.cache/${lr.key}`);
+  const hit = await cache.match(ck);
+  if (hit) return hit;
+  const get = async (u: string, init?: RequestInit) => {
+    const r = await fetch(u, { ...init, headers: { accept: 'application/json', ...(init?.headers ?? {}) } });
+    if (!r.ok) throw new Error(`forrás ${r.status}`);
+    return (await r.json()) as unknown;
+  };
+  let items: Record<string, LiveInfo>;
+  try {
+    if (lr.src === 'pdc') items = pdcLive(await get(lr.urls[0]!));
+    else if (lr.src === 'wst') items = wstLive((await get(lr.urls[0]!)) as Parameters<typeof wstLive>[0]);
+    else if (lr.src === 'ea') {
+      const tok = ((await get('https://ea.microplustimingservices.com/api/wp/site/token')) as { data?: { token?: string } }).data?.token;
+      if (!tok) throw new Error('nincs token');
+      items = eaLive((await get(lr.urls[0]!, { headers: { Authorization: `Bearer ${tok}` } })) as Parameters<typeof eaLive>[0]);
+    } else {
+      // meccsenként; egy hiányzó (404) meccs nem rontja el a többit
+      const gs = await Promise.all(lr.urls.map((u) => (get(u) as Promise<Parameters<typeof wpLive>[0][number]>).catch(() => null)));
+      if (gs.every((g) => !g)) throw new Error('egyik meccs sem jött');
+      items = wpLive(gs.filter((g): g is NonNullable<typeof g> => !!g));
+    }
+  } catch {
+    return Response.json({ error: 'A forrás nem érhető el.' }, { status: 502 });
+  }
+  const res = Response.json({ items }, { headers: { 'cache-control': 'public, max-age=20' } });
+  await cache.put(ck, res.clone());
+  return res;
 }
 
 /** wrangler.jsonc triggers.crons második eleme. */
