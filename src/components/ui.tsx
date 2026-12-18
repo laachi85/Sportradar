@@ -313,6 +313,16 @@ export function liveText(e: SportEvent): string {
   return l && l !== 'Élő' ? `Élő · ${l}` : 'Élő';
 }
 
+/** 12-18: a pontszám osztályai: vezető/lemaradó fél (döntetlennél egyik sem) és élő/lezajlott (a stílus ezekből dolgozik). */
+export function ptCls(pts: [string, string], i: number, e: SportEvent): string {
+  const a = parseFloat(pts[0]!);
+  const b = parseFloat(pts[1]!);
+  const me = i === 0 ? a : b;
+  const other = i === 0 ? b : a;
+  const side = Number.isNaN(a) || Number.isNaN(b) || a === b ? '' : me > other ? 'lead' : 'trail';
+  return `${side} ${e.live?.state === 'in' ? 'on' : 'done'}`;
+}
+
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
@@ -335,7 +345,7 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
         <span key={p.name} className="team" aria-hidden="true">
           {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
           <span className="tn">{p.name}</span>
-          {pts && <b className="pt tnum">{pts[i]}</b>}
+          {pts && <b className={`pt tnum ${ptCls(pts, i, e)}`}>{pts[i]}</b>}
         </span>
       ))}
       {t.sub && (
@@ -615,7 +625,7 @@ export function Row({ e: tv }: { e: SportEvent }) {
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
-              {pts && <span className="d-pt tnum">{pts[i]}</span>}
+              {pts && <span className={`d-pt tnum ${ptCls(pts, i, e)}`}>{pts[i]}</span>}
             </b>
           ))
         ) : (

@@ -751,3 +751,23 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-row-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .b-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .sh-mid.scored b{white-space:nowrap}
+/* IDEIGLENES 12-18: pontszám-stílusváltozatok (data-scv=a|b|c), a választás után egy marad. */
+.pt,.d-pt{display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+/* A „Kijelző”: minden szám saját sötét csempében, élőben neonzöld szám. */
+[data-scv='a'] .team>.pt{min-width:1.45em;height:1.35em;padding:0 .25em;margin-left:auto;border-radius:8px;background:rgba(0,0,0,.38);color:#fff;font:800 1.05em/1 'Big Shoulders Display',sans-serif}
+[data-scv='a'] .team>.pt.on{color:var(--lime)}
+[data-scv='a'] .d-side .d-pt{min-width:24px;height:22px;padding:0 5px;border-radius:6px;background:var(--chip);font:800 16px/1 'Big Shoulders Display',sans-serif}
+[data-scv='a'] .d-side .d-pt.on{background:#0A0B0D;color:var(--lime)}
+/* B „Nagy számok”: csempe nélkül, nagy kijelzőbetű, a lemaradó fél halványabb. */
+[data-scv='b'] .team>.pt{font:900 1.45em/1 'Big Shoulders Display',sans-serif;min-width:1em}
+[data-scv='b'] .d-side .d-pt{font:900 20px/1 'Big Shoulders Display',sans-serif}
+[data-scv='b'] .pt.trail,[data-scv='b'] .d-pt.trail{opacity:.5}
+[data-scv='b'] .pt.lead.on{color:var(--lime)}
+[data-scv='b'] .d-pt.lead.on{color:var(--live)}
+/* C „Vezető kiemelve”: a vezető fél kitöltött csempe (élőben neonzöld), a többi körvonalas. */
+[data-scv='c'] .team>.pt{min-width:1.45em;height:1.35em;padding:0 .25em;margin-left:auto;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff;font:800 1.05em/1 'Big Shoulders Display',sans-serif}
+[data-scv='c'] .team>.pt.lead{background:#fff;color:#0A0B0D;box-shadow:none}
+[data-scv='c'] .team>.pt.lead.on{background:var(--lime)}
+[data-scv='c'] .d-side .d-pt{min-width:24px;height:22px;padding:0 5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--line);font:800 16px/1 'Big Shoulders Display',sans-serif}
+[data-scv='c'] .d-side .d-pt.lead{background:var(--ink);color:var(--bg);box-shadow:none}
+[data-scv='c'] .d-side .d-pt.lead.on{background:#0A0B0D;color:var(--lime)}

@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const payload = JSON.parse(readFileSync('/tmp/payload.json', 'utf8'));
-const [out, follow = 'soccer'] = process.argv.slice(2);
+const [out, follow = 'soccer', scv = 'a'] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 for (const w of [320, 390]) for (const theme of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
@@ -12,7 +12,7 @@ for (const w of [320, 390]) for (const theme of ['light', 'dark']) {
   await ctx.route('https://site.api.espn.com/**', (r) => r.fulfill({ body: execFileSync('curl', ['-s', '-m', '20', r.request().url()]), headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }));
   const p = await ctx.newPage();
   await p.goto('http://localhost:4173/#/ma');
-  await p.evaluate(([ids, t]) => { localStorage.clear(); localStorage.setItem('sr.follow.v2', JSON.stringify({ items: ids, leagues: {} })); localStorage.setItem('sr.settings.v1', JSON.stringify({ theme: t })); }, [follow.split(','), theme]);
+  await p.evaluate(([ids, t, v]) => { localStorage.clear(); localStorage.setItem('sr.follow.v2', JSON.stringify({ items: ids, leagues: {} })); localStorage.setItem('sr.settings.v1', JSON.stringify({ theme: t })); localStorage.setItem('sr.scv', v); }, [follow.split(','), theme, scv]);
   await p.reload(); await p.waitForTimeout(4000);
   await p.screenshot({ path: `${out}/ma-${w}-${theme}.png`, fullPage: true });
   await p.goto('http://localhost:4173/#/naptar'); await p.waitForTimeout(3000);
