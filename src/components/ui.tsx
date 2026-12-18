@@ -323,25 +323,6 @@ export function ptCls(pts: [string, string], i: number, e: SportEvent): string {
   return `${side} ${e.live?.state === 'in' ? 'on' : 'done'}`;
 }
 
-/** IDEIGLENES 12-18: pontszám-irány (d = eredménytábla jobbra, e = állás az idő/állapot helyén). */
-export const SCV: 'd' | 'e' = 'd';
-
-/** D irány: a két szám egy közös, kétsoros eredménytábla-dobozban, a nevek sorával egy magasságban. */
-export function ScoreBox({ e, pts, className = 'sb' }: { e: SportEvent; pts: [string, string]; className?: string }) {
-  return (
-    <span className={`${className} ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
-      {pts.map((x, i) => (
-        <b key={i} className={`tnum ${ptCls(pts, i, e)}`}>
-          {x}
-        </b>
-      ))}
-    </span>
-  );
-}
-
-/** E irány: az állás egy sorban („1–1”). */
-export const scoreLine = (pts: [string, string]) => `${pts[0]}–${pts[1]}`;
-
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
@@ -360,14 +341,19 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
   const pts = e.live?.score ?? null;
   return (
     <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${pts ? `, ${pts[0]}–${pts[1]}` : ''}${t.sub ? `, ${t.sub}` : ''}`}>
-      <span className={pts && SCV === 'd' ? 'tm-pair' : 'tm-flat'}>
-        {ps.map((p) => (
+      {/* 12-18 18:44 Laachi: ugyanaz, mint a listában: a szám a név sorában, a név méretében, jobbra igazítva. */}
+      <span className={pts ? `tm-pair ${e.live?.state === 'in' ? 'on' : 'done'}` : 'tm-flat'}>
+        {ps.map((p, i) => [
           <span key={p.name} className="team" aria-hidden="true">
             {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
             <span className="tn">{p.name}</span>
-          </span>
-        ))}
-        {pts && SCV === 'd' && <ScoreBox e={e} pts={pts} />}
+          </span>,
+          pts && (
+            <b key={`pt${i}`} className={`pt tnum ${ptCls(pts, i, e)}`} aria-hidden="true">
+              {pts[i]}
+            </b>
+          ),
+        ])}
       </span>
       {t.sub && (
         <small className="ttl-sub" aria-hidden="true">
@@ -409,8 +395,7 @@ export function Hero({ e }: { e: SportEvent }) {
           }
         />
       </span>
-      {/* IDEIGLENES 12-18 E irány: élő/lezajlott meccsnél a nagy szám az állás. */}
-      <span className="a-hero-t tnum">{SCV === 'e' && d.live?.score ? scoreLine(d.live.score) : fmtTime(d.start)}</span>
+      <span className="a-hero-t tnum">{fmtTime(d.start)}</span>
       <Teams e={d} className="a-hero-n" size={32} />
       <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
@@ -570,7 +555,6 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
           {/* 12-18: a perc/szakasz a pirula alatt (a keskeny időoszlopban a pirula maga rövid marad). */}
           {liveState(e, now, app.today) === 'live' && e.live?.label && e.live.label !== 'Élő' && <small className="b-lv">{e.live.label}</small>}
-          {SCV === 'e' && shownAs(e, app).live?.score && <b className={`b-sc tnum ${shownAs(e, app).live?.state === 'in' ? 'on' : 'done'}`}>{scoreLine(shownAs(e, app).live!.score!)}</b>}
         </span>
         <Block e={e} />
       </div>,
@@ -624,10 +608,10 @@ export function Row({ e: tv }: { e: SportEvent }) {
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row ${st}${pts && SCV === 'd' ? ' has-sb' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
-          {SCV === 'e' && pts ? scoreLine(pts) : fmtTime(e.start)}
+          {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
         </span>
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
@@ -640,35 +624,31 @@ export function Row({ e: tv }: { e: SportEvent }) {
       <span className="a-row-ic d-ic" aria-hidden="true">
         <SportGlyph e={e} />
       </span>
-      <span className="d-m" aria-hidden="true">
+      {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
         <small className="d-k">
           {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
           {off && <b className="d-off">{off} · </b>}
           <b className="d-sp">{ri.sport}</b>
           {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
         </small>
+        {pts && m && <small className="d-min">{lv || (st === 'finished' ? 'Vége' : '')}</small>}
         {m ? (
-          m.sides.map((p) => (
+          m.sides.map((p, i) => [
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
-            </b>
-          ))
+            </b>,
+            pts && (
+              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
+                {pts[i]}
+              </b>
+            ),
+          ])
         ) : (
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
-      {/* 12-18 18:39 Laachi: az idő és a TV-jel balra marad; jobbra az eredményoszlop: felül a perc (a felirat sorában), alatta a két szám a két név sorában. */}
-      {pts && (
-        <span className={`a-row-sb ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
-          <small>{lv || (st === 'finished' ? 'Vége' : '')}</small>
-          {pts.map((x, i) => (
-            <b key={i} className={`tnum ${ptCls(pts, i, e)}`}>
-              {x}
-            </b>
-          ))}
-        </span>
-      )}
     </button>
   );
 }

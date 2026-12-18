@@ -749,28 +749,20 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-row-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .b-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .sh-mid.scored b{white-space:nowrap}
-/* IDEIGLENES 12-18 18:30: két pontszám-irány (data-scv=d|e); választás után egy marad. */
+/* 12-18 élő eredmények: a szám a név sorában, a név méretében, jobbra igazítva (kártyán és listában ugyanúgy). */
 .tm-flat{display:contents}
 .tm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:inherit;align-items:center}
 .tm-pair>.team{grid-column:1}
-/* D: eredménytábla-doboz a nevek mellett, mindkét sorra kiterjedve. */
-.sb{grid-column:2;grid-row:1/3;align-self:stretch;display:grid;grid-template-rows:1fr 1fr;min-width:46px;border-radius:12px;background:#0A0B0D;color:#fff;overflow:hidden}
-.sb b{display:grid;place-items:center;font:900 26px/1 'Big Shoulders Display',sans-serif;padding:0 10px}
-.sb b+b{border-top:1px solid rgba(255,255,255,.14)}
-.sb.on b{color:var(--lime)}
-.sb b.trail{opacity:.55}
-.a-row.has-sb{padding-right:0;padding-top:0;padding-bottom:0}
-.a-row-sb{align-self:stretch;display:grid;grid-template-rows:auto 1fr 1fr;align-items:center;justify-items:center;min-width:52px;padding:8px 8px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
-[data-theme='light'] .a-row-sb{background:rgba(0,0,0,.035)}
-.a-row-sb small{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap;min-height:12px}
-.a-row-sb.on small{color:var(--live)}
-.a-row-sb b{font:900 22px/1 'Big Shoulders Display',sans-serif}
-.a-row-sb.on b{color:var(--live)}
-.a-row-sb b.trail{opacity:.5}
-/* E: az állás az idő/állapot helyén. */
-.b-sc{font:900 26px/1 'Big Shoulders Display',sans-serif;color:var(--ink)}
-.b-sc.on{color:var(--live)}
-.a-row-lv.done{color:var(--muted)}
+.tm-pair>.pt{grid-column:2;justify-self:end;font:inherit;font-weight:800;min-width:1.2em;text-align:right}
+.tm-pair.on>.pt{color:var(--lime)}
+.tm-pair>.pt.trail{opacity:.55}
+.d-m.has-pts{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center}
+.d-m.has-pts>.d-k,.d-m.has-pts>.d-side{grid-column:1}
+.d-min,.d-pt{grid-column:2;justify-self:end;text-align:right}
+.d-min{font-size:12.5px;line-height:1.3;font-weight:700;color:var(--muted);white-space:nowrap;margin-bottom:1px}
+.d-pt{font-size:14.5px;line-height:1.25;font-weight:800;min-width:1.2em}
+.d-m.on .d-min,.d-m.on .d-pt{color:var(--live)}
+.d-pt.trail{opacity:.55}
 /* Ma lista: TV-jel az időpont alatt. */
 .a-row-t{flex-direction:column;align-items:flex-start;gap:4px}
 .a-row-tvs{display:flex}

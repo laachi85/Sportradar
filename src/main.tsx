@@ -1,5 +1,3 @@
-// IDEIGLENES (12-18, élő pontszám stílusváltozatai, merge előtt törlendő): sr.scv=d|e
-document.documentElement.dataset.scv = localStorage.getItem('sr.scv') ?? 'd';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
