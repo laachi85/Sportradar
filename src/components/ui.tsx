@@ -386,7 +386,7 @@ export function Hero({ e }: { e: SportEvent }) {
               // 12-18: a kártya fejlécében kevés a hely: élő forrásnál a pirula a percet/szakaszt mutatja („● 29'”), a pulzáló pont jelzi az élőt.
               <span className="a-live" aria-label={liveText(d)}>
                 <i aria-hidden="true" />
-                {d.live?.label || 'Élő'}
+                {d.live?.label ? shortLabel(d.live.label) : 'Élő'}
               </span>
             ) : st === 'upcoming' ? (
               <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
