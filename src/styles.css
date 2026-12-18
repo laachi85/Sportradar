@@ -744,30 +744,37 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .d-title{font-weight:600;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 12-18: élő eredmények (src/lib/live.ts). A pontszám a név sorának végén, táblázatos számjeggyel; a perc/szakasz az élő jel mellett. */
 .team>.tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.team>.pt{margin-left:auto;padding-left:10px;font:800 1.15em/1 'Barlow Condensed',sans-serif;flex:none}
-.d-side .d-pt{margin-left:auto;padding-left:6px;font:800 17px/1 'Barlow Condensed',sans-serif;flex:none}
 .a-row-tt{display:flex;align-items:center;gap:5px}
 .a-row-t:has(.a-row-lv){flex-direction:column;align-items:flex-start;gap:4px}
 .a-row-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .b-lv{font:700 12px/1 'Inter Tight',system-ui,sans-serif;color:var(--live);white-space:nowrap}
 .sh-mid.scored b{white-space:nowrap}
-/* IDEIGLENES 12-18: pontszám-stílusváltozatok (data-scv=a|b|c), a választás után egy marad. */
-.pt,.d-pt{display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
-/* A „Kijelző”: minden szám saját sötét csempében, élőben neonzöld szám. */
-[data-scv='a'] .team>.pt{min-width:1.45em;height:1.35em;padding:0 .25em;margin-left:auto;border-radius:8px;background:rgba(0,0,0,.38);color:#fff;font:800 1.05em/1 'Big Shoulders Display',sans-serif}
-[data-scv='a'] .team>.pt.on{color:var(--lime)}
-[data-scv='a'] .d-side .d-pt{min-width:24px;height:22px;padding:0 5px;border-radius:6px;background:var(--chip);font:800 16px/1 'Big Shoulders Display',sans-serif}
-[data-scv='a'] .d-side .d-pt.on{background:#0A0B0D;color:var(--lime)}
-/* B „Nagy számok”: csempe nélkül, nagy kijelzőbetű, a lemaradó fél halványabb. */
-[data-scv='b'] .team>.pt{font:900 1.45em/1 'Big Shoulders Display',sans-serif;min-width:1em}
-[data-scv='b'] .d-side .d-pt{font:900 20px/1 'Big Shoulders Display',sans-serif}
-[data-scv='b'] .pt.trail,[data-scv='b'] .d-pt.trail{opacity:.5}
-[data-scv='b'] .pt.lead.on{color:var(--lime)}
-[data-scv='b'] .d-pt.lead.on{color:var(--live)}
-/* C „Vezető kiemelve”: a vezető fél kitöltött csempe (élőben neonzöld), a többi körvonalas. */
-[data-scv='c'] .team>.pt{min-width:1.45em;height:1.35em;padding:0 .25em;margin-left:auto;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff;font:800 1.05em/1 'Big Shoulders Display',sans-serif}
-[data-scv='c'] .team>.pt.lead{background:#fff;color:#0A0B0D;box-shadow:none}
-[data-scv='c'] .team>.pt.lead.on{background:var(--lime)}
-[data-scv='c'] .d-side .d-pt{min-width:24px;height:22px;padding:0 5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--line);font:800 16px/1 'Big Shoulders Display',sans-serif}
-[data-scv='c'] .d-side .d-pt.lead{background:var(--ink);color:var(--bg);box-shadow:none}
-[data-scv='c'] .d-side .d-pt.lead.on{background:#0A0B0D;color:var(--lime)}
+/* IDEIGLENES 12-18 18:30: két pontszám-irány (data-scv=d|e); választás után egy marad. */
+.tm-flat{display:contents}
+.tm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:inherit;align-items:center}
+.tm-pair>.team{grid-column:1}
+/* D: eredménytábla-doboz a nevek mellett, mindkét sorra kiterjedve. */
+.sb{grid-column:2;grid-row:1/3;align-self:stretch;display:grid;grid-template-rows:1fr 1fr;min-width:46px;border-radius:12px;background:#0A0B0D;color:#fff;overflow:hidden}
+.sb b{display:grid;place-items:center;font:900 26px/1 'Big Shoulders Display',sans-serif;padding:0 10px}
+.sb b+b{border-top:1px solid rgba(255,255,255,.14)}
+.sb.on b{color:var(--lime)}
+.sb b.trail{opacity:.55}
+.a-row.has-sb{padding-right:0;padding-top:0;padding-bottom:0}
+.a-row-sb{align-self:stretch;display:grid;grid-template-rows:1fr 1fr;width:52px;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
+[data-theme='light'] .a-row-sb{background:rgba(0,0,0,.035)}
+.a-row-sb b{display:grid;place-items:center;font:900 22px/1 'Big Shoulders Display',sans-serif}
+.a-row-sb.on b{color:var(--live)}
+.a-row-sb b.trail{opacity:.5}
+/* E: az állás az idő/állapot helyén. */
+.b-sc{font:900 26px/1 'Big Shoulders Display',sans-serif;color:var(--ink)}
+.b-sc.on{color:var(--live)}
+.a-row-lv.done{color:var(--muted)}
+/* Ma lista: TV-jel az időpont alatt. */
+.a-row-t{flex-direction:column;align-items:flex-start;gap:4px}
+.a-row-tvs{display:flex}
+.a-row-tvs .tvc{display:flex}
+.a-row-tvs .tvq{width:26px;height:26px;background:none!important;border-radius:0;place-items:center start}
+.a-row-tvs .tvq img{width:26px;height:26px;object-fit:contain}
+.a-row-tvs .tvl{height:14px;max-width:48px}
+.a-row-tvs .tvt{font:600 11px/1.1 'Inter Tight',system-ui,sans-serif;color:var(--muted)}
+.a-row-tvs .tvc small{display:none}

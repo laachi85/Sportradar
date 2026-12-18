@@ -323,6 +323,25 @@ export function ptCls(pts: [string, string], i: number, e: SportEvent): string {
   return `${side} ${e.live?.state === 'in' ? 'on' : 'done'}`;
 }
 
+/** IDEIGLENES 12-18: pontszám-irány (d = eredménytábla jobbra, e = állás az idő/állapot helyén). */
+export const SCV = typeof localStorage !== 'undefined' && localStorage.getItem('sr.scv') === 'e' ? 'e' : 'd';
+
+/** D irány: a két szám egy közös, kétsoros eredménytábla-dobozban, a nevek sorával egy magasságban. */
+export function ScoreBox({ e, pts, className = 'sb' }: { e: SportEvent; pts: [string, string]; className?: string }) {
+  return (
+    <span className={`${className} ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
+      {pts.map((x, i) => (
+        <b key={i} className={`tnum ${ptCls(pts, i, e)}`}>
+          {x}
+        </b>
+      ))}
+    </span>
+  );
+}
+
+/** E irány: az állás egy sorban („1–1”). */
+export const scoreLine = (pts: [string, string]) => `${pts[0]}–${pts[1]}`;
+
 export function Teams({ e, className, size }: { e: SportEvent; className: string; size: number }) {
   const t = titleParts(e);
   // 22:30 Laachi: ha a címben két fél áll (UFC, válogatott, TV-meccs), ugyanaz az elrendezés, mint a csapatoknál;
@@ -341,13 +360,15 @@ export function Teams({ e, className, size }: { e: SportEvent; className: string
   const pts = e.live?.score ?? null;
   return (
     <span className={`${className} teams${pics ? '' : ' plain'}`} aria-label={`${t.title}${pts ? `, ${pts[0]}–${pts[1]}` : ''}${t.sub ? `, ${t.sub}` : ''}`}>
-      {ps.map((p, i) => (
-        <span key={p.name} className="team" aria-hidden="true">
-          {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
-          <span className="tn">{p.name}</span>
-          {pts && <b className={`pt tnum ${ptCls(pts, i, e)}`}>{pts[i]}</b>}
-        </span>
-      ))}
+      <span className={pts && SCV === 'd' ? 'tm-pair' : 'tm-flat'}>
+        {ps.map((p) => (
+          <span key={p.name} className="team" aria-hidden="true">
+            {pics && <Crest p={p as SportEvent['participants'][number]} size={size} />}
+            <span className="tn">{p.name}</span>
+          </span>
+        ))}
+        {pts && SCV === 'd' && <ScoreBox e={e} pts={pts} />}
+      </span>
       {t.sub && (
         <small className="ttl-sub" aria-hidden="true">
           {t.sub}
@@ -388,7 +409,8 @@ export function Hero({ e }: { e: SportEvent }) {
           }
         />
       </span>
-      <span className="a-hero-t tnum">{fmtTime(d.start)}</span>
+      {/* IDEIGLENES 12-18 E irány: élő/lezajlott meccsnél a nagy szám az állás. */}
+      <span className="a-hero-t tnum">{SCV === 'e' && d.live?.score ? scoreLine(d.live.score) : fmtTime(d.start)}</span>
       <Teams e={d} className="a-hero-n" size={32} />
       <BroadcastBar chs={chs} stream={streamsFor(e.series, [])[0]?.name} place={place(e)} className="b-blk-bar a-hero-bar" />
     </button>
@@ -548,6 +570,7 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
           {/* 12-18: a perc/szakasz a pirula alatt (a keskeny időoszlopban a pirula maga rövid marad). */}
           {liveState(e, now, app.today) === 'live' && e.live?.label && e.live.label !== 'Élő' && <small className="b-lv">{e.live.label}</small>}
+          {SCV === 'e' && shownAs(e, app).live?.score && <b className={`b-sc tnum ${shownAs(e, app).live?.state === 'in' ? 'on' : 'done'}`}>{scoreLine(shownAs(e, app).live!.score!)}</b>}
         </span>
         <Block e={e} />
       </div>,
@@ -601,14 +624,20 @@ export function Row({ e: tv }: { e: SportEvent }) {
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row ${st}${chs[0] ? ' has-tv' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row ${st}${pts && SCV === 'd' ? ' has-sb' : ''}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
-          {fmtTime(e.start)}
+          {SCV === 'e' && pts ? scoreLine(pts) : fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
         </span>
-        {/* 12-18: élő meccsnél a perc/szakasz az idő alatt. */}
-        {lv && <small className="a-row-lv">{lv}</small>}
+        {/* 12-18: élő meccsnél a perc/szakasz az idő alatt (E iránynál az állás alatt, a kezdés helyén). */}
+        {lv ? <small className="a-row-lv">{lv}</small> : SCV === 'e' && pts && st === 'finished' ? <small className="a-row-lv done">Vége</small> : null}
+        {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
+        {chs[0] && (
+          <span className="a-row-tvs">
+            <TvLogo channel={chs[0]} onDark={app.dark} />
+          </span>
+        )}
       </span>
       <span className="a-row-ic d-ic" aria-hidden="true">
         <SportGlyph e={e} />
@@ -621,22 +650,17 @@ export function Row({ e: tv }: { e: SportEvent }) {
           {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
         </small>
         {m ? (
-          m.sides.map((p, i) => (
+          m.sides.map((p) => (
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
-              {pts && <span className={`d-pt tnum ${ptCls(pts, i, e)}`}>{pts[i]}</span>}
             </b>
           ))
         ) : (
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
-      {chs[0] && (
-        <span className="a-row-tv" aria-hidden="true">
-          <TvLogo channel={chs[0]} onDark={app.dark} />
-        </span>
-      )}
+      {pts && SCV === 'd' && <ScoreBox e={e} pts={pts} className="a-row-sb" />}
     </button>
   );
 }

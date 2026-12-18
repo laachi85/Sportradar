@@ -16,7 +16,7 @@ for (const w of [320, 390]) for (const theme of ['light', 'dark']) {
   await p.reload(); await p.waitForTimeout(4000);
   await p.screenshot({ path: `${out}/ma-${w}-${theme}.png`, fullPage: true });
   await p.goto('http://localhost:4173/#/naptar'); await p.waitForTimeout(3000);
-  const live = p.locator('.b-item:has(.b-live):has(.pt)').first();
+  const live = p.locator('.b-item:has(.b-live)').first();
   if (await live.count()) { await live.scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -140)); }
   await p.screenshot({ path: `${out}/naptar-${w}-${theme}.png` });
   if (await live.count()) { await live.locator('.b-blk').click(); await p.waitForTimeout(800); await p.screenshot({ path: `${out}/lap-${w}-${theme}.png` }); }
