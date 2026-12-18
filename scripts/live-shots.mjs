@@ -9,6 +9,7 @@ for (const w of [320, 390]) for (const theme of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
   await ctx.route('**/api/events', (r) => r.fulfill({ json: payload }));
   // a felhőkörnyezet böngészője nem éri el közvetlenül az ESPN-t: curl-lel kérjük le, ugyanazt a választ kapja
+  await ctx.route('https://feeds.incrowdsports.com/**', (r) => r.fulfill({ body: execFileSync('curl', ['-s', '-m', '30', r.request().url()], { maxBuffer: 1 << 24 }), headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }));
   await ctx.route('https://site.api.espn.com/**', (r) => r.fulfill({ body: execFileSync('curl', ['-s', '-m', '20', r.request().url()]), headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }));
   const p = await ctx.newPage();
   await p.goto('http://localhost:4173/#/ma');

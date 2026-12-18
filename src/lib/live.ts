@@ -1,5 +1,5 @@
 /**
- * 12-18 Laachi: élő eredmények, 1. kör (ESPN). A böngésző közvetlenül kérdezi az ESPN-t (CORS *), a szerver és a D1 nem érintett.
+ * 12-18 Laachi: élő eredmények, 1. kör (ESPN + Euroliga). A böngésző közvetlenül kérdezi az ESPN-t (CORS *), a szerver és a D1 nem érintett.
  * Csak a követett, épp zajló (vagy ma már lezajlott, de eredmény nélküli) meccsek ligáit kérjük, ligánként egy kérést,
  * 30 másodpercenként, és csak amíg az app előtérben van.
  */
@@ -14,7 +14,16 @@ const CACHE_KEY = 'sr.live.v1';
 const KEEP_MS = 36 * 3600_000;
 
 /** Meddig tarthat legfeljebb egy meccs (perc) – ennyi után már nem kérdezünk, ha a forrás nem mondta, hogy vége. */
-const MAX_MIN: Partial<Record<SportId, number>> = { soccer: 150, basketball: 180, hockey: 200, americanfootball: 260, baseball: 300, rugby: 130, handball: 120, volleyball: 180 };
+const MAX_MIN: Partial<Record<SportId, number>> = {
+  soccer: 150,
+  basketball: 180,
+  hockey: 200,
+  americanfootball: 260,
+  baseball: 300,
+  rugby: 130,
+  handball: 120,
+  volleyball: 180,
+};
 
 /** Az ESPN-es csapatmeccs kulcsa: „espn:soccer/ita.1:401875016” → liga útvonal és ESPN-azonosító. */
 export function espnKey(id: string): { path: string; id: string } | null {
@@ -25,15 +34,97 @@ export function espnKey(id: string): { path: string; id: string } | null {
   return { path: m[1]!, id: m[2]! };
 }
 
+/** Euroliga-meccs (incrowd feed) UUID-je az esemény id-jéből. */
+export function elKey(id: string): string | null {
+  return /^euroleague:([0-9a-f-]{36})$/.exec(id)?.[1] ?? null;
+}
+
+/** Az Euroliga-idény kódja a meccs dátumából (augusztustól új idény), mint a lekérőben. */
+export function elSeason(iso: string): string {
+  const d = budapestDate(iso);
+  return `E${Number(d.slice(0, 4)) - (Number(d.slice(5, 7)) < 8 ? 1 : 0)}`;
+}
+
+interface ElGame {
+  id?: string;
+  code?: number;
+  status?: string;
+  quarter?: number | null;
+  remainingTime?: string | null;
+  home?: { score?: number | null };
+  away?: { score?: number | null };
+}
+
+/** Euroliga-meccs élő adata (status: confirmed / live / result). */
+export function parseEl(g: ElGame): LiveInfo | null {
+  const s = (g.status ?? '').toLowerCase();
+  const q = g.quarter ?? 0;
+  const rem = (g.remainingTime ?? '').replace(/^0(\d:)/, '$1');
+  const score: [string, string] | null = g.home?.score != null && g.away?.score != null ? [String(g.home.score), String(g.away.score)] : null;
+  if (/postpon/.test(s)) return { state: 'post', score: null, label: '', off: 'postponed' };
+  if (/cancel/.test(s)) return { state: 'post', score: null, label: '', off: 'cancelled' };
+  if (s === 'result')
+    return {
+      state: 'post',
+      score,
+      label: q > 4 ? 'Vége (hosszabbítás)' : 'Vége',
+    };
+  if (s !== 'live') return s ? { state: 'pre', score: null, label: '' } : null;
+  const ended = !rem || /^0?0:00$/.test(rem);
+  const label = !q
+    ? 'Élő'
+    : ended
+      ? q === 2
+        ? 'Félidő'
+        : q > 4
+          ? 'Hosszabbítás vége'
+          : `${q}. negyed vége`
+      : q > 4
+        ? `Hosszabbítás ${rem}`
+        : `${q}. negyed ${rem}`;
+  return { state: 'in', score, label };
+}
+
+const EL_BASE = 'https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons';
+const EL_CODES = 'sr.elcodes.v1';
+
+/** UUID → meccskód az idényre (egyszer, a teljes menetrendből; utána meccsenként ~3 kB kérés). */
+async function elCode(season: string, uuid: string): Promise<number | null> {
+  let all: Record<string, Record<string, number>> = {};
+  try {
+    all = JSON.parse(localStorage.getItem(EL_CODES) ?? '{}') as typeof all;
+  } catch {
+    /* sérült: újratöltjük */
+  }
+  if (all[season]?.[uuid] != null) return all[season][uuid]!;
+  const r = await fetch(`${EL_BASE}/${season}/games?limit=400`);
+  if (!r.ok) return null;
+  const list = ((await r.json()) as { data?: ElGame[] }).data ?? [];
+  all = {
+    [season]: Object.fromEntries(list.filter((g) => g.id && g.code != null).map((g) => [g.id!, g.code!])),
+  };
+  try {
+    localStorage.setItem(EL_CODES, JSON.stringify(all));
+  } catch {
+    /* tele a tárhely */
+  }
+  return all[season]?.[uuid] ?? null;
+}
+
 /** Az ESPN a dates= napot amerikai keleti idő szerint érti. */
 export function espnDay(iso: string): string {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+  const p = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(iso));
   return p.replaceAll('-', '');
 }
 
 /** Kell-e most az eseményre élő adat? */
 export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): boolean {
-  if (e.allDay || e.participants.length !== 2 || !espnKey(e.id)) return false;
+  if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id))) return false;
   if (info?.state === 'post' || info?.off) return false;
   const s = Date.parse(e.start);
   if (now < s - 10 * 60_000) return false;
@@ -50,7 +141,11 @@ interface EspnCompetitor {
 }
 interface EspnEvent {
   id: string;
-  status?: { displayClock?: string; period?: number; type?: { name?: string; state?: string; shortDetail?: string } };
+  status?: {
+    displayClock?: string;
+    period?: number;
+    type?: { name?: string; state?: string; shortDetail?: string };
+  };
   competitions?: { competitors?: EspnCompetitor[] }[];
 }
 
@@ -125,7 +220,11 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
   const groupsKey = useMemo(() => {
     const t = now.getTime();
     const g = new Set<string>();
-    for (const e of events) if (wants(e, map.get(e.id), t)) g.add(`${espnKey(e.id)!.path}|${espnDay(e.start)}`);
+    for (const e of events) {
+      if (!wants(e, map.get(e.id), t)) continue;
+      const k = espnKey(e.id);
+      g.add(k ? `espn|${k.path}|${espnDay(e.start)}` : `el|${elSeason(e.start)}|${elKey(e.id)}`);
+    }
     return [...g].sort().join(',');
   }, [events, now, map]);
 
@@ -140,8 +239,22 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
       let changed = false;
       await Promise.all(
         groupsKey.split(',').map(async (g) => {
-          const [path, day] = g.split('|') as [string, string];
+          const [kind, path, day] = g.split('|') as [string, string, string];
+          const put = (id: string, info: LiveInfo) => {
+            const old = next.get(id);
+            if (!old || old.state !== info.state || old.label !== info.label || old.score?.join() !== info.score?.join()) changed = true;
+            next.set(id, { ...info, at: t });
+          };
           try {
+            if (kind === 'el') {
+              const code = await elCode(path, day);
+              if (code == null) return;
+              const r = await fetch(`${EL_BASE}/${path}/games/${code}`);
+              if (!r.ok) return;
+              const info = parseEl(((await r.json()) as { data?: ElGame }).data ?? {});
+              if (info) put(`euroleague:${day}`, info);
+              return;
+            }
             const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day}&limit=1000`);
             if (!r.ok) return;
             const sport = evRef.current.find((e) => espnKey(e.id)?.path === path)?.sport ?? 'soccer';
@@ -149,10 +262,7 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
             for (const e of evRef.current) {
               const k = espnKey(e.id);
               const info = k?.path === path ? got.get(k.id) : undefined;
-              if (!info) continue;
-              const old = next.get(e.id);
-              if (!old || old.state !== info.state || old.label !== info.label || old.score?.join() !== info.score?.join()) changed = true;
-              next.set(e.id, { ...info, at: t });
+              if (info) put(e.id, info);
             }
           } catch {
             /* hálózati hiba: a régi állás marad, a következő körben újra */
@@ -181,6 +291,16 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
   }, [groupsKey]);
 
   return map;
+}
+
+/** Rövid felirat a keskeny listasorba: „3. negyed 4:55” → „3. n. 4:55”, „Hosszabbítás 2:10” → „Hossz. 2:10”. */
+export function shortLabel(l: string): string {
+  return l
+    .replace(/ negyed/, ' n.')
+    .replace(/ harmad/, ' h.')
+    .replace(/ játékrész/, ' j.')
+    .replace(/^Hosszabbítás/, 'Hossz.')
+    .replace(/^Tizenegyesek/, '11-esek');
 }
 
 /** Az élő adat ráírása az eseményre (állapot is: a forrás „Vége”-je felülírja az időből becsült „Élő”-t). */

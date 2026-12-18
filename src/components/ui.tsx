@@ -7,6 +7,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
+import { shortLabel } from '../lib/live';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
@@ -626,13 +627,19 @@ export function Row({ e: tv }: { e: SportEvent }) {
       </span>
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
       <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        <small className="d-k">
-          {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
-          {off && <b className="d-off">{off} · </b>}
-          <b className="d-sp">{ri.sport}</b>
-          {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
-        </small>
-        {pts && m && <small className="d-min">{lv || (st === 'finished' ? 'Vége' : '')}</small>}
+        <span className="d-kr">
+          <small className="d-k">
+            {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
+            {off && <b className="d-off">{off} · </b>}
+            <b className="d-sp">{ri.sport}</b>
+            {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
+          </small>
+          {pts && m && (
+            <small className="d-min" title={lv || undefined}>
+              {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
+            </small>
+          )}
+        </span>
         {m ? (
           m.sides.map((p, i) => [
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
