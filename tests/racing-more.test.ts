@@ -90,3 +90,15 @@ describe('Meglévő követés', () => {
     expect(keepTvLeagues({ ...f, tvOff: ['autosport'] }, 8).leagues.autosport).toEqual(['Forma–1']);
   });
 });
+
+describe('Ikon', () => {
+  it('motokrossz, supercross és TV-s motoros adás motoros ikont kap, a többi motorsport autót', async () => {
+    const { sportIconKey } = await import('../src/lib/sportIcons');
+    expect(sportIconKey('motorsport', 'mxgp')).toBe('motogp');
+    expect(sportIconKey('motorsport', 'supercross')).toBe('motogp');
+    expect(sportIconKey('motorsport', 'motorsport-tv', 'Salakmotor: Grand Prix')).toBe('motogp');
+    expect(sportIconKey('motorsport', 'motorsport-tv', 'Motokrossz: magyar bajnokság')).toBe('motogp');
+    expect(sportIconKey('motorsport', 'dtm')).toBe('motorsport');
+    expect(sportIconKey('motorsport', 'motorsport-tv', 'Autósport: hegyi verseny')).toBe('motorsport');
+  });
+});
