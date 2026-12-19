@@ -876,3 +876,12 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f-tv .tvq{width:30px;height:30px}
 .f-tv .tvq img{max-width:28px;max-height:28px}
 .f-tv .tvl{height:15px;max-width:42px}
+/* 12-19 20:40 Laachi: TV-jel a sportág sorának jobb végén */
+.f-row .d-kr{align-items:center}
+.f-ktv{flex:none;display:flex;align-items:center;height:17px;margin-left:auto}
+.f-ktv .tvc{display:flex;align-items:center}
+.f-ktv .tvq{width:20px;height:20px;background:none!important;display:grid;place-items:center}
+.f-ktv .tvq img{max-width:20px;max-height:20px}
+.f-ktv .tvl{height:13px;max-width:44px}
+.f-ktv .tvt{font:600 11px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.f-ktv .tvc small{display:none}

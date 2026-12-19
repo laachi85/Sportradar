@@ -628,10 +628,11 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
+  const kTv = ROWV_F && !!chs[0];
   const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const cellPts = false;
-  const showK = !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
-  const cellTv = ROWV_F && !!chs[0];
+  const showK = kTv || !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
+  const cellTv = false;
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
@@ -649,7 +650,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           </small>
         )}
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
-        {chs[0] && !cellTv && (
+        {chs[0] && !cellTv && !kTv && (
           <span className="a-row-tvs">
             <TvLogo channel={chs[0]} onDark={app.dark} />
           </span>
@@ -675,6 +676,11 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
+            {kTv && (
+              <span className="f-ktv">
+                <TvLogo channel={chs[0]!} onDark={app.dark} />
+              </span>
+            )}
             {pts && m && !minInTime && !ROWV_F && (
               <small className="d-min" title={lv || undefined}>
                 {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
