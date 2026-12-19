@@ -849,3 +849,11 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f-pts.on .f-pt{color:var(--live)}
 .f-pt.trail{opacity:.55}
 .f-min .nw{white-space:nowrap}
+/* 12-19 20:31 Laachi: az állás a nevek sorában, ugyanakkora betűvel; élő időpont naptárszínű */
+.f-pts{justify-content:flex-start;padding:9px 0;gap:2px}
+.f-pts .f-sp{visibility:hidden;margin-bottom:1px}
+.f-pt{font-size:14.5px;line-height:1.25;font-weight:800;min-height:18.125px}
+.f-row.live .a-row-tt{color:var(--live)}
+.f-row .d-tmin{margin-top:2px}
+.a-row.d-row.f-row.f-has .d-m{align-self:stretch;justify-content:center}
+.f-pts{justify-content:center}

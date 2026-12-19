@@ -628,8 +628,9 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
-  const minInTime = !ROWV_F && !!group && !off && !app.favs.has(e.id) && !(stage && ri.stage);
+  const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const cellPts = ROWV_F && !!pts && !!m;
+  const showK = !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
   const cellTv = ROWV_F && !cellPts && !!chs[0];
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
@@ -662,7 +663,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
       <span className={`d-m${pts && m && !ROWV_F ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        {(!group || (pts && m && !minInTime && !ROWV_F) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
+        {showK && (
           <span className="d-kr">
             <small className="d-k">
               {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
@@ -699,7 +700,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
       </span>
       {cellPts && (
         <span className={`f-cell f-pts ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
-          <small className="f-min">{minTxt ? minTxt.split(' ').map((w, k) => <span key={k}>{k ? ' ' : ''}<span className="nw">{w}</span></span>) : ' '}</small>
+          {showK && <small className="d-k f-sp">&nbsp;</small>}
           {[0, 1].map((i) => (
             <b key={i} className={`f-pt tnum ${ptCls(pts!, i, e)}`}>
               {pts![i]}
