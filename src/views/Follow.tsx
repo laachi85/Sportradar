@@ -4,7 +4,7 @@ import { CATALOG, ITEMS, SECTION_LABEL, type FollowItem, type FollowState, type 
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
 import { Crest, Icon, SportGlyph, orgSize } from '../components/ui';
 import { toggleFavOnly, toggleTeam } from '../lib/follow';
-import { favTeamMatcher, sameTeam, sidesOf, teamKey, type FavTeam, type TeamEntry } from '../../shared/teams';
+import { favTeamMatcher, sameTeam, sideNoun, sidesHeading, sidesOf, teamKey, type FavTeam, type TeamEntry } from '../../shared/teams';
 import { SERIES, sportById } from '../../shared/catalog';
 import type { SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
@@ -29,7 +29,7 @@ const gLabel = (t: FavTeam) => (t.g === 'w' ? 'női' : 'férfi');
 /** A kedvenc csapat sora a Követésben: logó, név, alatta sportág · nem · következő meccs (vagy a versenyei). */
 function TeamRow({ t, on, sub, dark, onToggle }: { t: FavTeam; on: boolean; sub: string; dark: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className={`f2-l fv-l${on ? ' on' : ''}`} aria-pressed={on} aria-label={`${t.name}, ${sub}: ${on ? 'kedvenc csapat, koppintással leveszed' : 'kedvenc csapatnak jelölöm'}`} onClick={onToggle}>
+    <button type="button" className={`f2-l fv-l${on ? ' on' : ''}`} aria-pressed={on} aria-label={`${t.name}, ${sub}: ${on ? `kedvenc ${sideNoun(t.sport)}, koppintással leveszed` : `kedvenc ${sideNoun(t.sport)}nak jelölöm`}`} onClick={onToggle}>
       <span className="f2-lm" aria-hidden="true">
         {t.logo ? <Crest p={{ name: t.name, logo: t.logo }} size={32} onDark={dark} /> : <SportGlyph e={{ sport: t.sport, series: t.sport }} />}
       </span>
@@ -137,7 +137,7 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
                     {mine[0]!.logo ? <Crest p={{ name: mine[0]!.name, logo: mine[0]!.logo }} size={32} onDark={dark} /> : <Icon name="starF" />}
                   </span>
                   <span className="f2-lt">
-                    {mine.length > 1 ? 'Csak a kedvenc csapataim' : 'Csak a kedvenc csapatom'}
+                    {`Csak a kedvenc ${sideNoun(s.sport)}${mine.length > 1 ? 'aim' : 'om'}`}
                     <small>{`${names}: csak az ő meccsei látszanak, a lenti versenyek szünetelnek.`}</small>
                   </span>
                   <span className="f2-lc" aria-hidden="true">
@@ -243,7 +243,7 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
       <label className="f2-q">
         <Icon name="search" />
         <span className="sr-only">Keresés</span>
-        <input type="search" placeholder="Sportág, liga vagy csapat" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder="Sportág, liga, csapat, játékos" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
       </label>
       {!nq && (
         <nav className="f2-jump" aria-label="Ugrás csoportra">
@@ -264,8 +264,8 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
       {!nq && !first && (
         <section className="f2-g fv-g" aria-labelledby="fv-h">
           <div className="f2-gh">
-            <h2 id="fv-h">Kedvenc csapatok</h2>
-            {favs.length > 0 && <span className="f2-lgn">{`${favs.length} csapat`}</span>}
+            <h2 id="fv-h">{favs.length ? sidesHeading(favs.map((t) => t.sport), ['Kedvenc csapatok', 'Kedvenc játékosok', 'Kedvenceid']) : 'Kedvenc csapatok'}</h2>
+            {favs.length > 0 && <span className="f2-lgn">{`${favs.length} kedvenc`}</span>}
           </div>
           <div className="f2-lg fv-list">
             {favs.length ? (
@@ -273,7 +273,7 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
             ) : (
               <p className="fv-empty">
                 <Icon name="star" />
-                <span>Még nincs kedvenc csapatod. Írd be a nevét a fenti keresőbe, vagy koppints a csillagra egy meccs lapján.</span>
+                <span>Még nincs kedvenc csapatod vagy játékosod. Írd be a nevét a fenti keresőbe, vagy koppints a csillagra egy meccs lapján.</span>
               </p>
             )}
           </div>
@@ -282,7 +282,7 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
       {teamHits.length > 0 && (
         <section className="f2-g fv-g" aria-labelledby="fv-hits">
           <div className="f2-gh">
-            <h2 id="fv-hits">Csapatok</h2>
+            <h2 id="fv-hits">{sidesHeading(teamHits.map((t) => t.sport), ['Csapatok', 'Játékosok', 'Csapatok, játékosok'])}</h2>
             <span className="f2-lgn">{`${teamHits.length} találat`}</span>
           </div>
           <div className="f2-lg fv-list">
