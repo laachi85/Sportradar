@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Empty } from '../components/Empty';
 import { CATALOG, ITEMS, SECTION_LABEL, type FollowItem, type FollowState, type League, isFull, setAllLeagues, setEverything, setGroup, toggleItem, toggleLeague, toggleTv, tvSeriesOf, tvNote, TV_LABEL } from '../lib/follow';
 import { FILL, orgLogo, orgRatio } from '../lib/ui';
@@ -47,6 +47,7 @@ function TeamRow({ t, on, sub, dark, onToggle }: { t: FavTeam; on: boolean; sub:
 /** Követés: csoportok, kereső, versenyenkénti választás. Első induláskor teljes képernyő „Kezdjük” gombbal. */
 export function Follow({ first, follow, save, onDone, dark, teams: cat = [], events = [], now = new Date() }: Props) {
   const [q, setQ] = useState('');
+  const qRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<string | null>(null);
   // 21:11 Laachi: egy gomb, ami minden kapcsolót kikapcsol; visszavonható, amíg nem változtatsz mást.
   const [undo, setUndo] = useState<FollowState | null>(null);
@@ -240,11 +241,29 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
       <div className="f2-sub">
         <p className="fw-sub">Csak ezek jelennek meg a naptárban és a reggeli összefoglalóban.</p>
       </div>
-      <label className="f2-q">
-        <Icon name="search" />
-        <span className="sr-only">Keresés</span>
-        <input type="search" placeholder="Sportág, liga, csapat, játékos" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
-      </label>
+      {/* 12-19 Laachi: a kedvenc kiválasztása után a mező elveszti a fókuszt, és nem egyértelmű, hogyan jutsz vissza a listához:
+          beírt szövegnél jól látható „×” törli a keresést (a mező fix 52 px-es, a gomb a jobb szélén, nem tol el semmit). */}
+      <div className="f2-q">
+        <label className="f2-ql">
+          <Icon name="search" />
+          <span className="sr-only">Keresés</span>
+          <input ref={qRef} type="search" placeholder="Sportág, liga, csapat, játékos" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+        </label>
+        {q && (
+          <button
+            type="button"
+            className="f2-qx"
+            aria-label="Keresés törlése"
+            onClick={() => {
+              setQ('');
+              qRef.current?.blur();
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            <Icon name="x" />
+          </button>
+        )}
+      </div>
       {!nq && (
         <nav className="f2-jump" aria-label="Ugrás csoportra">
           {CATALOG.map((g) => (
