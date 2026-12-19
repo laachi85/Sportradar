@@ -42,6 +42,13 @@ export const MISS_LIMIT = 2;
  */
 const RETIRED: { source: string; keep: RegExp }[] = [{ source: 'ibsf', keep: /^ibsf:race:/ }];
 
+/**
+ * Részleges forrás: egy futás nem kéri le az összes sorozatát, így a hiány nem jelent elmaradást.
+ * 12-19: a krikett-lekérő egyszerre legfeljebb 3 sorozatot néz; a kimaradt BBL összes jövőbeli meccse „Elmarad” lett.
+ * Az ESPN az elmaradt meccset külön állapottal jelzi (Abandoned/Cancelled), azt a lekérő átveszi.
+ */
+const PARTIAL = /^espn:cricket:/;
+
 /** Az esemény tartalma a nyilvántartási mezők (fetchedAt, runKey stb.) nélkül: ha ez nem változik, nem írunk. */
 export function contentKey(e: SportEvent): string {
   return JSON.stringify([e.sport, e.series, e.name, e.start, e.end ?? null, e.allDay, e.startDate, e.endDate, e.venue ?? null, e.country ?? null,
@@ -118,6 +125,7 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
       changes.push({ eventId: old.id, field: 'removed', oldValue: old.start, newValue: null });
       continue;
     }
+    if (PARTIAL.test(old.id)) continue;
     const missCount = old.missCount + 1;
     if (missCount >= MISS_LIMIT && old.status !== 'cancelled') {
       upserts.push({ ...old, missCount, status: 'cancelled', updatedAt: nowIso });

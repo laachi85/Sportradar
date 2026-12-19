@@ -272,6 +272,7 @@ interface EspnEvent {
   id: string;
   status?: {
     displayClock?: string;
+    clock?: number;
     period?: number;
     type?: { name?: string; state?: string; shortDetail?: string };
   };
@@ -293,7 +294,10 @@ export function labelOf(sport: SportId, st: NonNullable<EspnEvent['status']>): s
   if (/HALFTIME/.test(name)) return 'Félidő';
   if (/SUSPENDED|DELAYED/.test(name)) return 'Szünetel';
   if (/_PEN\b|SHOOTOUT|PENALT/.test(name)) return sport === 'soccer' ? 'Tizenegyesek' : 'Büntetők';
-  if (sport === 'soccer' || sport === 'rugby') return clock && clock !== "0'" ? clock : 'Élő';
+  // 12-19 Laachi: a rögbinél az ESPN órája nem jár (clock 0, displayClock mindig „1'”), a 2. félidő 27. percében is „1'” állt.
+  // Ilyenkor a félidőt írjuk ki; ha egyszer valódi óra jön (clock > 0), azt.
+  if (sport === 'rugby') return (st.clock ?? 0) > 0 && clock ? clock : p > 2 ? 'Hosszabbítás' : p ? `${ord(p)} félidő` : 'Élő';
+  if (sport === 'soccer') return clock && clock !== "0'" ? clock : 'Élő';
   const unit = sport === 'hockey' ? 'harmad' : sport === 'baseball' ? 'játékrész' : 'negyed';
   const regular = sport === 'hockey' ? 3 : sport === 'baseball' ? 9 : 4;
   if (sport === 'baseball') return p ? `${ord(p)} ${unit}` : 'Élő';
@@ -474,6 +478,7 @@ export function shortLabel(l: string): string {
   return l
     .replace(/ negyed/, ' n.')
     .replace(/ harmad/, ' h.')
+    .replace(/ félidő$/, ' fi.')
     .replace(/ játékrész/, ' j.')
     .replace(/^Hosszabbítás/, 'Hossz.')
     .replace(/^Rendes játékidő vége$/, 'Játékidő vége')

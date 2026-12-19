@@ -9,7 +9,7 @@ import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
 import { shortLabel } from '../lib/live';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, nextStart, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -400,8 +400,8 @@ export function Hero({ e }: { e: SportEvent }) {
                 {d.live?.label ? shortLabel(d.live.label) : 'Élő'}
               </span>
             ) : st === 'upcoming' ? (
-              <span className="a-in" aria-label={until(e.start, app.now.getTime())}>
-                {untilShort(e.start, app.now.getTime())}
+              <span className="a-in" aria-label={until(nextStart(e, app.now.getTime()), app.now.getTime())}>
+                {untilShort(nextStart(e, app.now.getTime()), app.now.getTime())}
               </span>
             ) : null
           }

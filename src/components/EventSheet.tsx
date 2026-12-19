@@ -3,7 +3,7 @@ import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
-import { STREAM_ONLY, streamsFor, liveState, until, untilShort } from '../lib/ui';
+import { STREAM_ONLY, streamsFor, liveState, until, untilShort, nextStart } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
@@ -88,14 +88,14 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
         : st === 'upcoming'
         ? ev.allDay
           ? ''
-          : untilShort(ev.start, now.getTime())
+          : untilShort(nextStart(ev, now.getTime()), now.getTime())
         : st === 'cancelled'
           ? 'Elmarad'
           : st === 'postponed'
             ? 'Elhalasztva'
             : 'Lezajlott';
   const statusTag = status ? (
-    <span className={`sh-st ${st === 'live' ? 'livetag' : 'soon'}`} aria-label={st === 'upcoming' && ev ? until(ev.start, now.getTime()) : undefined}>
+    <span className={`sh-st ${st === 'live' ? 'livetag' : 'soon'}`} aria-label={st === 'upcoming' && ev ? until(nextStart(ev, now.getTime()), now.getTime()) : undefined}>
       {status}
     </span>
   ) : null;

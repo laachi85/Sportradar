@@ -200,12 +200,48 @@ export function expectedEnd(e: SportEvent): number {
 
 const isMatch = (e: SportEvent) => e.participants.length === 2;
 
+const DAY_MS = 86400_000;
+const SESSION_MIN = 480;
+
+/**
+ * 12-19 Laachi képe: a többnapos krikett-tesztmeccs (5 nap) a kezdéstől a zárónapig végig „Élő” volt, este 21:40-kor is,
+ * és a Ma még listában a 3 nappal korábbi kezdés idejével állt. A játék naponta ugyanabban az órában kezdődik
+ * (kb. 6 óra játék + ebéd, tea), így a meccs napi szakaszokra bomlik; élő csak a napi szakasz alatt.
+ * Visszaadja a szakaszok [kezdés, vég] idejét (ms), vagy null-t, ha az esemény nem ilyen.
+ */
+export function dailySessions(e: SportEvent): [number, number][] | null {
+  if (e.sport !== 'cricket' || e.allDay || !e.end) return null;
+  const s = Date.parse(e.start);
+  const end = Date.parse(e.end);
+  if (end - s < DAY_MS) return null;
+  const out: [number, number][] = [];
+  for (let t = s; t < end; t += DAY_MS) out.push([t, t + SESSION_MIN * 60000]);
+  return out;
+}
+
+/** A többnapos meccs aznapi (budapesti naptári nap) szakasza, ha van. */
+export function sessionOn(e: SportEvent, day: string): [number, number] | null {
+  return dailySessions(e)?.find(([a]) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(a)) === day) ?? null;
+}
+
+/** A visszaszámlálás célja: többnapos meccsnél a következő játéknap kezdése, különben a kezdés. */
+export function nextStart(e: SportEvent, now: number): string {
+  const n = dailySessions(e)?.find(([a]) => a > now);
+  return n ? new Date(n[0]).toISOString() : e.start;
+}
+
 /** Állapot a mostani idő szerint. Az elhalasztott és elmaradt állapotot a forrás adja. */
 export function liveState(e: SportEvent, now: number, today: string): LiveState {
   if (e.status === 'postponed' || e.status === 'cancelled') return e.status;
   // 12-18: az élő forrás (ESPN) állapota erősebb az időből becsültnél.
   if (e.live?.state === 'in') return 'live';
   if (e.live?.state === 'post') return 'finished';
+  const ses = dailySessions(e);
+  if (ses) {
+    if (e.status === 'finished' || now > ses[ses.length - 1]![1]) return 'finished';
+    // Két játéknap között (pl. este) a meccs a következő napi kezdésre vár.
+    return ses.some(([a, b]) => now >= a && now <= b) ? 'live' : 'upcoming';
+  }
   if (e.allDay) {
     if (today < e.startDate) return 'upcoming';
     if (today > e.endDate) return 'finished';
