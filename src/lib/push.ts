@@ -61,7 +61,7 @@ function keyBytes(b64: string): Uint8Array<ArrayBuffer> {
 }
 
 function syncBody(sub: PushSubscription, prefs: PushPrefs, follow: FollowState, favs: string[]): string {
-  return JSON.stringify({ subscription: sub.toJSON(), prefs, follow: { items: follow.items ?? [], leagues: follow.leagues }, favs });
+  return JSON.stringify({ subscription: sub.toJSON(), prefs, follow: { items: follow.items ?? [], leagues: follow.leagues, ...(follow.tvOff?.length ? { tvOff: follow.tvOff } : {}) }, favs });
 }
 
 async function put(body: string): Promise<void> {

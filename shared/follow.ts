@@ -404,3 +404,13 @@ export function upgradeLabels(f: FollowState): FollowState {
 }
 
 const TV_SERIES = new Set(SERIES.filter((s) => s.tvOnly).map((s) => s.id));
+
+/** Kívülről (push, naptár) érkező követés megtisztítása: csak ismert tételek, korlátozott méret. */
+export function cleanFollow(f: unknown): FollowState {
+  const v = (f ?? {}) as Partial<FollowState>;
+  const items = Array.isArray(v.items) ? v.items.filter((x): x is string => typeof x === 'string' && BY_ID.has(x)) : [];
+  const leagues: Record<string, string[]> = {};
+  for (const [k, l] of Object.entries(v.leagues ?? {})) if (BY_ID.has(k) && Array.isArray(l)) leagues[k] = l.filter((x): x is string => typeof x === 'string').slice(0, 40);
+  const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x): x is string => typeof x === 'string' && BY_ID.has(x)) : [];
+  return { items, leagues, ...(tvOff.length ? { tvOff } : {}) };
+}

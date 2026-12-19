@@ -90,3 +90,11 @@ CREATE TABLE IF NOT EXISTS push_sent (
   at TEXT NOT NULL,
   PRIMARY KEY (endpoint, key)
 );
+-- 12-19 Laachi: a feliratkozható naptár a Követéssel együtt változik. Fiók nincs: a token a készülék véletlen azonosítója,
+-- a follow a FollowState JSON-ja; csak változáskor íródik.
+CREATE TABLE IF NOT EXISTS cal_feeds (
+  token TEXT PRIMARY KEY,
+  follow TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

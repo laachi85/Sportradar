@@ -9,6 +9,8 @@ import { addDays } from './time';
 export interface FeedFilter {
   sports?: string[];
   series?: string[];
+  /** 12-19 Laachi: a naptár pontosan azt mutassa, amit az app (makeVisible a tárolt követésből); ha van, a fenti kettő nem számít. */
+  visible?: (e: SportEvent) => boolean;
 }
 
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -41,6 +43,7 @@ const DEFAULT_MIN: Record<string, number> = { soccer: 115, basketball: 150, hock
 
 export function filterEvents(events: SportEvent[], f: FeedFilter): SportEvent[] {
   // A torna meccsei közül csak a kiemelt (magyar játékos, döntő) kerül a naptárba.
+  if (f.visible) return events.filter((e) => (!isSubEvent(e.id) || e.featured) && f.visible!(e));
   return events.filter((e) => (!isSubEvent(e.id) || e.featured) && (!f.sports?.length || f.sports.includes(e.sport)) && (!f.series?.length || f.series.includes(e.series)));
 }
 
@@ -48,7 +51,7 @@ export function buildIcs(events: SportEvent[], broadcasts: Broadcast[], f: FeedF
   const bc = new Map<string, Broadcast[]>();
   for (const b of broadcasts) (bc.get(b.eventId) ?? bc.set(b.eventId, []).get(b.eventId)!).push(b);
   const sel = filterEvents(events, f);
-  const names = f.sports?.length ? SPORTS.filter((s) => f.sports!.includes(s.id)).map((s) => s.name) : [];
+  const names = !f.visible && f.sports?.length ? SPORTS.filter((s) => f.sports!.includes(s.id)).map((s) => s.name) : [];
   const L: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
