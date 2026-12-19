@@ -474,6 +474,16 @@ export function useLive(events: SportEvent[], now: Date): Map<string, LiveInfo> 
 }
 
 /** Rövid felirat a keskeny listasorba: „3. negyed 4:55” → „3. n. 4:55”, „Hosszabbítás 2:10” → „Hossz. 2:10”. */
+/**
+ * 12-19 Laachi: az élő felirat mindenhol ugyanaz a rövid szöveg, két részben: szakasz („1. h.”) és óra („17:10”).
+ * A szakaszon belül keskeny, nem törő szóköz, hogy a keskeny oszlopban se törjön szét.
+ */
+export function liveParts(label: string): string[] {
+  return shortLabel(label)
+    .split(/ (?=\d+[:']\S*$)/)
+    .map((x) => x.replace(/ /g, '\u202f'));
+}
+
 export function shortLabel(l: string): string {
   return l
     .replace(/ negyed/, ' n.')
