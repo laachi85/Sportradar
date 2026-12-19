@@ -898,3 +898,5 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-row.d-row.f-row:not(.g-r){grid-template-columns:56px minmax(0,1fr) auto}
 .f-row .d-kr>.f-tv2{flex:none;margin:0 0 0 auto;align-self:center}
 .f-row.g-r .d-kr>.f-tv2{margin-left:auto}
+/* 12-19 21:22 Laachi: szellősebb felső sor */
+.f-row .d-m>.d-kr{margin-bottom:5px}
