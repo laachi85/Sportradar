@@ -241,12 +241,20 @@ export function espnDay(iso: string): string {
   return p.replaceAll('-', '');
 }
 
+/**
+ * 12-19: a menetrendes (játéksoros) sportoknál a kiírt idő csak becslés: a darts-, snooker- és teniszmeccs
+ * gyakran korábban kezdődik. Ezeknél már 3 órával a kiírt kezdés előtt kérdezünk, hogy a korán indult meccs
+ * élő állása megjelenjen (különben a kártya visszaszámlálót mutat, miközben már folyik a játék).
+ * A lekérés tornánként közös, ezért ez alig jár többletkéréssel.
+ */
+const EARLY_MIN: Partial<Record<SportId, number>> = { darts: 180, snooker: 180, tennis: 180 };
+
 /** Kell-e most az eseményre élő adat? */
 export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): boolean {
   if (e.allDay || e.participants.length !== 2 || !(espnKey(e.id) || elKey(e.id) || ehfKey(e.id) || uefaKey(e.id) || hunbasketPath(e) || xKey(e.id))) return false;
   if (info?.state === 'post' || info?.off) return false;
   const s = Date.parse(e.start);
-  if (now < s - 10 * 60_000) return false;
+  if (now < s - (EARLY_MIN[e.sport] ?? 10) * 60_000) return false;
   const max = (MAX_MIN[e.sport] ?? 180) * 60_000;
   if (now <= s + max) return true;
   // 12-18: hosszabbítás, szünet, csúszás: amíg a forrás élőnek mondja, legfeljebb 4 órával tovább kérdezünk (különben beragad)
