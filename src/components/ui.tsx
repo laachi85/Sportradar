@@ -631,7 +631,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const kTv = ROWV_F && !!chs[0];
   const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const cellPts = false;
-  const showK = kTv || !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
+  const showK = (kTv && !group) || !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
   const cellTv = false;
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
@@ -640,6 +640,12 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   return (
     <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_F ? ' f-row' : ''}${cellPts || cellTv ? ' f-has' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
+        {/* 12-19 21:30 Laachi: Versenyek nézetben a TV-jel az időpont fölött, hogy ne nyisson üres felső sort. */}
+        {kTv && group && (
+          <span className="f-tv2" title={chs[0]}>
+            {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+          </span>
+        )}
         <span className="a-row-tt">
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
@@ -676,7 +682,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
-            {kTv && (
+            {kTv && !group && (
               <span className="f-tv2" title={chs[0]}>
                 {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
               </span>
