@@ -923,3 +923,7 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .g-hd{gap:12px;padding:8px 12px;min-height:48px}
 .g-list{gap:12px}
 .g-list + .a-list,.a-past + .g-list,.g-list + .g-list{margin-top:12px}
+
+/* 12-19 Laachi: a sor percfelirata („1. h. 17:10”) nem tördelhető betűnként (a-row-t overflow-wrap:anywhere), csak a szakasz és az óra között. */
+.d-tmin{overflow-wrap:normal}
+.d-tmin .nw{white-space:nowrap}
