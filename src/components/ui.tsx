@@ -38,7 +38,7 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
  * A pályarajz (artSvg) tartalék marad, ha egy sportágnak nincs képe.
  */
 /** A képek CacheFirst gyorsítótárban vannak (vite.config): képcserénél ezt növelni kell, különben a telefon a régit mutatja. */
-export const GEAR_V = 5;
+export const GEAR_V = 6;
 
 export function Art({ e }: { e: Pick<SportEvent, 'sport' | 'series' | 'name'> }) {
   return (

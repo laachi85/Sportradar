@@ -15,7 +15,10 @@ const BY_DISCIPLINE: Record<string, string> = {
   alpine: 'alpine', crosscountry: 'crosscountry', skijump: 'skijump', nordic: 'skijump', luge: 'luge', snowboard: 'snowboard', freestyle: 'freestyle',
 };
 /** A már feltöltött szakági képek. Új kép: ide felvenni ÉS a GEAR_V-t növelni. */
-export const GEAR_HAVE = new Set<string>([]);
+export const GEAR_HAVE = new Set<string>([
+  'alpine', 'crosscountry', 'skijump', 'freestyle', 'snowboard', 'luge', 'bobsleigh', 'skeleton',
+  'curling', 'diving', 'artistic', 'rhythmic', 'trampoline', 'mtb', 'bmx', 'beachvolley',
+]);
 
 export function gearKey(e: Pick<SportEvent, 'sport' | 'series' | 'name'>): string {
   let k: string | undefined = e.series ? BY_SERIES[e.series] : undefined;

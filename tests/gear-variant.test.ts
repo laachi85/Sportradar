@@ -12,3 +12,14 @@ describe('szakági kártyakép', () => {
     expect(gearKey({ sport: 'soccer', series: 'epl', name: 'X – Y' })).toBe('soccer');
   });
 });
+
+describe('téli szakágak külön képet kapnak', () => {
+  it('sorozat és TV-cím szerint', () => {
+    expect(gearKey({ sport: 'winter', series: 'fis-al', name: 'Sölden' })).toBe('alpine');
+    expect(gearKey({ sport: 'winter', series: 'ibsf', name: 'Kettesbob, férfiak' })).toBe('bobsleigh');
+    expect(gearKey({ sport: 'winter', series: 'ibsf', name: 'Szkeleton, nők' })).toBe('skeleton');
+    expect(gearKey({ sport: 'winter', series: 'winter-tv', name: 'Szánkó: Világkupa' })).toBe('luge');
+    expect(gearKey({ sport: 'winter', series: 'winter-tv', name: 'Bob: Világkupa' })).toBe('bobsleigh');
+    expect(gearKey({ sport: 'winter', series: 'fis-nk', name: 'Lillehammer' })).toBe('skijump');
+  });
+});
