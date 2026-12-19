@@ -831,3 +831,95 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 /* 12-19 20:09: versenyenkénti nézetben a perc az időpont alatt (nincs üres felső sor). */
 .d-tmin{font-family:'Inter Tight',system-ui,sans-serif;margin:0;white-space:normal;max-width:100%;line-height:1.2}
 .a-row.live .d-tmin{color:var(--ink)}
+/* 12-19 próba (sr.rowv=f): leválasztott jobb cella – TV-jel, vagy élő állás + perc */
+.a-row.d-row.f-row{grid-template-columns:56px 44px minmax(0,1fr) auto}
+.a-row.d-row.f-row.g-r{grid-template-columns:56px minmax(0,1fr) auto}
+.a-row.d-row.f-row.f-has{padding-right:0;padding-top:0;padding-bottom:0}
+.a-row.d-row.f-row.f-has .d-m{padding:9px 0}
+.f-cell{align-self:stretch;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line);background:rgba(0,0,0,.14)}
+[data-theme='light'] .f-cell{background:rgba(0,0,0,.035)}
+.f-tv .tvq{width:36px;height:36px;background:none!important;display:grid;place-items:center}
+.f-tv .tvq img{max-width:32px;max-height:32px}
+.f-tv .tvl{height:18px;max-width:52px}
+.f-tv .tvt{font:600 11px/1.1 'Inter Tight',system-ui,sans-serif;color:var(--muted);text-align:center;padding:0 4px}
+.f-pts{gap:1px}
+.f-min{font:700 11.5px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--muted);text-align:center;max-width:60px;padding:0 2px}
+.f-pts.on .f-min{color:var(--ink)}
+.f-pt{font-size:16px;line-height:1.2;font-weight:800}
+.f-pts.on .f-pt{color:var(--live)}
+.f-pt.trail{opacity:.55}
+.f-min .nw{white-space:nowrap}
+/* 12-19 20:31 Laachi: az állás a nevek sorában, ugyanakkora betűvel; élő időpont naptárszínű */
+.f-pts{justify-content:flex-start;padding:9px 0;gap:2px}
+.f-pts .f-sp{visibility:hidden;margin-bottom:1px}
+.f-pt{font-size:14.5px;line-height:1.25;font-weight:800;min-height:18.125px}
+.f-row.live .a-row-tt{color:var(--live)}
+.f-row .d-tmin{margin-top:2px}
+.a-row.d-row.f-row.f-has .d-m{align-self:stretch;justify-content:center}
+.f-pts{justify-content:center}
+/* 12-19 20:34 Laachi: kisebb sportikon, állás a nevek mögött, TV-cella csak közvetítésnél */
+.a-row.d-row.f-row{grid-template-columns:56px 36px minmax(0,1fr) auto}
+.f-row .d-ic{width:36px;height:36px;border-radius:10px}
+.f-row .d-ic .i,.f-row .d-ic .i.si.gl{width:20px;height:20px}
+.f-row.f-has .d-m.has-pts{padding-right:4px}
+/* 12-19 20:37 Laachi: ikon a két csapatsor magas, a sportág sora fölötte kezdődik; szolidabb TV-hely */
+.a-row.d-row.f-row:not(.g-r){grid-template-columns:56px minmax(0,1fr) auto}
+.d-m.f-m{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center}
+.d-m.f-m.has-pts{grid-template-columns:38px minmax(0,1fr) auto}
+.d-m.f-m>.d-kr{grid-column:1/-1;grid-row:1}
+.d-m.f-m>.d-side,.d-m.f-m>.d-title{grid-column:2}
+.d-m.f-m>.d-pt{grid-column:3}
+.f-m .f-ic{grid-column:1;width:38px;height:38px;border-radius:10px;align-self:center;background:var(--sc);color:#fff}
+.f-m .f-ic .i,.f-m .f-ic .i.si.gl{width:22px;height:22px}
+.f-cell.f-tv{width:52px;background:none;border-left-color:color-mix(in srgb,var(--line) 70%,transparent)}
+[data-theme='light'] .f-cell.f-tv{background:none}
+.f-tv .tvq{width:30px;height:30px}
+.f-tv .tvq img{max-width:28px;max-height:28px}
+.f-tv .tvl{height:15px;max-width:42px}
+/* 12-19 20:40 Laachi: TV-jel a sportág sorának jobb végén */
+.f-row .d-kr{align-items:center}
+.f-ktv{flex:none;display:flex;align-items:center;height:17px;margin-left:auto}
+.f-ktv .tvc{display:flex;align-items:center}
+.f-ktv .tvq{width:20px;height:20px;background:none!important;display:grid;place-items:center}
+.f-ktv .tvq img{max-width:20px;max-height:20px}
+.f-ktv .tvl{height:13px;max-width:44px}
+.f-ktv .tvt{font:600 11px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.f-ktv .tvc small{display:none}
+/* 12-19 20:43 Laachi: 1:2 arányú TV-logó az időpont fölött */
+.f-row .a-row-t.f-tt{align-self:start;gap:3px}
+.f-tv2{display:block;width:34px;height:17px;margin-bottom:1px}
+.f-tv2 img{width:34px;height:17px;object-fit:contain;display:block}
+.f-tv2 .tvt{font:600 10px/17px 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:52px}
+/* 12-19 20:48 Laachi: a sportikon újra külön oszlopban, egyedül */
+.a-row.d-row.f-row:not(.g-r){grid-template-columns:56px 38px minmax(0,1fr) auto}
+.f-row .d-ic{width:38px;height:38px;border-radius:10px}
+.f-row .d-ic .i,.f-row .d-ic .i.si.gl{width:22px;height:22px}
+/* 12-19 21:10 Laachi: ikon a sportág sora alatt (F5), 1:2 TV-logó a felső sor végén */
+.a-row.d-row.f-row:not(.g-r){grid-template-columns:56px minmax(0,1fr) auto}
+.f-row .d-kr>.f-tv2{flex:none;margin:0 0 0 auto;align-self:center}
+.f-row.g-r .d-kr>.f-tv2{margin-left:auto}
+/* 12-19 21:22 Laachi: szellősebb felső sor */
+.f-row .d-m>.d-kr{margin-bottom:5px}
+/* 12-19 21:25 Laachi: minden méret a 4 px-es rácson (2 csak köztesnek) */
+.a-row.d-row.f-row{gap:12px;padding:8px 12px;min-height:56px}
+.a-row.d-row.f-row.f-has{padding:0 0 0 12px}
+.f-row .d-m{gap:0}
+.f-row .d-m>.d-kr{margin:0 0 8px;height:16px;align-items:center}
+.f-row .d-k{line-height:16px;margin:0}
+.f-row .d-side,.f-row .d-pt,.f-row .d-title{line-height:20px;min-height:20px}
+.d-m.f-m{row-gap:0;column-gap:12px;grid-template-columns:40px minmax(0,1fr)}
+.d-m.f-m.has-pts{grid-template-columns:40px minmax(0,1fr) auto}
+.f-m .f-ic{width:40px;height:40px;border-radius:12px}
+.f-m .f-ic .i,.f-m .f-ic .i.si.gl{width:24px;height:24px}
+.f-tv2{width:32px;height:16px;margin:0}
+.f-tv2 img{width:32px;height:16px}
+.f-row .d-tmin{margin-top:4px;line-height:16px}
+.f-row .d-side .crest{width:16px;height:16px}
+.f-row .d-side{gap:8px}
+.a-row.d-row.f-row:not(.g-r),.a-row.d-row.f-row.g-r{grid-template-columns:56px minmax(0,1fr)}
+.f-row .a-row-tt{line-height:20px;height:20px}
+.g-rows .a-row.f-row{border-top:0;box-shadow:inset 0 1px 0 var(--line)}
+.f-row .d-tmin{margin-top:0}
+.g-hd{gap:12px;padding:8px 12px;min-height:48px}
+.g-list{gap:12px}
+.g-list + .a-list,.a-past + .g-list,.g-list + .g-list{margin-top:12px}

@@ -9,7 +9,7 @@ import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
 import { shortLabel } from '../lib/live';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -624,39 +624,35 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
-  const minInTime = !!group && !off && !app.favs.has(e.id) && !(stage && ri.stage);
+  // 12-19 Laachi (21:10–21:30): 1:2 TV-jel – Időrendben a felső sor végén, Versenyek nézetben az időpont fölött.
+  const kTv = !!chs[0];
+  const showK = !group || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row${group ? ' g-r' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row f-row${group ? ' g-r' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
+        {/* 12-19 21:30 Laachi: Versenyek nézetben a TV-jel az időpont fölött, hogy ne nyisson üres felső sort. */}
+        {kTv && group && (
+          <span className="f-tv2" title={chs[0]}>
+            {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+          </span>
+        )}
         <span className="a-row-tt">
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
         </span>
-        {minInTime && minTxt && (
+        {minTxt && (
           <small className="d-min d-tmin" title={lv || undefined}>
             {minTxt}
           </small>
         )}
-        {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
-        {chs[0] && (
-          <span className="a-row-tvs">
-            <TvLogo channel={chs[0]} onDark={app.dark} />
-          </span>
-        )}
       </span>
-      {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
-      {!group && (
-        <span className="a-row-ic d-ic" aria-hidden="true">
-          <SportGlyph e={e} />
-        </span>
-      )}
-      {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
-      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        {(!group || (pts && m && !minInTime) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
+      {/* 12-19 Laachi: felül Sportág · Verseny · Szakasz (+ TV), alatta 40 px-es sportikon a két csapatsor mellett, az állás a nevek sorában névméretben; a perc az időpont alatt. Minden méret a 4 px-es rácson. */}
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}${!group ? ' f-m' : ''}`} aria-hidden="true">
+        {showK && (
           <span className="d-kr">
             <small className="d-k">
               {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
@@ -668,21 +664,26 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
-            {pts && m && !minInTime && (
-              <small className="d-min" title={lv || undefined}>
-                {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
-              </small>
+            {kTv && !group && (
+              <span className="f-tv2" title={chs[0]}>
+                {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+              </span>
             )}
+          </span>
+        )}
+        {!group && (
+          <span className="d-ic f-ic" style={{ gridRow: m ? '2 / span 2' : '2' }}>
+            <SportGlyph e={e} />
           </span>
         )}
         {m ? (
           m.sides.map((p, i) => [
-            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
+            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`} style={!group ? { gridRow: i + 2 } : undefined}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
             </b>,
             pts && (
-              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
+              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`} style={!group ? { gridRow: i + 2 } : undefined}>
                 {pts[i]}
               </b>
             ),

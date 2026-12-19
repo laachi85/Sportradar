@@ -134,6 +134,14 @@ sq('RTL Három', 'rtl-harom-light.png', 'rtl-harom-dark.png');
 sq('9.Tv', '9tv-light.png', '9tv-dark.png');
 for (const [ch, f] of [['M1', 'm1.png'], ['TV2', 'tv2.png'], ['Max4', 'max4.png'], ['TV4', 'tv4.png'], ['RTL', 'rtl.png']] as const) sq(ch, f);
 
+export const TV_SQ = SQ;
+
+// 12-19 Laachi: minden csatornalogó 1:2 arányú változata (public/logos/tv-2x1, scripts/tv-2x1.mjs) a listasor időpontja fölé.
+const TV_2X1: Record<string, string> = {"M4 Sport": "m4-sport", "M4 Sport+": "m4-sport", "Eurosport 1": "eurosport-1", "Eurosport 2": "eurosport-2", "Spíler1 TV": "spiler1-tv", "Spíler2 TV": "spiler2-tv", "Spíler X1": "spiler-x1", "Spíler X2": "spiler-x2", "Spíler X3": "spiler-x3", "Spíler X4": "spiler-x4", "Spíler X5": "spiler-x5", "Spíler X6": "spiler-x6", "Spíler X7": "spiler-x7", "Spíler X8": "spiler-x8", "Sport1": "sport1", "Sport2": "sport2", "Arena4": "arena4", "Match4": "match4", "M2 / Petőfi TV": "m2-petofi-tv", "Duna": "duna", "Duna World": "duna-world", "M5": "m5", "RTL Kettő": "rtl-ketto", "RTL Három": "rtl-harom", "9.Tv": "9-tv", "M1": "m1", "TV2": "tv2", "Max4": "max4", "TV4": "tv4", "RTL": "rtl"};
+export function tv2x1(channel: string, onDark: boolean): string | null {
+  const s = TV_2X1[channel];
+  return s ? `/logos/tv-2x1/${s}-${onDark ? 'dark' : 'light'}.png` : null;
+}
 export function tvSquare(channel: string, onDark: boolean): string | null {
   const s = SQ[channel];
   if (s) return onDark ? s.dark : s.light;
