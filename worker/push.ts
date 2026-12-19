@@ -2,7 +2,7 @@ import type { Env } from './index';
 import { rowToBroadcast, rowToEvent, publicEvent, type BroadcastRow, type EventRow } from './rows';
 import { cleanPrefs, planPushes, type PushPayload } from '../shared/notify';
 import { isPushEndpoint, sendPush, vapidPublicKey } from '../shared/webpush';
-import { ITEMS, type FollowState } from '../shared/follow';
+import { cleanFollow } from '../shared/follow';
 import { addDays, budapestDate } from '../shared/time';
 
 /** A push-szolgáltatások kapcsolattartási címe (RFC 8292 „sub”): az app címe, nem személyes adat. */
@@ -29,16 +29,6 @@ function jwk(env: Env): JsonWebKey | null {
   } catch {
     return null;
   }
-}
-
-function cleanFollow(f: unknown): FollowState {
-  const v = (f ?? {}) as Partial<FollowState>;
-  const ids = new Set(ITEMS.map((i) => i.id));
-  const items = Array.isArray(v.items) ? v.items.filter((x): x is string => typeof x === 'string' && ids.has(x)) : [];
-  const leagues: Record<string, string[]> = {};
-  for (const [k, l] of Object.entries(v.leagues ?? {})) if (ids.has(k) && Array.isArray(l)) leagues[k] = l.filter((x): x is string => typeof x === 'string').slice(0, 40);
-  const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x): x is string => typeof x === 'string' && ids.has(x)) : [];
-  return { items, leagues, ...(tvOff.length ? { tvOff } : {}) };
 }
 
 const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });

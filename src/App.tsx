@@ -9,6 +9,7 @@ import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
 import { usePushSync } from './lib/push';
+import { useCalSync } from './lib/calfeed';
 import { makeVisible, useFollow } from './lib/follow';
 import { fmtAgo } from './lib/format';
 import { useLive, withLive } from './lib/live';
@@ -41,6 +42,7 @@ export function App() {
   const [settings] = useSettings();
   const [follow, saveFollow] = useFollow();
   usePushSync(follow, fav.events);
+  useCalSync(follow);
   const [onboard, setOnboard] = useState(() => follow.items === null);
   const [open, setOpen] = useState<SportEvent | null>(null);
   const [now, setNow] = useState(() => new Date());

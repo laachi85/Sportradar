@@ -3,7 +3,8 @@ import type { SourceId, SourceRun } from '../../shared/types';
 import { useApp } from '../lib/appContext';
 import { useSettings, type ThemePref } from '../lib/store';
 import { fmtAgo } from '../lib/format';
-import { followedSeries, followedSports, type FollowState } from '../lib/follow';
+import type { FollowState } from '../lib/follow';
+import { calToken, isCalSynced, syncCal } from '../lib/calfeed';
 import { Icon } from '../components/ui';
 import { NotifySettings } from '../components/NotifySettings';
 
@@ -68,8 +69,12 @@ export function Settings({ follow }: { follow: FollowState }) {
     return () => window.removeEventListener('beforeinstallprompt', h);
   }, []);
 
-  const qs = new URLSearchParams({ sports: followedSports(follow).join(','), series: followedSeries(follow).join(',') });
-  const feed = `${window.location.origin}/api/feed.ics?${qs.toString().replace(/%2C/g, ',')}`;
+  // 12-19: a naptár a készülék tárolt követését mutatja (makeVisible a szerveren), így a Követés változását is átveszi.
+  const [token] = useState(() => calToken(true));
+  useEffect(() => {
+    void syncCal(follow);
+  }, [follow]);
+  const feed = `${window.location.origin}/api/feed.ics${token ? `?k=${token}` : ''}`;
   const webcal = feed.replace(/^https?:/, 'webcal:');
 
   const themes: [ThemePref, string][] = [
@@ -102,9 +107,19 @@ export function Settings({ follow }: { follow: FollowState }) {
 
       <section className="set-s" aria-labelledby="set-cal">
         <h2 id="set-cal">Naptár-feliratkozás</h2>
-        <p className="set-note">A követett sportágak eseményei a telefonod naptárában, magától frissülve.</p>
+        <p className="set-note">Pontosan a követett események a telefonod naptárában. Ha a Követésen változtatsz, a naptár magától átveszi.</p>
         <div className="set-act">
-          <a className="btn-main" href={webcal}>
+          <a
+            className="btn-main"
+            href={webcal}
+            onClick={async (e) => {
+              // Az első feliratkozásnál a követésnek már a szerveren kell lennie, különben a naptár üresen indulna.
+              if (isCalSynced(follow)) return;
+              e.preventDefault();
+              await syncCal(follow);
+              window.location.href = webcal;
+            }}
+          >
             <Icon name="cal" />
             Hozzáadás a naptárhoz
           </a>
