@@ -119,6 +119,7 @@ export function App() {
     }
     // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
     // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
+    const favAll = new Set([...fav.events, ...teamFavIds]);
     const extraB: Broadcast[] = [];
     const hideTv = new Set<string>();
     const today = budapestDate(now);
@@ -131,7 +132,8 @@ export function App() {
     return {
       // A közvetítés kártyája a meccs idejét mutatja, a sorrend is ahhoz igazodik (20:15-ös meccs a 20:00-s után).
       events: sorted
-        .filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id))
+        // 12-19 Laachi: a kedvenc (csillagos vagy kedvenc játékos/csapat) torna-meccse saját sort kap, nem csak a torna kártyáján látszik.
+        .filter((e) => (!isSubEvent(e.id) || e.featured || favAll.has(e.id)) && !hideTv.has(e.id))
         .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
         .sort((a, b) => a.t.localeCompare(b.t))
         .map((x) => x.e),
@@ -143,7 +145,7 @@ export function App() {
       now,
       today: budapestDate(now),
       dark,
-      favs: new Set([...fav.events, ...teamFavIds]),
+      favs: favAll,
       toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
     };
