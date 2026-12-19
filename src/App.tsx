@@ -96,7 +96,7 @@ export function App() {
     // A verseny napi TV-adása megkapja az adás idejére eső meccseket (kártya és részletlap).
     for (const [tv, comp] of merged.tvComp) {
       const ev = sorted.find((x) => x.id === tv);
-      const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? []) : [];
+      const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? [], now.getTime()) : [];
       if (list.length) matches.set(tv, list);
     }
     // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája

@@ -189,13 +189,17 @@ export function mergeJointTennis(events: SportEvent[]): { events: SportEvent[]; 
  * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítások. A verseny meccsei közül azok, amelyek az adás ideje alatt
  * kezdődnek (15 perccel korábbtól, mert a stúdió előbb kapcsol). Vége nélküli adásnál 4 óra.
  */
-export function tvWindowMatches(tv: SportEvent, matches: SportEvent[]): SportEvent[] {
+export function tvWindowMatches(tv: SportEvent, matches: SportEvent[], now = Date.now()): SportEvent[] {
   const s = Date.parse(tv.start) - 15 * 60_000;
   const end = tv.end ? Date.parse(tv.end) : Date.parse(tv.start) + 240 * 60_000;
   // 12-19 Laachi: a snooker-elődöntő 14:00-kor kezdődött, az Eurosport 14:59-kor kapcsolódott be. Az adás kezdetekor még
   // zajló meccs is az adásé (élő forrás szerint, vagy a sportág szokásos hosszával), különben két külön kártya lett.
   const t0 = Date.parse(tv.start);
-  const running = (m: SportEvent) => m.status !== 'finished' && m.live?.state !== 'post' && (m.live?.state === 'in' || expectedEnd(m) > t0);
+  // 12-19 Laachi: duplán volt a darts-kártya. A délutáni meccs élő állása az ESTI adáshoz is odakötötte (még el sem kezdődött),
+  // így a két adás ugyanazt a meccset mutatta. Az élő forrás csak akkor számít, ha az adás már elkezdődött: ami az adás előtt
+  // indult és most is zajlik, az az adás kezdetekor is zajlott.
+  const running = (m: SportEvent) =>
+    m.status !== 'finished' && m.live?.state !== 'post' && ((m.live?.state === 'in' && t0 <= now) || expectedEnd(m) > t0);
   return matches.filter((m) => {
     if (m.allDay || m.participants.length !== 2) return false;
     const ms = Date.parse(m.start);
