@@ -9,7 +9,7 @@ import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
 import { shortLabel } from '../lib/live';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, hourOf, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -538,7 +538,11 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
         {showPast ? 'Lezajlottak elrejtése' : `${past.length} lezajlott esemény`}
       </button>,
     );
-  let lastH: number | null = null;
+  // 12-19 Laachi: „7 óra szünet” két, 15 perc különbséggel kezdődő tétel között. A közvetítés kártyája a meccs idejét mutatja
+  // (shownAs), a szünet és a sorrend viszont az adás kezdetéből számolt. Mostantól minden a kiírt időből megy.
+  const shown = new Map(list.map((e) => [e.id, Date.parse(shownAs(e, app).start)]));
+  list = [...list].sort((a, b) => shown.get(a.id)! - shown.get(b.id)!);
+  let last: number | null = null;
   let nowDone = !withNow;
   const nowLine = (
     <div key="now" className="b-now" role="presentation">
@@ -546,18 +550,20 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
     </div>
   );
   for (const e of list) {
-    if (!nowDone && Date.parse(e.start) > now) {
+    const t = shown.get(e.id)!;
+    if (!nowDone && t > now) {
       out.push(nowLine);
       nowDone = true;
     }
-    const h = hourOf(e.start);
-    if (lastH !== null && h - lastH >= 3)
+    // a valódi eltelt idő számít (10:59 → 13:00 nem 3 óra)
+    const gap = last === null ? 0 : Math.floor((t - last) / 36e5);
+    if (gap >= 3)
       out.push(
         <div key={`gap-${e.id}`} className="b-gap">
-          {h - lastH} óra szünet
+          {gap} óra szünet
         </div>,
       );
-    lastH = h;
+    last = t;
     out.push(
       <div key={e.id} className="b-item">
         <span className="b-time tnum">
