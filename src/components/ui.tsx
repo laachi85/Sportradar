@@ -629,9 +629,9 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
   const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
-  const cellPts = ROWV_F && !!pts && !!m;
+  const cellPts = false;
   const showK = !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
-  const cellTv = ROWV_F && !cellPts && !!chs[0];
+  const cellTv = ROWV_F && !!chs[0];
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
@@ -662,7 +662,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
         </span>
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
-      <span className={`d-m${pts && m && !ROWV_F ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
         {showK && (
           <span className="d-kr">
             <small className="d-k">
@@ -688,7 +688,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
             </b>,
-            pts && !ROWV_F && (
+            pts && (
               <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
                 {pts[i]}
               </b>
