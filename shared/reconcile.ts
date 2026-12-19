@@ -33,7 +33,12 @@ export interface ReconcileOutput {
   changes: Change[];
 }
 
-/** Ennyi egymás utáni sikeres futásnak kell hiányolnia egy jövőbeli eseményt, hogy töröltnek jelöljük. */
+/**
+ * Ennyi egymás utáni hiányig számoljuk a kimaradást (csak nyilvántartás; fölötte nem írunk, hogy kíméljük a D1-keretet).
+ * 12-19 Laachi: a hiány SOSEM jelent „Elmarad”-ot. A forrás gyakran csak ablakot ad (a mai meccs már nincs a listán),
+ * részlegesen kér le, vagy új azonosítóra vált; ezek mind téves „Elmarad”-ot adtak (MLSZ, BBL, vízilabda-vk, IBU, WSL).
+ * Elmaradtnak csak az számít, amit a forrás maga annak jelöl (ESPN, UEFA, FIS, IBU, livescore stb. állapota).
+ */
 export const MISS_LIMIT = 2;
 
 /**
@@ -48,6 +53,18 @@ const RETIRED: { source: string; keep: RegExp }[] = [{ source: 'ibsf', keep: /^i
  * Az ESPN az elmaradt meccset külön állapottal jelzi (Abandoned/Cancelled), azt a lekérő átveszi.
  */
 const PARTIAL = /^espn:cricket:/;
+
+/** Ugyanannak a forrásnak egy megtartott eseménye az eltűnt sor azonosítójával kezdődik: a részletes sorok (pl. IBU-futamok) váltották ki a hétvégi sort. */
+function supersededByChild(old: StoredEvent, keptIds: Set<string>): boolean {
+  // A folytatás ':' vagy (számra végződő azonosítónál) nem számjegy, így „x:12” nem váltja ki „x:1”-et.
+  const endsDigit = /\d$/.test(old.id);
+  for (const id of keptIds) {
+    if (id.length <= old.id.length || !id.startsWith(old.id)) continue;
+    const next = id[old.id.length]!;
+    if (next === ':' || (endsDigit && !/\d/.test(next))) return true;
+  }
+  return false;
+}
 
 /** Az esemény tartalma a nyilvántartási mezők (fetchedAt, runKey stb.) nélkül: ha ez nem változik, nem írunk. */
 export function contentKey(e: SportEvent): string {
@@ -125,14 +142,13 @@ export function reconcile(input: ReconcileInput): ReconcileOutput {
       changes.push({ eventId: old.id, field: 'removed', oldValue: old.start, newValue: null });
       continue;
     }
-    if (PARTIAL.test(old.id)) continue;
-    const missCount = old.missCount + 1;
-    if (missCount >= MISS_LIMIT && old.status !== 'cancelled') {
-      upserts.push({ ...old, missCount, status: 'cancelled', updatedAt: nowIso });
-      changes.push({ eventId: old.id, field: 'status', oldValue: old.status, newValue: 'cancelled' });
-    } else if (old.status !== 'cancelled') {
-      upserts.push({ ...old, missCount });
+    if (supersededByChild(old, keptIds)) {
+      deletes.push(old.id);
+      continue;
     }
+    if (PARTIAL.test(old.id) || old.missCount >= MISS_LIMIT) continue;
+    // Hiányzik: megtartjuk változatlan állapottal (nem lesz „Elmarad”), csak a kimaradást számoljuk.
+    upserts.push({ ...old, missCount: old.missCount + 1 });
   }
   return { upserts, deletes, changes };
 }

@@ -163,15 +163,32 @@ describe('Változáskövetés (reconcile)', () => {
     expect(r.upserts[0]!.firstSeen).toBe('2026-12-01T00:00:00Z');
   });
 
-  it('a forrásból eltűnt jövőbeli esemény két sikeres futás után törölt lesz, egy után még nem', () => {
+  it('a forrásból eltűnt jövőbeli esemény SOSEM lesz „Elmarad” (12-19), csak a kimaradás számlálódik', () => {
     const run = (existing: StoredEvent[]) => reconcile({ now: NOW, existing, okRunKeys: new Set(['fis-al']), kept: [], rawIds: new Set() });
     const first = run([stored(base)]);
     expect(first.upserts[0]).toMatchObject({ missCount: 1, status: 'upcoming' });
     const second = run([first.upserts[0]!]);
-    expect(second.upserts[0]).toMatchObject({ missCount: 2, status: 'cancelled' });
-    expect(second.changes).toEqual([{ eventId: 'a', field: 'status', oldValue: 'upcoming', newValue: 'cancelled' }]);
-    // Harmadik futás: nincs újabb változás, nincs ismételt értesítési ok.
-    expect(run([second.upserts[0]!]).changes).toEqual([]);
+    expect(second.upserts[0]).toMatchObject({ missCount: 2, status: 'upcoming' });
+    expect(second.changes).toEqual([]);
+    // A keret fölött már nem írunk újra.
+    expect(run([second.upserts[0]!])).toEqual({ upserts: [], deletes: [], changes: [] });
+  });
+
+  it('a forrás saját „Elmarad” jelzése átjön, és visszavonása is', () => {
+    const off = { ...base, status: 'cancelled' as const };
+    const r = reconcile({ now: NOW, existing: [stored(base)], okRunKeys: new Set(['fis-al']), kept: [{ event: off, runKey: 'fis-al' }], rawIds: new Set(['a']) });
+    expect(r.upserts[0]).toMatchObject({ status: 'cancelled' });
+    const back = reconcile({ now: NOW, existing: [r.upserts[0]!], okRunKeys: new Set(['fis-al']), kept: [{ event: base, runKey: 'fis-al' }], rawIds: new Set(['a']) });
+    expect(back.upserts[0]).toMatchObject({ status: 'upcoming' });
+  });
+
+  it('a részletes sorok (IBU-futamok) által kiváltott hétvégi sor törlődik; „x:1” nem váltódik ki „x:12”-vel', () => {
+    const week = { ...base, id: 'ibu:BT2627SWRLCP04' };
+    const race = { ...base, id: 'ibu:BT2627SWRLCP04SMSP' };
+    const r = reconcile({ now: NOW, existing: [stored(week)], okRunKeys: new Set(['fis-al']), kept: [{ event: race, runKey: 'fis-al' }], rawIds: new Set([race.id]) });
+    expect(r.deletes).toEqual([week.id]);
+    const n = reconcile({ now: NOW, existing: [stored({ ...base, id: 'wsl:54' })], okRunKeys: new Set(['fis-al']), kept: [{ event: { ...base, id: 'wsl:5437' }, runKey: 'fis-al' }], rawIds: new Set(['wsl:5437']) });
+    expect(n.deletes).toEqual([]);
   });
 
   it('hibás forrás eseményeihez nem nyúlunk (az utolsó jó adat marad)', () => {
