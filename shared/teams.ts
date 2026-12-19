@@ -205,3 +205,15 @@ export function teamCatalog(events: SportEvent[], logos: TeamLogo[] = []): TeamE
   }
   return out.sort((x, y) => y.n - x.n);
 }
+
+/** 12-19 Laachi: egyéni sportágban a fél játékos, nem csapat (a feliratok ezt követik). */
+const PLAYER_SPORTS = new Set<SportId>(['tennis', 'darts', 'snooker', 'tabletennis', 'badminton', 'squash', 'combat', 'fencing']);
+export const isPlayerSport = (sport: SportId): boolean => PLAYER_SPORTS.has(sport);
+/** „csapat” vagy „játékos” a sportághoz. */
+export const sideNoun = (sport: SportId): 'csapat' | 'játékos' => (isPlayerSport(sport) ? 'játékos' : 'csapat');
+/** Fejléc egy vegyes listához: „Csapatok”, „Játékosok” vagy mindkettő. */
+export function sidesHeading(sports: SportId[], plural: [string, string, string]): string {
+  const p = sports.some(isPlayerSport);
+  const t = sports.some((s) => !isPlayerSport(s));
+  return p && t ? plural[2] : p ? plural[1] : plural[0];
+}

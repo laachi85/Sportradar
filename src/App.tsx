@@ -119,19 +119,25 @@ export function App() {
     }
     // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
     // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
+    const favAll = new Set([...fav.events, ...teamFavIds]);
     const extraB: Broadcast[] = [];
     const hideTv = new Set<string>();
     const today = budapestDate(now);
     for (const [tv, list] of matches) {
       if (!merged.tvComp.has(tv)) continue;
       const own = data.broadcasts.filter((b) => b.eventId === tv);
-      for (const m of list) if (m.featured) for (const b of own) extraB.push({ ...b, eventId: m.id });
-      if (currentPair(list, now.getTime(), today)?.m.featured) hideTv.add(tv);
+      // 12-19: a kedvenc torna-meccs ugyanígy jár el, mint a kiemelt: megkapja a csatornát, és amíg az adás kártyája épp őt
+      // mutatná, a kártya nem jelenik meg külön (Laachi: az adás kártyája a műsor szerint frissül, ne legyen kétszer).
+      const own2 = (m: SportEvent) => m.featured || favAll.has(m.id);
+      for (const m of list) if (own2(m)) for (const b of own) extraB.push({ ...b, eventId: m.id });
+      const cur = currentPair(list, now.getTime(), today)?.m;
+      if (cur && own2(cur)) hideTv.add(tv);
     }
     return {
       // A közvetítés kártyája a meccs idejét mutatja, a sorrend is ahhoz igazodik (20:15-ös meccs a 20:00-s után).
       events: sorted
-        .filter((e) => (!isSubEvent(e.id) || e.featured) && !hideTv.has(e.id))
+        // 12-19 Laachi: a kedvenc (csillagos vagy kedvenc játékos/csapat) torna-meccse saját sort kap, nem csak a torna kártyáján látszik.
+        .filter((e) => (!isSubEvent(e.id) || e.featured || favAll.has(e.id)) && !hideTv.has(e.id))
         .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
         .sort((a, b) => a.t.localeCompare(b.t))
         .map((x) => x.e),
@@ -143,7 +149,7 @@ export function App() {
       now,
       today: budapestDate(now),
       dark,
-      favs: new Set([...fav.events, ...teamFavIds]),
+      favs: favAll,
       toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
     };

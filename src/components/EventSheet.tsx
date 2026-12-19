@@ -7,7 +7,7 @@ import { STREAM_ONLY, streamsFor, liveState, until, untilShort } from '../lib/ui
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
-import type { FavTeam } from '../../shared/teams';
+import { sideNoun, type FavTeam } from '../../shared/teams';
 
 export interface SheetTeam {
   t: FavTeam;
@@ -279,7 +279,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             {/* 12-19 Laachi: kedvenc csapat. A csillag a csapat minden meccsét jelöli (csak ebben a sportágban és nemben). */}
             {teams.length === 2 && onToggleTeam && (
               <>
-                <h3>Csapatok</h3>
+                <h3>{sideNoun(ev.sport) === 'játékos' ? 'Játékosok' : 'Csapatok'}</h3>
                 <div className="sh-info">
                   {teams.map((x) => (
                     <button
@@ -287,7 +287,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                       type="button"
                       className={`sh-row fv-team${x.on ? ' on' : ''}`}
                       aria-pressed={x.on}
-                      aria-label={`${x.p.name}: ${x.on ? 'kedvenc csapat, koppintással leveszed' : 'kedvenc csapatnak jelölöm'}`}
+                      aria-label={`${x.p.name}: ${x.on ? `kedvenc ${sideNoun(ev.sport)}, koppintással leveszed` : `kedvenc ${sideNoun(ev.sport)}nak jelölöm`}`}
                       onClick={() => onToggleTeam(x.t)}
                     >
                       <span className="sh-ic">
@@ -295,7 +295,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                       </span>
                       <span className="fv-t">
                         {x.p.name}
-                        <small>{x.on ? 'Kedvenc csapatod' : x.sub}</small>
+                        <small>{x.on ? `Kedvenc ${sideNoun(ev.sport)}od` : x.sub}</small>
                       </span>
                       <b className={`fv-star${x.on ? ' on' : ''}`} aria-hidden="true">
                         <Icon name={x.on ? 'starF' : 'star'} />
@@ -311,8 +311,8 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
               // A csapat csillaga dönt: innen nem vehető le, a gomb csak az állapotot mutatja.
               <button type="button" className="sh-btn on" aria-pressed="true" aria-disabled="true" aria-describedby="fv-why">
                 <Icon name="starF" />
-                Kedvenc csapatod meccse
-                <span id="fv-why" className="sr-only">A csillagot a Csapatok kártyán, a csapat mellől veheted le.</span>
+                {`Kedvenc ${sideNoun(ev.sport)}od meccse`}
+                <span id="fv-why" className="sr-only">{sideNoun(ev.sport) === 'játékos' ? 'A csillagot a Játékosok kártyán, a játékos mellől veheted le.' : 'A csillagot a Csapatok kártyán, a csapat mellől veheted le.'}</span>
               </button>
             ) : (
               <button type="button" className={`sh-btn${favorite ? ' on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>

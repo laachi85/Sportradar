@@ -117,3 +117,14 @@ describe('tárolás', () => {
     expect(JSON.parse(store.get('sr.follow.v2')!).teams.length).toBe(1);
   });
 });
+
+describe('feliratok', () => {
+  it('egyéni sportban játékos, csapatsportban csapat (12-19 Laachi: „az egyéni nevek is csapatként vannak jelölve”)', async () => {
+    const { sideNoun, sidesHeading } = await import('../shared/teams');
+    expect(['tennis', 'darts', 'snooker', 'handball', 'soccer'].map((s) => sideNoun(s as SportEvent['sport']))).toEqual(['játékos', 'játékos', 'játékos', 'csapat', 'csapat']);
+    const h = ['Csapatok', 'Játékosok', 'Csapatok, játékosok'] as [string, string, string];
+    expect(sidesHeading(['tennis', 'darts'], h)).toBe('Játékosok');
+    expect(sidesHeading(['soccer'], h)).toBe('Csapatok');
+    expect(sidesHeading(['soccer', 'tennis'], h)).toBe('Csapatok, játékosok');
+  });
+});
