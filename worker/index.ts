@@ -1,4 +1,4 @@
-import { eaLive, hunbasketScore, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
+import { eaLive, hunbasketScore, lsStageLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
@@ -279,6 +279,7 @@ async function liveItems(lr: LiveReq): Promise<Response> {
   try {
     if (lr.src === 'pdc') items = pdcLive(await get(lr.urls[0]!));
     else if (lr.src === 'wa') items = waLive((await get(lr.urls[0]!)) as Parameters<typeof waLive>[0], lr.key.slice(3), Date.now());
+    else if (lr.src === 'ls') items = lsStageLive((await get(lr.urls[0]!)) as Parameters<typeof lsStageLive>[0]);
     else if (lr.src === 'wst') items = wstLive((await get(lr.urls[0]!)) as Parameters<typeof wstLive>[0]);
     else if (lr.src === 'ea') {
       const tok = ((await get('https://ea.microplustimingservices.com/api/wp/site/token')) as { data?: { token?: string } }).data?.token;

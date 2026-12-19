@@ -37,6 +37,7 @@ const GROUPS: { title: string; items: { name: string; covers: string; sources: S
     items: [
       { name: 'ESPN', covers: 'Foci, NBA, NHL, NFL, MLB, rögbi, golf, tenisz, Forma–1, IndyCar, NASCAR, UFC', sources: ['espn', 'espn-atp', 'espn-wta', 'espn-f1'] },
       { name: 'Jolpica', covers: 'Forma–1', sources: ['jolpica'] },
+      { name: 'LiveScore', covers: 'ATP Challenger tenisz', sources: ['livescore'] },
     ],
   },
   { title: 'TV-műsor', items: [{ name: 'port.hu', covers: 'Magyar sportcsatornák műsora', sources: ['porthu'] }] },

@@ -55,6 +55,7 @@ export type SourceId =
   | 'motogp'
   | 'espn-atp'
   | 'espn-wta'
+  | 'livescore'
   | 'worldaquatics'
   | 'worldathletics'
   | 'ijf'

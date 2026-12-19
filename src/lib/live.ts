@@ -177,6 +177,9 @@ export function xKey(id: string): { q: string; key: string } | null {
   if (m) return { q: `src=ea&t=${m[1]}`, key: m[2]! };
   m = /^worldaquatics:(\d{3,6}):wp:m:(\d{1,3})$/.exec(id);
   if (m) return { q: `src=wa&t=${m[1]}`, key: m[2]! };
+  // livescore:{Sid}:{Ccd}:{Scd}:m:{Eid} (ATP Challenger, WTA 125)
+  m = /^livescore:\d+:([a-z-]+):([a-z0-9-]+):m:(\d+)$/.exec(id);
+  if (m) return { q: `src=ls&c=${m[1]}&s=${m[2]}`, key: m[3]! };
   m = /^mvlsz:(\d{3,9})$/.exec(id);
   if (m) return { q: 'wp', key: m[1]! };
   return null;

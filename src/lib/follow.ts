@@ -73,7 +73,7 @@ export function migrate(v: FollowState): FollowState {
  * török… foci). Aki szűkítette a versenyeit, de a TV-sort bekapcsolva hagyta, eddig is látta ezeket a meccseket: a frissítés
  * után se tűnjenek el. Egyszer fut (a „tvlg” jelzőig), utána a felhasználó szabadon ki-be kapcsolhatja őket.
  */
-export const TV_TO_OWN: { v: number; item: string; labels: string[] }[] = [
+export const TV_TO_OWN: { v: number; item: string; labels: string[]; ifHas?: string }[] = [
   {
     v: 1,
     item: 'soccer',
@@ -85,13 +85,15 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[] }[] = [
   { v: 3, item: 'handball', labels: ['Német bajnokság', 'Német Kupa, Szuperkupa'] },
   // 12-14: a spanyol másodosztály saját sort kapott (a Spíler X adja; eddig „Egyéb TV-közvetítések” lett volna).
   { v: 4, item: 'soccer', labels: ['Spanyol másodosztály'] },
+  // 12-19: új tenisz-sorok (Challenger); aki az ATP-t követte szűkítve, annak bekapcsoljuk
+  { v: 5, item: 'tennis', labels: ['ATP Challenger'], ifHas: 'ATP' },
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;
   for (const m of TV_TO_OWN) {
     if (m.v <= done) continue;
     const cur = leagues[m.item];
-    if (!cur || f.tvOff?.includes(m.item)) continue;
+    if (!cur || (m.ifHas ? !cur.includes(m.ifHas) : f.tvOff?.includes(m.item))) continue;
     const it = BY_ID.get(m.item);
     if (!it) continue;
     const set = new Set([...cur, ...m.labels]);

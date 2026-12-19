@@ -1,4 +1,5 @@
 import type { LiveInfo } from './types';
+import { LS_SERIES, lsLive, type LsEvent } from './adapters/livescore';
 
 /**
  * 12-18 Laachi: élő eredmények továbbítója azokhoz a forrásokhoz, amelyek a böngészőt nem engedik (CORS). Csak továbbad:
@@ -35,7 +36,7 @@ export function hunbasketScore(html: string): { score: [number, number] | null; 
  *   hivatalos (OraOfficial 1) eredmény mindig vége.
  * - wp: magyar vízilabda (ivr.waterpolo.hu games/{id}), status scheduled/completed (az élő érték még nem ismert).
  */
-export type LiveSrc = 'pdc' | 'wst' | 'ea' | 'wp' | 'wa';
+export type LiveSrc = 'pdc' | 'wst' | 'ea' | 'wp' | 'wa' | 'ls';
 
 export interface LiveReq {
   src: LiveSrc;
@@ -53,6 +54,10 @@ export function liveRequest(url: URL): LiveReq | null {
   if (src === 'ea' && /^EACLUB\d{2}$/.test(t)) return { src, urls: [`https://ea.microplustimingservices.com/api/wp/${t}/get/schedule/*/*/*/*/*`], key: `ea/${t}` };
   // World Aquatics (vízilabda-vk és Division 1): a futó versenyek eredményei egy listában (/fina/results/live)
   if (src === 'wa' && /^\d{3,6}$/.test(t)) return { src, urls: ['https://api.worldaquatics.com/fina/results/live'], key: `wa/${t}` };
+  // 12-19: ATP Challenger / WTA 125 (livescore.com): a torna összes meccse egy kérésben (c = kategória, s = torna)
+  const c = url.searchParams.get('c') ?? '';
+  const s = url.searchParams.get('s') ?? '';
+  if (src === 'ls' && LS_SERIES[c] && /^[a-z0-9-]{2,60}$/.test(s)) return { src, urls: [`https://prod-public-api.livescore.com/v1/api/app/stage/tennis/${c}/${s}/0?MD=1`], key: `ls/${c}/${s}` };
   if (src === 'wp') {
     const ids = [...new Set((url.searchParams.get('ids') ?? '').split(',').filter((x) => /^\d{3,9}$/.test(x)))].sort();
     if (!ids.length || ids.length > 12) return null;
@@ -183,6 +188,17 @@ export function waLive(body: { content?: { id?: number; schedule?: { events?: { 
       if (h.ResultStatus === 'OFFICIAL') {
         if (started && score && !(a === 0 && b === 0)) out[n] = { state: 'post', score, label: 'Vége' };
       } else if (h.ResultStatus === 'LIVE' && started) out[n] = { state: 'in', score, label: 'Élő' };
+    }
+  return out;
+}
+
+/** livescore.com torna → Eid → állás (szettek; élőben „2. szett 5–3”). */
+export function lsStageLive(body: { Stages?: { Events?: LsEvent[] }[] }): Record<string, LiveInfo> {
+  const out: Record<string, LiveInfo> = {};
+  for (const st of body.Stages ?? [])
+    for (const e of st.Events ?? []) {
+      const l = e.Eid ? lsLive(e) : null;
+      if (l) out[e.Eid] = l;
     }
   return out;
 }

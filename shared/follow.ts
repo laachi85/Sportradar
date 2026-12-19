@@ -134,7 +134,7 @@ const RAW: FollowGroup[] = [
       },
       { id: 'padel', name: 'Padel', sport: 'padel', org: 'Premier Padel', lg: [] },
       { id: 'squash', name: 'Squash', sport: 'squash', org: 'PSA', lg: [K('og', 'psa-champs'), K('wc', 'psa-champs'), P('PSA World Tour és döntő', 'psa-tour', 'psa-champs')] },
-      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [KS('og', 'tennis-og'), P('Grand Slam', 'grand-slam'), P('ATP', 'atp'), P('WTA', 'wta')] },
+      { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA', lg: [KS('og', 'tennis-og'), P('Grand Slam', 'grand-slam'), P('ATP', 'atp'), P('WTA', 'wta'), P('ATP Challenger', 'atp-challenger')] },
       {
         id: 'badminton', name: 'Tollaslabda', sport: 'badminton', org: 'BWF',
         lg: [H('Magyar rendezésű versenyek', 'bwf-hun'), K('og', 'bwf-champs'), K('wc', 'bwf-champs'), W('BWF World Tour és döntő', 'bwf-tour', 'bwf-champs'), K('ec', 'bwf-champs'), K('eg', 'bwf-champs')],
