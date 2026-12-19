@@ -359,7 +359,8 @@ export const GLYPHS = new Set<string>(['alpine', 'crosscountry', 'skijump', 'fre
 
 /** Melyik rajz illik az eseményhez: a sorozat pontosabb (FIS-szakág, szánkó, curling, cselgáncs), különben a sportágé. */
 const BY_SERIES: Record<string, string> = {
-  motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'freestyle',
+  // 12-19 Laachi („motornál autó ikon van”): a motokrossz és a supercross is motoros ikont kap
+  motogp: 'motogp', worldsbk: 'motogp', mxgp: 'motogp', supercross: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'freestyle',
   fil: 'luge', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ea-diving': 'diving', 'ice-hockey': 'hockey',
   'fig-rhythmic': 'rhythmic', 'uci-bmx': 'bmx', 'cev-beach': 'beachvolley',
 };
@@ -368,9 +369,12 @@ const BY_SPORT: Record<string, string> = { horseracing: 'horseracing', winter: '
 const BY_DISCIPLINE: Record<WinterDiscipline, string> = {
   alpine: 'alpine', crosscountry: 'crosscountry', skijump: 'skijump', nordic: 'skijump', luge: 'luge', bob: 'bobsleigh', snowboard: 'snowboard', freestyle: 'freestyle',
 };
+const MOTO_TV = /Motokrossz|Motocross|Superstock|Speedway|Salakmotor|Supercross|Enduro|Trial|Motoros/i;
 export function sportIconKey(sport: string, series?: string, name?: string): string {
   const disc = sport === 'winter' && name ? winterDiscipline(name) : null;
   let k = (series && BY_SERIES[series]) || (disc && BY_DISCIPLINE[disc]) || '';
+  // A TV-ből jött motoros adás (motokrossz, salakmotor, superstock) se autót mutasson
+  if (!k && series === 'motorsport-tv' && name && MOTO_TV.test(name)) k = 'motogp';
   if (series === 'ibsf' || series === 'ibsf-ec' || k === 'bobsleigh') k = name && sledKind(name) === 'skeleton' ? 'skeleton' : 'bobsleigh';
   k ||= BY_SPORT[sport] || sport;
   if (GLYPHS.has(k)) return k;
