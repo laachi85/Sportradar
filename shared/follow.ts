@@ -162,15 +162,19 @@ const RAW: FollowGroup[] = [
     items: [
       {
         id: 'autosport', name: 'Autóverseny', sport: 'motorsport', org: 'FIA · IndyCar · NASCAR',
-        only: ['f1', 'f2', 'f3', 'formulae', 'wec', 'wrc', 'indycar', 'nascar', 'motorsport-tv'],
+        only: ['f1', 'f2', 'f3', 'formulae', 'wec', 'wrc', 'indycar', 'nascar', 'dtm', 'tcr-world', 'tcr-europe', 'btcc', 'gtwc', 'imsa', 'n24', 'etrc', 'dakar', 'w2rc', 'motorsport-tv'],
         tv: /^(?!.*(Motokrossz|Motocross|Superstock|Speedway|Salakmotor))/i,
-        lg: [W('Forma–1', 'f1'), W('Formula 2', 'f2'), W('Formula 3', 'f3'), W('Formula E', 'formulae'), W('Hosszútávú-vb (WEC)', 'wec'), W('Rali-vb (WRC)', 'wrc'), P('IndyCar', 'indycar'), P('NASCAR', 'nascar')],
+        // 12-19 Laachi: túraautó, GT, kamion, Dakar, terepralli (Le Mans a WEC sorában)
+        lg: [W('Forma–1', 'f1'), W('Formula 2', 'f2'), W('Formula 3', 'f3'), W('Formula E', 'formulae'), W('Hosszútávú-vb (WEC, Le Mans)', 'wec'), W('Rali-vb (WRC)', 'wrc'),
+          W('Dakar-rali (autó, motor, kamion)', 'dakar'), W('Terepralli-vb (W2RC)', 'w2rc'), W('Túraautó-világkupa (TCR World Tour)', 'tcr-world'),
+          E('TCR Európa', 'tcr-europe'), E('GT World Challenge Europe', 'gtwc'), E('Kamion-Eb (ETRC)', 'etrc'),
+          P('DTM', 'dtm'), P('Brit túraautó (BTCC)', 'btcc'), P('IMSA (Daytona 24 órás, Sebring)', 'imsa'), P('Nürburgringi 24 órás', 'n24'), P('IndyCar', 'indycar'), P('NASCAR', 'nascar')],
       },
       {
         id: 'motorbike', name: 'Motorverseny', sport: 'motorsport', org: 'FIM',
-        only: ['motogp', 'worldsbk', 'motorsport-tv'],
-        tv: /Motokrossz|Motocross|Superstock|Speedway|Salakmotor|Dakar/i,
-        lg: [W('MotoGP', 'motogp'), W('Superbike-vb', 'worldsbk')],
+        only: ['motogp', 'worldsbk', 'mxgp', 'supercross', 'motorsport-tv'],
+        tv: /Motokrossz|Motocross|Superstock|Speedway|Salakmotor/i,
+        lg: [W('MotoGP', 'motogp'), W('Superbike-vb', 'worldsbk'), W('Motokrossz-vb (MXGP)', 'mxgp'), P('Supercross (AMA)', 'supercross')],
       },
     ],
   },
@@ -290,8 +294,8 @@ const TV_EXAMPLES: Record<string, string> = {
   hockey: 'pl. felkészülési tornák, külföldi bajnokságok',
   cycling: 'pl. kisebb országúti versenyek',
   combat: 'pl. ONE Championship-gálák',
-  autosport: 'pl. Dakar, túraautó- és hegyi versenyek',
-  motorbike: 'pl. motokrossz, salakmotor',
+  autosport: 'pl. hegyi versenyek, magyar bajnokságok',
+  motorbike: 'pl. salakmotor, enduro, magyar bajnokságok',
 };
 export function tvNote(it: FollowItem): string {
   const ex = TV_EXAMPLES[it.id];
@@ -366,6 +370,8 @@ export function makeVisible(f0: FollowState): (e: SportEvent) => boolean {
  * így egy korábban követett esemény sem tűnik el. Ismeretlen címke elhagyva. Kliens és worker is használja.
  */
 const OLD_LABELS: Record<string, Record<string, string[]>> = {
+  // 12-19: a WEC sor neve Le Mans-szal bővült
+  autosport: { 'Hosszútávú-vb (WEC)': ['wec'] },
   americanfootball: { 'Olimpia (flag football)': ['af-og'] },
   baseball: { 'Olimpia (baseball, softball)': ['baseball-og'] },
   fieldhockey: { 'Eb, Pánamerikai Játékok': ['fih-champs'] },

@@ -106,7 +106,8 @@ export async function fetchTvPrograms(ctx: FetchContext, days = 14): Promise<TvP
 export interface TvClass {
   sport: SportId;
   /** Csak a motorsportnál: melyik sorozat. */
-  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf' | 'spengler';
+  series?: 'f1' | 'motogp' | 'worldsbk' | 'wec' | 'formulae' | 'indycar' | 'nascar' | 'wrc' | 'f2' | 'f3' | 'curling' | 'fil' | 'ibsf' | 'spengler'
+    | 'dtm' | 'tcr-world' | 'tcr-europe' | 'btcc' | 'gtwc' | 'imsa' | 'n24' | 'etrc' | 'dakar' | 'w2rc' | 'mxgp' | 'supercross';
   /** Csak TV-ből ismert alsorozat (pl. szánkó a téli sportokon belül). */
   tvSeries?: string;
 }
@@ -139,6 +140,20 @@ export function classifyProgram(title: string): TvClass | null {
   const fis = FIS_TV.find(([re]) => re.test(t));
   if (fis) return { sport: 'winter', tvSeries: fis[1] };
   if (/^Curling(?=[:\s,]|$)/i.test(t)) return { sport: 'winter', series: 'curling' };
+  // 12-19 Laachi: túraautó, GT, kamion, Dakar, terepralli, motokrossz saját sorozatba (a hétvége a kézi naptártáblából jön).
+  // A kamion előbb, mert a Le Mans-i kamionfutam címe a WEC-szabályra is illene.
+  if (/Dakar/i.test(t)) return { sport: 'motorsport', series: 'dakar' };
+  if (/Kamion|\bETRC\b|Truck Rac/i.test(t)) return { sport: 'motorsport', series: 'etrc' };
+  if (/\bDTM\b|Tourenwagen/i.test(t)) return { sport: 'motorsport', series: 'dtm' };
+  if (/\bBTCC\b|Brit túraautó/i.test(t)) return { sport: 'motorsport', series: 'btcc' };
+  if (/TCR Europ|Túraautó[-– ]?Európa/i.test(t)) return { sport: 'motorsport', series: 'tcr-europe' };
+  if (/TCR World|\bWTCR\b|Túraautó[-– ]?(világ|vk\b)/i.test(t)) return { sport: 'motorsport', series: 'tcr-world' };
+  if (/GT World Challenge|\bGTWC\b|Spai 24|Spa 24|24 Hours of Spa/i.test(t)) return { sport: 'motorsport', series: 'gtwc' };
+  if (/\bIMSA\b|Daytonai 24|Daytona 24|Rolex 24|Sebringi 12|Sebring 12|Petit Le Mans/i.test(t)) return { sport: 'motorsport', series: 'imsa' };
+  if (/Nürburgringi 24|Nürburgring 24|24h Nürburgring/i.test(t)) return { sport: 'motorsport', series: 'n24' };
+  if (/Terepralli|Rally[-– ]?Raid|\bW2RC\b|Desert Challenge|Rallye du Maroc/i.test(t)) return { sport: 'motorsport', series: 'w2rc' };
+  if (/Supercross|\bSMX\b/i.test(t)) return { sport: 'motorsport', series: 'supercross' };
+  if (/\bMXGP\b|Motokrossz[-– ]?(vb|világ)|Motocross of Nations|Nemzetek Motokrossza|Motokrossz-?nemzetek/i.test(t)) return { sport: 'motorsport', series: 'mxgp' };
   if (/Forma[-–]?2\b|Formula[-– ]?2\b|\bF2\b/i.test(t)) return { sport: 'motorsport', series: 'f2' };
   if (/Forma[-–]?3\b|Formula[-– ]?3\b|\bF3\b/i.test(t)) return { sport: 'motorsport', series: 'f3' };
   if (/Forma[-–]1|Formula[-– ]1\b/i.test(t)) return { sport: 'motorsport', series: 'f1' };

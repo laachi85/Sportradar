@@ -18,7 +18,7 @@ const OLD: Record<string, { to: string; lg?: string[] }[]> = {
   f1: [{ to: 'autosport', lg: ['Forma–1'] }],
   f2f3: [{ to: 'autosport', lg: ['Formula 2', 'Formula 3'] }],
   formulae: [{ to: 'autosport', lg: ['Formula E'] }],
-  wec: [{ to: 'autosport', lg: ['Hosszútávú-vb (WEC)'] }],
+  wec: [{ to: 'autosport', lg: ['Hosszútávú-vb (WEC, Le Mans)'] }],
   wrc: [{ to: 'autosport', lg: ['Rali-vb (WRC)'] }],
   indycar: [{ to: 'autosport', lg: ['IndyCar'] }],
   nascar: [{ to: 'autosport', lg: ['NASCAR'] }],
@@ -92,6 +92,9 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[]; ifHas?: str
   { v: 5, item: 'tennis', labels: ['ATP Challenger'], ifHas: 'ATP' },
   // 12-19 Laachi „Mind jöhet”: a livescore-ligák eddig az „Egyéb TV-közvetítések” sorban látszottak
   ...(['soccer', 'hockey', 'basketball'] as const).map((sp, i) => ({ v: 6 + i, item: sp, labels: LS_LEAGUES.filter((l) => l.sport === sp).map((l) => lsLabel(l.name)) })),
+  // 12-19 Laachi: túraautó, GT, kamion, Dakar, terepralli, motokrossz, supercross saját sort kapott (eddig „Egyéb TV-közvetítések”)
+  { v: 9, item: 'autosport', labels: ['Dakar-rali (autó, motor, kamion)', 'Terepralli-vb (W2RC)', 'Túraautó-világkupa (TCR World Tour)', 'TCR Európa', 'GT World Challenge Europe', 'Kamion-Eb (ETRC)', 'DTM', 'Brit túraautó (BTCC)', 'IMSA (Daytona 24 órás, Sebring)', 'Nürburgringi 24 órás'] },
+  { v: 10, item: 'motorbike', labels: ['Motokrossz-vb (MXGP)', 'Supercross (AMA)'] },
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;
