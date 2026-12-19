@@ -1,7 +1,7 @@
-// 12-19 Laachi: minden TV-logóból 1:2 (magasság:szélesség) arányú változat a listasorhoz. A forrás a négyzetes jel és a széles logó közül a 2:1-hez közelebbi; átlátszó szél levágva, 192×96-os vászonra középre. Futtatás: vite preview :4173, előtte /tmp/chk/tvsrc.json (TV_SQ + TV_LOGO kivonat).
+// 12-19 Laachi: minden TV-logóból 1:2 (magasság:szélesség) arányú változat a listasorhoz. A forrás a négyzetes jel és a széles logó közül a 2:1-hez közelebbi; átlátszó szél levágva, 192×96-os vászonra középre. Futtatás: vite preview :4173, előtte scripts/tv-2x1-src.json (TV_SQ + TV_LOGO kivonat).
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
-const src = JSON.parse(readFileSync('/tmp/chk/tvsrc.json', 'utf8'));
+const src = JSON.parse(readFileSync('scripts/tv-2x1-src.json', 'utf8'));
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const p = await b.newPage();
 await p.goto('http://localhost:4173/');
@@ -39,6 +39,6 @@ for (const [ch, themes] of Object.entries(src)) {
     res[ch] = { slug, ...(res[ch] ?? {}), [th]: [r.from, r.ratio] };
   }
 }
-writeFileSync('/tmp/chk/tv2x1.json', JSON.stringify(res, null, 1));
+
 console.log(Object.entries(res).map(([c, v]) => `${c}: ${v.dark[0].split('/').pop()} (${v.dark[1]})`).join('\n'));
 await b.close();

@@ -1,0 +1,262 @@
+{
+ "M4 Sport": [
+  [
+   "/logos/tv-sq/m4-sport-light.png",
+   "/logos/tv/tv-m4-sport-light.png"
+  ],
+  [
+   "/logos/tv-sq/m4-sport-dark.png",
+   "/logos/tv/tv-m4-sport-dark.png"
+  ]
+ ],
+ "M4 Sport+": [
+  [
+   "/logos/tv-sq/m4-sport-plus-light.png",
+   "/logos/tv/tv-m4-sport-plus-light.png"
+  ],
+  [
+   "/logos/tv-sq/m4-sport-plus-dark.png",
+   "/logos/tv/tv-m4-sport-plus-dark.png"
+  ]
+ ],
+ "Eurosport 1": [
+  [
+   "/logos/tv-sq/eurosport-1-light.svg",
+   "/logos/tv/tv-eurosport-1-light.png"
+  ],
+  [
+   "/logos/tv-sq/eurosport-1-dark.svg",
+   "/logos/tv/tv-eurosport-1-dark.png"
+  ]
+ ],
+ "Eurosport 2": [
+  [
+   "/logos/tv-sq/eurosport-2-light.svg",
+   "/logos/tv/tv-eurosport-2-light.png"
+  ],
+  [
+   "/logos/tv-sq/eurosport-2-dark.svg",
+   "/logos/tv/tv-eurosport-2-dark.png"
+  ]
+ ],
+ "Spíler1 TV": [
+  [
+   "/logos/tv-sq/spiler-1-light.svg",
+   "/logos/tv/tv-spiler-1-light.png"
+  ],
+  [
+   "/logos/tv-sq/spiler-1-dark.svg",
+   "/logos/tv/tv-spiler-1-dark.png"
+  ]
+ ],
+ "Spíler2 TV": [
+  [
+   "/logos/tv-sq/spiler-2-light.svg",
+   "/logos/tv/tv-spiler-2-light.png"
+  ],
+  [
+   "/logos/tv-sq/spiler-2-dark.svg",
+   "/logos/tv/tv-spiler-2-dark.png"
+  ]
+ ],
+ "Spíler X1": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X2": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X3": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X4": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X5": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X6": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X7": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Spíler X8": [
+  [
+   "/logos/tv-sq/spiler-x-light.svg"
+  ],
+  [
+   "/logos/tv-sq/spiler-x-dark.svg"
+  ]
+ ],
+ "Sport1": [
+  [
+   "/logos/tv-sq/sport1-light.svg",
+   "/logos/tv/tv-sport1-light.png"
+  ],
+  [
+   "/logos/tv-sq/sport1-dark.svg",
+   "/logos/tv/tv-sport1-dark.png"
+  ]
+ ],
+ "Sport2": [
+  [
+   "/logos/tv-sq/sport2-light.svg",
+   "/logos/tv/tv-sport2-light.png"
+  ],
+  [
+   "/logos/tv-sq/sport2-dark.svg",
+   "/logos/tv/tv-sport2-dark.png"
+  ]
+ ],
+ "Arena4": [
+  [
+   "/logos/tv-sq/arena4.svg",
+   "/logos/tv/tv-arena4-light.png"
+  ],
+  [
+   "/logos/tv-sq/arena4.svg",
+   "/logos/tv/tv-arena4-dark.png"
+  ]
+ ],
+ "Match4": [
+  [
+   "/logos/tv-sq/match4.svg",
+   "/logos/tv/tv-match4-light.png"
+  ],
+  [
+   "/logos/tv-sq/match4.svg",
+   "/logos/tv/tv-match4-dark.png"
+  ]
+ ],
+ "M2 / Petőfi TV": [
+  [
+   "/logos/tv-full/m2-light.png"
+  ],
+  [
+   "/logos/tv-full/m2-dark.png"
+  ]
+ ],
+ "Duna": [
+  [
+   "/logos/tv-full/duna-light.svg"
+  ],
+  [
+   "/logos/tv-full/duna-dark.svg"
+  ]
+ ],
+ "Duna World": [
+  [
+   "/logos/tv-full/dunaworld-light.svg"
+  ],
+  [
+   "/logos/tv-full/dunaworld-dark.svg"
+  ]
+ ],
+ "M5": [
+  [
+   "/logos/tv-full/m5-light.svg"
+  ],
+  [
+   "/logos/tv-full/m5-dark.svg"
+  ]
+ ],
+ "RTL Kettő": [
+  [
+   "/logos/tv-sq/rtl-ketto-light.png"
+  ],
+  [
+   "/logos/tv-sq/rtl-ketto-dark.png"
+  ]
+ ],
+ "RTL Három": [
+  [
+   "/logos/tv-sq/rtl-harom-light.png"
+  ],
+  [
+   "/logos/tv-sq/rtl-harom-dark.png"
+  ]
+ ],
+ "9.Tv": [
+  [
+   "/logos/tv-sq/9tv-light.png"
+  ],
+  [
+   "/logos/tv-sq/9tv-dark.png"
+  ]
+ ],
+ "M1": [
+  [
+   "/logos/tv-full/m1-light.png"
+  ],
+  [
+   "/logos/tv-full/m1-dark.png"
+  ]
+ ],
+ "TV2": [
+  [
+   "/logos/tv-sq/tv2.png"
+  ],
+  [
+   "/logos/tv-sq/tv2.png"
+  ]
+ ],
+ "Max4": [
+  [
+   "/logos/tv-full/max4.svg"
+  ],
+  [
+   "/logos/tv-full/max4.svg"
+  ]
+ ],
+ "TV4": [
+  [
+   "/logos/tv-full/tv4.svg"
+  ],
+  [
+   "/logos/tv-full/tv4.svg"
+  ]
+ ],
+ "RTL": [
+  [
+   "/logos/tv-sq/rtl.png"
+  ],
+  [
+   "/logos/tv-sq/rtl.png"
+  ]
+ ]
+}
