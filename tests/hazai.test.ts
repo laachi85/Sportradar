@@ -62,7 +62,7 @@ const futsal = MLSZ_LEAGUES.find((l) => l.key === 'mlsz-futsal')!;
 const futsalCtx = () =>
   fixtureCtx(NOW2, [
     [/33930\/1\.html$/, 'mlsz_futsal_r1.html'],
-    [/33930\/1[3-5]\.html$/, 'mlsz_futsal_r14.html'],
+    [/33930\/1[2-5]\.html$/, 'mlsz_futsal_r14.html'],
   ]);
 
 describe('MLSZ adatbank: további hazai bajnokságok', () => {
@@ -77,12 +77,14 @@ describe('MLSZ adatbank: további hazai bajnokságok', () => {
   it('futsal: az 1. forduló lapjáról a 45 napon belüli fordulók (előttük az épp zajló, dátum nélküli), legfeljebb maxRounds (+1) lekérés', async () => {
     const ctx = futsalCtx();
     const ev = await makeMlszLeague(futsal).run(ctx).catch(() => null);
-    // A 15–18. forduló lapja nincs a mintában: a teszt csak a hívott URL-eket és a 14. forduló eseményeit nézi.
+    // A mintában csak a 14. forduló lapja van (a 12–15. URL-re is): a teszt a hívott URL-eket nézi.
     expect(ctx.calls[0]).toBe('https://adatbank.mlsz.hu/league/67/0/33930/1.html');
     // 12-13: a 13. forduló dátuma hiányzik (az első csapat már lejátszotta), de a többi meccse még hátravan, ezért az is kell.
-    expect(ctx.calls.slice(1)).toEqual([13, 14, 15, 16].map((r) => `https://adatbank.mlsz.hu/league/67/0/33930/${r}.html`));
+    // 12-19: a dátum nélküli forduló még el sem kezdődött (a minta lapján csak 12-17-i meccsek), ezért az előtte lévő is;
+    // a dátumos fordulókból annyi, hogy összesen maxRounds + 1 lap legyen.
+    expect(ctx.calls.slice(1)).toEqual([13, 12, 14, 15].map((r) => `https://adatbank.mlsz.hu/league/67/0/33930/${r}.html`));
     expect(futsal.maxRounds).toBe(3);
-    expect(ev).toBeNull();
+    expect(ev).not.toBeNull();
   });
   it('futsal-esemény: alcím, csarnok, UTC kezdés; a futsal TV-adás kiesik, a foci-adás marad', async () => {
     const ctx = fixtureCtx(NOW2, [[/33930\/1\.html$/, 'mlsz_futsal_r1.html'], [/33930\/\d+\.html$/, 'mlsz_futsal_r14.html']]);

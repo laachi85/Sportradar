@@ -112,21 +112,35 @@ export function makeMlszLeague(l: MlszLeague): Adapter {
       const first = await ctx.fetchText(`${MLSZ}${l.season}/1.html`);
       const dates = mlszRoundDates(first, l.rounds);
       if (!dates.length) throw new SourceFormatError('mlsz', `nincs sorsolás (${l.key})`);
-      // A forduló, amelynek ismert dátuma a következő 45 napba esik, plusz az épp zajló (dátum nélküli = már lejátszott).
-      const want = dates.map((d, i) => (d && d >= addDays(today, -3) && d <= until ? i + 1 : 0)).filter(Boolean).slice(0, l.maxRounds);
-      // 12-13: a forduló dátuma az első csapat meccséé; ha az már lejátszotta (dátum helyett eredmény), a forduló
-      // dátum nélküli lesz, és a még hátralévő meccsei (pl. a hétfői Fradi–Puskás) kimaradtak, sőt két futás után
-      // „elmarad” lett volna belőlük. Ezért az első dátumos forduló előtti, dátum nélküli fordulót is lekérjük, csak a
-      // forduló hetében. Az A csoport lekérési kerete (élőben 43/50) miatt ez a 2 fordulós ligáknál a legtávolabbit váltja ki,
-      // a többinél +1 lekérés.
-      const firstWanted = want[0];
-      if (firstWanted && firstWanted > 1 && !dates[firstWanted - 2] && dates[firstWanted - 1]! <= addDays(today, 7)) {
-        want.unshift(firstWanted - 1);
-        if (l.maxRounds <= 2) want.splice(l.maxRounds);
-      }
+      // A forduló, amelynek ismert dátuma a -3…+45 napba esik.
+      const dated = dates.map((d, i) => (d && d >= addDays(today, -3) && d <= until ? i + 1 : 0)).filter(Boolean);
+      // 12-19 Ok: a csapat sorsolásában a forduló dátuma helyett meccslink áll, ha az első csapat már lejátszotta, de az
+      // adatbank a meccslapot már napokkal a meccs ELŐTT kiteszi (NB I 18. forduló 12-19/20, futsal 15. forduló 12-21).
+      // A dátum nélküli forduló tehát nem feltétlenül lezajlott. A régi szabály csak a 7 napon belüli első dátumos forduló
+      // előtti dátum nélkülit kérte le; téli szünet előtt (következő dátum 01-30) kimaradt, és két futás után „Elmarad”
+      // lett a hétvégi forduló minden meccséből. Most az első dátumos előtti dátum nélküli forduló mindig kell, és ha annak
+      // minden meccse még hátravan, az előtte lévő is (legfeljebb 2 lap).
+      const firstDated = dates.findIndex((d) => !!d);
+      const lastPending = firstDated === -1 ? dates.length : firstDated; // 1-alapú sorszám = index
+      const pending = [lastPending, lastPending - 1].filter((r) => r >= 1 && !dates[r - 1]);
+      const maxPages = l.maxRounds <= 2 ? l.maxRounds : l.maxRounds + 1;
       const out: SportEvent[] = [];
-      for (const r of want) {
+      const pages: { r: number; html: string }[] = [];
+      for (const r of pending) {
         const html = r === 1 ? first : await ctx.fetchText(`${MLSZ}${l.season}/${r}.html`);
+        pages.push({ r, html });
+        // Ha a forduló már elkezdődött (az elmúlt 2 hétben vagy ma volt meccse), az előtte lévő lezajlott. A jóval
+        // korábbra előrehozott meccs (futsal 15. forduló: egy meccs 10-22-én) nem számít kezdésnek.
+        // Ha minden meccse a -3 napos ablak előtt volt (téli szünet), az előtte lévő is lezajlott: nem kérjük le.
+        const ms = parseMlszRound(html).filter((m) => !!m.date);
+        const started = ms.some((m) => m.date! >= addDays(today, -14) && m.date! <= today);
+        const over = ms.every((m) => m.date! < addDays(today, -3));
+        if (started || over) break;
+      }
+      const want = dated.slice(0, Math.max(0, maxPages - pages.length));
+      for (const r of want) pages.push({ r, html: r === 1 ? first : await ctx.fetchText(`${MLSZ}${l.season}/${r}.html`) });
+      pages.sort((a, b) => a.r - b.r);
+      for (const { r, html } of pages) {
         for (const m of parseMlszRound(html)) {
           // A forduló egyes meccsei a csapat sorsolásában szereplő napnál jóval korábban is lehetnek (női futsal): a régieket elhagyjuk.
           if (!m.date || m.date < addDays(today, -3)) continue;
