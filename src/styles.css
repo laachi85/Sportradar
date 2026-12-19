@@ -639,6 +639,9 @@ a:active,button:not(:disabled):active,[role='button']:active{opacity:.72}
 .a-row{grid-template-columns:52px 40px minmax(0,1fr) auto}
 /* Sportág-ikon: vonalas (Tabler-stílus), nem kitöltött. */
 .i.si{fill:none;stroke:currentColor}
+/* 12-19 Laachi: az új ikonkészlet kitöltött vektor, a csempén 24 px. */
+.i.si.gl{fill:currentColor;stroke:none}
+.a-row-ic .i.si.gl,.f2-ic .i.si.gl,.d-ic .i.si.gl{width:24px;height:24px}
 /* A fejléc-kicker vágása „…”-tal (flex konténeren az ellipszis nem működött: „UCI · Cikl”). */
 .kick{display:block;flex:0 1 auto}
 

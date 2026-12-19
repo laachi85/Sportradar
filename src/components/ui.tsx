@@ -1,4 +1,5 @@
-import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
+import { gearKey } from '../lib/gear';
+import { GLYPHS, SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
 import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
@@ -21,8 +22,18 @@ export function Icon({ name, className = 'i' }: { name: IconName; className?: st
 }
 
 /** Sportág ikonja (19:59 Laachi: Tabler-stílus, 24-es rács, 2-es vonal; a hiányzók saját rajz). A sorozat pontosít (FIS-szakág, szánkó, curling…). */
+/** A szimbólumfájl a precache-ben van (revízióval frissül), ezért nincs ?v= (a precache a lekérdezéses címet nem ismerné fel). */
+const GLYPH_URL = '/glyphs.svg';
+
 export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; className?: string }) {
-  const paths = SPORT_ICONS[sportIconKey(e.sport, e.series, e.name)] ?? [];
+  const key = sportIconKey(e.sport, e.series, e.name);
+  if (GLYPHS.has(key))
+    return (
+      <svg className={`${className} gl`} viewBox="0 0 24 24" aria-hidden="true">
+        <use href={`${GLYPH_URL}#${key}`} />
+      </svg>
+    );
+  const paths = SPORT_ICONS[key] ?? [];
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths.map((d, i) => (
@@ -37,12 +48,12 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
  * A pályarajz (artSvg) tartalék marad, ha egy sportágnak nincs képe.
  */
 /** A képek CacheFirst gyorsítótárban vannak (vite.config): képcserénél ezt növelni kell, különben a telefon a régit mutatja. */
-export const GEAR_V = 5;
+export const GEAR_V = 6;
 
-export function Art({ sport }: { sport: SportEvent['sport'] }) {
+export function Art({ e }: { e: Pick<SportEvent, 'sport' | 'series' | 'name'> }) {
   return (
     <span className="art-w g" aria-hidden="true">
-      <img className="gear" src={`/gear/${sport}.png?v=${GEAR_V}`} alt="" width={288} height={224} decoding="async" />
+      <img className="gear" src={`/gear/${gearKey(e)}.png?v=${GEAR_V}`} alt="" width={288} height={224} decoding="async" />
     </span>
   );
 }
@@ -373,7 +384,7 @@ export function Hero({ e }: { e: SportEvent }) {
   const chs = channels(app.bmap, e.id);
   return (
     <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Art sport={e.sport} />
+      <Art e={e} />
       {/* 09:40 Laachi: az Élő / visszaszámláló felül, középen; a nagy idő alatta egyedül. */}
       <span className="a-hero-top hd">
         <HeadRow
@@ -573,7 +584,7 @@ function Block({ e }: { e: SportEvent }) {
   const stream = streamsFor(e.series, [])[0]?.name;
   return (
     <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Art sport={e.sport} />
+      <Art e={e} />
       <span className="b-blk-h hd">
         <HeadRow
           e={e}

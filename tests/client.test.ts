@@ -397,9 +397,12 @@ describe('Követés: minden sorozat követhető', () => {
 
 import { sportIconKey } from '../src/lib/sportIcons';
 describe('Sportág ikon a TV-adás címéből (07:49)', () => {
-  it('téli TV-adásnál a szakág dönt: szánkó, bob, szkeleton = szánkó ikon', () => {
-    expect(sportIconKey('winter', 'winter-tv', 'Szánkó: Világkupa férfiak – Egyéni 1. futam')).toBe('sled');
-    expect(sportIconKey('winter', 'winter-tv', 'Bob: Világkupa Innsbruck')).toBe('sled');
+  it('téli TV-adásnál a szakág dönt: szánkó, bob, szkeleton külön ikon (12-19)', () => {
+    expect(sportIconKey('winter', 'winter-tv', 'Szánkó: Világkupa férfiak – Egyéni 1. futam')).toBe('luge');
+    expect(sportIconKey('winter', 'winter-tv', 'Bob: Világkupa Innsbruck')).toBe('bobsleigh');
+    expect(sportIconKey('winter', 'ibsf', 'Szkeleton, nők')).toBe('skeleton');
+    expect(sportIconKey('winter', 'fis-fs', 'Mogul')).toBe('freestyle');
+    expect(sportIconKey('horseracing', 'horseracing-tv', 'Lóverseny')).toBe('horseracing');
     expect(sportIconKey('winter', undefined, 'Sífutás: Világkupa Davos férfiak')).toBe('crosscountry');
     expect(sportIconKey('winter', undefined, 'Síugrás: Világkupa Titisee')).toBe('skijump');
     expect(sportIconKey('winter', 'winter-tv', 'Snowboard: Világkupa')).toBe('snowboard');

@@ -108,7 +108,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
       {ev && (
         <div className="sheet-in" style={sc(ev)}>
           <header className="sh-head" {...drag}>
-            <Art sport={ev.sport} />
+            <Art e={ev} />
             <div className="grab" aria-hidden="true" />
             {/* 22:13 Laachi: nincs látható X, lehúzással zár (háttérre koppintás, Vissza és Esc is zár). Billentyűzetnek és felolvasónak rejtett gomb marad. */}
             <button type="button" className="sh-x vh-f" onClick={onClose}>
