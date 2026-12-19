@@ -926,4 +926,8 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 
 /* 12-19 Laachi: a sor percfelirata nem tördelhető betűnként (a-row-t overflow-wrap:anywhere); az óra mindig külön sorban a szakasz alatt. */
 .d-tmin{overflow-wrap:normal}
-.d-tmin .nw{white-space:nowrap;display:block}
+.d-tmin .nw,.b-lv .nw{white-space:nowrap;display:block}
+.b-lv{line-height:16px}
+/* 12-19 20:59 Laachi: Versenyek nézetben a TV-jel jobb oldali oszlopban, az időpont sorában (nem az időpont fölött, nem növeli a sort). */
+.a-row.d-row.f-row.g-r.g-tv{grid-template-columns:56px minmax(0,1fr) 32px}
+.f-row .f-tvr{align-self:start;margin-top:2px}

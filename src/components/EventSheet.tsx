@@ -4,6 +4,7 @@ import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { STREAM_ONLY, streamsFor, liveState, until, untilShort, nextStart } from '../lib/ui';
+import { shortLabel } from '../lib/live';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
@@ -81,7 +82,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
     : st === 'live'
       ? // 12-18: élő forrásnál a perc/szakasz is („Élő · 23'”).
         ev.live?.label && ev.live.label !== 'Élő'
-        ? `Élő · ${ev.live.label}`
+        ? `Élő · ${shortLabel(ev.live.label)}`
         : 'Élő'
       : st === 'finished' && ev.live?.label
         ? ev.live.label

@@ -8,7 +8,7 @@ import { ICONS, type IconName } from '../lib/icons';
 import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
-import { shortLabel } from '../lib/live';
+import { liveParts, shortLabel } from '../lib/live';
 import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, nextStart, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
@@ -322,7 +322,20 @@ export function Kicker({ e, className }: { e: SportEvent; className?: string }) 
 /** „Élő”, élő forrásnál a perccel/szakasszal: „Élő · 23'”, „Élő · Félidő”. */
 export function liveText(e: SportEvent): string {
   const l = e.live?.label;
-  return l && l !== 'Élő' ? `Élő · ${l}` : 'Élő';
+  return l && l !== 'Élő' ? `Élő · ${shortLabel(l)}` : 'Élő';
+}
+
+/** 12-19 Laachi: az élő felirat szakasza és órája egymás alatt (lista, Naptár); a kapszulákban egy sorban, ugyanazzal a szöveggel. */
+export function LiveLines({ label }: { label: string }) {
+  return (
+    <>
+      {liveParts(label).map((x, i) => (
+        <span key={i} className="nw">
+          {x}
+        </span>
+      ))}
+    </>
+  );
 }
 
 /** 12-18: a pontszám osztályai: vezető/lemaradó fél (döntetlennél egyik sem) és élő/lezajlott (a stílus ezekből dolgozik). */
@@ -572,7 +585,11 @@ export function Rail({ list, withNow }: { list: SportEvent[]; withNow: boolean }
           {/* 13-12 09:26 Laachi: a Naptárban az Élő bal oldalt, az időpont alatt. */}
           {liveState(e, now, app.today) === 'live' && <span className="b-live">Élő</span>}
           {/* 12-18: a perc/szakasz a pirula alatt (a keskeny időoszlopban a pirula maga rövid marad). */}
-          {liveState(e, now, app.today) === 'live' && e.live?.label && e.live.label !== 'Élő' && <small className="b-lv">{e.live.label}</small>}
+          {liveState(e, now, app.today) === 'live' && e.live?.label && e.live.label !== 'Élő' && (
+            <small className="b-lv">
+              <LiveLines label={e.live.label} />
+            </small>
+          )}
         </span>
         <Block e={e} />
       </div>,
@@ -627,19 +644,14 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   // 12-19 Laachi (21:10–21:30): 1:2 TV-jel – Időrendben a felső sor végén, Versenyek nézetben az időpont fölött.
   const kTv = !!chs[0];
   const showK = !group || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
-  const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
+  const minTxt = pts && m ? (lv ? lv : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row f-row${group ? ' g-r' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row f-row${group ? ' g-r' : ''}${kTv && group ? ' g-tv' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         {/* 12-19 21:30 Laachi: Versenyek nézetben a TV-jel az időpont fölött, hogy ne nyisson üres felső sort. */}
-        {kTv && group && (
-          <span className="f-tv2" title={chs[0]}>
-            {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
-          </span>
-        )}
         <span className="a-row-tt">
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
@@ -647,11 +659,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
         {minTxt && (
           <small className="d-min d-tmin" title={lv || undefined}>
             {/* 12-19 20:56 Laachi: az óra („17:10”) mindig külön sorban, a szakasz („1. h.”) alatt. */}
-            {minTxt.split(/ (?=\d+[:']\S*$)/).map((x, i) => (
-              <span key={i} className="nw">
-                {x.replace(/ /g, '\u202f')}
-              </span>
-            ))}
+            <LiveLines label={minTxt} />
           </small>
         )}
       </span>
@@ -697,6 +705,12 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
+      {/* 12-19 20:59 Laachi: Versenyek nézetben a TV-jel a sor jobb szélén, az első sor magasságában, hogy ne nőjön tőle a sor. */}
+      {kTv && group && (
+        <span className="f-tv2 f-tvr" title={chs[0]} aria-hidden="true">
+          {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+        </span>
+      )}
     </button>
   );
 }
