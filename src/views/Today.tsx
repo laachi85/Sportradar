@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
-import { pickToday } from '../lib/today';
+import { groupByComp, pickToday } from '../lib/today';
+import { rowInfo } from '../lib/title';
 import { fmtDayLong, fmtDayShort, fmtTime } from '../lib/format';
-import { Comps, CompsTitle, Hero, Icon, Row } from '../components/ui';
+import { Comps, CompsTitle, Hero, Icon, Row, SportGlyph, sc, shownAs } from '../components/ui';
 import { Empty } from '../components/Empty';
 
 /**
@@ -54,8 +55,60 @@ function DayOver({ next, done }: { next?: { d: string; list: SportEvent[] }; don
   );
 }
 
+type View = 'time' | 'comp';
+const VIEW_KEY = 'sr.maView';
+const CLOSED_KEY = 'sr.maClosed';
+const readView = (): View => (localStorage.getItem(VIEW_KEY) === 'comp' ? 'comp' : 'time');
+const readClosed = (): Set<string> => {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+};
+
+/**
+ * 12-19 Laachi (FotMob-minta): a „Ma még” versenyenként is nézhető. Egy csoport = egy kártya: fejléc a sportág ikonjával és
+ * „Sportág · Verseny (· Szakasz)” felirattal, alatta a meccsek vonallal elválasztva, sportikon és ismételt verseny nélkül.
+ * A fejléc koppintásra becsukja/kinyitja a csoportot; a becsukott csoportok megmaradnak (localStorage).
+ */
+function Grouped({ list, closed, onToggle }: { list: SportEvent[]; closed: Set<string>; onToggle: (k: string) => void }) {
+  const app = useApp();
+  const groups = groupByComp(list, (e) => rowInfo(shownAs(e, app)));
+  return (
+    <div className="g-list">
+      {groups.map((g) => {
+        const open = !closed.has(g.key);
+        const id = `g-${g.key.replace(/[^\p{L}\p{N}]+/gu, '-')}`;
+        return (
+          <section key={g.key} className="g-grp">
+            <button type="button" className="g-hd" aria-expanded={open} aria-controls={id} onClick={() => onToggle(g.key)}>
+              <span className="g-ic" style={sc(g.items[0]!)} aria-hidden="true">
+                <SportGlyph e={g.items[0]!} />
+              </span>
+              <span className="g-t">
+                <b>{g.sport}</b>
+                {[g.comp, g.stage].filter(Boolean).map((x) => ` · ${x}`)}
+              </span>
+              {!open && <span className="g-n tnum">{g.items.length}</span>}
+              <Icon name="caret" className={`i g-car${open ? ' up' : ''}`} />
+            </button>
+            {open && (
+              <div id={id} className="g-rows">
+                {g.items.map((e) => (
+                  <Row key={e.id} e={e} group stage={!g.stage} />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 /** 21:26 Laachi: a ma lezajlottak alapból becsukva, egy sorban („N ma lezajlott esemény”), helyben nyílnak. */
-function Finished({ list }: { list: SportEvent[] }) {
+function Finished({ list, grouped }: { list: SportEvent[]; grouped?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -63,13 +116,14 @@ function Finished({ list }: { list: SportEvent[] }) {
         <Icon name="caret" className={`i${open ? ' up' : ''}`} />
         {open ? 'Lezajlottak elrejtése' : `${list.length} ma lezajlott esemény`}
       </button>
-      {open && (
-        <div className="a-list">
-          {list.map((e) => (
-            <Row key={e.id} e={e} />
-          ))}
-        </div>
-      )}
+      {open &&
+        (grouped ?? (
+          <div className="a-list">
+            {list.map((e) => (
+              <Row key={e.id} e={e} />
+            ))}
+          </div>
+        ))}
     </>
   );
 }
@@ -123,6 +177,19 @@ export function Today() {
   const app = useApp();
   const t = app.today;
   const { heroes, rest, finished, multi, days } = pickToday(app.events, app.now.getTime(), t, app.covered);
+  const [view, setView] = useState<View>(readView);
+  const [closed, setClosed] = useState<Set<string>>(readClosed);
+  const pickView = (v: View) => {
+    setView(v);
+    localStorage.setItem(VIEW_KEY, v);
+  };
+  const toggleGroup = (k: string) => {
+    const n = new Set(closed);
+    if (n.has(k)) n.delete(k);
+    else n.add(k);
+    setClosed(n);
+    localStorage.setItem(CLOSED_KEY, JSON.stringify([...n]));
+  };
   // 22:52 Laachi: ha a követett sportágakban egyáltalán nincs esemény, egész képernyős üres állapot egy lépéssel.
   if (!app.events.length)
     return (
@@ -156,14 +223,33 @@ export function Today() {
       )}
       {(rest.length > 0 || finished.length > 0) && (
         <section>
-          <h2 className="a-h2">{rest.length ? 'Ma még' : 'Ma'}</h2>
-          {/* 21:35 Laachi: a becsukott „lezajlott” sor a mai események elején */}
-          {finished.length > 0 && <Finished list={finished} />}
-          <div className="a-list">
-            {rest.map((e) => (
-              <Row key={e.id} e={e} />
-            ))}
+          <div className="a-h2row">
+            <h2 className="a-h2">{rest.length ? 'Ma még' : 'Ma'}</h2>
+            {/* 12-19 Laachi: időrend vagy versenyenként (FotMob-minta); a választás megmarad. */}
+            <div className="seg a-view" role="radiogroup" aria-label="Lista rendezése">
+              {(
+                [
+                  ['time', 'Időrend'],
+                  ['comp', 'Versenyek'],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : undefined} onClick={() => pickView(v)}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
+          {/* 21:35 Laachi: a becsukott „lezajlott” sor a mai események elején */}
+          {finished.length > 0 && <Finished list={finished} grouped={view === 'comp' ? <Grouped list={finished} closed={closed} onToggle={toggleGroup} /> : undefined} />}
+          {view === 'comp' ? (
+            <Grouped list={rest} closed={closed} onToggle={toggleGroup} />
+          ) : (
+            <div className="a-list">
+              {rest.map((e) => (
+                <Row key={e.id} e={e} />
+              ))}
+            </div>
+          )}
         </section>
       )}
       {multi.length > 0 && (

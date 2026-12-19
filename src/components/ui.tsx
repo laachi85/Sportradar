@@ -610,7 +610,7 @@ function Block({ e }: { e: SportEvent }) {
  * felül „Sportág · Verseny · Szakasz” (szervezői rövidítés nélkül, teniszben WTA/ATP marad), alatta a két fél egymás alatt
  * zászlóval/címerrel, így a nevek nem vágódnak le; egyéni versenynél a futam neve.
  */
-export function Row({ e: tv }: { e: SportEvent }) {
+export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boolean; stage?: boolean }) {
   const app = useApp();
   // 12-14 Laachi: a közvetítés sora is meccssorként, az adás épp zajló (vagy következő) meccsével (shownAs).
   const e = shownAs(tv, app);
@@ -626,7 +626,7 @@ export function Row({ e: tv }: { e: SportEvent }) {
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row${group ? ' g-r' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
           {fmtTime(e.start)}
@@ -639,24 +639,33 @@ export function Row({ e: tv }: { e: SportEvent }) {
           </span>
         )}
       </span>
-      <span className="a-row-ic d-ic" aria-hidden="true">
-        <SportGlyph e={e} />
-      </span>
+      {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
+      {!group && (
+        <span className="a-row-ic d-ic" aria-hidden="true">
+          <SportGlyph e={e} />
+        </span>
+      )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
       <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        <span className="d-kr">
-          <small className="d-k">
-            {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
-            {off && <b className="d-off">{off} · </b>}
-            <b className="d-sp">{ri.sport}</b>
-            {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
-          </small>
-          {pts && m && (
-            <small className="d-min" title={lv || undefined}>
-              {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
+        {(!group || (pts && m) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
+          <span className="d-kr">
+            <small className="d-k">
+              {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
+              {off && <b className="d-off">{off}{(!group || (stage && ri.stage)) && ' · '}</b>}
+              {group ? (stage ? ri.stage : '') : (
+                <>
+                  <b className="d-sp">{ri.sport}</b>
+                  {[ri.comp, ri.stage].filter(Boolean).map((x) => ` · ${x}`)}
+                </>
+              )}
             </small>
-          )}
-        </span>
+            {pts && m && (
+              <small className="d-min" title={lv || undefined}>
+                {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
+              </small>
+            )}
+          </span>
+        )}
         {m ? (
           m.sides.map((p, i) => [
             <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>

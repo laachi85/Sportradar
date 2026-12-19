@@ -24,3 +24,25 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const days = [1, 2, 3].map((i) => addDays(today, i)).map((d) => ({ d, list: timed.filter((e) => e.startDate === d) })).filter((x) => x.list.length);
   return { heroes, rest, done, finished, multi, days };
 }
+
+export type RowInfo = { sport: string; comp: string; stage: string };
+export type CompGroup<T> = { key: string; sport: string; comp: string; stage: string; items: T[] };
+
+/**
+ * 12-19 Laachi (FotMob-minta): a „Ma még” versenyenként csoportosítva. A kulcs a sorban is látszó „Sportág · Verseny”,
+ * a csoportok sorrendje az első eseményük szerinti (a lista időrendben jön, így az élő/legkorábbi csoport van elöl),
+ * a csoporton belül marad az időrend. Ha a csoport minden eseményének ugyanaz a szakasza (pl. „16. forduló”),
+ * az a fejlécbe kerül, a sorokból kimarad.
+ */
+export function groupByComp<T>(list: T[], info: (e: T) => RowInfo): CompGroup<T>[] {
+  const out = new Map<string, CompGroup<T> & { stages: Set<string> }>();
+  for (const e of list) {
+    const ri = info(e);
+    const key = `${ri.sport}|${ri.comp}`;
+    let g = out.get(key);
+    if (!g) out.set(key, (g = { key, sport: ri.sport, comp: ri.comp, stage: '', items: [], stages: new Set() }));
+    g.items.push(e);
+    g.stages.add(ri.stage);
+  }
+  return [...out.values()].map(({ stages, ...g }) => ({ ...g, stage: stages.size === 1 ? [...stages][0]! : '' }));
+}
