@@ -885,3 +885,8 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .f-ktv .tvl{height:13px;max-width:44px}
 .f-ktv .tvt{font:600 11px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap}
 .f-ktv .tvc small{display:none}
+/* 12-19 20:43 Laachi: 1:2 arányú TV-logó az időpont fölött */
+.f-row .a-row-t.f-tt{align-self:start;gap:3px}
+.f-tv2{display:block;width:34px;height:17px;margin-bottom:1px}
+.f-tv2 img{width:34px;height:17px;object-fit:contain;display:block}
+.f-tv2 .tvt{font:600 10px/17px 'Inter Tight',system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:52px}

@@ -9,7 +9,7 @@ import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
 import { shortLabel } from '../lib/live';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, matchSides } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -631,7 +631,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const kTv = ROWV_F && !!chs[0];
   const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const cellPts = false;
-  const showK = kTv || !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
+  const showK = !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
   const cellTv = false;
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
@@ -639,7 +639,12 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
     .join(', ');
   return (
     <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_F ? ' f-row' : ''}${cellPts || cellTv ? ' f-has' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
-      <span className="a-row-t tnum" aria-hidden="true">
+      <span className={`a-row-t tnum${kTv ? ' f-tt' : ''}`} aria-hidden="true">
+        {kTv && (
+          <span className="f-tv2" title={chs[0]}>
+            {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+          </span>
+        )}
         <span className="a-row-tt">
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
@@ -676,11 +681,6 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
-            {kTv && (
-              <span className="f-ktv">
-                <TvLogo channel={chs[0]!} onDark={app.dark} />
-              </span>
-            )}
             {pts && m && !minInTime && !ROWV_F && (
               <small className="d-min" title={lv || undefined}>
                 {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
