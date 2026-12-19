@@ -5,6 +5,7 @@ import { isSubEvent } from '../../shared/catalog';
 import { eventDiscipline } from '../../shared/winter';
 import { isCoveredByTv } from '../../shared/fiscover';
 import { tvTitlePlace } from '../../shared/places';
+import { expectedEnd } from './ui';
 
 const STOP = new Set(['the', 'and', 'of', 'de', 'des', 'du', 'la', 'le', 'del', 'di']);
 
@@ -191,5 +192,13 @@ export function mergeJointTennis(events: SportEvent[]): { events: SportEvent[]; 
 export function tvWindowMatches(tv: SportEvent, matches: SportEvent[]): SportEvent[] {
   const s = Date.parse(tv.start) - 15 * 60_000;
   const end = tv.end ? Date.parse(tv.end) : Date.parse(tv.start) + 240 * 60_000;
-  return matches.filter((m) => !m.allDay && m.participants.length === 2 && Date.parse(m.start) >= s && Date.parse(m.start) < end);
+  // 12-19 Laachi: a snooker-elődöntő 14:00-kor kezdődött, az Eurosport 14:59-kor kapcsolódott be. Az adás kezdetekor még
+  // zajló meccs is az adásé (élő forrás szerint, vagy a sportág szokásos hosszával), különben két külön kártya lett.
+  const t0 = Date.parse(tv.start);
+  const running = (m: SportEvent) => m.status !== 'finished' && m.live?.state !== 'post' && (m.live?.state === 'in' || expectedEnd(m) > t0);
+  return matches.filter((m) => {
+    if (m.allDay || m.participants.length !== 2) return false;
+    const ms = Date.parse(m.start);
+    return ms < end && (ms >= s || running(m));
+  });
 }

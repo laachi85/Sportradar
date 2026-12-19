@@ -1,4 +1,4 @@
-import { eaLive, hunbasketScore, lsmStageLive, lsStageLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
+import { eaLive, hunbasketScore, lsmStageLive, lsStageLive, pdcFsLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, SportId, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
@@ -278,7 +278,11 @@ async function liveItems(lr: LiveReq): Promise<Response> {
   };
   let items: Record<string, LiveInfo>;
   try {
-    if (lr.src === 'pdc') items = pdcLive(await get(lr.urls[0]!));
+    if (lr.src === 'pdc') {
+      // a menetrend-API csak a végén ír eredményt; az élő állás a PDC Firestore-ból jön, és az az erősebb
+      const fs = await get(lr.urls[1]!).catch(() => null);
+      items = { ...pdcLive(await get(lr.urls[0]!)), ...(fs ? pdcFsLive(fs as Parameters<typeof pdcFsLive>[0]) : {}) };
+    }
     else if (lr.src === 'wa') items = waLive((await get(lr.urls[0]!)) as Parameters<typeof waLive>[0], lr.key.slice(3), Date.now());
     else if (lr.src === 'lsm') items = lsmStageLive((await get(lr.urls[0]!)) as Parameters<typeof lsmStageLive>[0], lr.key.split('/')[1] as SportId);
     else if (lr.src === 'ls') items = lsStageLive((await get(lr.urls[0]!)) as Parameters<typeof lsStageLive>[0]);
