@@ -210,6 +210,19 @@ describe('élő eredmények (ESPN)', () => {
     expect(wants(ev({ allDay: true }), undefined, t('2026-12-18T17:56:00Z'))).toBe(false);
   });
 
+  // 12-19 Laachi: a 16:45-re kiírt darts-vb meccs (Noppert–Hall) korábban kezdődött; 10 perccel a kiírt idő előttig
+  // nem kérdeztünk, így a kártya visszaszámlálót mutatott, miközben már ment a játék.
+  it('menetrendes sportnál (darts, snooker, tenisz) már 3 órával a kiírt kezdés előtt kérdezünk', () => {
+    const t = (iso: string) => Date.parse(iso);
+    const darts = ev({ id: 'pdc:10873:m:518548', sport: 'darts', start: '2026-12-19T15:45:00.000Z', startDate: '2026-12-19', endDate: '2026-12-19' });
+    expect(wants(darts, undefined, t('2026-12-19T13:00:00Z'))).toBe(true);
+    expect(wants(darts, undefined, t('2026-12-19T12:30:00Z'))).toBe(false);
+    const tennis = { ...darts, id: 'livescore:1:ch:1:m:2', sport: 'tennis' as const };
+    expect(wants(tennis, undefined, t('2026-12-19T13:00:00Z'))).toBe(true);
+    // a foci marad 10 perc
+    expect(wants({ ...darts, sport: 'soccer', id: 'espn:soccer/ita.1:1' }, undefined, t('2026-12-19T15:00:00Z'))).toBe(false);
+  });
+
   // Ok: a NOR–FRA kézi-elődöntő (19:30 UTC) hosszabbítással 21:45 körül ért véget; 120 perc után a kliens nem kérdezett többet,
   // így az utolsó „élő” állapot beragadt, és a meccs a vége után is futóként látszott.
   it('élő állapotban a szokásos meccshossz után is kérdezünk, amíg a forrás nem mondja, hogy vége', () => {
