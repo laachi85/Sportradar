@@ -41,7 +41,7 @@ jobs:
                       names.add(('hu.wikipedia.org', im['title']))
           open('names.txt', 'w').write('\n'.join(f'{w}\t{n}' for w, n in sorted(names)))
           for w, n in sorted(names):
-              if not re.search(r'(?i)^file:(m1|m2)[ _.-]', n):
+              if not re.search(r'(?i):(m1|m2)[ _.-]', n):
                   continue
               fn = n.split(':', 1)[1].replace(' ', '_')
               out = 'file-' + re.sub(r'[^A-Za-z0-9_.-]', '_', fn)
