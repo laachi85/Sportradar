@@ -132,7 +132,10 @@ sq('M5', 'm5-light.svg', 'm5-dark.svg');
 sq('RTL Kettő', 'rtl-ketto-light.png', 'rtl-ketto-dark.png');
 sq('RTL Három', 'rtl-harom-light.png', 'rtl-harom-dark.png');
 sq('9.Tv', '9tv-light.png', '9tv-dark.png');
-for (const [ch, f] of [['M1', 'm1.png'], ['TV2', 'tv2.png'], ['Max4', 'max4.png'], ['TV4', 'tv4.png'], ['RTL', 'rtl.png']] as const) sq(ch, f);
+for (const [ch, f] of [['M1', 'm1.png'], ['TV2', 'tv2.png'], ['RTL', 'rtl.png']] as const) sq(ch, f);
+// 12-19 Laachi: a Max4 és a TV4 is a 2026-os Network4-arculat jelét kapja (mint az Arena4/Match4): „4” + a felirat kezdőbetűje (Commons: Max4 2026.svg, TV4 2026.svg).
+sq('Max4', 'max4.svg');
+sq('TV4', 'tv4.svg');
 
 export const TV_SQ = SQ;
 
