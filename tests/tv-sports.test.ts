@@ -44,14 +44,14 @@ describe('Minden appbeli sportág felismerése a TV-műsorban (12-13)', () => {
     ];
     for (const [t, s] of cases) expect(classifyProgram(t)?.sport, t).toBe(s);
   });
-  it('motorsport sorozatonként; rali és Dakar önálló TV-sorozat', () => {
+  it('motorsport sorozatonként; rali önálló TV-sorozat, Dakar saját sorozat', () => {
     expect(classifyProgram('Superbike-vb: Phillip Island')).toMatchObject({ sport: 'motorsport', series: 'worldsbk' });
     expect(classifyProgram('Autósport: WEC, Le Mans-i 24 órás')).toMatchObject({ sport: 'motorsport', series: 'wec' });
     expect(classifyProgram('Formula E: Monaco')).toMatchObject({ sport: 'motorsport', series: 'formulae' });
     expect(classifyProgram('Rali: WRC, Monte-Carlo')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
     expect(classifyProgram('WRC: Rallye Monte-Carlo')).toMatchObject({ sport: 'motorsport', series: 'wrc' });
     expect(classifyProgram('Rali-világbajnokság: Svéd rali')).toMatchObject({ sport: 'motorsport', series: 'wrc' });
-    expect(classifyProgram('Dakar-rali')).toMatchObject({ sport: 'motorsport', tvSeries: 'motorsport-tv' });
+    expect(classifyProgram('Dakar-rali')).toMatchObject({ sport: 'motorsport', series: 'dakar' });  // 12-19: saját sorozat (rallyraid.ts)
     expect(classifyProgram('Szabadstílusú sí: Világkupa Copper Mountain')?.sport).toBe('winter');
     expect(classifyProgram('Curling: Európa-bajnokság')).toMatchObject({ sport: 'winter', series: 'curling' });
   });

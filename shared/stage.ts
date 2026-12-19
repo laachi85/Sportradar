@@ -93,7 +93,7 @@ export function withStage(comp: string | null | undefined, stage: string, match:
 }
 
 /** Van-e már szakasz a szövegben (forduló, kör, döntő, csoport…). */
-export const HAS_STAGE = /forduló|döntő|(?<!\p{L})kör(?!\p{L})|csoport|szakasz|rájátszás|(?<!\p{L})hét(?!\p{L})|mérkőzés|meccs(?!\p{L})|visszavágó|bronz/iu;
+export const HAS_STAGE = /forduló|döntő|(?<!\p{L})kör(?!\p{L})|csoport|szakasz|rájátszás|(?<!\p{L})hét(?!\p{L})|mérkőzés|meccs(?!\p{L})|visszavágó|bronz|prológ/iu;
 
 /** Egy külső forrás meccse a szakasszal, az ESPN-meccsek kiegészítéséhez (UEFA, football-data.org). */
 export interface StageRow {

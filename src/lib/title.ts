@@ -43,6 +43,9 @@ const KICK: Record<string, [string, string]> = {
   'issf-champs': ['ISSF', 'Sportlövészet'], 'issf-wc': ['ISSF', 'Sportlövészet'],
   'iwf-champs': ['IWF', 'Súlyemelés'], 'iwf-qual': ['IWF', 'Súlyemelés'],
   'tri-champs': ['World Triathlon', 'Triatlon'], 'tri-wtcs': ['World Triathlon', 'Triatlon'], 'tri-wc': ['World Triathlon', 'Triatlon'], 'tri-t100': ['T100', 'Triatlon'], 'fei-champs': ['FEI', 'Lovassport'], 'fei-wc': ['FEI', 'Lovassport'], sailgp: ['SailGP', 'Vitorlázás'], 'bwf-champs': ['BWF', 'Tollaslabda'], 'bwf-tour': ['BWF World Tour', 'Tollaslabda'], 'bwf-hun': ['BWF', 'Tollaslabda'], 'psa-champs': ['PSA', 'Squash'], 'psa-tour': ['PSA World Tour', 'Squash'], 'cricket-intl': ['ICC', 'Krikett'], 'cricket-league': ['', 'Krikett'], 'tkd-champs': ['World Taekwondo', 'Taekwondo'], 'tkd-gp': ['World Taekwondo', 'Taekwondo'], wrc: ['WRC', 'Rali'], 'fih-pro-league': ['FIH Pro League', 'Gyephoki'], 'fih-champs': ['', 'Gyephoki'], 'fih-club': ['EuroHockey', 'Gyephoki'], f2: ['FIA', 'Motorsport'], f3: ['FIA', 'Motorsport'],
+  dtm: ['DTM', 'Túraautó'], 'tcr-world': ['FIA TCR World Tour', 'Túraautó'], 'tcr-europe': ['TCR Europe', 'Túraautó'], btcc: ['BTCC', 'Túraautó'],
+  gtwc: ['GT World Challenge', 'GT-autóverseny'], imsa: ['IMSA', 'Hosszútávú autóverseny'], n24: ['ADAC', 'Hosszútávú autóverseny'], etrc: ['FIA ETRC', 'Kamionverseny'],
+  dakar: ['Dakar', 'Terepralli'], w2rc: ['W2RC', 'Terepralli'], mxgp: ['MXGP', 'Motokrossz'], supercross: ['AMA', 'Supercross'],
 };
 /** Ha a névből csak a helyszín marad (FIS: „Adelboden”), ez a cím. */
 const DEFAULT_TYPE: Record<string, string> = {
@@ -512,7 +515,7 @@ export function compShort(comp: string, sport: string): string {
 function splitSub(sub: string): { comp: string; stage: string } {
   const segs = sub.split(' · ');
   if (segs.length > 1) return { comp: segs.slice(0, -1).join(' · '), stage: segs[segs.length - 1]! };
-  return /forduló|döntő|kör|szakasz|hét|csoport|meccs|helyért|legjobb|selejtez/i.test(sub) ? { comp: '', stage: sub } : { comp: sub, stage: '' };
+  return /forduló|döntő|kör|szakasz|hét|csoport|meccs|helyért|legjobb|selejtez|prológ/i.test(sub) ? { comp: '', stage: sub } : { comp: sub, stage: '' };
 }
 
 /** A listasor felső sorának adatai: sportág, verseny (a sportág szava nélkül), szakasz. */
