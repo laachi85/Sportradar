@@ -622,6 +622,10 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const off = st === 'cancelled' ? 'Elmarad' : st === 'postponed' ? 'Elhalasztva' : '';
   const pts = e.live?.score ?? null;
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
+  // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
+  // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
+  const minInTime = !!group && !off && !app.favs.has(e.id) && !(stage && ri.stage);
+  const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
     .join(', ');
@@ -632,6 +636,11 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
         </span>
+        {minInTime && minTxt && (
+          <small className="d-min d-tmin" title={lv || undefined}>
+            {minTxt}
+          </small>
+        )}
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
         {chs[0] && (
           <span className="a-row-tvs">
@@ -647,7 +656,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
       <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        {(!group || (pts && m) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
+        {(!group || (pts && m && !minInTime) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
           <span className="d-kr">
             <small className="d-k">
               {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
@@ -659,7 +668,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
-            {pts && m && (
+            {pts && m && !minInTime && (
               <small className="d-min" title={lv || undefined}>
                 {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
               </small>
