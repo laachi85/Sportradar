@@ -1,3 +1,4 @@
+import { gearKey } from '../lib/gear';
 import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
 import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
@@ -39,10 +40,10 @@ export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'spo
 /** A képek CacheFirst gyorsítótárban vannak (vite.config): képcserénél ezt növelni kell, különben a telefon a régit mutatja. */
 export const GEAR_V = 5;
 
-export function Art({ sport }: { sport: SportEvent['sport'] }) {
+export function Art({ e }: { e: Pick<SportEvent, 'sport' | 'series' | 'name'> }) {
   return (
     <span className="art-w g" aria-hidden="true">
-      <img className="gear" src={`/gear/${sport}.png?v=${GEAR_V}`} alt="" width={288} height={224} decoding="async" />
+      <img className="gear" src={`/gear/${gearKey(e)}.png?v=${GEAR_V}`} alt="" width={288} height={224} decoding="async" />
     </span>
   );
 }
@@ -373,7 +374,7 @@ export function Hero({ e }: { e: SportEvent }) {
   const chs = channels(app.bmap, e.id);
   return (
     <button type="button" className="a-hero" style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Art sport={e.sport} />
+      <Art e={e} />
       {/* 09:40 Laachi: az Élő / visszaszámláló felül, középen; a nagy idő alatta egyedül. */}
       <span className="a-hero-top hd">
         <HeadRow
@@ -573,7 +574,7 @@ function Block({ e }: { e: SportEvent }) {
   const stream = streamsFor(e.series, [])[0]?.name;
   return (
     <button type="button" className={`b-blk ${st}`} style={sc(e)} onClick={() => app.openEvent(e)}>
-      <Art sport={e.sport} />
+      <Art e={e} />
       <span className="b-blk-h hd">
         <HeadRow
           e={e}
