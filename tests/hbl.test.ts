@@ -62,7 +62,7 @@ describe('Német kézi (HBL)', () => {
 
   it('Követés: a kézilabda alatt, az EHF után áll; a szűkített követés is megkapja', () => {
     const hb = FOLLOW_ITEMS.find((i) => i.id === 'handball')!;
-    expect(hb.lg.map((l) => l.label)).toEqual(['K&H Férfi Liga (NB I)', 'K&H Női Liga (NB I)', 'Férfi Magyar Kupa', 'Női Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság', 'EHF Bajnokok Ligája, Európa-liga', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
+    expect(hb.lg.map((l) => l.label)).toEqual(['K&H Férfi Liga (NB I)', 'K&H Női Liga (NB I)', 'Férfi Magyar Kupa', 'Női Magyar Kupa', 'Olimpia', 'Világbajnokság', 'Európa-bajnokság', 'EHF Bajnokok Ligája', 'EHF Európa-liga', 'EHF Európa-kupa', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
     const f = keepTvLeagues({ items: ['handball'], leagues: { handball: ['K&H Férfi Liga (NB I)'] } }, 1);
     expect(f.leagues.handball).toEqual(['K&H Férfi Liga (NB I)', 'Német bajnokság', 'Német Kupa, Szuperkupa']);
     const off = keepTvLeagues({ items: ['handball'], leagues: { handball: ['K&H Férfi Liga (NB I)'] }, tvOff: ['handball'] }, 1);
