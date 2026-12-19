@@ -200,6 +200,7 @@ export function ehfCompetitionHu(short = ''): string {
   if (/World|WCh/i.test(short)) return `${g} kézilabda-vb`;
   if (/Champions League|EHF CL|^CL/i.test(short)) return `${g} EHF Bajnokok Ligája`;
   if (/European League|EL\b/i.test(short)) return `${g} EHF Európa-liga`;
+  if (/European Cup|\bEC\b/i.test(short)) return `${g} EHF Európa-kupa`;
   return short;
 }
 
