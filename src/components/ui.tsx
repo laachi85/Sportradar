@@ -610,8 +610,9 @@ function Block({ e }: { e: SportEvent }) {
  * felül „Sportág · Verseny · Szakasz” (szervezői rövidítés nélkül, teniszben WTA/ATP marad), alatta a két fél egymás alatt
  * zászlóval/címerrel, így a nevek nem vágódnak le; egyéni versenynél a futam neve.
  */
-// 12-19 20:17 Laachi látványterv-próba (sr.rowv=e): idő alatt a perc, középen a szövegek és az állás, jobb szélen kis sportcsempe, alatta TV-csempe.
-const ROWV_E = typeof localStorage !== 'undefined' && localStorage.getItem('sr.rowv') === 'e';
+// 12-19 20:26 Laachi látványterv-próba (sr.rowv=f): a régi leválasztott TV-cella a sor jobb szélén; élő/lezajlott
+// állásnál a cellában az állás és a perc áll, a TV-jel ilyenkor az időpont alá kerül.
+const ROWV_F = typeof localStorage !== 'undefined' && localStorage.getItem('sr.rowv') === 'f';
 
 export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boolean; stage?: boolean }) {
   const app = useApp();
@@ -627,13 +628,15 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
-  const minInTime = ROWV_E || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
+  const minInTime = !ROWV_F && !!group && !off && !app.favs.has(e.id) && !(stage && ri.stage);
+  const cellPts = ROWV_F && !!pts && !!m;
+  const cellTv = ROWV_F && !cellPts && !!chs[0];
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_E ? ' e-row' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_F ? ' f-row' : ''}${cellPts || cellTv ? ' f-has' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
           {fmtTime(e.start)}
@@ -645,21 +648,21 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           </small>
         )}
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
-        {chs[0] && !ROWV_E && (
+        {chs[0] && !cellTv && (
           <span className="a-row-tvs">
             <TvLogo channel={chs[0]} onDark={app.dark} />
           </span>
         )}
       </span>
       {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
-      {!group && !ROWV_E && (
+      {!group && (
         <span className="a-row-ic d-ic" aria-hidden="true">
           <SportGlyph e={e} />
         </span>
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
-      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
-        {(!group || (pts && m && !minInTime) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
+      <span className={`d-m${pts && m && !ROWV_F ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
+        {(!group || (pts && m && !minInTime && !ROWV_F) || off || app.favs.has(e.id) || (stage && ri.stage)) && (
           <span className="d-kr">
             <small className="d-k">
               {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
@@ -671,7 +674,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
-            {pts && m && !minInTime && (
+            {pts && m && !minInTime && !ROWV_F && (
               <small className="d-min" title={lv || undefined}>
                 {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
               </small>
@@ -684,7 +687,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
             </b>,
-            pts && (
+            pts && !ROWV_F && (
               <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
                 {pts[i]}
               </b>
@@ -694,18 +697,19 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
-      {ROWV_E && (!group || chs[0]) && (
-        <span className="e-tiles" aria-hidden="true">
-          {!group && (
-            <span className="e-tile e-sp">
-              <SportGlyph e={e} />
-            </span>
-          )}
-          {chs[0] && (
-            <span className="e-tile e-tv">
-              <TvLogo channel={chs[0]} onDark={app.dark} />
-            </span>
-          )}
+      {cellPts && (
+        <span className={`f-cell f-pts ${e.live?.state === 'in' ? 'on' : 'done'}`} aria-hidden="true">
+          <small className="f-min">{minTxt ? minTxt.split(' ').map((w, k) => <span key={k}>{k ? ' ' : ''}<span className="nw">{w}</span></span>) : ' '}</small>
+          {[0, 1].map((i) => (
+            <b key={i} className={`f-pt tnum ${ptCls(pts!, i, e)}`}>
+              {pts![i]}
+            </b>
+          ))}
+        </span>
+      )}
+      {cellTv && (
+        <span className="f-cell f-tv" aria-hidden="true">
+          <TvLogo channel={chs[0]!} onDark={app.dark} />
         </span>
       )}
     </button>
