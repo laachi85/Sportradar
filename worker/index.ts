@@ -1,8 +1,8 @@
-import { eaLive, hunbasketScore, lsStageLive, pdcFsLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
+import { eaLive, hunbasketScore, lsmStageLive, lsStageLive, pdcFsLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
-import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, TeamLogo } from '../shared/types';
+import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, SportId, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
-import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, refreshGroup, runPipeline } from '../shared/pipeline';
+import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, LS_GROUPS, refreshGroup, runPipeline, type RefreshGroup } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -54,13 +54,14 @@ function makeCtx(now: Date, env?: Pick<Env, 'TRIATHLON_API_KEY' | 'APISPORTS_KEY
 }
 
 /** Csoportok, ahol nem kérünk ESPN csapatlistát (0 = A, 3 = D). */
-const NO_TEAM_LISTS = new Set<number | 'F'>([0, 3, 'F']);
+const NO_TEAM_LISTS = new Set<RefreshGroup>([0, 3, 'F', 'L0', 'L1', 'L2']);
 
 /** Ütemezett frissítés: adapterek futtatása, eltérések naplózása, mentés egy kötegben. */
 /** 'F' = a külön cronon futó foci-csoport (EXTRA_SOCCER_GROUP); a számok az óránkénti forgás csoportjai. */
-export async function refresh(env: Env, now = new Date(), group: number | 'F' = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
+export async function refresh(env: Env, now = new Date(), group: RefreshGroup = now.getUTCHours() % ADAPTER_GROUPS.length): Promise<{ runs: SourceRun[]; upserts: number; changes: number }> {
   // F: a két fél váltakozva (UTC óra / 2 páros-páratlan).
-  const only = group === 'F' ? EXTRA_SOCCER_GROUPS[Math.floor(now.getUTCHours() / 2) % 2] : ADAPTER_GROUPS[group];
+  // L0–L2: a livescore-ligák három része (LS_CRON)
+  const only = group === 'F' ? EXTRA_SOCCER_GROUPS[Math.floor(now.getUTCHours() / 2) % 2] : typeof group === 'string' ? LS_GROUPS[Number(group.slice(1))] : ADAPTER_GROUPS[group];
   const existingRows = await env.DB.prepare('SELECT * FROM events').all<EventRow>();
   const existing = existingRows.results.map(rowToEvent);
   // 12-13: a most futó forrás korábban tárolt, de most nem visszaadott (a reconcile által még megtartott) eseményei is
@@ -283,6 +284,7 @@ async function liveItems(lr: LiveReq): Promise<Response> {
       items = { ...pdcLive(await get(lr.urls[0]!)), ...(fs ? pdcFsLive(fs as Parameters<typeof pdcFsLive>[0]) : {}) };
     }
     else if (lr.src === 'wa') items = waLive((await get(lr.urls[0]!)) as Parameters<typeof waLive>[0], lr.key.slice(3), Date.now());
+    else if (lr.src === 'lsm') items = lsmStageLive((await get(lr.urls[0]!)) as Parameters<typeof lsmStageLive>[0], lr.key.split('/')[1] as SportId);
     else if (lr.src === 'ls') items = lsStageLive((await get(lr.urls[0]!)) as Parameters<typeof lsStageLive>[0]);
     else if (lr.src === 'wst') items = wstLive((await get(lr.urls[0]!)) as Parameters<typeof wstLive>[0]);
     else if (lr.src === 'ea') {
@@ -307,6 +309,8 @@ async function liveItems(lr: LiveReq): Promise<Response> {
 const NOTIFY_CRON = '*/5 * * * *';
 /** 12-13: a TV-ben látható további foci (GROUP_F) kétóránként, a fő frissítéstől fél órával eltolva. */
 const EXTRA_SOCCER_CRON = '37 */2 * * *';
+/** 12-19: a livescore-ligák (LS_GROUPS) óránként :47-kor, három rész váltakozva. */
+const LS_CRON = '47 * * * *';
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -341,6 +345,7 @@ export default {
     // Az értesítések külön cronon futnak, hogy a frissítés CPU-ideje és lekérés-kerete ne vesszen el miattuk.
     if (ctrl.cron === NOTIFY_CRON) ctx.waitUntil(runNotify(env).then((s) => console.log('notify', JSON.stringify(s))));
     else if (ctrl.cron === EXTRA_SOCCER_CRON) ctx.waitUntil(refresh(env, new Date(), 'F').then(() => undefined));
+    else if (ctrl.cron === LS_CRON) ctx.waitUntil(refresh(env, new Date(), `L${new Date().getUTCHours() % 3}` as RefreshGroup).then(() => undefined));
     else ctx.waitUntil(refresh(env).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;

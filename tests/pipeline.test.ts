@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SportEvent } from '../shared/types';
 import { classifyProgram, matchBroadcasts, parsePortHu, tvEvents, type TvProgram } from '../shared/adapters/porthu';
 import { motoGp } from '../shared/adapters/motogp';
-import { ADAPTERS, ADAPTER_GROUPS, EXTRA_SOCCER_GROUP, EXTRA_SOCCER_GROUPS, CF_BLOCKED, dedupe, runPipeline } from '../shared/pipeline';
+import { ADAPTERS, ADAPTER_GROUPS, EXTRA_SOCCER_GROUP, EXTRA_SOCCER_GROUPS, LS_GROUPS, CF_BLOCKED, dedupe, runPipeline } from '../shared/pipeline';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { dayEvent, timedEvent } from '../shared/adapters/common';
 import { fixture, fixtureCtx } from './helpers';
@@ -252,7 +252,7 @@ describe('Hivatalos forrás a TV-műsor helyett', () => {
 
 describe('Váltott futtatás (Cloudflare lekérési korlát)', () => {
   it('a két csoport együtt minden adaptert lefed, és egyik sem lépi át a keretet', () => {
-    const all = [...ADAPTER_GROUPS.flat(), ...EXTRA_SOCCER_GROUPS.flat()];
+    const all = [...ADAPTER_GROUPS.flat(), ...EXTRA_SOCCER_GROUPS.flat(), ...LS_GROUPS.flat()];
     expect(new Set(all).size).toBe(ADAPTERS.length - CF_BLOCKED.size);
     for (const k of CF_BLOCKED) expect(all).not.toContain(k);
     expect(ADAPTER_GROUPS[1]!.length).toBeGreaterThan(10);

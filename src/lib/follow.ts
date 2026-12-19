@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BY_ID, ITEMS, tvSeriesOf, upgradeLabels, type FollowState } from '../../shared/follow';
 import { SERIES } from '../../shared/catalog';
+import { LS_LEAGUES } from '../../shared/lsLeagues';
+import { lsLabel } from '../../shared/follow';
 import type { SportEvent, SportId } from '../../shared/types';
 export * from '../../shared/follow';
 
@@ -87,6 +89,8 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[]; ifHas?: str
   { v: 4, item: 'soccer', labels: ['Spanyol másodosztály'] },
   // 12-19: új tenisz-sorok (Challenger); aki az ATP-t követte szűkítve, annak bekapcsoljuk
   { v: 5, item: 'tennis', labels: ['ATP Challenger'], ifHas: 'ATP' },
+  // 12-19 Laachi „Mind jöhet”: a livescore-ligák eddig az „Egyéb TV-közvetítések” sorban látszottak
+  ...(['soccer', 'hockey', 'basketball'] as const).map((sp, i) => ({ v: 6 + i, item: sp, labels: LS_LEAGUES.filter((l) => l.sport === sp).map((l) => lsLabel(l.name)) })),
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;

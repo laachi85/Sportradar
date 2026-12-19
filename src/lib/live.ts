@@ -180,6 +180,9 @@ export function xKey(id: string): { q: string; key: string } | null {
   // livescore:{Sid}:{Ccd}:{Scd}:m:{Eid} (ATP Challenger, WTA 125)
   m = /^livescore:\d+:([a-z-]+):([a-z0-9-]+):m:(\d+)$/.exec(id);
   if (m) return { q: `src=ls&c=${m[1]}&s=${m[2]}`, key: m[3]! };
+  // lsm:{sport}:{Ccd}:{Scd}:{Eid} (livescore-ligák)
+  m = /^lsm:(soccer|hockey|basketball):([a-z0-9-]+):([a-z0-9-]+):(\d+)$/.exec(id);
+  if (m) return { q: `src=lsm&sp=${m[1]}&c=${m[2]}&s=${m[3]}`, key: m[4]! };
   m = /^mvlsz:(\d{3,9})$/.exec(id);
   if (m) return { q: 'wp', key: m[1]! };
   return null;

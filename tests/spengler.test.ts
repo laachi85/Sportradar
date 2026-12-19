@@ -48,6 +48,7 @@ describe('Spengler-kupa', () => {
 
   it('a Követésben a jégkorong alatt, a vb után, az NHL előtt', () => {
     const hockey = BY_ID.get('hockey')!;
-    expect(hockey.lg.map((l) => l.label)).toEqual(['Erste Liga', 'Magyar Kupa', 'Világbajnokság', 'Spengler-kupa', 'NHL']);
+    // 12-19: utána a livescore-ligák
+    expect(hockey.lg.map((l) => l.label).slice(0, 5)).toEqual(['Erste Liga', 'Magyar Kupa', 'Világbajnokság', 'Spengler-kupa', 'NHL']);
   });
 });

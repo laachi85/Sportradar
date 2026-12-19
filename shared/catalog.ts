@@ -1,4 +1,5 @@
 import type { Broadcast, SourceId, SportId } from './types';
+import { LS_LEAGUES } from './lsLeagues';
 
 /**
  * Sportágak és versenysorozatok törzsadata. Új sportág vagy sorozat = új sor itt
@@ -87,6 +88,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'grand-slam', sport: 'tennis', name: 'Grand Slam', featured: true, sources: ['espn-atp', 'espn-wta'] },
   { id: 'atp', sport: 'tennis', name: 'ATP', featured: false, sources: ['espn-atp'] },
   { id: 'wta', sport: 'tennis', name: 'WTA', featured: false, sources: ['espn-wta'] },
+  // 12-19 Laachi „Mind jöhet”: további foci-, hoki- és kosárligák a livescore.com-ról (shared/adapters/livescoreLeagues.ts).
+  ...LS_LEAGUES.map((l) => ({ id: l.series, sport: l.sport, name: l.name, featured: false, sources: ['livescore' as SourceId] })),
   // 12-19 Laachi: az ATP Challenger tornák (az ESPN nem adja) a livescore.com-ról.
   { id: 'atp-challenger', sport: 'tennis', name: 'ATP Challenger', featured: false, sources: ['livescore'] },
   { id: 'athletics-champs', sport: 'athletics', name: 'Világ- és Európa-bajnokság, olimpia', featured: true, sources: ['worldathletics'] },
@@ -417,7 +420,7 @@ export const isSubEvent = (id: string): boolean => id.includes(':m:');
 export const parentIdOf = (id: string): string | null => (isSubEvent(id) ? id.slice(0, id.indexOf(':m:')) : null);
 
 /** Csapatlogók forrásai: csak a ligák saját képtáraiból töltünk (a Worker ezeken keresztül gyorsítótáraz). */
-export const LOGO_HOSTS = ['a.espncdn.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io',
+export const LOGO_HOSTS = ['a.espncdn.com', 'lsm-static-prod.livescore.com', 'adatbank.mlsz.hu', 'media-cdn.incrowdsports.com', 'media-cdn.cortextech.io', 'img.uefa.com', 'hunbasketimg.webpont.com', 'images.dataproject.com', 'media.api-sports.io',
   // 08:44 Laachi „Mindkettő”: a sportsdataverse logógyűjtemény archív másolatai (csak ahol a hivatalos host nem engedett)
   'sdv.nyc3.cdn.digitaloceanspaces.com',
   // 12-16 Laachi „Mind”: vízilabda (European Aquatics időmérője) és kézi (MKSZ) klublogók a szövetségek képtáraiból.
