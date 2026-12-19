@@ -631,7 +631,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const kTv = ROWV_F && !!chs[0];
   const minInTime = ROWV_F || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const cellPts = false;
-  const showK = !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
+  const showK = kTv || !group || (!!pts && !!m && !minInTime) || !!off || app.favs.has(e.id) || (stage && !!ri.stage);
   const cellTv = false;
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
@@ -639,12 +639,7 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
     .join(', ');
   return (
     <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_F ? ' f-row' : ''}${cellPts || cellTv ? ' f-has' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
-      <span className={`a-row-t tnum${kTv ? ' f-tt' : ''}`} aria-hidden="true">
-        {kTv && (
-          <span className="f-tv2" title={chs[0]}>
-            {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
-          </span>
-        )}
+      <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
           {fmtTime(e.start)}
           {st === 'live' && <i className="a-dot" />}
@@ -662,13 +657,13 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
         )}
       </span>
       {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
-      {!group && (
+      {!group && !ROWV_F && (
         <span className="a-row-ic d-ic" aria-hidden="true">
           <SportGlyph e={e} />
         </span>
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
-      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}${ROWV_F && !group ? ' f-m' : ''}`} aria-hidden="true">
         {showK && (
           <span className="d-kr">
             <small className="d-k">
@@ -681,6 +676,11 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
                 </>
               )}
             </small>
+            {kTv && (
+              <span className="f-tv2" title={chs[0]}>
+                {tv2x1(chs[0]!, app.dark) ? <img src={tv2x1(chs[0]!, app.dark)!} alt="" /> : <span className="tvt">{chs[0]}</span>}
+              </span>
+            )}
             {pts && m && !minInTime && !ROWV_F && (
               <small className="d-min" title={lv || undefined}>
                 {lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : ''}
@@ -688,14 +688,19 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
             )}
           </span>
         )}
+        {ROWV_F && !group && (
+          <span className="d-ic f-ic" style={{ gridRow: m ? '2 / span 2' : '2' }}>
+            <SportGlyph e={e} />
+          </span>
+        )}
         {m ? (
           m.sides.map((p, i) => [
-            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
+            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`} style={ROWV_F && !group ? { gridRow: i + 2 } : undefined}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
             </b>,
             pts && (
-              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
+              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`} style={ROWV_F && !group ? { gridRow: i + 2 } : undefined}>
                 {pts[i]}
               </b>
             ),
