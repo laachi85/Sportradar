@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUP, EXTRA_SOCCER_GROUPS, GROUP_F } from '../shared/pipeline';
 import { ESPN_LEAGUES, makeEspnLeague } from '../shared/adapters/espn';
 import { SERIES } from '../shared/catalog';
+import { MAX_STAGES } from '../shared/adapters/livescore';
 import { BY_ID, keepTvLeagues, makeVisible, TV_TO_OWN, toggleLeague, type FollowState } from '../src/lib/follow';
 
 // 12-13 Laachi: német, portugál, török… foci saját menetrenddel (ESPN), külön cronon futó F csoportban.
@@ -11,13 +12,17 @@ describe('TV-ben látható további foci', () => {
   it('mind a 22 sorozat az F csoportban van, két félre bontva, és egyik óránkénti csoportban sem', () => {
     expect(GROUP_F).toHaveLength(22);
     expect(EXTRA_SOCCER_GROUP).toEqual(GROUP_F);
-    expect([...EXTRA_SOCCER_GROUPS[0]!, ...EXTRA_SOCCER_GROUPS[1]!].sort()).toEqual([...GROUP_F].sort());
+    // 12-19: a Challenger-tenisz (livescore-tennis) mindkét félben fut
+    expect([...EXTRA_SOCCER_GROUPS[0]!, ...EXTRA_SOCCER_GROUPS[1]!].filter((k) => k !== 'livescore-tennis').sort()).toEqual([...GROUP_F].sort());
+    for (const half of EXTRA_SOCCER_GROUPS) expect(half).toContain('livescore-tennis');
+    expect(ADAPTER_GROUPS.flat()).not.toContain('livescore-tennis');
     for (const k of GROUP_F) expect(ADAPTER_GROUPS.flat()).not.toContain(k);
     // Legrosszabb eset (nov–dec): liga 2 hónap, kupa 2 év, + forduló-lista + TV-műsor; félcsoportonként 45 alatt
     for (const half of EXTRA_SOCCER_GROUPS) {
       const ls = ESPN_LEAGUES.filter((l) => half.includes(l.key));
       // + a Spíler X (TV2 Play) műsora legfeljebb 7 nap = 7 lekérés
-      expect(ls.reduce((n, l) => n + 2 + (l.stageFrom ? 1 : 0), 1 + 7)).toBeLessThanOrEqual(45);
+      // + Challenger-tenisz: 2 nap + legfeljebb MAX_STAGES torna
+      expect(ls.reduce((n, l) => n + 2 + (l.stageFrom ? 1 : 0), 1 + 7 + 2 + MAX_STAGES)).toBeLessThanOrEqual(45);
     }
   });
   it('éves lekérés (kupák): novembertől a következő év is, a folyó hónap előtti meccs nem', async () => {

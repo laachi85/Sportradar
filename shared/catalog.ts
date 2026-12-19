@@ -87,6 +87,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'grand-slam', sport: 'tennis', name: 'Grand Slam', featured: true, sources: ['espn-atp', 'espn-wta'] },
   { id: 'atp', sport: 'tennis', name: 'ATP', featured: false, sources: ['espn-atp'] },
   { id: 'wta', sport: 'tennis', name: 'WTA', featured: false, sources: ['espn-wta'] },
+  // 12-19 Laachi: az ATP Challenger tornák (az ESPN nem adja) a livescore.com-ról.
+  { id: 'atp-challenger', sport: 'tennis', name: 'ATP Challenger', featured: false, sources: ['livescore'] },
   { id: 'athletics-champs', sport: 'athletics', name: 'Világ- és Európa-bajnokság, olimpia', featured: true, sources: ['worldathletics'] },
   { id: 'diamond-league', sport: 'athletics', name: 'Gyémánt Liga', featured: false, sources: ['worldathletics'] },
   { id: 'athletics-road', sport: 'athletics', name: 'Nagy maratonok, országúti futás', featured: false, sources: ['worldathletics'] },
@@ -319,6 +321,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   motogp: 'motogp.com',
   'espn-atp': 'ESPN',
   'espn-wta': 'ESPN',
+  livescore: 'LiveScore',
   worldaquatics: 'World Aquatics',
   ijf: 'IJF',
   uci: 'UCI',

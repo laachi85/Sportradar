@@ -18,6 +18,7 @@ const SPORT_WORD: Record<string, string> = { ijf: 'Cselgáncs', ufc: 'MMA' };
 /** 21:52 Laachi: egységes nevezéktan — a fejléc mindig „Szervező · Szakág”, a cím a verseny típusa. */
 const KICK: Record<string, [string, string]> = {
   'atp-wta': ['ATP · WTA', 'Tenisz'],
+  'atp-challenger': ['ATP Challenger', 'Tenisz'],
   'fis-al': ['FIS', 'Alpesi sí'], 'fis-cc': ['FIS', 'Sífutás'], 'fis-jp': ['FIS', 'Síugrás'], 'fis-nk': ['FIS', 'Északi összetett'],
   'fis-fs': ['FIS', 'Freestyle sí'], 'fis-sb': ['FIS', 'Snowboard'], 'ibu-wc': ['IBU', 'Biatlon'], 'ibu-ch': ['IBU', 'Biatlon'],
   'isu-fs': ['ISU', 'Műkorcsolya'], 'isu-ss': ['ISU', 'Gyorskorcsolya'], 'isu-st': ['ISU', 'Rövidpálya'],

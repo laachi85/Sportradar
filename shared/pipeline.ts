@@ -3,6 +3,7 @@ import { type Adapter, type FetchContext, normalizeName } from './adapters/commo
 import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
+import { livescoreTennis } from './adapters/livescore';
 import { worldAquatics } from './adapters/worldAquatics';
 import { ijf } from './adapters/ijf';
 import { uci } from './adapters/uci';
@@ -70,6 +71,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'motogp', adapter: motoGp },
   { key: 'espn-atp', adapter: espnAtp },
   { key: 'espn-wta', adapter: espnWta },
+  { key: 'livescore-tennis', adapter: livescoreTennis },
   { key: 'worldaquatics', adapter: worldAquatics },
   { key: 'ijf', adapter: ijf },
   { key: 'worldathletics', adapter: worldAthletics },
@@ -176,9 +178,14 @@ const isE = (k: string) => GROUP_E.includes(k);
  */
 const F_KEYS = ['laliga2', 'bundesliga2', 'dfb-pokal', 'dfl-supercup', 'liga-portugal', 'taca-portugal', 'super-lig', 'saudi-pro', 'kings-cup', 'championship', 'efl-cup', 'fa-cup', 'community-shield', 'scottish-prem', 'scottish-cup', 'scottish-league-cup', 'copa-del-rey', 'supercopa', 'coppa-italia', 'supercoppa', 'coupe-de-france', 'trophee-champions'];
 export const GROUP_F: string[] = F_KEYS.map((k) => `espn-${k}`).filter((k) => ESPN_LEAGUES.some((l) => l.key === k));
-const isF = (k: string) => GROUP_F.includes(k);
+/**
+ * 12-19: az ATP Challenger / WTA 125 (livescore.com, 2 + tornánként 1 lekérés, legfeljebb 14) az F cronnal fut, mindkét félben,
+ * így kétóránként frissül (a másnapi játékrend este jelenik meg). Nem része a GROUP_F foci-listának.
+ */
+export const TENNIS_F = 'livescore-tennis';
+const isF = (k: string) => GROUP_F.includes(k) || k === TENNIS_F;
 const ALL_GROUPS: string[][] = [
-  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
@@ -190,7 +197,7 @@ export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => 
  * 12-13 21:37: 21 sorozat (ligák 2 havi + kupák 1–2 éves lekérés + 2 forduló-lista) egy futásban decemberben ≈ 50 lenne,
  * ezért két felére bontva váltakozva fut (a cron 2 óránként, így egy sorozat 4 óránként frissül, a többi csoport 5 óránként).
  */
-export const EXTRA_SOCCER_GROUPS: string[][] = [0, 1].map((h) => GROUP_F.filter((k, i) => i % 2 === h && !CF_BLOCKED.has(k)));
+export const EXTRA_SOCCER_GROUPS: string[][] = [0, 1].map((h) => [...GROUP_F.filter((k, i) => i % 2 === h && !CF_BLOCKED.has(k)), TENNIS_F]);
 
 /** A kézi frissítés csoportja: forráskulcs alapján (pl. europeanaquatics), csoportszámmal, vagy paraméter nélkül az óra szerinti. */
 export function refreshGroup(source: string | null, group: string | null, now = new Date()): number | 'F' | null {
@@ -207,7 +214,7 @@ export function refreshGroup(source: string | null, group: string | null, now = 
 export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'spengler', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'cevclubs', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'livescore', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'spengler', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'cevclubs', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
 
 export interface RunResult {
   key: string;
