@@ -5,8 +5,16 @@ import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
 import { STREAM_ONLY, streamsFor, liveState, until, untilShort } from '../lib/ui';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
-import { Art, Crest, Flag, HeadRow, Icon, TvLogo, sc } from './ui';
+import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
+import type { FavTeam } from '../../shared/teams';
+
+export interface SheetTeam {
+  t: FavTeam;
+  p: Participant;
+  on: boolean;
+  sub: string;
+}
 
 interface Props {
   ev: SportEvent | null;
@@ -19,6 +27,11 @@ interface Props {
   /** Tornánál a meccsei (időrendben). */
   matches: SportEvent[];
   onOpen: (ev: SportEvent) => void;
+  /** 12-19 Laachi: a meccs a kedvenc csapat miatt csillagos (a gomb ilyenkor nem veszi le). */
+  teamFav?: boolean;
+  /** A két csapat a „Csapatok” kártyára (csak csapat- és páros meccsnél). */
+  teams?: SheetTeam[];
+  onToggleTeam?: (t: FavTeam) => void;
 }
 
 /** Rövid nap a fejlécbe az idő mellé: „Ma”, „Holnap” vagy „szo, dec. 19.” (21:17 Laachi: ne messze és ne hosszan). */
@@ -29,7 +42,7 @@ function shortDay(d: string, today: string): string {
 }
 
 /** Esemény alsó lapon: a fejléc a sportág színében, a közepe görget, egy művelet a láblécben. */
-export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen }: Props) {
+export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen, teamFav = false, teams = [], onToggleTeam }: Props) {
   const push = usePush();
   const notify = push.on && push.prefs.favStart;
   const ref = useRef<HTMLDialogElement>(null);
@@ -263,12 +276,50 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 </div>
               </div>
             )}
+            {/* 12-19 Laachi: kedvenc csapat. A csillag a csapat minden meccsét jelöli (csak ebben a sportágban és nemben). */}
+            {teams.length === 2 && onToggleTeam && (
+              <>
+                <h3>Csapatok</h3>
+                <div className="sh-info">
+                  {teams.map((x) => (
+                    <button
+                      key={x.p.name}
+                      type="button"
+                      className={`sh-row fv-team${x.on ? ' on' : ''}`}
+                      aria-pressed={x.on}
+                      aria-label={`${x.p.name}: ${x.on ? 'kedvenc csapat, koppintással leveszed' : 'kedvenc csapatnak jelölöm'}`}
+                      onClick={() => onToggleTeam(x.t)}
+                    >
+                      <span className="sh-ic">
+                        {x.p.logo || x.p.country ? <Crest p={x.p} size={30} onDark={dark} /> : <SportGlyph e={ev} />}
+                      </span>
+                      <span className="fv-t">
+                        {x.p.name}
+                        <small>{x.on ? 'Kedvenc csapatod' : x.sub}</small>
+                      </span>
+                      <b className={`fv-star${x.on ? ' on' : ''}`} aria-hidden="true">
+                        <Icon name={x.on ? 'starF' : 'star'} />
+                      </b>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <footer className="sh-foot">
-            <button type="button" className={`sh-btn${favorite ? ' on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>
-              <Icon name={favorite ? 'starF' : 'star'} />
-              {favorite ? (notify ? 'Kedvenc · értesítést kapsz' : 'Kedvencekben') : 'Kedvencekhez'}
-            </button>
+            {teamFav ? (
+              // A csapat csillaga dönt: innen nem vehető le, a gomb csak az állapotot mutatja.
+              <button type="button" className="sh-btn on" aria-pressed="true" aria-disabled="true" aria-describedby="fv-why">
+                <Icon name="starF" />
+                Kedvenc csapatod meccse
+                <span id="fv-why" className="sr-only">A csillagot a Csapatok kártyán, a csapat mellől veheted le.</span>
+              </button>
+            ) : (
+              <button type="button" className={`sh-btn${favorite ? ' on' : ''}`} aria-pressed={favorite} onClick={() => onToggleFavorite(ev)}>
+                <Icon name={favorite ? 'starF' : 'star'} />
+                {favorite ? (notify ? 'Kedvenc · értesítést kapsz' : 'Kedvencekben') : 'Kedvencekhez'}
+              </button>
+            )}
           </footer>
         </div>
       )}

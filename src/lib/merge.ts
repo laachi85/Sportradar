@@ -1,3 +1,4 @@
+import { clubKey } from '../../shared/teams';
 import type { SportEvent, TeamLogo } from '../../shared/types';
 import { titleParts } from './title';
 import { countryFromHu, huNationName, placeInfo } from './flags';
@@ -80,17 +81,6 @@ export function mergeCompetitions(events: SportEvent[]): { events: SportEvent[];
     return { ...e, venue: e.venue ?? c.venue, country: e.country ?? c.country };
   });
   return { events: out, coveredDays, tvComp };
-}
-
-const CLUB_WORDS = new Set(['fc', 'cf', 'sc', 'ac', 'afc', 'sk', 'fk', 'kc', 'hc', 'se', 'tc', 'club', 'de', 'the', 'kk', 'cd', 'ssc', 'vfb', 'vfl', 'tsg', 'sv', 'calcio', 'rc', 'ud', 'sd', 'ca', 'bc', 'csm']);
-function clubKey(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w && !CLUB_WORDS.has(w))
-    .join(' ');
 }
 
 /**

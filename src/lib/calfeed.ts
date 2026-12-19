@@ -28,7 +28,7 @@ export function calToken(create = false): string | null {
 }
 
 export const calBody = (token: string, f: FollowState): string =>
-  JSON.stringify({ token, follow: { items: f.items ?? [], leagues: f.leagues, ...(f.tvOff?.length ? { tvOff: f.tvOff } : {}) } });
+  JSON.stringify({ token, follow: { items: f.items ?? [], leagues: f.leagues, ...(f.tvOff?.length ? { tvOff: f.tvOff } : {}), ...(f.teams?.length ? { teams: f.teams } : {}), ...(f.favOnly?.length ? { favOnly: f.favOnly } : {}) } });
 
 /** Elküldi a követést, ha a token létezik és a legutóbb elküldötthöz képest változott. true: a szerver naprakész. */
 export async function syncCal(f: FollowState): Promise<boolean> {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BY_ID, ITEMS, tvSeriesOf, upgradeLabels, type FollowState } from '../../shared/follow';
+import { cleanTeams, sameTeam, type FavTeam } from '../../shared/teams';
 import { SERIES } from '../../shared/catalog';
 import { LS_LEAGUES } from '../../shared/lsLeagues';
 import { lsLabel } from '../../shared/follow';
@@ -107,14 +108,17 @@ export function keepTvLeagues(f: FollowState, done: number): FollowState {
 }
 const TVLG_DONE = Math.max(...TV_TO_OWN.map((m) => m.v));
 
-function read(): FollowState {
+export function readFollow(): FollowState {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const v = JSON.parse(raw) as Partial<FollowState> & { tvlg?: number };
       const m = upgradeLabels(migrate({ items: Array.isArray(v.items) ? v.items : null, leagues: v.leagues ?? {} }));
       const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x) => BY_ID.has(x)) : [];
-      const base: FollowState = { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}) };
+      // 12-19: a kedvenc csapatok és a „Csak a kedvenc” is átjön (különben minden olvasás elhagyná őket).
+      const teams = cleanTeams(v.teams);
+      const favOnly = Array.isArray(v.favOnly) ? v.favOnly.filter((x) => BY_ID.has(x)) : [];
+      const base: FollowState = { items: m.items ? m.items.filter((x) => BY_ID.has(x)) : null, leagues: m.leagues, ...(tvOff.length ? { tvOff } : {}), ...(teams.length ? { teams } : {}), ...(favOnly.length ? { favOnly } : {}) };
       const done = typeof v.tvlg === 'number' ? v.tvlg : 0;
       if (done >= TVLG_DONE) return base;
       const next = keepTvLeagues(base, done);
@@ -134,9 +138,9 @@ function read(): FollowState {
 const listeners = new Set<() => void>();
 
 export function useFollow() {
-  const [state, setState] = useState<FollowState>(read);
+  const [state, setState] = useState<FollowState>(readFollow);
   useEffect(() => {
-    const l = () => setState(read());
+    const l = () => setState(readFollow());
     listeners.add(l);
     const onStorage = (e: StorageEvent) => e.key === KEY && l();
     window.addEventListener('storage', onStorage);
@@ -251,4 +255,38 @@ export function followedSeries(f0: FollowState): string[] {
     if (tvOn) for (const s of tvSeriesOf(it)) out.add(s);
   }
   return [...out];
+}
+
+/** 12-19 Laachi: kedvenc csapat be/ki (sportág + nem + fő kulcs azonosít). Az utolsó kedvenc törlésével a „Csak a kedvenc” is megszűnik abban a sportágban. */
+export function toggleTeam(f: FollowState, t: FavTeam): FollowState {
+  const cur = f.teams ?? [];
+  const has = cur.some((x) => sameTeam(x, t));
+  const teams = has ? cur.filter((x) => !sameTeam(x, t)) : [...cur, { sport: t.sport, g: t.g, name: t.name, ...(t.logo ? { logo: t.logo } : {}), keys: t.keys }];
+  const { teams: _t, favOnly: _o, ...rest } = f;
+  const sports = new Set(teams.map((x) => x.sport));
+  const favOnly = (f.favOnly ?? []).filter((id) => sports.has(BY_ID.get(id)?.sport as SportId));
+  return { ...rest, ...(teams.length ? { teams } : {}), ...(favOnly.length ? { favOnly } : {}) };
+}
+
+export function toggleFavOnly(f: FollowState, id: string): FollowState {
+  const cur = new Set(f.favOnly ?? []);
+  if (cur.has(id)) cur.delete(id);
+  else cur.add(id);
+  const { favOnly: _o, ...rest } = f;
+  return { ...rest, ...(cur.size ? { favOnly: [...cur] } : {}) };
+}
+
+/** A mentett kedvencek kulcsainak frissítése a mostani katalógusból (új névváltozat, szponzorcsere), ha változott. */
+export function refreshTeams(f: FollowState, cat: FavTeam[]): FollowState {
+  if (!f.teams?.length) return f;
+  let changed = false;
+  const teams = f.teams.map((t) => {
+    const c = cat.find((x) => x.sport === t.sport && x.g === t.g && x.keys.some((k) => t.keys.includes(k)));
+    if (!c) return t;
+    const keys = [t.keys[0]!, ...new Set([...t.keys.slice(1), ...c.keys].filter((k) => k !== t.keys[0]))].slice(0, 24);
+    if (keys.length === t.keys.length && keys.every((k, i) => k === t.keys[i])) return t;
+    changed = true;
+    return { ...t, keys };
+  });
+  return changed ? { ...f, teams } : f;
 }
