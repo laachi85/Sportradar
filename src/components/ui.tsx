@@ -610,6 +610,9 @@ function Block({ e }: { e: SportEvent }) {
  * felül „Sportág · Verseny · Szakasz” (szervezői rövidítés nélkül, teniszben WTA/ATP marad), alatta a két fél egymás alatt
  * zászlóval/címerrel, így a nevek nem vágódnak le; egyéni versenynél a futam neve.
  */
+// 12-19 20:17 Laachi látványterv-próba (sr.rowv=e): idő alatt a perc, középen a szövegek és az állás, jobb szélen kis sportcsempe, alatta TV-csempe.
+const ROWV_E = typeof localStorage !== 'undefined' && localStorage.getItem('sr.rowv') === 'e';
+
 export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boolean; stage?: boolean }) {
   const app = useApp();
   // 12-14 Laachi: a közvetítés sora is meccssorként, az adás épp zajló (vagy következő) meccsével (shownAs).
@@ -624,13 +627,13 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
   const lv = st === 'live' && e.live?.label && e.live.label !== 'Élő' ? e.live.label : '';
   // 12-19 20:09 Laachi: versenyenkénti nézetben, ha a felső sorban csak a perc lenne, az üres sornak tűnik:
   // ilyenkor a perc (vagy „Vége”) az időpont alá kerül, mint a FotMobban az állapot.
-  const minInTime = !!group && !off && !app.favs.has(e.id) && !(stage && ri.stage);
+  const minInTime = ROWV_E || (!!group && !off && !app.favs.has(e.id) && !(stage && ri.stage));
   const minTxt = pts && m ? (lv ? shortLabel(lv) : st === 'finished' ? 'Vége' : '') : '';
   const label = [fmtTime(e.start), st === 'live' ? 'élő' : '', lv, ri.sport, ri.comp, ri.stage, t.title, pts ? `${pts[0]}–${pts[1]}` : '', st === 'finished' && e.live?.label ? e.live.label : '', off]
     .filter(Boolean)
     .join(', ');
   return (
-    <button type="button" className={`a-row d-row${group ? ' g-r' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
+    <button type="button" className={`a-row d-row${group ? ' g-r' : ''}${ROWV_E ? ' e-row' : ''} ${st}`} style={sc(e)} onClick={() => app.openEvent(tv)} aria-label={label}>
       <span className="a-row-t tnum" aria-hidden="true">
         <span className="a-row-tt">
           {fmtTime(e.start)}
@@ -642,14 +645,14 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           </small>
         )}
         {/* 12-18 18:30 Laachi: a Ma listában a TV-jel az időpont alá kerül. */}
-        {chs[0] && (
+        {chs[0] && !ROWV_E && (
           <span className="a-row-tvs">
             <TvLogo channel={chs[0]} onDark={app.dark} />
           </span>
         )}
       </span>
       {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
-      {!group && (
+      {!group && !ROWV_E && (
         <span className="a-row-ic d-ic" aria-hidden="true">
           <SportGlyph e={e} />
         </span>
@@ -691,6 +694,20 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
           <b className={`d-title${st === 'cancelled' ? ' strike' : ''}`}>{t.title}</b>
         )}
       </span>
+      {ROWV_E && (!group || chs[0]) && (
+        <span className="e-tiles" aria-hidden="true">
+          {!group && (
+            <span className="e-tile e-sp">
+              <SportGlyph e={e} />
+            </span>
+          )}
+          {chs[0] && (
+            <span className="e-tile e-tv">
+              <TvLogo channel={chs[0]} onDark={app.dark} />
+            </span>
+          )}
+        </span>
+      )}
     </button>
   );
 }

@@ -831,3 +831,15 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 /* 12-19 20:09: versenyenkénti nézetben a perc az időpont alatt (nincs üres felső sor). */
 .d-tmin{font-family:'Inter Tight',system-ui,sans-serif;margin:0;white-space:normal;max-width:100%;line-height:1.2}
 .a-row.live .d-tmin{color:var(--ink)}
+/* 12-19 próba (sr.rowv=e) */
+.a-row.d-row.e-row,.a-row.d-row.e-row.g-r{grid-template-columns:52px minmax(0,1fr) auto;padding-right:12px}
+.e-tiles{display:flex;flex-direction:column;gap:4px;align-self:center}
+.e-tile{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.e-sp{background:var(--sc);color:#fff}
+.e-sp .i,.e-sp .i.si.gl{width:18px;height:18px}
+.e-tv{background:var(--chip)}
+.e-tv .tvc{display:grid;place-items:center}
+.e-tv .tvq{width:24px;height:24px;background:none!important;display:grid;place-items:center}
+.e-tv .tvq img,.e-tv img.tvl{max-width:24px;max-height:22px;height:auto;width:auto;object-fit:contain}
+.e-tv .tvt{font:700 8px/1 'Inter Tight',system-ui,sans-serif;color:var(--muted);text-align:center;overflow:hidden;max-width:26px}
+.e-row .d-tmin{margin-top:2px}
