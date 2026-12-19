@@ -49,7 +49,7 @@ export interface LiveReq {
 export function liveRequest(url: URL): LiveReq | null {
   const src = url.searchParams.get('src');
   const t = url.searchParams.get('t') ?? '';
-  if (src === 'pdc' && /^\d{1,8}$/.test(t)) return { src, urls: [`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${t}`], key: `pdc/${t}` };
+  if (src === 'pdc' && /^\d{1,8}$/.test(t)) return { src, urls: [`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${t}`, pdcFirestoreUrl(t)], key: `pdc/${t}` };
   if (src === 'wst' && /^[0-9a-f-]{36}$/.test(t)) return { src, urls: [`https://tournaments.snooker.web.gc.wstservices.co.uk/v2/${t}`], key: `wst/${t}` };
   if (src === 'ea' && /^EACLUB\d{2}$/.test(t)) return { src, urls: [`https://ea.microplustimingservices.com/api/wp/${t}/get/schedule/*/*/*/*/*`], key: `ea/${t}` };
   // World Aquatics (vízilabda-vk és Division 1): a futó versenyek eredményei egy listában (/fina/results/live)
@@ -200,5 +200,43 @@ export function lsStageLive(body: { Stages?: { Events?: LsEvent[] }[] }): Record
       const l = e.Eid ? lsLive(e) : null;
       if (l) out[e.Eid] = l;
     }
+  return out;
+}
+
+/**
+ * 12-19 Laachi („Frissült a szettek száma” a pdc.tv-n): a pdc.tv élő része a PDC saját Firestore-adatbázisából olvas
+ * (tournaments/{torna}/matches/{fixtureID}: status O = folyik, C = vége; setScore, legScore). A webes kulcs nyilvános
+ * (a pdc.tv oldalába van írva), bejelentkezés nélkül olvasható; csak a négy kellő mezőt kérjük (kb. 50 kB tornánként).
+ */
+const PDC_FS_KEY = 'AIzaSyCjME19V2rot9OJqrt96Yigqcx3B0nYMgI';
+export function pdcFirestoreUrl(t: string): string {
+  const mask = ['status', 'setScore', 'legScore', 'currentSet'].map((f) => `mask.fieldPaths=${f}`).join('&');
+  return `https://firestore.googleapis.com/v1/projects/professional-darts-corporation/databases/(default)/documents/tournaments/${t}/matches?pageSize=300&${mask}&key=${PDC_FS_KEY}`;
+}
+
+type FsVal = { integerValue?: string; stringValue?: string; mapValue?: { fields?: Record<string, FsVal> } };
+interface FsDoc {
+  name?: string;
+  fields?: Record<string, FsVal>;
+}
+const fsPair = (v: FsVal | undefined): [string, string] | null => {
+  const f = v?.mapValue?.fields;
+  const h = f?.home?.integerValue;
+  const a = f?.away?.integerValue;
+  return h != null && a != null ? [String(Number(h)), String(Number(a))] : null;
+};
+/** PDC Firestore → fixtureID → állás: szettes meccsnél a szett az állás, a felirat a leg („2–1 leg”); szett nélkül a leg az állás. */
+export function pdcFsLive(body: { documents?: FsDoc[] }): Record<string, LiveInfo> {
+  const out: Record<string, LiveInfo> = {};
+  for (const d of body.documents ?? []) {
+    const id = /\/matches\/(\d+)$/.exec(d.name ?? '')?.[1];
+    const st = d.fields?.status?.stringValue;
+    if (!id || !st) continue;
+    const sets = fsPair(d.fields?.setScore);
+    const legs = fsPair(d.fields?.legScore);
+    const bySets = sets && (sets[0] !== '0' || sets[1] !== '0' || st === 'O');
+    if (st === 'C') out[id] = { state: 'post', score: bySets ? sets : legs, label: 'Vége' };
+    else if (st === 'O') out[id] = { state: 'in', score: sets ?? legs, label: sets && legs ? `${legs[0]}–${legs[1]} leg` : 'Élő' };
+  }
   return out;
 }

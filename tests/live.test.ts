@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hunbasketPath, xKey, parseHunbasket, parseEhf, parseUefa, ehfKey, uefaKey, shortLabel, elKey, elSeason, espnDay, espnKey, labelOf, parseEl, parseEspn, wants, withLive } from '../src/lib/live';
 import { liveState } from '../src/lib/ui';
 import type { SportEvent } from '../shared/types';
-import { eaLive, waLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive } from '../shared/liveproxy';
+import { pdcFsLive, eaLive, waLive, hunbasketScore, liveRequest, liveUpstream, pdcLive, wpLive, wstLive } from '../shared/liveproxy';
 
 // Valódi ESPN-válaszok kivonata (2026-12-17/18, site.api.espn.com scoreboard).
 const comp = (h: string, a: string, hs: string, as: string) => [
@@ -380,7 +380,8 @@ describe('élő eredmények (ESPN)', () => {
 describe('élő eredmények (4. kör: darts, snooker, vízilabda)', () => {
   it('kérés-ellenőrzés: csak engedett forrás és formájú azonosító', () => {
     const q = (s: string) => liveRequest(new URL(`https://x.dev/api/live?${s}`));
-    expect(q('src=pdc&t=10873')?.urls).toEqual(['https://tournaments.darts.web.gc.pdcservices.co.uk/v2/10873']);
+    expect(q('src=pdc&t=10873')?.urls[0]).toBe('https://tournaments.darts.web.gc.pdcservices.co.uk/v2/10873');
+    expect(q('src=pdc&t=10873')?.urls[1]).toContain('/documents/tournaments/10873/matches?');
     expect(q('src=pdc&t=../x')).toBeNull();
     expect(q('src=wst&t=df07011a-74f7-490b-b5d0-0f682987c12c')?.key).toBe('wst/df07011a-74f7-490b-b5d0-0f682987c12c');
     expect(q('src=ea&t=EACLUB27')?.urls[0]).toContain('/api/wp/EACLUB27/get/schedule/');
@@ -466,5 +467,24 @@ describe('élő eredmények (World Aquatics vízilabda)', () => {
     expect(waLive(body, '9999', Date.now())).toEqual({});
     expect(xKey('worldaquatics:5763:wp:m:13')).toEqual({ q: 'src=wa&t=5763', key: '13' });
     expect(liveRequest(new URL('https://x.dev/api/live?src=wa&t=5763'))?.urls).toEqual(['https://api.worldaquatics.com/fina/results/live']);
+  });
+});
+
+describe('élő eredmények (PDC Firestore)', () => {
+  // 12-19 14:38 UTC élő: Ratajski–Long folyik (O), 1–0 szett, 0–0 leg; a lezajlottak C-vel.
+  const doc = (id: string, st: string, sets: [number, number] | null, legs: [number, number] | null) => ({
+    name: `projects/professional-darts-corporation/databases/(default)/documents/tournaments/10873/matches/${id}`,
+    fields: {
+      status: { stringValue: st },
+      ...(sets ? { setScore: { mapValue: { fields: { home: { integerValue: String(sets[0]) }, away: { integerValue: String(sets[1]) } } } } } : {}),
+      ...(legs ? { legScore: { mapValue: { fields: { home: { integerValue: String(legs[0]) }, away: { integerValue: String(legs[1]) } } } } } : {}),
+    },
+  });
+  it('folyó meccs szett + leg, vége szettel; szett nélküli (leges) torna leggel', () => {
+    const got = pdcFsLive({ documents: [doc('518542', 'O', [1, 0], [0, 0]), doc('518512', 'C', [3, 0], [0, 0]), doc('9001', 'C', [0, 0], [8, 6]), doc('9002', 'O', null, [3, 2])] });
+    expect(got['518542']).toEqual({ state: 'in', score: ['1', '0'], label: '0–0 leg' });
+    expect(got['518512']).toEqual({ state: 'post', score: ['3', '0'], label: 'Vége' });
+    expect(got['9001']).toEqual({ state: 'post', score: ['8', '6'], label: 'Vége' });
+    expect(got['9002']).toEqual({ state: 'in', score: ['3', '2'], label: 'Élő' });
   });
 });
