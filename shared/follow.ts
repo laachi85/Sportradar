@@ -2,6 +2,7 @@
 import { SERIES } from './catalog';
 import { LS_LEAGUES } from './lsLeagues';
 import type { SportEvent, SportId } from './types';
+import { cleanTeams, favTeamMatcher, type FavTeam } from './teams';
 
 /**
  * Követhető tételek. Egy tétel egy sportág (a rendszer leírása a CATALOG fölött).
@@ -266,6 +267,10 @@ export interface FollowState {
   leagues: Record<string, string[]>;
   /** 12-13 Laachi: tételek, ahol az „Egyéb TV-közvetítések” ki van kapcsolva (alapból be, így a régi követés nem változik). */
   tvOff?: string[];
+  /** 12-19 Laachi: kedvenc csapatok; meccseik mindig látszanak (a versenyszűrés felett). */
+  teams?: FavTeam[];
+  /** Tételek, ahol „Csak a kedvenc csapatom” be van kapcsolva (csak ha a sportágban van kedvenc). */
+  favOnly?: string[];
 }
 
 /**
@@ -332,11 +337,16 @@ export function makeVisible(f0: FollowState): (e: SportEvent) => boolean {
     arr.push({ it, only: it.only ? new Set(it.only) : null, tv: it.tv ?? null, on, tvOn });
     allowed.set(it.sport, arr);
   }
+  const fav = favTeamMatcher(f.teams);
+  const favSports = new Set((f.teams ?? []).map((t) => t.sport));
+  const favOnly = new Set((f.favOnly ?? []).filter((id) => favSports.has(BY_ID.get(id)?.sport as SportId)));
   return (e) => {
+    if (fav(e)) return true;
     const rules = allowed.get(e.sport);
     if (!rules) return false;
     return rules.some((r) => {
       if (r.only && !r.only.has(e.series)) return false;
+      if (favOnly.has(r.it.id)) return false;
       if (r.tv && e.name && TV_SERIES.has(e.series) && !r.tv.test(e.name)) return false;
       if (!r.on) return true;
       const i = rowOf(r.it, e);
@@ -420,5 +430,7 @@ export function cleanFollow(f: unknown): FollowState {
   const leagues: Record<string, string[]> = {};
   for (const [k, l] of Object.entries(v.leagues ?? {})) if (BY_ID.has(k) && Array.isArray(l)) leagues[k] = l.filter((x): x is string => typeof x === 'string').slice(0, 40);
   const tvOff = Array.isArray(v.tvOff) ? v.tvOff.filter((x): x is string => typeof x === 'string' && BY_ID.has(x)) : [];
-  return { items, leagues, ...(tvOff.length ? { tvOff } : {}) };
+  const teams = cleanTeams(v.teams);
+  const favOnly = Array.isArray(v.favOnly) ? v.favOnly.filter((x): x is string => typeof x === 'string' && BY_ID.has(x)) : [];
+  return { items, leagues, ...(tvOff.length ? { tvOff } : {}), ...(teams.length ? { teams } : {}), ...(favOnly.length ? { favOnly } : {}) };
 }

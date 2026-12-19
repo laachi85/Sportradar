@@ -784,3 +784,20 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-row-tvs .tvl{height:14px;max-width:48px}
 .a-row-tvs .tvt{font:600 11px/1.1 'Inter Tight',system-ui,sans-serif;color:var(--muted)}
 .a-row-tvs .tvc small{display:none}
+/* 12-19 Laachi: kedvenc csapat. A csillag 44 px-es gomb a sor végén (a Követésben a pipa tengelyén); kedvencen arany. */
+.fv-team{width:100%;text-align:left;color:inherit;font-family:inherit;background:none;border:0;cursor:pointer}
+.fv-t{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 0;flex:1;min-width:0}
+.fv-star{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--muted);align-self:center}
+.fv-star .i{width:24px;height:24px}
+.fv-star.on{color:#EAB308}
+.fv-l{color:var(--ink);padding-right:1px}
+.fv-l .f2-lm img{filter:none;opacity:1}
+.fv-g .f2-lg{padding:0}
+.fv-g .f2-gh{margin-top:16px}
+.fv-empty{display:flex;gap:12px;align-items:center;margin:0;padding:14px;border-radius:14px;background:var(--chip);color:var(--muted);font-size:14px;line-height:1.4}
+.fv-empty .i{width:22px;height:22px;flex:none}
+.sh-btn[aria-disabled='true']{cursor:default}
+@media (hover:hover){.fv-team:hover .fv-star,.fv-l:hover .fv-star{color:var(--ink)}.fv-team:hover .fv-star.on,.fv-l:hover .fv-star.on{color:#EAB308}}
+/* A #EAB308 világos háttéren ~1,9:1; a sötétebb arany 3:1 fölött (ikon). Minden csillagra. */
+[data-theme='light'] :is(.fv-star.on,.a-row-m b .fav,.d-k .fav,.sh-btn.on .i){color:#A16207}
+@media (hover:hover){[data-theme='light'] :is(.fv-team:hover .fv-star.on,.fv-l:hover .fv-star.on){color:#A16207}}

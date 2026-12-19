@@ -10,7 +10,9 @@ import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
 import { usePushSync } from './lib/push';
 import { useCalSync } from './lib/calfeed';
-import { makeVisible, useFollow } from './lib/follow';
+import { makeVisible, refreshTeams, toggleTeam, useFollow } from './lib/follow';
+import { favTeamMatcher, genderOf, sameTeam, teamCatalog, teamKey, type FavTeam } from '../shared/teams';
+import { sportById } from '../shared/catalog';
 import { fmtAgo } from './lib/format';
 import { useLive, withLive } from './lib/live';
 import { EventSheet } from './components/EventSheet';
@@ -41,7 +43,6 @@ export function App() {
   const { fav, toggle } = useFavorites();
   const [settings] = useSettings();
   const [follow, saveFollow] = useFollow();
-  usePushSync(follow, fav.events);
   useCalSync(follow);
   const [onboard, setOnboard] = useState(() => follow.items === null);
   const [open, setOpen] = useState<SportEvent | null>(null);
@@ -77,6 +78,23 @@ export function App() {
 
   const data = state.kind === 'ready' ? state.data : null;
   const extraTeams = useExtraTeams();
+  // 12-19 Laachi: kedvenc csapat. A katalógus az adatból (névváltozatok az azonos logóból); a mentett kedvencek kulcsai frissülnek.
+  const teamCat = useMemo(() => (data ? teamCatalog(data.events, data.teams ?? []) : []), [data]);
+  useEffect(() => {
+    const f2 = refreshTeams(follow, teamCat);
+    if (f2 !== follow) saveFollow(f2);
+  }, [teamCat, follow, saveFollow]);
+  const teamOf = useMemo(() => favTeamMatcher(follow.teams), [follow.teams]);
+  // Csillagos = egyenként jelölt meccs + a kedvenc csapatok meccsei. Az értesítés a jövőbeli csapatmeccseket is megkapja.
+  const teamFavIds = useMemo(() => {
+    if (!data || !follow.teams?.length) return [] as string[];
+    const from = new Date(now.getTime() - 3 * 3600_000).toISOString();
+    return data.events.filter((e) => e.start >= from && teamOf(e)).sort((a, b) => a.start.localeCompare(b.start)).map((e) => e.id);
+    // a percenkénti óra nem számít, csak az adat és a kedvencek
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, teamOf]);
+  const pushFavs = useMemo(() => [...new Set([...fav.events, ...teamFavIds])].slice(0, 300), [fav.events, teamFavIds]);
+  usePushSync(follow, pushFavs);
   const visible = useMemo(() => makeVisible(follow), [follow]);
   // 12-18: élő állás csak a követett eseményekre (a böngésző kérdezi az ESPN-t, D1 nélkül).
   const followed = useMemo(() => (data ? data.events.filter(visible) : []), [data, visible]);
@@ -125,16 +143,28 @@ export function App() {
       now,
       today: budapestDate(now),
       dark,
-      favs: new Set(fav.events),
+      favs: new Set([...fav.events, ...teamFavIds]),
       toggleFav: (id: string) => toggle('events', id),
       openEvent: setOpen,
     };
-  }, [data, live, extraTeams, visible, now, dark, fav, toggle]);
+  }, [data, live, extraTeams, visible, now, dark, fav, toggle, teamFavIds]);
+
+  /** A meccs két csapata a részletlap „Csapatok” kártyájára: a katalógus tétele (minden névváltozattal), és kedvenc-e. */
+  const sheetTeams = (e: SportEvent) => {
+    const names = e.participants.length === 2 ? e.participants : [];
+    if (names.length !== 2 || e.allDay) return [];
+    const g = genderOf(e);
+    return names.map((p) => {
+      const k = teamKey(p.name);
+      const t: FavTeam = teamCat.find((x) => x.sport === e.sport && x.g === g && x.keys.includes(k)) ?? { sport: e.sport, g, name: p.name, ...(p.logo ? { logo: p.logo } : {}), keys: [k] };
+      return { t: { ...t, name: p.name }, p, on: (follow.teams ?? []).some((x) => sameTeam(x, t)), sub: `${g === 'w' ? 'Női' : 'Férfi'} ${sportById(e.sport).name.toLowerCase()}` };
+    });
+  };
 
   if (onboard) {
     return (
       <main className="app">
-        <Follow first dark={dark} follow={follow} save={saveFollow} onDone={() => setOnboard(false)} />
+        <Follow first dark={dark} follow={follow} save={saveFollow} onDone={() => setOnboard(false)} teams={teamCat} events={data?.events ?? []} now={now} />
       </main>
     );
   }
@@ -157,7 +187,7 @@ export function App() {
         {state.kind === 'error' && (
           <Empty art="offline" full title="Nem érjük el a naptárat" text={`${state.message} Ellenőrizd az internetkapcsolatot, majd próbáld újra.`} action={{ label: 'Újrapróbálás', onClick: () => void reload() }} />
         )}
-        {tab === 'koves' && <Follow first={false} dark={dark} follow={follow} save={saveFollow} />}
+        {tab === 'koves' && <Follow first={false} dark={dark} follow={follow} save={saveFollow} teams={teamCat} events={data?.events ?? []} now={now} />}
         {app && (
           <AppCtx.Provider value={app}>
             {tab === 'ma' && <Today />}
@@ -167,6 +197,9 @@ export function App() {
               ev={open ? withLive(open, live.get(open.id)) : null}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
               favorite={open ? app.favs.has(open.id) : false}
+              teamFav={open ? !!teamOf(open) : false}
+              teams={open ? sheetTeams(open) : []}
+              onToggleTeam={(t) => saveFollow(toggleTeam(follow, t))}
               now={now}
               dark={dark}
               onClose={() => setOpen(null)}
