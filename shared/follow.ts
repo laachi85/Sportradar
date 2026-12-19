@@ -1,5 +1,6 @@
 /** Követhető tételek és a láthatósági szabály: a kliens és a worker (értesítések) közösen használja. */
 import { SERIES } from './catalog';
+import { LS_LEAGUES } from './lsLeagues';
 import type { SportEvent, SportId } from './types';
 
 /**
@@ -61,6 +62,12 @@ const H = (label: string, ...series: string[]): League => ({ label, series, sec:
 const W = (label: string, ...series: string[]): League => ({ label, series, sec: 'world' });
 const E = (label: string, ...series: string[]): League => ({ label, series, sec: 'europe' });
 const P = (label: string, ...series: string[]): League => ({ label, series, sec: 'pro' });
+/** 12-19: a livescore-ligák sportáganként (a Követés-címke a név zárójel nélkül). */
+const LSX = (series: string): League => P(lsLabel(LS_LEAGUES.find((l) => l.series === series)!.name), series);
+/** Ami nincs külön helyre téve (LS_PLACED), az a sportág végére kerül. */
+const LS_PLACED = new Set(['league-one', 'league-two', 'de-3liga', 'serieb', 'frauen-bl', 'wsl']);
+const LSP = (sport: SportId): League[] => LS_LEAGUES.filter((l) => l.sport === sport && !LS_PLACED.has(l.series)).map((l) => P(lsLabel(l.name), l.series));
+export const lsLabel = (name: string): string => name.replace(/\s*\([^)]*\)\s*$/, '');
 /** Kupasor: ugyanabból a sorozatból a „Kupa” nevű események (a bajnokság sora a többit kapja). */
 const CUP = /Kupa|Pokal/i;
 const HC = (label: string, ...series: string[]): League => ({ label, series, sec: 'hun', re: CUP });
@@ -97,19 +104,19 @@ const RAW: FollowGroup[] = [
       { id: 'americanfootball', name: 'Amerikai foci', sport: 'americanfootball', org: 'NFL', lg: [KS('og', 'af-og'), P('NFL', 'nfl')] },
       { id: 'baseball', name: 'Baseball', sport: 'baseball', org: 'MLB', lg: [KS('og', 'baseball-og'), P('MLB', 'mlb')] },
       { id: 'fieldhockey', name: 'Gyephoki', sport: 'fieldhockey', org: 'FIH · EuroHockey', lg: [K('og', 'fih-champs'), W('FIH Pro League', 'fih-pro-league'), W('Pánamerikai Játékok', 'fih-champs'), K('ec', 'fih-champs'), E('Euro Hockey League', 'fih-club')] },
-      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [H('Erste Liga', 'hun-hockey'), H('Magyar Kupa', 'hun-hockey-cup'), KS('wc', 'iihf'), E('Spengler-kupa', 'spengler'), P('NHL', 'nhl')] },
+      { id: 'hockey', name: 'Jégkorong', sport: 'hockey', org: 'MJSZ · IIHF · NHL', lg: [H('Erste Liga', 'hun-hockey'), H('Magyar Kupa', 'hun-hockey-cup'), KS('wc', 'iihf'), E('Spengler-kupa', 'spengler'), P('NHL', 'nhl'), ...LSP('hockey')] },
       {
         id: 'handball', name: 'Kézilabda', sport: 'handball', org: 'MKSZ · IHF · EHF · HBL',
         lg: [H('K&H Férfi Liga (NB I)', 'hun-hb-men'), H('K&H Női Liga (NB I)', 'hun-hb-women'), HC('Férfi Magyar Kupa', 'hun-hb-men'), HC('Női Magyar Kupa', 'hun-hb-women'), K('og', 'hb-champs'), K('wc', 'hb-champs', 'ehf'), K('ec', 'hb-champs', 'ehf'), E('EHF Bajnokok Ligája, Európa-liga', 'ehf'), P('Német bajnokság', 'hbl'), PC('Német Kupa, Szuperkupa', 'hbl')],
       },
       {
         id: 'basketball', name: 'Kosárlabda', sport: 'basketball', org: 'MKOSZ · FIBA · Euroleague · NBA',
-        lg: [H('Férfi NB I A', 'hun-bb-men'), H('Női NB I A', 'hun-bb-women'), K('og', 'bb-champs'), K('wc', 'bb-champs'), K('ec', 'bb-champs'), E('Euroliga', 'euroleague'), P('NBA', 'nba')],
+        lg: [H('Férfi NB I A', 'hun-bb-men'), H('Női NB I A', 'hun-bb-women'), K('og', 'bb-champs'), K('wc', 'bb-champs'), K('ec', 'bb-champs'), E('Euroliga', 'euroleague'), P('NBA', 'nba'), ...LSP('basketball')],
       },
       { id: 'cricket', name: 'Krikett', sport: 'cricket', org: 'ICC · IPL · Big Bash', lg: [K('og', 'cricket-intl'), W('Válogatottak és ICC-tornák', 'cricket-intl'), P('Ligák (IPL, Big Bash, The Hundred…)', 'cricket-league')] },
       {
         id: 'soccer', name: 'Labdarúgás', sport: 'soccer', org: 'MLSZ · FIFA · UEFA · Premier League · LaLiga · DFL · Serie A · LFP · Liga Portugal · TFF · SPL',
-        lg: [H('NB I', 'hun-nb1'), H('NB II', 'hun-nb2'), H('Női NB I', 'hun-soccer-women'), H('Férfi futsal NB I', 'hun-futsal-men'), H('Női futsal NB I', 'hun-futsal-women'), KS('og', 'soccer-og'), KS('wc', 'wc'), KS('ec', 'euro'), E('Nemzetek Ligája', 'unl'), E('U21-es Európa-bajnokság', 'euro-u21'), E('Női Európa-bajnokság', 'euro-women'), E('Bajnokok Ligája', 'ucl'), E('Európa-liga', 'uel'), E('Konferencialiga', 'uecl'), E('Női Bajnokok Ligája', 'uwcl'), E('Futsal Bajnokok Ligája', 'futsal-cl'), P('Premier League', 'epl'), P('Angol másodosztály', 'championship'), P('FA-kupa', 'fa-cup'), P('Angol Ligakupa', 'efl-cup'), P('Angol Szuperkupa', 'community-shield'), P('La Liga', 'laliga'), P('Spanyol másodosztály', 'laliga2'), P('Spanyol Kupa', 'copa-del-rey'), P('Spanyol Szuperkupa', 'supercopa'), P('Bundesliga', 'bundesliga'), P('Bundesliga 2', 'bundesliga2'), P('Német Kupa', 'dfb-pokal'), P('Német Szuperkupa', 'dfl-supercup'), P('Serie A', 'seriea'), P('Olasz Kupa', 'coppa-italia'), P('Olasz Szuperkupa', 'supercoppa'), P('Ligue 1', 'ligue1'), P('Francia Kupa', 'coupe-de-france'), P('Francia Szuperkupa', 'trophee-champions'), P('Portugál bajnokság', 'liga-portugal'), P('Portugál Kupa', 'taca-portugal'), P('Skót bajnokság', 'scottish-prem'), P('Skót Kupa', 'scottish-cup'), P('Skót Ligakupa', 'scottish-league-cup'), P('Török bajnokság', 'super-lig'), P('Szaúdi bajnokság', 'saudi-pro'), P('Szaúdi Király-kupa', 'kings-cup')],
+        lg: [H('NB I', 'hun-nb1'), H('NB II', 'hun-nb2'), H('Női NB I', 'hun-soccer-women'), H('Férfi futsal NB I', 'hun-futsal-men'), H('Női futsal NB I', 'hun-futsal-women'), KS('og', 'soccer-og'), KS('wc', 'wc'), KS('ec', 'euro'), E('Nemzetek Ligája', 'unl'), E('U21-es Európa-bajnokság', 'euro-u21'), E('Női Európa-bajnokság', 'euro-women'), E('Bajnokok Ligája', 'ucl'), E('Európa-liga', 'uel'), E('Konferencialiga', 'uecl'), E('Női Bajnokok Ligája', 'uwcl'), E('Futsal Bajnokok Ligája', 'futsal-cl'), P('Premier League', 'epl'), P('Angol másodosztály', 'championship'), LSX('league-one'), LSX('league-two'), P('FA-kupa', 'fa-cup'), P('Angol Ligakupa', 'efl-cup'), P('Angol Szuperkupa', 'community-shield'), P('La Liga', 'laliga'), P('Spanyol másodosztály', 'laliga2'), P('Spanyol Kupa', 'copa-del-rey'), P('Spanyol Szuperkupa', 'supercopa'), P('Bundesliga', 'bundesliga'), P('Bundesliga 2', 'bundesliga2'), LSX('de-3liga'), P('Német Kupa', 'dfb-pokal'), P('Német Szuperkupa', 'dfl-supercup'), P('Serie A', 'seriea'), LSX('serieb'), P('Olasz Kupa', 'coppa-italia'), P('Olasz Szuperkupa', 'supercoppa'), P('Ligue 1', 'ligue1'), P('Francia Kupa', 'coupe-de-france'), P('Francia Szuperkupa', 'trophee-champions'), P('Portugál bajnokság', 'liga-portugal'), P('Portugál Kupa', 'taca-portugal'), P('Skót bajnokság', 'scottish-prem'), P('Skót Kupa', 'scottish-cup'), P('Skót Ligakupa', 'scottish-league-cup'), P('Török bajnokság', 'super-lig'), P('Szaúdi bajnokság', 'saudi-pro'), P('Szaúdi Király-kupa', 'kings-cup'), ...LSP('soccer'), LSX('frauen-bl'), LSX('wsl')],
       },
       {
         id: 'rugby', name: 'Rögbi', sport: 'rugby', org: 'World Rugby · Six Nations · EPCR · Premiership · LNR · URC',

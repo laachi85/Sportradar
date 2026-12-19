@@ -76,3 +76,93 @@ describe('ATP Challenger (livescore.com)', () => {
     expect(g.leagues.tennis).toEqual(['Grand Slam']);
   });
 });
+
+// 12-19 Laachi „Mind jöhet”: további foci-, hoki- és kosárligák a livescore-ról.
+import { LS_LEAGUES, lsTeamLive, makeLsLeague, pickStages } from '../shared/adapters/livescoreLeagues';
+import { lsmStageLive } from '../shared/liveproxy';
+import { LS_GROUPS } from '../shared/pipeline';
+
+describe('livescore-ligák', () => {
+  const ctx = (now = '2026-12-19T15:00:00Z') =>
+    fixtureCtx(now, [
+      [/category\/hockey\/sweden\//, 'livescore_category_hockey_sweden.json'],
+      [/stage\/hockey\/sweden\/shl\//, 'livescore_stage_hockey_sweden_shl.json'],
+      [/category\/basketball\/adriatic\//, 'livescore_category_basketball_adriatic.json'],
+      [/stage\/basketball\/adriatic\/aba-league-group-a\//, 'livescore_stage_basketball_adriatic_aba-league-group-a.json'],
+      [/stage\/basketball\/adriatic\/aba-league-group-b\//, 'livescore_stage_basketball_adriatic_aba-league-group-b.json'],
+    ]);
+  const lg = (s: string) => LS_LEAGUES.find((l) => l.series === s)!;
+
+  it('szakaszválasztás: a mostani fő szakasz, a régi rájátszás nem; az új rájátszás igen', () => {
+    const st = [
+      { Sid: '25340', Snm: 'SHL', Scd: 'shl' },
+      { Sid: '24818', Snm: 'SHL: Play-off', Scd: 'shl-play-off' },
+      { Sid: '22000', Snm: 'SHL', Scd: 'shl-2024' },
+    ];
+    expect(pickStages(lg('shl'), st).map((s) => s.Scd)).toEqual(['shl']);
+    expect(pickStages(lg('shl'), [...st, { Sid: '27500', Snm: 'SHL: Play-off', Scd: 'shl-play-off-2027' }]).map((s) => s.Scd)).toEqual(['shl', 'shl-play-off-2027']);
+    // csoportos liga: mindkét csoport
+    const aba = [{ Sid: '18847', Snm: 'ABA League', Scd: 'aba-league' }, { Sid: '26291', Snm: 'ABA League: Group A', Scd: 'a' }, { Sid: '26290', Snm: 'ABA League: Group B', Scd: 'b' }, { Sid: '25156', Snm: 'ABA League: Play-off', Scd: 'po' }];
+    expect(pickStages(lg('aba'), aba).map((s) => s.Scd)).toEqual(['a', 'b']);
+  });
+
+  it('SHL: meccsek csapatlogóval, élő harmaddal, forduló nélkül (a forrás nem számozza)', async () => {
+    const out = await makeLsLeague(lg('shl')).run(ctx());
+    expect(out.length).toBeGreaterThan(10);
+    for (const e of out) {
+      expect(e.id).toMatch(/^lsm:hockey:sweden:shl:\d+$/);
+      expect(e.series).toBe('shl');
+      expect(e.participants).toHaveLength(2);
+      expect(e.name).not.toMatch(/forduló/);
+    }
+    expect(out.every((e) => e.participants.every((p) => !p.logo || p.logo.startsWith('https://lsm-static-prod.livescore.com/medium/')))).toBe(true);
+    expect(out.some((e) => e.status === 'live')).toBe(true);
+    const items = lsmStageLive(JSON.parse(fixture('livescore_stage_hockey_sweden_shl.json')), 'hockey');
+    expect(Object.values(items).some((i) => i.state === 'in' && i.label === '1. harmad')).toBe(true);
+  });
+
+  it('ABA: két csoport, „A csoport, 12. forduló” a névben; 45 napon túli meccs nincs', async () => {
+    const out = await makeLsLeague(lg('aba')).run(ctx('2026-12-01T12:00:00Z'));
+    expect(out.some((e) => /^A csoport, \d+\. forduló: /.test(e.name))).toBe(true);
+    expect(out.some((e) => /^B csoport, \d+\. forduló: /.test(e.name))).toBe(true);
+    expect(out.every((e) => Date.parse(e.start) <= Date.parse('2026-12-01T12:00:00Z') + 45 * 86400_000)).toBe(true);
+  });
+
+  it('állapotfeliratok', () => {
+    expect(lsTeamLive('soccer', { Eid: '1', Eps: "67'", Epr: 1, Tr1: '1', Tr2: '0' })).toEqual({ state: 'in', score: ['1', '0'], label: "67'" });
+    expect(lsTeamLive('soccer', { Eid: '1', Eps: 'HT', Epr: 1, Tr1: '0', Tr2: '0' })?.label).toBe('Félidő');
+    expect(lsTeamLive('basketball', { Eid: '1', Eps: 'Q3', Epr: 1, Tr1: '60', Tr2: '58' })?.label).toBe('3. negyed');
+    expect(lsTeamLive('hockey', { Eid: '1', Eps: 'OT', Epr: 2, Tr1: '3', Tr2: '2' })?.label).toBe('Vége (hosszabbítás)');
+    expect(lsTeamLive('hockey', { Eid: '1', Eps: 'OT', Epr: 1, Tr1: '2', Tr2: '2' })?.label).toBe('Hosszabbítás');
+    expect(lsTeamLive('soccer', { Eid: '1', Eps: 'NS', Epr: 0 })).toBeNull();
+    expect(lsTeamLive('soccer', { Eid: '1', Eps: 'Postp.', Epr: 4 })?.off).toBe('postponed');
+  });
+
+  it('élő kérés, csoportok, Követés', () => {
+    const k = xKey('lsm:hockey:sweden:shl:1778700')!;
+    expect(k).toEqual({ q: 'src=lsm&sp=hockey&c=sweden&s=shl', key: '1778700' });
+    expect(liveRequest(new URL(`https://x/api/live?${k.q}`))!.urls[0]).toBe('https://prod-public-api.livescore.com/v1/api/app/stage/hockey/sweden/shl/0?MD=1');
+    expect(liveRequest(new URL('https://x/api/live?src=lsm&sp=hockey&c=narnia&s=shl'))).toBeNull();
+    expect(LS_GROUPS.flat().sort()).toEqual(LS_LEAGUES.map((l) => l.key).sort());
+    expect(refreshGroup('ls-shl', null)).toMatch(/^L[012]$/);
+    for (const l of LS_LEAGUES) {
+      expect(SERIES.some((s) => s.id === l.series && s.sport === l.sport)).toBe(true);
+      expect(BY_ID.get(l.sport)!.lg.some((x) => x.series.includes(l.series))).toBe(true);
+    }
+  });
+});
+
+describe('livescore-ligák: forduló pótlása', () => {
+  it('„Regular Season” helyett a szomszédos meccsek fordulója', async () => {
+    const { stageToEvents, LS_LEAGUES: LL } = await import('../shared/adapters/livescoreLeagues');
+    const l = LL.find((x) => x.series === 'de-3liga')!;
+    const T = (n: string) => [{ Nm: n }];
+    const st = { Sid: '1', Snm: '3. Liga', Scd: '3-liga', Events: [
+      { Eid: '1', T1: T('A'), T2: T('B'), ErnInf: '17', Esd: 20261212140000 },
+      { Eid: '2', T1: T('C'), T2: T('D'), ErnInf: '18', Esd: 20261219140000 },
+      { Eid: '3', T1: T('E'), T2: T('F'), ErnInf: 'Regular Season', Esd: 20261219140000 },
+    ] };
+    const out = stageToEvents(l, st, 'germany', { now: new Date('2026-12-19T10:00:00Z'), fetchText: async () => '' });
+    expect(out.find((e) => e.id.endsWith(':3'))!.name).toBe('18. forduló: E – F');
+  });
+});

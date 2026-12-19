@@ -4,6 +4,7 @@ import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { livescoreTennis } from './adapters/livescore';
+import { LS_LEAGUES, makeLsLeague } from './adapters/livescoreLeagues';
 import { worldAquatics } from './adapters/worldAquatics';
 import { ijf } from './adapters/ijf';
 import { uci } from './adapters/uci';
@@ -131,6 +132,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'dataproject', adapter: dataproject },
   { key: 'cevclubs', adapter: cevclubs },
   { key: 'majors', adapter: majors },
+  ...LS_LEAGUES.map((l) => ({ key: l.key, adapter: makeLsLeague(l) })),
 ];
 
 /**
@@ -184,8 +186,15 @@ export const GROUP_F: string[] = F_KEYS.map((k) => `espn-${k}`).filter((k) => ES
  */
 export const TENNIS_F = 'livescore-tennis';
 const isF = (k: string) => GROUP_F.includes(k) || k === TENNIS_F;
+/**
+ * 12-19 Laachi „Mind jöhet”: a livescore további 31 ligája (ligánként ország-lista + 1–2 szakasz, a szakasz ~200–300 kB).
+ * Saját cronon (LS_CRON, óránként :47), három részre bontva, így egy liga 3 óránként frissül, egy futás ≈ 10 liga ≈ 25 lekérés.
+ */
+const LS_KEYS = LS_LEAGUES.map((l) => l.key);
+const isL = (k: string) => LS_KEYS.includes(k);
+export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => LS_KEYS.filter((_, i) => i % 3 === h));
 const ALL_GROUPS: string[][] = [
-  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isL(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
@@ -200,13 +209,17 @@ export const ADAPTER_GROUPS: string[][] = ALL_GROUPS.map((g) => g.filter((k) => 
 export const EXTRA_SOCCER_GROUPS: string[][] = [0, 1].map((h) => [...GROUP_F.filter((k, i) => i % 2 === h && !CF_BLOCKED.has(k)), TENNIS_F]);
 
 /** A kézi frissítés csoportja: forráskulcs alapján (pl. europeanaquatics), csoportszámmal, vagy paraméter nélkül az óra szerinti. */
-export function refreshGroup(source: string | null, group: string | null, now = new Date()): number | 'F' | null {
+export type RefreshGroup = number | 'F' | 'L0' | 'L1' | 'L2';
+export function refreshGroup(source: string | null, group: string | null, now = new Date()): RefreshGroup | null {
   if (source) {
     const i = ADAPTER_GROUPS.findIndex((g) => g.includes(source));
     if (i >= 0) return i;
+    const l = LS_GROUPS.findIndex((g) => g.includes(source));
+    if (l >= 0) return `L${l}` as RefreshGroup;
     return EXTRA_SOCCER_GROUPS.some((g) => g.includes(source)) ? 'F' : null;
   }
   if (group === 'F') return 'F';
+  if (group === 'L0' || group === 'L1' || group === 'L2') return group;
   if (group !== null) return /^\d$/.test(group) && Number(group) < ADAPTER_GROUPS.length ? Number(group) : null;
   return now.getUTCHours() % ADAPTER_GROUPS.length;
 }

@@ -62,7 +62,7 @@ describe('TV-ben látható további foci', () => {
     expect(after.leagues.soccer).not.toContain('Bundesliga');
     // egyszer fut: utána ki lehet kapcsolni, és kikapcsolva marad
     const off = toggleLeague(after, 'soccer', 'Török bajnokság');
-    expect(keepTvLeagues(off, 4)).toBe(off);
+    expect(keepTvLeagues(off, Math.max(...TV_TO_OWN.map((m) => m.v)))).toBe(off);
     // 12-14: a 4. körben a spanyol másodosztály jön be
     expect(keepTvLeagues(off, 3).leagues.soccer).toContain('Spanyol másodosztály');
     // aki az első átállást már megkapta (tvlg 1), annál csak a második kör új versenyei jönnek, a kikapcsolt marad ki
@@ -84,13 +84,16 @@ describe('Követés: klubfoci rendje', () => {
     const labels = BY_ID.get('soccer')!.lg.map((l) => l.label);
     const club = labels.slice(labels.indexOf('Premier League'));
     expect(club).toEqual([
-      'Premier League', 'Angol másodosztály', 'FA-kupa', 'Angol Ligakupa', 'Angol Szuperkupa',
+      'Premier League', 'Angol másodosztály', 'Angol harmadosztály', 'Angol negyedosztály', 'FA-kupa', 'Angol Ligakupa', 'Angol Szuperkupa',
       'La Liga', 'Spanyol másodosztály', 'Spanyol Kupa', 'Spanyol Szuperkupa',
-      'Bundesliga', 'Bundesliga 2', 'Német Kupa', 'Német Szuperkupa',
-      'Serie A', 'Olasz Kupa', 'Olasz Szuperkupa',
+      'Bundesliga', 'Bundesliga 2', 'Német harmadosztály', 'Német Kupa', 'Német Szuperkupa',
+      'Serie A', 'Olasz másodosztály', 'Olasz Kupa', 'Olasz Szuperkupa',
       'Ligue 1', 'Francia Kupa', 'Francia Szuperkupa',
       'Portugál bajnokság', 'Portugál Kupa', 'Skót bajnokság', 'Skót Kupa', 'Skót Ligakupa', 'Török bajnokság',
       'Szaúdi bajnokság', 'Szaúdi Király-kupa',
+      // 12-19: livescore-ligák
+      'Holland bajnokság', 'Belga bajnokság', 'Svájci bajnokság', 'Görög bajnokság', 'Horvát bajnokság', 'Román bajnokság', 'MLS',
+      'Német női bajnokság', 'Angol női bajnokság',
     ]);
   });
 });
