@@ -14,8 +14,10 @@ interface UciResponse {
 }
 
 /** Lekérdezett szakág + osztály → sorozat. Csak a világkupa, World Tour és világbajnokság szintje. */
-const QUERIES: { disc: string; cls: string; series: string; women?: boolean }[] = [
+const QUERIES: { disc: string; cls: string; series: string; women?: boolean; keep?: RegExp }[] = [
   { disc: 'ROA', cls: '2.UWT', series: 'uci-road' },
+  // 12-19 Laachi: a Tour de Hongrie (2.Pro) külön sorban; ebből az osztályból csak ez kell
+  { disc: 'ROA', cls: '2.Pro', series: 'uci-road', keep: /Tour de Hongrie/i },
   { disc: 'ROA', cls: '1.UWT', series: 'uci-road' },
   { disc: 'ROA', cls: '2.WWT', series: 'uci-road', women: true },
   { disc: 'ROA', cls: '1.WWT', series: 'uci-road', women: true },
@@ -46,7 +48,7 @@ export function parseUciDates(s: string): [string, string] | null {
   return [start, end];
 }
 
-const FEATURED = /Tour de France|Giro d'Italia|Vuelta a España|Milano[- ]Sanremo|Ronde van Vlaanderen|Tour des Flandres|Paris[- ]Roubaix|Liège|Il Lombardia|World Championships/i;
+const FEATURED = /Tour de France|Giro d'Italia|Vuelta.*España|Tour de Hongrie|Milano[- ]Sanremo|Ronde van Vlaanderen|Tour des Flandres|Paris[- ]Roubaix|Liège|Il Lombardia|World Championships/i;
 
 /** Rövidebb, tisztább név: évszám, „UCI” előtag és dupla szóköz nélkül; a női verseny jelölve. */
 export function uciName(name: string, women: boolean): string {
@@ -80,7 +82,7 @@ export const uci: Adapter = {
         for (const d of month.items ?? []) {
           for (const it of d.items ?? []) {
             const key = it.detailsLink?.url ?? `${q.disc}:${it.name}:${it.dates}`;
-            if (seen.has(key) || /junior|U23|snow bike|eliminator|marathon/i.test(it.name)) continue;
+            if (seen.has(key) || /junior|U23|snow bike|eliminator|marathon/i.test(it.name) || (q.keep && !q.keep.test(it.name))) continue;
             const dates = parseUciDates(it.dates);
             if (!dates || dates[1] < from) continue;
             const id = key.match(/(\d+)$/)?.[1] ?? key;

@@ -66,6 +66,9 @@ export function champKind(name: string | undefined): Kind | null {
 
 const H = (label: string, ...series: string[]): League => ({ label, series, sec: 'hun' });
 const W = (label: string, ...series: string[]): League => ({ label, series, sec: 'world' });
+/** 12-19 Laachi: a három nagy körverseny (a női változatukkal) és az öt monumentum külön sorban az országúti versenyek közül. */
+const GRAND_TOUR = /Tour de France|Giro d'Italia|Vuelta(?! a (?!Espa))/i;
+const MONUMENT = /Milano[- ]?San ?remo|Ronde van Vlaanderen|Tour des Flandres|Paris[- ]Roubaix|Liège[- ]Bastogne[- ]Liège|Il Lombardia/i;
 const E = (label: string, ...series: string[]): League => ({ label, series, sec: 'europe' });
 const P = (label: string, ...series: string[]): League => ({ label, series, sec: 'pro' });
 /** 12-19: a livescore-ligák sportáganként (a Követés-címke a név zárójel nélkül). */
@@ -212,7 +215,7 @@ const RAW: FollowGroup[] = [
       { id: 'athletics', name: 'Atlétika', sport: 'athletics', org: 'World Athletics', lg: [K('og', 'athletics-champs'), K('wc', 'athletics-champs'), W('Gyémánt Liga', 'diamond-league'), W('Országúti futás', 'athletics-road'), W('Egyéb versenyek', 'athletics-other'), K('ec', 'athletics-champs')] },
       {
         id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI',
-        lg: [K('og', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), K('wc', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), W('Országúti', 'uci-road'), { ...W('Ciklokrossz', 'uci-cx'), tvRe: /Ciklokrossz|Cyclo-?cross|Terepkerékpár|Superprestige|X2O|Exact Cross/i }, { ...W('Pálya', 'uci-track'), tvRe: /Pályakerékpár|Track Cycling|Track Champions League/i }, { ...W('Hegyikerékpár', 'uci-mtb'), tvRe: /Hegyi-?kerékpár|Terepkerékpár|Mountain ?bike|\bMTB\b/i }, { ...W('BMX', 'uci-bmx'), tvRe: /\bBMX\b/i }, { ...W('Gravel', 'uci-gravel'), tvRe: /Gravel/i }],
+        lg: [{ label: 'Tour de Hongrie', series: ['uci-road'], sec: 'hun', re: /Tour de Hongrie/i, tvRe: /Tour de Hongrie/i }, K('og', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), K('wc', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), { ...W('Nagy körversenyek (Tour, Giro, Vuelta)', 'uci-road'), re: GRAND_TOUR, tvRe: GRAND_TOUR }, { ...W('Monumentumok', 'uci-road'), re: MONUMENT, tvRe: MONUMENT }, W('Többi World Tour verseny', 'uci-road'), { ...W('Ciklokrossz', 'uci-cx'), tvRe: /Ciklokrossz|Cyclo-?cross|Terepkerékpár|Superprestige|X2O|Exact Cross/i }, { ...W('Pálya', 'uci-track'), tvRe: /Pályakerékpár|Track Cycling|Track Champions League/i }, { ...W('Hegyikerékpár', 'uci-mtb'), tvRe: /Hegyi-?kerékpár|Terepkerékpár|Mountain ?bike|\bMTB\b/i }, { ...W('BMX', 'uci-bmx'), tvRe: /\bBMX\b/i }, { ...W('Gravel', 'uci-gravel'), tvRe: /Gravel/i }],
       },
       { id: 'pentathlon', name: 'Öttusa', sport: 'pentathlon', org: 'UIPM', lg: [K('og', 'uipm'), K('wc', 'uipm'), W('Világkupa', 'uipm'), K('ec', 'uipm')] },
       { id: 'triathlon', name: 'Triatlon', sport: 'triathlon', org: 'World Triathlon · PTO', lg: [K('og', 'tri-champs'), K('wc', 'tri-champs'), W('T50 vb-sorozat', 'tri-wtcs'), W('T100 (hosszú táv)', 'tri-t100'), W('Világkupa, Európa-kupa', 'tri-wc'), K('ec', 'tri-champs'), K('eg', 'tri-champs')] },
@@ -372,6 +375,8 @@ export function makeVisible(f0: FollowState): (e: SportEvent) => boolean {
 const OLD_LABELS: Record<string, Record<string, string[]>> = {
   // 12-19: a WEC sor neve Le Mans-szal bővült
   autosport: { 'Hosszútávú-vb (WEC)': ['wec'] },
+  // 12-19 Laachi: az Országúti sor szétvált (nagy körversenyek, monumentumok, többi, Tour de Hongrie); „=” előtag: sor neve, nem sorozat
+  cycling: { 'Országúti': ['=Nagy körversenyek (Tour, Giro, Vuelta)', '=Monumentumok', '=Többi World Tour verseny', '=Tour de Hongrie'] },
   americanfootball: { 'Olimpia (flag football)': ['af-og'] },
   baseball: { 'Olimpia (baseball, softball)': ['baseball-og'] },
   fieldhockey: { 'Eb, Pánamerikai Játékok': ['fih-champs'] },
@@ -418,11 +423,17 @@ export function upgradeLabels(f: FollowState): FollowState {
     if (!it) continue;
     const labels = new Set(it.lg.map((l) => l.label));
     if (chosen.every((l) => labels.has(l))) continue;
-    // a régi választás sorozatai (a megmaradt címkékéi is), és minden új sor, amely ezek közül bármelyiket fedi
     const old = OLD_LABELS[id] ?? {};
-    const series = new Set(chosen.flatMap((l) => old[l] ?? it.lg.find((x) => x.label === l)?.series ?? []));
-    const keep = new Set(chosen.filter((l) => labels.has(l) && !old[l]));
-    (leagues ??= { ...f.leagues })[id] = it.lg.filter((l) => keep.has(l.label) || l.series.some((s) => series.has(s))).map((l) => l.label);
+    // a régi (megszűnt) sorok sorozatai és a megmaradt sorokéi; „=” előtag: új sor neve. A nagy torna sora (Olimpia, Vb)
+    // sok szakágat fog, ezért egy megmaradt szakági sor sorozata nem kapcsolja be (pl. Pálya → Olimpia).
+    const refs = chosen.filter((l) => old[l]).flatMap((l) => old[l]!);
+    const oldSeries = new Set(refs.filter((r) => !r.startsWith('=')));
+    const kept = chosen.filter((l) => labels.has(l) && !old[l]);
+    const keptSeries = new Set(kept.flatMap((l) => it.lg.find((x) => x.label === l && !x.kind)?.series ?? []));
+    const keep = new Set([...kept, ...refs.filter((r) => r.startsWith('=')).map((r) => r.slice(1))]);
+    (leagues ??= { ...f.leagues })[id] = it.lg
+      .filter((l) => keep.has(l.label) || l.series.some((s) => oldSeries.has(s) || (!l.kind && keptSeries.has(s))))
+      .map((l) => l.label);
   }
   return leagues ? { ...f, leagues } : f;
 }
