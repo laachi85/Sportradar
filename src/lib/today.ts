@@ -24,14 +24,13 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
       return st(e) === 'live' || (e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e)));
     })
     .sort((a, b) => at(a) - at(b));
-  // A ma lezajlottak is látszanak (kiszürkítve), a legutóbbi elöl.
+  // A ma lezajlottak is látszanak (kiszürkítve). 12-19 22:08 Laachi: időrendben, a legkorábbi elöl, mint a lista többi része.
   const finished = timed
     .filter((e) => {
       const s = ses(e);
       return s ? st(e) !== 'live' && s[1] < now : e.startDate === today && st(e) === 'finished';
     })
-    .sort((a, b) => at(a) - at(b))
-    .reverse();
+    .sort((a, b) => at(a) - at(b));
   const done = finished.length;
   // Ma zajló egész napos esemény; az időpont nélküli meccs is ide tartozik, csak nem „Élő” (ui.ts liveState).
   // 12-15 Laachi: az elmaradt verseny is látsszon („Elmarad” jellel), ne csak a részletlapon; a Naptár is így mutatja.
