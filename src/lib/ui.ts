@@ -180,7 +180,12 @@ export function streamsFor(series: string, channels: string[]): StreamOpt[] {
 
 export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
 
-const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600, darts: 60 };
+const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600, darts: 60, snooker: 180 };
+
+/** A meccs várható vége: a forrás vége, különben a sportág szokásos hossza. */
+export function expectedEnd(e: SportEvent): number {
+  return e.end ? Date.parse(e.end) : Date.parse(e.start) + (DEFAULT_MIN[e.sport] ?? 120) * 60000;
+}
 
 const isMatch = (e: SportEvent) => e.participants.length === 2;
 
@@ -199,7 +204,7 @@ export function liveState(e: SportEvent, now: number, today: string): LiveState 
   }
   if (e.status === 'finished') return 'finished';
   const s = Date.parse(e.start);
-  const end = e.end ? Date.parse(e.end) : s + (DEFAULT_MIN[e.sport] ?? 120) * 60000;
+  const end = expectedEnd(e);
   return now < s ? 'upcoming' : now <= end ? 'live' : 'finished';
 }
 
