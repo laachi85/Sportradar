@@ -1,6 +1,6 @@
 import type { SportEvent } from '../../shared/types';
 import { addDays } from '../../shared/time';
-import { liveState } from './ui';
+import { liveState, sessionOn } from './ui';
 
 /**
  * A Ma oldal tartalma. A nagy kártyákon csak élő vagy MA kezdődő esemény lehet;
@@ -14,9 +14,24 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const heroes = [...live, ...next].slice(0, 5);
   // 12-15 Laachi: a „Ma még” a nap TELJES hátralévő listája, mint a Naptár: az élők (az éjfél előtt kezdődöttek is) és a
   // következők, a nagy kártyákon lévők is. Korábban a kártyák eseményei kimaradtak, az 5 fölötti élők pedig sehol sem látszottak.
-  const rest = timed.filter((e) => st(e) === 'live' || (e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e))));
+  // 12-19: a többnapos krikett-tesztmeccs a mai játéknapja szerint: előtte a következők, utána a lezajlottak között, a mai kezdés idejével rendezve.
+  const ses = (e: SportEvent) => sessionOn(e, today);
+  const at = (e: SportEvent) => ses(e)?.[0] ?? Date.parse(e.start);
+  const rest = timed
+    .filter((e) => {
+      const s = ses(e);
+      if (s) return st(e) === 'live' || (s[0] > now && st(e) === 'upcoming');
+      return st(e) === 'live' || (e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e)));
+    })
+    .sort((a, b) => at(a) - at(b));
   // A ma lezajlottak is látszanak (kiszürkítve), a legutóbbi elöl.
-  const finished = timed.filter((e) => e.startDate === today && st(e) === 'finished').reverse();
+  const finished = timed
+    .filter((e) => {
+      const s = ses(e);
+      return s ? st(e) !== 'live' && s[1] < now : e.startDate === today && st(e) === 'finished';
+    })
+    .sort((a, b) => at(a) - at(b))
+    .reverse();
   const done = finished.length;
   // Ma zajló egész napos esemény; az időpont nélküli meccs is ide tartozik, csak nem „Élő” (ui.ts liveState).
   // 12-15 Laachi: az elmaradt verseny is látsszon („Elmarad” jellel), ne csak a részletlapon; a Naptár is így mutatja.

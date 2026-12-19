@@ -40,7 +40,7 @@ interface CkEvent {
   competitions?: { description?: string; venue?: { fullName?: string; address?: { city?: string; country?: string } }; competitors?: Comp[] }[];
 }
 interface Panel {
-  scores?: { leagues?: { id?: string; name?: string }[] }[];
+  scores?: { leagues?: { id?: string; name?: string }[]; events?: { status?: { type?: { state?: string } } }[] }[];
 }
 
 /** 0: nem kell; 1: liga; 2: túra; 3: ICC-világesemény (nagyobb = előbb). */
@@ -131,14 +131,18 @@ export const espnCricket: Adapter = {
   async run(ctx: FetchContext): Promise<SportEvent[]> {
     const panel = await fetchJson<Panel>(ctx, `${API}/scorepanel`);
     if (!Array.isArray(panel.scores)) throw new SourceFormatError('espn', 'cricket: nincs scores');
-    const leagues = new Map<string, { name: string; rank: number }>();
+    const leagues = new Map<string, { name: string; rank: number; active: boolean }>();
     for (const s of panel.scores) {
       const l = s.leagues?.[0];
       if (!l?.id || !l.name) continue;
       const rank = cricketRank(l.name);
-      if (rank) leagues.set(l.id, { name: l.name, rank });
+      // 12-19: a sorozat „aktív”, ha a panelen van élő vagy közelgő meccse (nem csak a ma lezajlott).
+      const active = (s.events ?? []).some((e) => e.status?.type?.state !== 'post');
+      if (rank) leagues.set(l.id, { name: l.name, rank, active: (leagues.get(l.id)?.active ?? false) || active });
     }
-    const top = [...leagues.entries()].sort((a, b) => b[1].rank - a[1].rank).slice(0, MAX_LEAGUES);
+    // 12-19 Laachi képe: a ma véget ért India–Srí Lanka egynapos sorozat (túra, 2. rang) kiszorította a BBL-t (liga, 1. rang)
+    // a 3 helyből, pedig a BBL-nek holnap meccse van. Elöl az aktív sorozatok, azokon belül a rang.
+    const top = [...leagues.entries()].sort((a, b) => Number(b[1].active) - Number(a[1].active) || b[1].rank - a[1].rank).slice(0, MAX_LEAGUES);
     // A hónap utolsó tíz napjában a következő hónap is kell (csak az első két sorozatnál, a lekérés-korlát miatt).
     const later = new Date(ctx.now.getTime() + 10 * 86400_000);
     const months = [...new Set([monthKey(ctx.now), monthKey(later)])];
