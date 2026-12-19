@@ -1,7 +1,7 @@
 import { gearKey } from '../lib/gear';
 import { GLYPHS, SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
-import { Fragment, useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
+import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
 import { upsizeLogo } from '../../shared/catalog';
 import { ICONS, type IconName } from '../lib/icons';
@@ -646,13 +646,11 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
         </span>
         {minTxt && (
           <small className="d-min d-tmin" title={lv || undefined}>
-            {/* 12-19 Laachi: az óra („17:10”) nem törhet szét; ha kifér, a szakasz mellett marad, különben egészben alá kerül. */}
+            {/* 12-19 20:56 Laachi: az óra („17:10”) mindig külön sorban, a szakasz („1. h.”) alatt. */}
             {minTxt.split(/ (?=\d+[:']\S*$)/).map((x, i) => (
-              <Fragment key={i}>
-                {/* Keskeny szóközök: „1. h. 17:10” így 56 px-en egy sorban elfér; a szakasz és az óra között törhet. */}
-                {i > 0 && '\u2009'}
-                <span className="nw">{x.replace(/ /g, '\u202f')}</span>
-              </Fragment>
+              <span key={i} className="nw">
+                {x.replace(/ /g, '\u202f')}
+              </span>
             ))}
           </small>
         )}
