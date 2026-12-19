@@ -656,13 +656,13 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
         )}
       </span>
       {/* 12-19: versenyenkénti nézetben a sportág ikonja és neve a csoport fejlécében van, a sorban nem ismételjük. */}
-      {!group && (
+      {!group && !ROWV_F && (
         <span className="a-row-ic d-ic" aria-hidden="true">
           <SportGlyph e={e} />
         </span>
       )}
       {/* 12-18 18:44 Laachi: egy változat mindkét témában; a számok a nevek méretében, a nevek sorában, jobbra igazítva (rács), a perc a felirat sorában. */}
-      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}`} aria-hidden="true">
+      <span className={`d-m${pts && m ? ` has-pts ${e.live?.state === 'in' ? 'on' : 'done'}` : ''}${ROWV_F && !group ? ' f-m' : ''}`} aria-hidden="true">
         {showK && (
           <span className="d-kr">
             <small className="d-k">
@@ -682,14 +682,19 @@ export function Row({ e: tv, group, stage = true }: { e: SportEvent; group?: boo
             )}
           </span>
         )}
+        {ROWV_F && !group && (
+          <span className="d-ic f-ic" style={{ gridRow: m ? '2 / span 2' : '2' }}>
+            <SportGlyph e={e} />
+          </span>
+        )}
         {m ? (
           m.sides.map((p, i) => [
-            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`}>
+            <b key={p.name} className={`d-side${st === 'cancelled' ? ' strike' : ''}`} style={ROWV_F ? { gridRow: i + 2 } : undefined}>
               {m.pics && <Crest p={p as SportEvent['participants'][number]} size={16} onDark={app.dark} />}
               <span className="ell">{p.name}</span>
             </b>,
             pts && (
-              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`}>
+              <b key={`pt${i}`} className={`d-pt tnum ${ptCls(pts, i, e)}`} style={ROWV_F ? { gridRow: i + 2 } : undefined}>
                 {pts[i]}
               </b>
             ),
