@@ -1,5 +1,5 @@
 import { gearKey } from '../lib/gear';
-import { SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
+import { GLYPHS, SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
 import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import type { SportEvent } from '../../shared/types';
@@ -22,8 +22,18 @@ export function Icon({ name, className = 'i' }: { name: IconName; className?: st
 }
 
 /** Sportág ikonja (19:59 Laachi: Tabler-stílus, 24-es rács, 2-es vonal; a hiányzók saját rajz). A sorozat pontosít (FIS-szakág, szánkó, curling…). */
+/** A szimbólumfájl a precache-ben van (revízióval frissül), ezért nincs ?v= (a precache a lekérdezéses címet nem ismerné fel). */
+const GLYPH_URL = '/glyphs.svg';
+
 export function SportGlyph({ e, className = 'i si' }: { e: Pick<SportEvent, 'sport' | 'series'> & { name?: string }; className?: string }) {
-  const paths = SPORT_ICONS[sportIconKey(e.sport, e.series, e.name)] ?? [];
+  const key = sportIconKey(e.sport, e.series, e.name);
+  if (GLYPHS.has(key))
+    return (
+      <svg className={`${className} gl`} viewBox="0 0 24 24" aria-hidden="true">
+        <use href={`${GLYPH_URL}#${key}`} />
+      </svg>
+    );
+  const paths = SPORT_ICONS[key] ?? [];
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths.map((d, i) => (

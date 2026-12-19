@@ -1,4 +1,4 @@
-import { type WinterDiscipline, winterDiscipline } from '../../shared/winter';
+import { type WinterDiscipline, sledKind, winterDiscipline } from '../../shared/winter';
 /** Sportág-ikonok: Tabler Icons (MIT) és saját rajz ugyanabban a stílusban (24-es rács, 2-es vonal, kerek végek). */
 /** 12-13 15:00 Laachi: a saját rajzok Tabler-stílusban újrarajzolva; motorsport (helmet), krikett (cricket) és öttusa (pentagon-number-5) azóta Tabler-ikon. */
 export const OWN_DRAWN = ["alpine", "badminton", "biathlon", "climbing", "combat", "crosscountry", "diving", "hockey", "rowing", "rugby", "sled", "speedskating", "squash", "surfing", "taekwondo", "triathlon", "padel", "fieldhockey"] as const;
@@ -351,18 +351,29 @@ export const SPORT_ICONS: Record<string, string[]> = {
  ]
 };
 
+/**
+ * 12-19 Laachi: új, az illusztrációkhoz illő ikonkészlet (Laachi generált ívei, potrace-szel vektorrá, public/glyphs.svg szimbólumai).
+ * Ami itt szerepel, a szimbólumot kapja; a többi a régi SPORT_ICONS vonalrajzot.
+ */
+export const GLYPHS = new Set<string>(['alpine', 'crosscountry', 'skijump', 'freestyle', 'snowboard', 'biathlon', 'luge', 'bobsleigh', 'skeleton', 'curling', 'figureskating', 'speedskating', 'hockey', 'soccer', 'handball', 'basketball', 'volleyball', 'waterpolo', 'americanfootball', 'rugby', 'baseball', 'cricket', 'fieldhockey', 'tennis', 'tabletennis', 'badminton', 'squash', 'padel', 'golf', 'snooker', 'darts', 'athletics', 'swimming', 'diving', 'triathlon', 'pentathlon', 'cycling', 'motorsport', 'motogp', 'rowing', 'canoe', 'sailing', 'surfing', 'climbing', 'gymnastics', 'judo', 'combat', 'taekwondo', 'fencing', 'weightlifting', 'archery', 'shooting', 'equestrian', 'horseracing', 'multisport', 'esports', 'othersport', 'rhythmic', 'bmx', 'beachvolley']);
+
 /** Melyik rajz illik az eseményhez: a sorozat pontosabb (FIS-szakág, szánkó, curling, cselgáncs), különben a sportágé. */
 const BY_SERIES: Record<string, string> = {
-  motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'alpine',
-  fil: 'sled', ibsf: 'sled', 'ibsf-ec': 'sled', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ice-hockey': 'hockey',
+  motogp: 'motogp', worldsbk: 'motogp', 'fis-al': 'alpine', 'fis-cc': 'crosscountry', 'fis-jp': 'skijump', 'fis-nk': 'skijump', 'fis-sb': 'snowboard', 'fis-fs': 'freestyle',
+  fil: 'luge', curling: 'curling', ijf: 'judo', 'wa-diving': 'diving', 'ea-diving': 'diving', 'ice-hockey': 'hockey',
+  'fig-rhythmic': 'rhythmic', 'uci-bmx': 'bmx', 'cev-beach': 'beachvolley',
 };
-const BY_SPORT: Record<string, string> = { horseracing: 'equestrian', winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis' };
+const BY_SPORT: Record<string, string> = { horseracing: 'horseracing', winter: 'alpine', speedskating: 'speedskating', canoe: 'canoe', tabletennis: 'tabletennis', othersport: 'othersport' };
 /** 07:49 Laachi: a TV-ből jött téli adás (szánkó, sífutás…) a címe szerinti szakág ikonját kapja, nem az alpesi síelőt. */
 const BY_DISCIPLINE: Record<WinterDiscipline, string> = {
-  alpine: 'alpine', crosscountry: 'crosscountry', skijump: 'skijump', nordic: 'skijump', luge: 'sled', bob: 'sled', snowboard: 'snowboard', freestyle: 'alpine',
+  alpine: 'alpine', crosscountry: 'crosscountry', skijump: 'skijump', nordic: 'skijump', luge: 'luge', bob: 'bobsleigh', snowboard: 'snowboard', freestyle: 'freestyle',
 };
 export function sportIconKey(sport: string, series?: string, name?: string): string {
   const disc = sport === 'winter' && name ? winterDiscipline(name) : null;
-  const k = (series && BY_SERIES[series]) || (disc && BY_DISCIPLINE[disc]) || BY_SPORT[sport] || sport;
+  let k = (series && BY_SERIES[series]) || (disc && BY_DISCIPLINE[disc]) || '';
+  if (series === 'ibsf' || series === 'ibsf-ec' || k === 'bobsleigh') k = name && sledKind(name) === 'skeleton' ? 'skeleton' : 'bobsleigh';
+  k ||= BY_SPORT[sport] || sport;
+  if (GLYPHS.has(k)) return k;
+  if (k === 'luge' || k === 'bobsleigh' || k === 'skeleton') k = 'sled';
   return SPORT_ICONS[k] ? k : 'multisport';
 }
