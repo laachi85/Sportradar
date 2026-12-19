@@ -24,6 +24,11 @@ export interface League {
   kind?: Kind;
   /** 12-14 Laachi: a sor csak a sorozat ilyen nevű eseményeit fogja (pl. a kupa a bajnokságtól külön sorban, egy forrásból). */
   re?: RegExp;
+  /**
+   * 12-19 Laachi: a TV-műsorból jövő, versenyhez nem párosított adás ide tartozik, ha a címe illik (pl. „Ciklokrossz: X2O …”),
+   * nem az „Egyéb TV-közvetítések” sorba. Ha több sor illik (a „Terepkerékpár” télen ciklokrossz, nyáron MTB), bármelyik elég.
+   */
+  tvRe?: RegExp;
 }
 export interface FollowItem {
   id: string;
@@ -202,7 +207,7 @@ const RAW: FollowGroup[] = [
       { id: 'athletics', name: 'Atlétika', sport: 'athletics', org: 'World Athletics', lg: [K('og', 'athletics-champs'), K('wc', 'athletics-champs'), W('Gyémánt Liga', 'diamond-league'), W('Országúti futás', 'athletics-road'), W('Egyéb versenyek', 'athletics-other'), K('ec', 'athletics-champs')] },
       {
         id: 'cycling', name: 'Kerékpár', sport: 'cycling', org: 'UCI',
-        lg: [K('og', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), K('wc', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), W('Országúti', 'uci-road'), W('Ciklokrossz', 'uci-cx'), W('Pálya', 'uci-track'), W('Hegyikerékpár', 'uci-mtb'), W('BMX', 'uci-bmx'), W('Gravel', 'uci-gravel')],
+        lg: [K('og', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), K('wc', 'uci-road', 'uci-cx', 'uci-track', 'uci-mtb', 'uci-bmx', 'uci-gravel'), W('Országúti', 'uci-road'), { ...W('Ciklokrossz', 'uci-cx'), tvRe: /Ciklokrossz|Cyclo-?cross|Terepkerékpár|Superprestige|X2O|Exact Cross/i }, { ...W('Pálya', 'uci-track'), tvRe: /Pályakerékpár|Track Cycling|Track Champions League/i }, { ...W('Hegyikerékpár', 'uci-mtb'), tvRe: /Hegyi-?kerékpár|Terepkerékpár|Mountain ?bike|\bMTB\b/i }, { ...W('BMX', 'uci-bmx'), tvRe: /\bBMX\b/i }, { ...W('Gravel', 'uci-gravel'), tvRe: /Gravel/i }],
       },
       { id: 'pentathlon', name: 'Öttusa', sport: 'pentathlon', org: 'UIPM', lg: [K('og', 'uipm'), K('wc', 'uipm'), W('Világkupa', 'uipm'), K('ec', 'uipm')] },
       { id: 'triathlon', name: 'Triatlon', sport: 'triathlon', org: 'World Triathlon · PTO', lg: [K('og', 'tri-champs'), K('wc', 'tri-champs'), W('T50 vb-sorozat', 'tri-wtcs'), W('T100 (hosszú táv)', 'tri-t100'), W('Világkupa, Európa-kupa', 'tri-wc'), K('ec', 'tri-champs'), K('eg', 'tri-champs')] },
@@ -278,7 +283,7 @@ const TV_EXAMPLES: Record<string, string> = {
   soccer: 'pl. török kupa, portugál ligakupa, szaúdi szuperkupa, felkészülési meccsek',
   handball: 'pl. női német bajnokság, felkészülési tornák',
   hockey: 'pl. felkészülési tornák, külföldi bajnokságok',
-  cycling: 'pl. ciklokrossz-versenyek (Superprestige, X2O)',
+  cycling: 'pl. kisebb országúti versenyek',
   combat: 'pl. ONE Championship-gálák',
   autosport: 'pl. Dakar, túraautó- és hegyi versenyek',
   motorbike: 'pl. motokrossz, salakmotor',
@@ -336,8 +341,11 @@ export function makeVisible(f0: FollowState): (e: SportEvent) => boolean {
       if (!r.on) return true;
       const i = rowOf(r.it, e);
       if (i >= 0) return r.on.has(i);
-      // A TV-műsorból jövő sorozat, ha nem önálló verseny, az „Egyéb TV-közvetítések” sorral jár.
-      return r.tvOn && TV_SERIES.has(e.series);
+      if (!TV_SERIES.has(e.series)) return false;
+      // A címéből szakágra köthető TV-adás a szakág sorával jár (pl. ciklokrossz), a többi az „Egyéb TV-közvetítések” sorral.
+      const disc = r.it.lg.map((l, j) => (l.tvRe?.test(e.name ?? '') ? j : -1)).filter((j) => j >= 0);
+      if (disc.length) return disc.some((j) => r.on!.has(j));
+      return r.tvOn;
     });
   };
 }

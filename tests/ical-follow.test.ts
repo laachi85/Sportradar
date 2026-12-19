@@ -64,3 +64,32 @@ describe('iCal = Követés', () => {
     expect(cleanFollow({ items: ['handball', 'nincs-ilyen', 3], leagues: { x: ['a'], handball: ['Olimpia', 5] }, tvOff: 'x' })).toEqual({ items: ['handball'], leagues: { handball: ['Olimpia'] } });
   });
 });
+
+describe('Kerékpár: szakágra köthető TV-adás a szakág sorával jár', () => {
+  // 12-19 Laachi: „ciklokrossz esemény van a naptárban, amikor nem követem” – a Ciklokrossz sor ki volt kapcsolva,
+  // de az UCI-n kívüli ciklokrossz-adások (X2O, Superprestige) és a „Terepkerékpár világkupa” az Egyéb TV-sorral jöttek.
+  const laachi: FollowState = { items: ['cycling'], leagues: { cycling: ['Olimpia', 'Világbajnokság', 'Országúti', 'Pálya'] } };
+  const tv = (name: string) => ev('cycling', 'cycling-tv', name);
+  const cx = [tv('Ciklokrossz: X2O Hofstade nők'), tv('Ciklokrossz: Superprestige Diegem férfiak'), tv('Terepkerékpár világkupa-sorozat – Férfi verseny - Glasgow')];
+  const other = tv('Kerékpár: Tour Down Under, 1. szakasz');
+
+  it('kikapcsolt Ciklokrossz sor mellett nem látszik (app és naptár)', () => {
+    for (const e of cx) expect(makeVisible(laachi)(e), e.name).toBe(false);
+    expect(filterEvents(cx, { visible: makeVisible(laachi) })).toHaveLength(0);
+  });
+  it('bekapcsolt Ciklokrossz sorral látszik, az Egyéb TV-sor kikapcsolva is', () => {
+    const on: FollowState = { items: ['cycling'], leagues: { cycling: ['Ciklokrossz'] }, tvOff: ['cycling'] };
+    for (const e of cx) expect(makeVisible(on)(e), e.name).toBe(true);
+    expect(makeVisible(on)(other)).toBe(false);
+  });
+  it('a Terepkerékpár a Hegyikerékpár sorral is jön (nyáron MTB)', () => {
+    expect(makeVisible({ items: ['cycling'], leagues: { cycling: ['Hegyikerékpár'] }, tvOff: ['cycling'] })(cx[2]!)).toBe(true);
+  });
+  it('a szakágra nem köthető adás továbbra is az Egyéb TV-sorral', () => {
+    expect(makeVisible(laachi)(other)).toBe(true);
+    expect(makeVisible({ ...laachi, tvOff: ['cycling'] })(other)).toBe(false);
+  });
+  it('vb-adás a Világbajnokság sorral (előbb a torna sora)', () => {
+    expect(makeVisible(laachi)(tv('Ciklokrossz-világbajnokság: férfi elit'))).toBe(true);
+  });
+});
