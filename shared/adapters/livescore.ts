@@ -316,3 +316,80 @@ export const livescoreTeamTennis: Adapter = {
     return out;
   },
 };
+
+/**
+ * 12-20 Laachi („Mehet”, téli sportok): válogatott hokitornák a livescore.com nemzetközi kategóriájából (1 lekérés).
+ * - Euro Hockey Tour (Karjala, Channel One, Beijer, Cseh, Svéd játékok) és a Deutschland Cup: minden meccs.
+ * - Euro Ice Hockey Challenge (EIHC) és a felkészülési meccsek („Friendlies”): csak a magyar válogatott meccsei,
+ *   mert a többi (pl. Észtország–Spanyolország) zaj lenne. A tornáknak évente új szakasza (Sid) születik.
+ * A kategórialap minden szakasz közeli meccseit adja; egy 3–4 napos tornánál ez a teljes műsor.
+ */
+const HOCKEY_NT_ALL = /Hockey Games|Channel One Cup|Karjala Cup|Deutschland Cup|Hockey Tour/i;
+const HOCKEY_NT_HUN = /^EIHC|^Friendlies$/i;
+/** Angol országnév → NOB-kód (a kártya ebből ír magyar nevet és zászlót). */
+const HOCKEY_IOC: Record<string, string> = {
+  Hungary: 'HUN', Slovenia: 'SLO', France: 'FRA', Norway: 'NOR', 'Great Britain': 'GBR', Italy: 'ITA', Poland: 'POL', Ukraine: 'UKR',
+  Switzerland: 'SUI', Finland: 'FIN', 'Czech Republic': 'CZE', Czechia: 'CZE', Sweden: 'SWE', Slovakia: 'SVK', Germany: 'GER',
+  Austria: 'AUT', Denmark: 'DEN', Latvia: 'LAT', Kazakhstan: 'KAZ', Canada: 'CAN', USA: 'USA', 'United States': 'USA', Japan: 'JPN',
+  'South Korea': 'KOR', Lithuania: 'LTU', Romania: 'ROU', Estonia: 'EST', Spain: 'ESP', Netherlands: 'NED', Croatia: 'CRO', Serbia: 'SRB',
+  Belgium: 'BEL', Russia: 'RUS', Belarus: 'BLR',
+};
+export function hockeyNtComp(snm: string): string | null {
+  if (/^EIHC/i.test(snm)) return 'Euro Ice Hockey Challenge';
+  if (/^Friendlies$/i.test(snm)) return 'Felkészülési mérkőzés';
+  if (/Deutschland Cup/i.test(snm)) return 'Deutschland Cup';
+  if (HOCKEY_NT_ALL.test(snm)) return `Euro Hockey Tour · ${snm.replace(/^NOCCO Hockey Games$/, 'Svéd játékok')}`;
+  return null;
+}
+
+export const livescoreHockeyNt: Adapter = {
+  source: 'livescore',
+  label: 'Válogatott hokitornák (livescore.com)',
+  async run(ctx: FetchContext): Promise<SportEvent[]> {
+    const fetchedAt = ctx.now.toISOString();
+    const from = new Date(ctx.now.getTime() - 3 * 86400_000).toISOString();
+    const to = new Date(ctx.now.getTime() + 200 * 86400_000).toISOString();
+    const body = await fetchJson<LsDay>(ctx, `${BASE}/category/hockey/international/0?MD=1`);
+    if (!Array.isArray(body.Stages)) throw new SourceFormatError('livescore', 'hiányzó Stages (hoki, nemzetközi)');
+    const out: SportEvent[] = [];
+    for (const st of body.Stages) {
+      const snm = st.Snm ?? '';
+      const comp = hockeyNtComp(snm);
+      if (!comp || !/^[a-z0-9-]+$/.test(st.Scd ?? '')) continue;
+      const hunOnly = HOCKEY_NT_HUN.test(snm);
+      const tourId = lsTourId({ Sid: st.Sid, Ccd: 'international', Scd: st.Scd });
+      for (const e of st.Events ?? []) {
+        const start = lsTime(e.Esd);
+        if (!start || start < from || start > to || !e.Eid || /^Canc/i.test(e.Eps ?? '')) continue;
+        const a = side(e.T1).name;
+        const b = side(e.T2).name;
+        if (!a || !b) continue;
+        const hun = a === 'Hungary' || b === 'Hungary';
+        if (hunOnly && !hun) continue;
+        out.push(
+          timedEvent(
+            {
+              id: `${tourId}${MATCH_SEP}${e.Eid}`,
+              sport: 'hockey',
+              series: 'hockey-nt',
+              name: `${comp}: ${a} – ${b}`,
+              start,
+              end: null,
+              venue: null,
+              country: null,
+              participants: [a, b].map((n) => ({ name: n, ...(HOCKEY_IOC[n] ? { country: HOCKEY_IOC[n] } : {}) })),
+              status: lsStatus(e),
+              featured: hun,
+              source: 'livescore',
+              sourceUrl: `https://www.livescore.com/en/ice-hockey/international/${st.Scd}/`,
+              fetchedAt,
+              assumeMinutes: 150,
+            },
+            ctx.now,
+          ),
+        );
+      }
+    }
+    return out;
+  },
+};

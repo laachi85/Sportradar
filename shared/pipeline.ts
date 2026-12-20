@@ -3,7 +3,7 @@ import { type Adapter, type FetchContext, normalizeName } from './adapters/commo
 import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
-import { livescoreTeamTennis, livescoreTennis } from './adapters/livescore';
+import { livescoreHockeyNt, livescoreTeamTennis, livescoreTennis } from './adapters/livescore';
 import { LS_LEAGUES, makeLsLeague } from './adapters/livescoreLeagues';
 import { LS_L1 } from './lsLeagues';
 import { worldAquatics } from './adapters/worldAquatics';
@@ -93,6 +93,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'euroleague', adapter: euroleague },
   { key: 'eurocup', adapter: eurocup },
   { key: 'livescore-teams', adapter: livescoreTeamTennis },
+  { key: 'livescore-hockey-nt', adapter: livescoreHockeyNt },
   { key: 'mlsz-cup', adapter: mlszCup },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
   { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
@@ -223,7 +224,7 @@ export const NEW_GENERAL: string[][] = [
   ['espn-wwc', 'espn-afcon', 'espn-gold-cup', 'espn-concacaf-cc', 'espn-aut-bl', 'espn-liga-mx', 'espn-ncaab', 'espn-golf-lpga', 'mlsz-cup', 'espn-super-rugby'],
 ];
 // A tenisz csapatversenyei (3 lekérés) az L1 részbe, a CEV klubkupák mellé (L1 ≈ 22 → 25).
-const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs', 'livescore-teams', ...LS_L1], NEW_GENERAL[1]!];
+const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs', 'livescore-teams', 'livescore-hockey-nt', ...LS_L1], NEW_GENERAL[1]!];
 const isL = (k: string) => LS_KEYS.includes(k) || LS_EXTRA.some((g) => g.includes(k));
 export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_ROT.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
 const ALL_GROUPS: string[][] = [

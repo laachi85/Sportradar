@@ -16,6 +16,7 @@ const BY_KEY: Record<string, SportId[]> = {
   'espn-wta': ['tennis'],
   'livescore-tennis': ['tennis'],
   'livescore-teams': ['tennis'],
+  'livescore-hockey-nt': ['hockey'],
   'apisports-hb': ['handball'],
   'apisports-vb': ['volleyball'],
   'espn-golf-pga': ['golf'],
