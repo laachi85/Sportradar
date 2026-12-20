@@ -93,6 +93,7 @@ export type SourceId =
   | 'rallyraid'
   | 'mx'
   | 'spengler'
+  | 'iihf'
   | 'fih'
   | 'f2f3'
   | 'apisports'

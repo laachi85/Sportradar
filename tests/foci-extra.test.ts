@@ -89,8 +89,11 @@ describe('Követés: klubfoci rendje', () => {
       'Bundesliga', 'Bundesliga 2', 'Német harmadosztály', 'Német Kupa', 'Német Szuperkupa',
       'Serie A', 'Olasz másodosztály', 'Olasz Kupa', 'Olasz Szuperkupa',
       'Ligue 1', 'Francia Kupa', 'Francia Szuperkupa',
+      // 12-20: osztrák (európai, ábécérendben), majd az Európán kívüliek
+      'Osztrák bajnokság',
       'Portugál bajnokság', 'Portugál Kupa', 'Skót bajnokság', 'Skót Kupa', 'Skót Ligakupa', 'Török bajnokság',
       'Szaúdi bajnokság', 'Szaúdi Király-kupa',
+      'Brazil bajnokság', 'Mexikói bajnokság', 'Copa Libertadores', 'CONCACAF Bajnokok Kupája', 'Leagues Cup (MLS–Liga MX)',
       // 12-19: livescore-ligák
       'Holland bajnokság', 'Belga bajnokság', 'Svájci bajnokság', 'Görög bajnokság', 'Horvát bajnokság', 'Román bajnokság', 'MLS',
       'Német női bajnokság', 'Angol női bajnokság',

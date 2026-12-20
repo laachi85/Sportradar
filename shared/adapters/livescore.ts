@@ -3,6 +3,7 @@ import type { LiveInfo } from '../types';
 import { type Adapter, type FetchContext, SourceFormatError, dayEvent, fetchJson, timedEvent } from './common';
 import { MATCH_SEP } from './tennis';
 import { addDays, budapestDate } from '../time';
+import { huStage, withStage } from '../stage';
 
 /**
  * 12-19 Laachi: az ATP Challenger tornák hiányoztak, mert az ESPN nem listázza őket.
@@ -223,5 +224,95 @@ export const livescoreTennis: Adapter = {
       for (const st of body.Stages ?? []) for (const e of stageEvents({ ...st, Ccd: st.Ccd ?? s.Ccd, Scd: st.Scd ?? s.Scd }, ctx)) out.set(e.id, e);
     }
     return [...out.values()];
+  },
+};
+
+/**
+ * 12-20 Laachi („Mehet minden”): tenisz csapatversenyek a livescore kategórialapjáról (versenyenként 1 lekérés, a teljes
+ * idény szakaszaival): United Cup, Davis Kupa, Billie Jean King Kupa. Ahol a szakaszban van csapatmérkőzés (Et 1, „Czechia –
+ * Canada”), csak az kerül ki; ahol nincs (United Cup csoportkör), az egyes meccsek. A zónacsoportok (pl. „Group 1:
+ * Europe/Africa”) csak magyar részvétellel. Az ESPN egyiket sem adja (élő próba 12-20).
+ */
+export const TEAM_TENNIS: { ccd: string; comp: string }[] = [
+  { ccd: 'united-cup', comp: 'United Cup' },
+  { ccd: 'davis-cup', comp: 'Davis Kupa' },
+  { ccd: 'fed-cup', comp: 'Billie Jean King Kupa' },
+];
+const ZONAL = /^group-\d|europe|americas|asia|africa/i;
+
+/** A livescore szakaszneve magyarul; kieséses szakaszban a forduló (ErnInf) a döntő. */
+export function teamStage(snm: string, round: string | null): string {
+  const s = snm.replace(/^(United Cup|Davis Cup|Billie Jean King Cup):\s*/i, '').trim();
+  const cap = (x: string) => x.charAt(0).toLocaleUpperCase('hu') + x.slice(1);
+  const g = /^(?:Finals?:\s*)?Group ([A-Z])$/i.exec(s);
+  if (g) return /^Finals?:/i.test(s) ? `Döntő, ${g[1]!.toUpperCase()} csoport` : `${g[1]!.toUpperCase()} csoport`;
+  if (/final stage|play-?offs?$/i.test(s)) return round ? cap(round) : /^Finals?/i.test(s) ? 'Döntő' : 'Rájátszás';
+  const wg = /^World Group (I{1,2})$/i.exec(s);
+  if (wg) return `${wg[1]!.toUpperCase()}. világcsoport`;
+  if (/qualif/i.test(s)) return 'Selejtező';
+  return huStage(s) || (round ? cap(round) : '');
+}
+
+export const livescoreTeamTennis: Adapter = {
+  source: 'livescore',
+  label: 'Tenisz csapatversenyek (livescore.com)',
+  async run(ctx: FetchContext): Promise<SportEvent[]> {
+    const fetchedAt = ctx.now.toISOString();
+    const from = new Date(ctx.now.getTime() - 3 * 86400_000).toISOString();
+    const to = new Date(ctx.now.getTime() + 180 * 86400_000).toISOString();
+    const out: SportEvent[] = [];
+    let failed = 0;
+    for (const { ccd, comp } of TEAM_TENNIS) {
+      let body: LsDay;
+      try {
+        body = await fetchJson<LsDay>(ctx, `${BASE}/category/tennis/${ccd}/0?MD=1`);
+      } catch (e) {
+        if (++failed === TEAM_TENNIS.length) throw e;
+        continue;
+      }
+      for (const st of body.Stages ?? []) {
+        if (!/^[a-z0-9-]+$/.test(st.Scd ?? '')) continue;
+        const evs = (st.Events ?? []).filter((e) => {
+          const t = lsTime(e.Esd);
+          return t && t >= from && t <= to && e.Eid && !/^Canc/i.test(e.Eps ?? '');
+        });
+        if (!evs.length) continue;
+        const ties = evs.filter((e) => e.Et === 1);
+        const list = ties.length ? ties : evs;
+        const hunIn = list.some((e) => [...(e.T1 ?? []), ...(e.T2 ?? [])].some((t) => t.Nm === 'Hungary' || t.CoNm === 'Hungary'));
+        if (ZONAL.test(st.Scd) && !hunIn) continue;
+        const tourId = lsTourId({ Sid: st.Sid, Ccd: ccd, Scd: st.Scd });
+        for (const e of list) {
+          const a = side(e.T1);
+          const b = side(e.T2);
+          if (!a.name || !b.name) continue;
+          const hun = [a.name, b.name, ...a.countries, ...b.countries].includes('Hungary');
+          out.push(
+            timedEvent(
+              {
+                id: `${tourId}${MATCH_SEP}${e.Eid}`,
+                sport: 'tennis',
+                series: 'tennis-teams',
+                name: withStage(comp, teamStage(st.Snm, lsRound(e.ErnInf)), `${a.name} – ${b.name}`),
+                start: lsTime(e.Esd)!,
+                end: null,
+                venue: null,
+                country: null,
+                participants: [a, b].map((x) => ({ name: x.name, ...(x.countries[0] ? { country: x.countries[0] } : {}) })),
+                status: lsStatus(e),
+                featured: hun,
+                source: 'livescore',
+                sourceUrl: `https://www.livescore.com/en/tennis/${ccd}/${st.Scd}/`,
+                fetchedAt,
+                // csapatmérkőzés: 3–5 meccs egy napon; egyes meccs: mint a Challengernél
+                assumeMinutes: e.Et === 1 ? 360 : 120,
+              },
+              ctx.now,
+            ),
+          );
+        }
+      }
+    }
+    return out;
   },
 };

@@ -18,6 +18,8 @@ const SHORT: Record<string, string> = {
   'isu-ss': 'Gyorskorcsolya', 'wa-waterpolo': 'Vízilabda', 'wa-swimming': 'Úszás', 'wa-openwater': 'Nyílt vízi úszás', 'wa-diving': 'Műugrás', 'wa-artistic': 'Szinkronúszás', 'wa-championships': 'Vizes vb', ijf: 'IJF', uipm: 'UIPM', fie: 'FIE', 'uci-road': 'Országúti', 'uci-cx': 'Ciklokrossz', 'uci-track': 'Pálya', 'uci-mtb': 'Hegyi', 'uci-bmx': 'BMX', 'uci-gravel': 'Gravel', indycar: 'IndyCar', nascar: 'NASCAR', 'six-nations': 'Hat Nemzet', 'rugby-wc': 'Rögbi-vb', 'rugby-prem': 'Premiership', top14: 'Top 14', urc: 'URC', 'rugby-cc': 'Bajnokok Kupája', 'rugby-chc': 'Challenge Kupa',
   'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
   'winter-tv': 'Szánkó, bob, szkeleton',
+  friendly: 'Barátságos meccs', wwc: 'Női foci-vb', 'leagues-cup': 'Leagues Cup', 'aut-bl': 'Osztrák Bundesliga', brasileirao: 'Brasileirão', 'liga-mx': 'Liga MX',
+  ncaab: 'NCAA-torna', ncaaf: 'NCAA rájátszás', 'tennis-teams': 'Tenisz csapatverseny', 'iihf-u20': 'U20-as hoki-vb',
 };
 
 /** A sorozat rövid neve a kártyákon. TV-műsorból jövő sorozatnál a sportág neve (forrás nem kerül a felületre). */

@@ -172,6 +172,70 @@ export function makeMlszLeague(l: MlszLeague): Adapter {
 
 export const mlszNb1: Adapter = makeMlszLeague(MLSZ_LEAGUES[0]!);
 
+/**
+ * 12-20 Laachi („Mehet minden”): MOL Magyar Kupa (MLSZ adatbank 33589, 2026/27: 8 forduló, az 1. lap átirányít).
+ * A kupánál nincs csapatsorsolás a fordulók dátumával, ezért hátulról (döntő) lapozunk visszafelé, amíg egy forduló minden
+ * meccse a -3 napos ablak előtt nincs; legfeljebb 5 lap. A még ki nem sorsolt forduló „Sportszervezet - nincs” párokkal áll:
+ * abból napi egy „a párosítás még nem ismert” sor lesz. A szakasz a döntőtől visszafelé (8. forduló = döntő, 5. = nyolcaddöntő).
+ */
+export const MLSZ_CUP = { key: 'mlsz-cup', season: '67/0/33589', rounds: 8, series: 'hun-cup', prefix: 'MOL Magyar Kupa' };
+/** A szakasz a döntőtől visszafelé számolva (az utolsó forduló a döntő). */
+const CUP_STAGE = ['Döntő', 'Elődöntő', 'Negyeddöntő', 'Nyolcaddöntő'];
+const noTeam = (n: string) => /sportszervezet\s*-+\s*nincs/i.test(n);
+export const mlszCup: Adapter = {
+  source: 'mlsz',
+  label: 'MOL Magyar Kupa (MLSZ adatbank)',
+  async run(ctx: FetchContext): Promise<SportEvent[]> {
+    const fetchedAt = ctx.now.toISOString();
+    const today = budapestDate(ctx.now);
+    const out: SportEvent[] = [];
+    const l = MLSZ_CUP;
+    for (let r = l.rounds, pages = 0; r >= 2 && pages < 5; r--, pages++) {
+      const url = `${MLSZ}${l.season}/${r}.html`;
+      const ms = parseMlszRound(await ctx.fetchText(url)).filter((m) => !!m.date);
+      if (!ms.length) {
+        if (r === l.rounds) throw new SourceFormatError('mlsz', 'nincs kupadöntő-lap');
+        continue;
+      }
+      const stage = CUP_STAGE[l.rounds - r] ?? huStage(r);
+      const unknownDays = new Set<string>();
+      for (const m of ms) {
+        if (m.date! < addDays(today, -3)) continue;
+        if (noTeam(m.home) || noTeam(m.away)) {
+          if (unknownDays.has(m.date!)) continue;
+          unknownDays.add(m.date!);
+          out.push(
+            dayEvent(
+              { id: `mlsz:${l.season}:${r}:tbd:${m.date}`, sport: 'soccer', series: l.series, name: withStage(l.prefix, stage, 'a párosítás még nem ismert'), startDate: m.date!, endDate: m.date!, venue: null, country: 'HUN', participants: [], source: 'mlsz', sourceUrl: url, fetchedAt },
+              ctx.now,
+            ),
+          );
+          continue;
+        }
+        const base = {
+          id: `mlsz:${l.season}:${r}:${m.home}:${m.away}`,
+          sport: 'soccer' as const,
+          series: l.series,
+          name: withStage(l.prefix, stage, `${cap(m.home)} – ${cap(m.away)}`),
+          venue: m.arena,
+          country: 'HUN',
+          participants: [
+            { name: cap(m.home), ...(m.homeLogo ? { logo: m.homeLogo } : {}) },
+            { name: cap(m.away), ...(m.awayLogo ? { logo: m.awayLogo } : {}) },
+          ],
+          featured: false,
+          source: 'mlsz' as const,
+          sourceUrl: url,
+          fetchedAt,
+        };
+        out.push(m.time ? timedEvent({ ...base, start: budapestLocalToUtc(m.date!, m.time), end: null, assumeMinutes: 130 }, ctx.now) : dayEvent({ ...base, startDate: m.date!, endDate: m.date! }, ctx.now));
+      }
+      if (ms.every((m) => m.date! < addDays(today, -3))) break;
+    }
+    return out;
+  },
+};
+
 /* ---------- EHF (eurohandball.com élő eredmény lista) ---------- */
 
 interface EhfTeam {
@@ -365,13 +429,17 @@ interface ElGame {
   phaseType?: { code?: string; name?: string };
 }
 
-export const euroleague: Adapter = {
+/** 12-20: az EuroCup ugyanabból a feedből jön („U” verseny), mint az Euroliga („E”). */
+export function makeEuroleague(comp: 'E' | 'U'): Adapter {
+  const series = comp === 'E' ? 'euroleague' : 'eurocup';
+  const site = comp === 'E' ? 'euroleague' : 'eurocup';
+  return {
   source: 'euroleague',
-  label: 'Euroliga (hivatalos feed)',
+  label: comp === 'E' ? 'Euroliga (hivatalos feed)' : 'EuroCup (hivatalos feed)',
   async run(ctx: FetchContext): Promise<SportEvent[]> {
     const fetchedAt = ctx.now.toISOString();
     const y = Number(budapestDate(ctx.now).slice(0, 4)) - (Number(budapestDate(ctx.now).slice(5, 7)) < 8 ? 1 : 0);
-    const r = await fetchJson<{ data?: ElGame[] }>(ctx, `https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/E${y}/games?limit=400`);
+    const r = await fetchJson<{ data?: ElGame[] }>(ctx, `https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/${comp}/seasons/${comp}${y}/games?limit=400`);
     if (!Array.isArray(r.data)) throw new SourceFormatError('euroleague', 'nincs data');
     const from = ctx.now.getTime() - 3 * 86400_000;
     const to = ctx.now.getTime() + 60 * 86400_000;
@@ -380,9 +448,9 @@ export const euroleague: Adapter = {
       .map((g) =>
         timedEvent(
           {
-            id: `euroleague:${g.id}`,
+            id: comp === 'E' ? `euroleague:${g.id}` : `eurocup:${g.id}`,
             sport: 'basketball',
-            series: 'euroleague',
+            series,
             // Alapszakaszban a forduló („19. forduló”), utána a szakasz („Rájátszás”, „Négyes döntő”).
             name: withStage(null, huStage(g.phaseType?.code === 'RS' ? null : g.phaseType?.name, g.phaseType?.code === 'RS' ? g.round?.round : null), `${g.home!.name} – ${g.away!.name}`),
             start: g.date,
@@ -391,7 +459,7 @@ export const euroleague: Adapter = {
             participants: [{ name: g.home!.name!, ...crest(g.home!) }, { name: g.away!.name!, ...crest(g.away!) }],
             status: /postponed/i.test(g.status ?? '') ? 'postponed' : /cancel/i.test(g.status ?? '') ? 'cancelled' : null,
             source: 'euroleague',
-            sourceUrl: 'https://www.euroleaguebasketball.net/euroleague/game-center/',
+            sourceUrl: `https://www.euroleaguebasketball.net/${site}/game-center/`,
             fetchedAt,
             assumeMinutes: 120,
           },
@@ -399,4 +467,7 @@ export const euroleague: Adapter = {
         ),
       );
   },
-};
+  };
+}
+export const euroleague: Adapter = makeEuroleague('E');
+export const eurocup: Adapter = makeEuroleague('U');

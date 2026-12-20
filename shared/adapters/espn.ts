@@ -19,7 +19,11 @@ export interface EspnLeague {
    * 12-13: kevés meccses kupáknál és szuperkupáknál egy lekérés az egész évre (dates=YYYY, élő próba: ger.2 2026 = 297 meccs),
    * így a ritka fordulók hónapokkal előre is látszanak. Novembertől a következő év is jön. A hónap előtti meccseket eldobjuk.
    */
-  span?: 'year';
+  span?: 'year' | 'cfp';
+  /** További lekérdezési paraméterek (pl. „&groups=100”: az egyetemi kosárnál csak az NCAA-torna, a March Madness). */
+  extra?: string;
+  /** 12-20: csak ezekben a (budapesti) hónapokban kérjük le; máskor nincs meccs, a lekérés-keretet kíméljük. */
+  active?: number[];
 }
 
 export const ESPN_LEAGUES: EspnLeague[] = [
@@ -59,12 +63,36 @@ export const ESPN_LEAGUES: EspnLeague[] = [
   { key: 'espn-scottish-cup', path: 'soccer/sco.tennents', sport: 'soccer', series: 'scottish-cup', minutes: 130, span: 'year' },
   { key: 'espn-scottish-league-cup', path: 'soccer/sco.cis', sport: 'soccer', series: 'scottish-league-cup', minutes: 130, span: 'year' },
   { key: 'espn-kings-cup', path: 'soccer/ksa.kings.cup', sport: 'soccer', series: 'kings-cup', minutes: 130, span: 'year' },
+  // 12-20 Laachi („Mehet minden”): válogatott tornák és barátságos meccsek, kontinentális tornák. Kevés meccses, ezért
+  // egy lekérés az egész évre (novembertől a következő év is); amíg a forrás nem ír ki meccset, üres.
+  { key: 'espn-friendly', path: 'soccer/fifa.friendly', sport: 'soccer', series: 'friendly', minutes: 115, span: 'year' },
+  { key: 'espn-wwc', path: 'soccer/fifa.wwc', sport: 'soccer', series: 'wwc', minutes: 115, span: 'year' },
+  { key: 'espn-asian-cup', path: 'soccer/afc.asian.cup', sport: 'soccer', series: 'asian-cup', minutes: 130, span: 'year' },
+  { key: 'espn-afcon', path: 'soccer/caf.nations', sport: 'soccer', series: 'afcon', minutes: 130, span: 'year' },
+  { key: 'espn-copa-america', path: 'soccer/conmebol.america', sport: 'soccer', series: 'copa-america', minutes: 130, span: 'year' },
+  { key: 'espn-gold-cup', path: 'soccer/concacaf.gold', sport: 'soccer', series: 'gold-cup', minutes: 130, span: 'year' },
+  { key: 'espn-concacaf-nl', path: 'soccer/concacaf.nations.league', sport: 'soccer', series: 'concacaf-nl', minutes: 115, span: 'year' },
+  { key: 'espn-concacaf-cc', path: 'soccer/concacaf.champions', sport: 'soccer', series: 'concacaf-cc', minutes: 115, span: 'year' },
+  { key: 'espn-leagues-cup', path: 'soccer/concacaf.leagues.cup', sport: 'soccer', series: 'leagues-cup', minutes: 115, span: 'year' },
+  { key: 'espn-libertadores', path: 'soccer/conmebol.libertadores', sport: 'soccer', series: 'libertadores', minutes: 115 },
+  { key: 'espn-aut-bl', path: 'soccer/aut.1', sport: 'soccer', series: 'aut-bl', minutes: 115 },
+  { key: 'espn-brasileirao', path: 'soccer/bra.1', sport: 'soccer', series: 'brasileirao', minutes: 115 },
+  { key: 'espn-liga-mx', path: 'soccer/mex.1', sport: 'soccer', series: 'liga-mx', minutes: 115 },
+  { key: 'espn-wnba', path: 'basketball/wnba', sport: 'basketball', series: 'wnba', minutes: 130, active: [5, 6, 7, 8, 9, 10] },
+  // Csak az NCAA-torna (groups=100); a teljes egyetemi menetrend havi több ezer meccs.
+  { key: 'espn-ncaab', path: 'basketball/mens-college-basketball', sport: 'basketball', series: 'ncaab', minutes: 130, extra: '&groups=100', active: [3, 4] },
+  // Csak a rájátszás (CFP, „week 999”); a havi dates= itt nem működik (élő próba 12-20), az idény éve igen.
+  { key: 'espn-ncaaf', path: 'football/college-football', sport: 'americanfootball', series: 'ncaaf', minutes: 210, span: 'cfp', extra: '&seasontype=3&week=999&groups=80', active: [12, 1] },
   { key: 'espn-nba', path: 'basketball/nba', sport: 'basketball', series: 'nba', minutes: 150 },
   { key: 'espn-nhl', path: 'hockey/nhl', sport: 'hockey', series: 'nhl', minutes: 160 },
   { key: 'espn-nfl', path: 'football/nfl', sport: 'americanfootball', series: 'nfl', minutes: 200 },
   { key: 'espn-mlb', path: 'baseball/mlb', sport: 'baseball', series: 'mlb', minutes: 190 },
   { key: 'espn-ufc', path: 'mma/ufc', sport: 'combat', series: 'ufc', minutes: 300 },
   // Rögbi: az ESPN a ligát számmal azonosítja (élő próba 2026-12-12; a Hat Nemzet 2027 még üres).
+  // 12-20 Laachi („Mehet minden”): a déli félteke tornái és a válogatott tesztmeccsek (nyári és őszi ablak)
+  { key: 'espn-rugby-champ', path: 'rugby/244293', sport: 'rugby', series: 'rugby-champ', minutes: 100, span: 'year' },
+  { key: 'espn-rugby-tests', path: 'rugby/289234', sport: 'rugby', series: 'rugby-tests', minutes: 100, span: 'year' },
+  { key: 'espn-super-rugby', path: 'rugby/242041', sport: 'rugby', series: 'super-rugby', minutes: 100, active: [2, 3, 4, 5, 6] },
   { key: 'espn-rugby-6n', path: 'rugby/180659', sport: 'rugby', series: 'six-nations', minutes: 100 },
   { key: 'espn-rugby-rwc', path: 'rugby/164205', sport: 'rugby', series: 'rugby-wc', minutes: 100 },
   { key: 'espn-rugby-prem', path: 'rugby/267979', sport: 'rugby', series: 'rugby-prem', minutes: 100, stageFrom: { r365: 'premiership' } },
@@ -203,9 +231,13 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
     async run(ctx: FetchContext): Promise<SportEvent[]> {
       const fetchedAt = ctx.now.toISOString();
       const y = Number(budapestDate(ctx.now).slice(0, 4));
+      const mo = Number(budapestDate(ctx.now).slice(5, 7));
+      if (l.active && !l.active.includes(mo)) return [];
       const months =
-        l.span === 'year'
-          ? [String(y), ...(Number(budapestDate(ctx.now).slice(5, 7)) >= 11 ? [String(y + 1)] : [])]
+        l.span === 'cfp'
+          ? [String(mo >= 8 ? y : y - 1)]
+          : l.span === 'year'
+          ? [String(y), ...(mo >= 11 ? [String(y + 1)] : [])]
           : [...new Set([monthKey(ctx.now), monthKey(new Date(ctx.now.getTime() + 31 * 86400_000))])];
       // Éves lekérésnél csak a folyó hónaptól (mint a havi lekérésnél), hogy a régi meccsek ne kerüljenek a D1-be.
       const fromIso = `${budapestDate(ctx.now).slice(0, 7)}-01`;
@@ -213,10 +245,10 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
       const unknownDays = new Set<string>();
       const rows = await stageRows(ctx, l);
       for (const m of months) {
-        const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000`);
+        const sb = await fetchJson<Scoreboard>(ctx, `https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=${m}&limit=1000${l.extra ?? ''}`);
         if (!Array.isArray(sb.events)) throw new SourceFormatError('espn', `${l.path}: nincs events`);
         for (const e of sb.events) {
-          if (l.span === 'year' && e.date.slice(0, 10) < fromIso) continue;
+          if (l.span && e.date.slice(0, 10) < fromIso) continue;
           const comp = e.competitions?.[0];
           // Hazai elöl, mint a névben; a logó csak az ESPN saját képtárából jöhet.
           const cs = [...(comp?.competitors ?? [])].sort((a, b) => (a.homeAway === 'home' ? -1 : 0) - (b.homeAway === 'home' ? -1 : 0));
@@ -290,8 +322,8 @@ export function makeEspnLeague(l: EspnLeague): Adapter {
 const etDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '');
 
-export function makeEspnGolf(tour: 'pga' | 'eur'): Adapter {
-  const series = tour === 'pga' ? 'pga' : 'dpwt';
+export function makeEspnGolf(tour: 'pga' | 'eur' | 'lpga'): Adapter {
+  const series = tour === 'eur' ? 'dpwt' : tour;
   return {
     source: 'espn',
     label: `${series} golf (ESPN)`,
