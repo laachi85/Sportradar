@@ -52,7 +52,7 @@ import { ibu } from './adapters/ibu';
 import { isu } from './adapters/isu';
 import { fisCalendar } from './adapters/fis';
 import { ESPN_LEAGUES, makeEspnGolf, makeEspnLeague, makeEspnRacing } from './adapters/espn';
-import { MLSZ_LEAGUES, ehf, euroleague, makeMlszLeague } from './adapters/handball-basket-hun';
+import { MLSZ_LEAGUES, ehf, eurocup, euroleague, makeMlszLeague, mlszCup } from './adapters/handball-basket-hun';
 import { hunbasket } from './adapters/hunbasket';
 import { ersteLiga } from './adapters/ersteliga';
 import { mvlsz } from './adapters/mvlsz';
@@ -89,9 +89,12 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'europeanaquatics', adapter: europeanAquatics },
   { key: 'ehf', adapter: ehf },
   { key: 'euroleague', adapter: euroleague },
+  { key: 'eurocup', adapter: eurocup },
+  { key: 'mlsz-cup', adapter: mlszCup },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
   { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
   { key: 'espn-golf-eur', adapter: makeEspnGolf('eur') },
+  { key: 'espn-golf-lpga', adapter: makeEspnGolf('lpga') },
   { key: 'espn-indycar', adapter: makeEspnRacing('irl', 'indycar') },
   { key: 'espn-nascar', adapter: makeEspnRacing('nascar-premier', 'nascar') },
   { key: 'espn-cricket', adapter: espnCricket },
@@ -204,13 +207,23 @@ const LS_KEYS = LS_LEAGUES.map((l) => l.key);
  * (mindenkinek, nem csak a Cloudflare-nek), ezért lapjait újrapróbáljuk; ez a C csoport 50-es keretébe nem fért.
  * Az L1 rész ≈ 22 lekérés, így 3 óránként fut (eddig 5).
  */
-const LS_EXTRA: string[][] = [[], ['cevclubs'], []];
+/**
+ * 12-20 Laachi („Mehet minden”): az új általános versenyek (válogatott és kontinentális tornák, barátságos meccsek, osztrák,
+ * brazil, mexikói foci, Libertadores, WNBA, NCAA, LPGA, EuroCup, MOL Magyar Kupa) egyik 5 órás csoportba sem fértek
+ * (A–E élőben 44–50). Az L0 és L2 rész ≈ 25 lekérés, ide kerülnek két felé osztva (≈ +15–16 részenként, decemberben az
+ * éves lekérések miatt +2–3), így 3 óránként frissülnek. Lekérés: a 9 tornás/éves liga 1 (nov–dec 2), a havi 2, a többi 1–5.
+ */
+export const NEW_GENERAL: string[][] = [
+  ['espn-friendly', 'espn-asian-cup', 'espn-copa-america', 'espn-concacaf-nl', 'espn-leagues-cup', 'espn-libertadores', 'espn-brasileirao', 'espn-wnba', 'espn-ncaaf', 'eurocup'],
+  ['espn-wwc', 'espn-afcon', 'espn-gold-cup', 'espn-concacaf-cc', 'espn-aut-bl', 'espn-liga-mx', 'espn-ncaab', 'espn-golf-lpga', 'mlsz-cup'],
+];
+const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs'], NEW_GENERAL[1]!];
 const isL = (k: string) => LS_KEYS.includes(k) || LS_EXTRA.some((g) => g.includes(k));
 export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_KEYS.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isL(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
-  ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key)).map((a) => a.key),
-  ADAPTERS.filter((a) => isC(a.key) || TO_C.has(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key) && !isL(a.key)).map((a) => a.key),
+  ADAPTERS.filter((a) => (isC(a.key) || TO_C.has(a.key)) && !isL(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isD(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => isE(a.key)).map((a) => a.key),
 ];

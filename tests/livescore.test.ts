@@ -80,7 +80,7 @@ describe('ATP Challenger (livescore.com)', () => {
 // 12-19 Laachi „Mind jöhet”: további foci-, hoki- és kosárligák a livescore-ról.
 import { LS_LEAGUES, lsTeamLive, makeLsLeague, pickStages } from '../shared/adapters/livescoreLeagues';
 import { lsmStageLive } from '../shared/liveproxy';
-import { LS_GROUPS } from '../shared/pipeline';
+import { LS_GROUPS, NEW_GENERAL } from '../shared/pipeline';
 
 describe('livescore-ligák', () => {
   const ctx = (now = '2026-12-19T15:00:00Z') =>
@@ -143,7 +143,7 @@ describe('livescore-ligák', () => {
     expect(k).toEqual({ q: 'src=lsm&sp=hockey&c=sweden&s=shl', key: '1778700' });
     expect(liveRequest(new URL(`https://x/api/live?${k.q}`))!.urls[0]).toBe('https://prod-public-api.livescore.com/v1/api/app/stage/hockey/sweden/shl/0?MD=1');
     expect(liveRequest(new URL('https://x/api/live?src=lsm&sp=hockey&c=narnia&s=shl'))).toBeNull();
-    expect(LS_GROUPS.flat().filter((k) => k !== 'cevclubs').sort()).toEqual(LS_LEAGUES.map((l) => l.key).sort());
+    expect(LS_GROUPS.flat().filter((k) => k !== 'cevclubs' && !NEW_GENERAL.flat().includes(k)).sort()).toEqual(LS_LEAGUES.map((l) => l.key).sort());
     expect(refreshGroup('ls-shl', null)).toMatch(/^L[012]$/);
     for (const l of LS_LEAGUES) {
       expect(SERIES.some((s) => s.id === l.series && s.sport === l.sport)).toBe(true);
