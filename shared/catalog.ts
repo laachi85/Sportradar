@@ -105,6 +105,7 @@ export const SERIES: SeriesDef[] = [
   ...LS_LEAGUES.map((l) => ({ id: l.series, sport: l.sport, name: l.name, featured: false, sources: ['livescore' as SourceId] })),
   // 12-19 Laachi: az ATP Challenger tornák (az ESPN nem adja) a livescore.com-ról.
   { id: 'atp-challenger', sport: 'tennis', name: 'ATP Challenger', featured: false, sources: ['livescore'] },
+  { id: 'tennis-teams', sport: 'tennis', name: 'Tenisz csapatversenyek (United Cup, Davis Kupa, BJK Kupa)', featured: true, sources: ['livescore'] },
   { id: 'athletics-champs', sport: 'athletics', name: 'Világ- és Európa-bajnokság, olimpia', featured: true, sources: ['worldathletics'] },
   { id: 'diamond-league', sport: 'athletics', name: 'Gyémánt Liga', featured: false, sources: ['worldathletics'] },
   { id: 'athletics-road', sport: 'athletics', name: 'Nagy maratonok, országúti futás', featured: false, sources: ['worldathletics'] },

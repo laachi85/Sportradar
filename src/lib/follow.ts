@@ -100,6 +100,7 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[]; ifHas?: str
   { v: 12, item: 'basketball', labels: ['EuroCup', 'WNBA', 'NCAA-torna (March Madness)'] },
   { v: 13, item: 'americanfootball', labels: ['Egyetemi rájátszás (NCAA)'] },
   { v: 14, item: 'golf', labels: ['Ryder Cup', 'LPGA (női)'] },
+  { v: 15, item: 'tennis', labels: ['United Cup', 'Davis Kupa', 'Billie Jean King Kupa'] },
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;

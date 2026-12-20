@@ -3,7 +3,7 @@ import { type Adapter, type FetchContext, normalizeName } from './adapters/commo
 import { espnF1, jolpicaF1 } from './adapters/f1';
 import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
-import { livescoreTennis } from './adapters/livescore';
+import { livescoreTeamTennis, livescoreTennis } from './adapters/livescore';
 import { LS_LEAGUES, makeLsLeague } from './adapters/livescoreLeagues';
 import { worldAquatics } from './adapters/worldAquatics';
 import { ijf } from './adapters/ijf';
@@ -90,6 +90,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'ehf', adapter: ehf },
   { key: 'euroleague', adapter: euroleague },
   { key: 'eurocup', adapter: eurocup },
+  { key: 'livescore-teams', adapter: livescoreTeamTennis },
   { key: 'mlsz-cup', adapter: mlszCup },
   ...ESPN_LEAGUES.map((l) => ({ key: l.key, adapter: makeEspnLeague(l) })),
   { key: 'espn-golf-pga', adapter: makeEspnGolf('pga') },
@@ -217,7 +218,8 @@ export const NEW_GENERAL: string[][] = [
   ['espn-friendly', 'espn-asian-cup', 'espn-copa-america', 'espn-concacaf-nl', 'espn-leagues-cup', 'espn-libertadores', 'espn-brasileirao', 'espn-wnba', 'espn-ncaaf', 'eurocup'],
   ['espn-wwc', 'espn-afcon', 'espn-gold-cup', 'espn-concacaf-cc', 'espn-aut-bl', 'espn-liga-mx', 'espn-ncaab', 'espn-golf-lpga', 'mlsz-cup'],
 ];
-const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs'], NEW_GENERAL[1]!];
+// A tenisz csapatversenyei (3 lekérés) az L1 részbe, a CEV klubkupák mellé (L1 ≈ 22 → 25).
+const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs', 'livescore-teams'], NEW_GENERAL[1]!];
 const isL = (k: string) => LS_KEYS.includes(k) || LS_EXTRA.some((g) => g.includes(k));
 export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_KEYS.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
 const ALL_GROUPS: string[][] = [

@@ -109,3 +109,31 @@ describe('általános versenyek (12-20)', () => {
     for (const m of TV_TO_OWN) for (const l of m.labels) expect(BY_ID.get(m.item)!.lg.some((x) => x.label === l), l).toBe(true);
   });
 });
+
+import { livescoreTeamTennis, teamStage } from '../shared/adapters/livescore';
+describe('tenisz csapatversenyek (livescore, 12-20)', () => {
+  it('szakasznevek magyarul', () => {
+    expect(teamStage('United Cup: Group B', null)).toBe('B csoport');
+    expect(teamStage('Finals: Group A', null)).toBe('Döntő, A csoport');
+    expect(teamStage('United Cup: Final Stage', 'negyeddöntő')).toBe('Negyeddöntő');
+    expect(teamStage('Play-offs', null)).toBe('Rájátszás');
+    expect(teamStage('World Group I', null)).toBe('I. világcsoport');
+    expect(teamStage('Qualification', null)).toBe('Selejtező');
+  });
+  it('csapatmérkőzés, ha van (a szakasz egyes meccsei nem); csoportkörben az egyes meccsek; zónacsoport csak magyarral', async () => {
+    const ev = (Eid: string, Et: number, a: string, b: string, Esd = 20270205100000) => ({ Eid, Et, Esd, Eps: 'NS', T1: [{ Nm: a }], T2: [{ Nm: b }] });
+    const cats: Record<string, unknown> = {
+      'united-cup': { Stages: [{ Sid: '1', Snm: 'United Cup: Group B', Scd: 'united-cup-group-b', Ccd: 'united-cup', Events: [ev('u1', 10, 'Jiri Lehecka', 'Fabian Marozsan', 20270104030000), ev('u2', 15, 'Linda Noskova', 'Anna Bondar', 20270104030000)] }] },
+      'davis-cup': { Stages: [
+        { Sid: '2', Snm: 'Qualification', Scd: 'qualification-2027', Ccd: 'davis-cup', Events: [ev('d1', 1, 'Hungary', 'Spain'), ev('d2', 10, 'Fucsovics', 'Alcaraz')] },
+        { Sid: '3', Snm: 'Group 1: Europe/Africa: Pool A', Scd: 'group-1-europe-africa-pool-a', Ccd: 'davis-cup', Events: [ev('d3', 1, 'Malta', 'Cyprus')] },
+      ] },
+      'fed-cup': { Stages: [] },
+    };
+    const out = await livescoreTeamTennis.run({ now: new Date('2026-12-20T10:00:00Z'), async fetchText(u: string) { return JSON.stringify(cats[/category\/tennis\/([^/]+)/.exec(u)![1]!]); } } as never);
+    expect(out.map((e) => e.name)).toEqual(['United Cup · B csoport: Jiri Lehecka – Fabian Marozsan', 'United Cup · B csoport: Linda Noskova – Anna Bondar', 'Davis Kupa · Selejtező: Hungary – Spain']);
+    expect(out.find((e) => e.name.includes('Hungary'))!.featured).toBe(true);
+    const tennis = BY_ID.get('tennis')!;
+    expect(out.map((e) => tennis.lg[rowOf(tennis, e)]!.label)).toEqual(['United Cup', 'United Cup', 'Davis Kupa']);
+  });
+});
