@@ -102,7 +102,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'atp', sport: 'tennis', name: 'ATP', featured: false, sources: ['espn-atp'] },
   { id: 'wta', sport: 'tennis', name: 'WTA', featured: false, sources: ['espn-wta'] },
   // 12-19 Laachi „Mind jöhet”: további foci-, hoki- és kosárligák a livescore.com-ról (shared/adapters/livescoreLeagues.ts).
-  ...LS_LEAGUES.map((l) => ({ id: l.series, sport: l.sport, name: l.name, featured: false, sources: ['livescore' as SourceId] })),
+  // Egy sorozatot több lekérő is adhat (jégkorong BL: alapszakasz + kieséses szakasz), a katalógusban egyszer áll.
+  ...LS_LEAGUES.filter((l, i) => LS_LEAGUES.findIndex((x) => x.series === l.series) === i).map((l) => ({ id: l.series, sport: l.sport, name: l.name, featured: false, sources: ['livescore' as SourceId] })),
   // 12-19 Laachi: az ATP Challenger tornák (az ESPN nem adja) a livescore.com-ról.
   { id: 'atp-challenger', sport: 'tennis', name: 'ATP Challenger', featured: false, sources: ['livescore'] },
   { id: 'tennis-teams', sport: 'tennis', name: 'Tenisz csapatversenyek (United Cup, Davis Kupa, BJK Kupa)', featured: true, sources: ['livescore'] },
@@ -222,6 +223,9 @@ export const SERIES: SeriesDef[] = [
   { id: 'urc', sport: 'rugby', name: 'United Rugby Championship', featured: false, sources: ['espn'] },
   { id: 'rugby-cc', sport: 'rugby', name: 'Rögbi Bajnokok Kupája', featured: false, sources: ['espn'] },
   { id: 'rugby-chc', sport: 'rugby', name: 'Rögbi Challenge Kupa', featured: false, sources: ['espn'] },
+  { id: 'rugby-champ', sport: 'rugby', name: 'Rugby Championship', featured: false, sources: ['espn'] },
+  { id: 'super-rugby', sport: 'rugby', name: 'Super Rugby Pacific', featured: false, sources: ['espn'] },
+  { id: 'rugby-tests', sport: 'rugby', name: 'Válogatott tesztmeccsek', featured: false, sources: ['espn'] },
   { id: 'nba', sport: 'basketball', name: 'NBA', featured: false, sources: ['espn'] },
   { id: 'wnba', sport: 'basketball', name: 'WNBA', featured: false, sources: ['espn'] },
   { id: 'ncaab', sport: 'basketball', name: 'Egyetemi kosárlabda: NCAA-torna (March Madness)', featured: false, sources: ['espn'] },
@@ -236,6 +240,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'hun-hockey', sport: 'hockey', name: 'Erste Liga', featured: true, sources: ['mjsz'] },
   { id: 'hun-hockey-cup', sport: 'hockey', name: 'Jégkorong Magyar Kupa', featured: false, sources: ['mjsz'] },
   { id: 'spengler', sport: 'hockey', name: 'Spengler-kupa', featured: true, sources: ['spengler'] },
+  { id: 'iihf-u20', sport: 'hockey', name: 'U20-as jégkorong-világbajnokság', featured: true, sources: ['iihf'] },
   { id: 'nhl', sport: 'hockey', name: 'NHL', featured: false, sources: ['espn'] },
   { id: 'hockey-tv', sport: 'hockey', name: 'Jégkorong (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'nfl', sport: 'americanfootball', name: 'NFL', featured: false, sources: ['espn'] },
@@ -395,6 +400,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   rallyraid: 'Dakar és W2RC (naptárközlemények)',
   mx: 'MXGP és Supercross (naptárközlemények)',
   spengler: 'Spengler-kupa (spenglercup.ch)',
+  iihf: 'U20-as jégkorong-vb (kézi tábla)',
   fih: 'FIH (naptár és Pro League-menetrend)',
   f2f3: 'FIA Formula 2 / 3',
   apisports: 'API-Sports',

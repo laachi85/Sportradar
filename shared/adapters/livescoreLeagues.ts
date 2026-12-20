@@ -128,7 +128,7 @@ export const lsmId = (sport: SportId, ccd: string, scd: string, eid: string) => 
 /** A szakasz neve a fő névhez képest („SHL: Play-off” → „Rájátszás”); a fő szakaszban a forduló. */
 function phaseStage(l: LsLeague, st: LsStageRef): string {
   if (l.main.test(st.Snm)) {
-    const g = /: Group ([A-Z])$/.exec(st.Snm);
+    const g = /(?:^|: )Group ([A-Z])$/.exec(st.Snm);
     return g ? `${g[1]} csoport` : '';
   }
   const tail = st.Snm.split(': ').slice(1).join(': ');
@@ -210,6 +210,10 @@ export function makeLsLeague(l: LsLeague): Adapter {
       const stages = pickStages(l, await category(ctx, l.sport, l.ccd));
       if (!stages.length) throw new SourceFormatError('livescore', `nincs szakasz: ${l.key}`);
       const out: SportEvent[] = [];
+      if (l.catOnly) {
+        for (const s of stages) if (/^[a-z0-9-]{1,80}$/.test(s.Scd)) out.push(...stageToEvents(l, s as LsStage, l.ccd, ctx));
+        return out;
+      }
       for (const s of stages) {
         if (!/^[a-z0-9-]{1,80}$/.test(s.Scd)) continue;
         const body = await fetchJson<{ Stages?: LsStage[] }>(ctx, `${BASE}/stage/${l.sport}/${l.ccd}/${s.Scd}/0?MD=1`);

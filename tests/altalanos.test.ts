@@ -12,8 +12,9 @@ const NEW_SERIES: Record<string, string> = {
   'hun-cup': 'soccer', friendly: 'soccer', wwc: 'soccer', 'asian-cup': 'soccer', afcon: 'soccer', 'copa-america': 'soccer', 'gold-cup': 'soccer',
   'concacaf-nl': 'soccer', 'concacaf-cc': 'soccer', 'leagues-cup': 'soccer', libertadores: 'soccer', 'aut-bl': 'soccer', brasileirao: 'soccer', 'liga-mx': 'soccer',
   eurocup: 'basketball', wnba: 'basketball', ncaab: 'basketball', ncaaf: 'americanfootball', lpga: 'golf',
+  'rugby-champ': 'rugby', 'rugby-tests': 'rugby', 'super-rugby': 'rugby', chl: 'hockey', bcl: 'basketball', 'iihf-u20': 'hockey', 'tennis-teams': 'tennis',
 };
-const ITEM: Record<string, string> = { soccer: 'soccer', basketball: 'basketball', americanfootball: 'americanfootball', golf: 'golf' };
+const ITEM: Record<string, string> = { soccer: 'soccer', basketball: 'basketball', americanfootball: 'americanfootball', golf: 'golf', rugby: 'rugby', hockey: 'hockey', tennis: 'tennis' };
 
 describe('általános versenyek (12-20)', () => {
   it('minden új sorozat a katalógusban és a sportága Követés-tételében, saját sorral', () => {
@@ -21,6 +22,7 @@ describe('általános versenyek (12-20)', () => {
       expect(SERIES.find((s) => s.id === id)?.sport, id).toBe(sport);
       const it = BY_ID.get(ITEM[sport]!)!;
       expect(it.lg.some((l) => l.series.length === 1 && l.series[0] === id), id).toBe(true);
+      expect(SERIES.filter((s) => s.id === id), id).toHaveLength(1);
     }
   });
 
@@ -135,5 +137,30 @@ describe('tenisz csapatversenyek (livescore, 12-20)', () => {
     expect(out.find((e) => e.name.includes('Hungary'))!.featured).toBe(true);
     const tennis = BY_ID.get('tennis')!;
     expect(out.map((e) => tennis.lg[rowOf(tennis, e)]!.label)).toEqual(['United Cup', 'United Cup', 'Davis Kupa']);
+  });
+});
+
+import { wjc, mstToUtc, WJC_2027 } from '../shared/adapters/wjc';
+describe('U20-as hoki-vb és szezonális ESPN-ligák (12-20)', () => {
+  it('albertai idő (MST, UTC−7) → UTC; Svédország–Finnország 14:30 MT = 21:30 UTC', () => {
+    expect(mstToUtc('2026-12-26T14:30')).toBe('2026-12-26T21:30:00.000Z');
+    expect(WJC_2027).toHaveLength(29);
+  });
+  it('a csoportmeccsek angol országnévvel és kóddal, a kieséses szakasz „párosítás még nem ismert”, a régiek kimaradnak', async () => {
+    const out = await wjc.run({ now: new Date('2027-01-01T12:00:00Z') } as never);
+    expect(out[0]!.name).toBe('U20-as vb · B csoport: Switzerland – Czechia');
+    expect(out[0]!.participants).toEqual([{ name: 'Switzerland', country: 'SUI' }, { name: 'Czechia', country: 'CZE' }]);
+    expect(out.at(-1)!.name).toBe('U20-as vb · Döntő: a párosítás még nem ismert');
+    const hockey = BY_ID.get('hockey')!;
+    expect(hockey.lg[rowOf(hockey, out[0]!)]!.label).toBe('U20-as világbajnokság');
+  });
+  it('szezonon kívül nincs lekérés (WNBA decemberben, Super Rugby novemberben)', async () => {
+    const urls: string[] = [];
+    const ctx = (now: string) => ({ now: new Date(now), async fetchText(u: string) { urls.push(u); return JSON.stringify({ events: [] }); } });
+    expect(await makeEspnLeague(ESPN_LEAGUES.find((l) => l.key === 'espn-wnba')!).run(ctx('2026-12-20T10:00:00Z') as never)).toEqual([]);
+    expect(await makeEspnLeague(ESPN_LEAGUES.find((l) => l.key === 'espn-super-rugby')!).run(ctx('2026-11-20T10:00:00Z') as never)).toEqual([]);
+    expect(urls).toEqual([]);
+    await makeEspnLeague(ESPN_LEAGUES.find((l) => l.key === 'espn-wnba')!).run(ctx('2027-06-20T10:00:00Z') as never);
+    expect(urls).toHaveLength(2);
   });
 });

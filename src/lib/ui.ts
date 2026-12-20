@@ -19,7 +19,7 @@ const SHORT: Record<string, string> = {
   'athletics-champs': 'Atlétikai vb/Eb', 'athletics-road': 'Országúti futás', 'athletics-other': 'Atlétika', ehf: 'EHF',
   'winter-tv': 'Szánkó, bob, szkeleton',
   friendly: 'Barátságos meccs', wwc: 'Női foci-vb', 'leagues-cup': 'Leagues Cup', 'aut-bl': 'Osztrák Bundesliga', brasileirao: 'Brasileirão', 'liga-mx': 'Liga MX',
-  ncaab: 'NCAA-torna', ncaaf: 'NCAA rájátszás', 'tennis-teams': 'Tenisz csapatverseny',
+  ncaab: 'NCAA-torna', ncaaf: 'NCAA rájátszás', 'tennis-teams': 'Tenisz csapatverseny', 'iihf-u20': 'U20-as hoki-vb',
 };
 
 /** A sorozat rövid neve a kártyákon. TV-műsorból jövő sorozatnál a sportág neve (forrás nem kerül a felületre). */

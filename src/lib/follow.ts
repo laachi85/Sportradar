@@ -101,6 +101,9 @@ export const TV_TO_OWN: { v: number; item: string; labels: string[]; ifHas?: str
   { v: 13, item: 'americanfootball', labels: ['Egyetemi rájátszás (NCAA)'] },
   { v: 14, item: 'golf', labels: ['Ryder Cup', 'LPGA (női)'] },
   { v: 15, item: 'tennis', labels: ['United Cup', 'Davis Kupa', 'Billie Jean King Kupa'] },
+  { v: 16, item: 'hockey', labels: ['U20-as világbajnokság', 'Bajnokok Ligája'] },
+  { v: 17, item: 'basketball', labels: ['FIBA Bajnokok Ligája'] },
+  { v: 18, item: 'rugby', labels: ['Rugby Championship', 'Válogatott tesztmeccsek', 'Super Rugby Pacific'] },
 ];
 export function keepTvLeagues(f: FollowState, done: number): FollowState {
   let leagues = f.leagues;

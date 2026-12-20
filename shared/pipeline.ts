@@ -5,6 +5,7 @@ import { motoGp } from './adapters/motogp';
 import { espnAtp, espnWta } from './adapters/tennis';
 import { livescoreTeamTennis, livescoreTennis } from './adapters/livescore';
 import { LS_LEAGUES, makeLsLeague } from './adapters/livescoreLeagues';
+import { LS_L1 } from './lsLeagues';
 import { worldAquatics } from './adapters/worldAquatics';
 import { ijf } from './adapters/ijf';
 import { uci } from './adapters/uci';
@@ -41,6 +42,7 @@ import { touring } from './adapters/touring';
 import { rallyraid } from './adapters/rallyraid';
 import { mx } from './adapters/mx';
 import { spengler } from './adapters/spengler';
+import { wjc } from './adapters/wjc';
 import { fih } from './adapters/fih';
 import { dataproject, isApiSportsHunVolleyDuplicate } from './adapters/dataproject';
 import { cevclubs, isApiSportsCevDuplicate, isCevStageCovered } from './adapters/cevclubs';
@@ -134,6 +136,7 @@ export const ADAPTERS: RegisteredAdapter[] = [
   { key: 'rallyraid', adapter: rallyraid },
   { key: 'mx', adapter: mx },
   { key: 'spengler', adapter: spengler },
+  { key: 'wjc', adapter: wjc },
   { key: 'fih', adapter: fih },
   { key: 'f2f3', adapter: f2f3 },
   { key: 'mksz', adapter: mksz },
@@ -162,7 +165,7 @@ const RUGBY_ROUNDS = ['espn-rugby-prem', 'espn-rugby-top14', 'espn-rugby-urc', '
 const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz', ...RUGBY_ROUNDS]);
 const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
-const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women', 'majors', 'spengler', 'touring', 'rallyraid', 'mx'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
+const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women', 'majors', 'spengler', 'wjc', 'touring', 'rallyraid', 'mx'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 // 12-13: a női futsal NB I (MLSZ, legfeljebb 3 lekérés) a D-be, mert tavasszal az A-ban az öt MLSZ-liga együtt kb. 16 lekérés + kosár 1.
 const isD = (k: string) => GROUP_D.includes(k);
 /**
@@ -203,6 +206,7 @@ const isF = (k: string) => GROUP_F.includes(k) || k === TENNIS_F;
  * Saját cronon (LS_CRON, óránként :47), három részre bontva, így egy liga 3 óránként frissül, egy futás ≈ 10 liga ≈ 25 lekérés.
  */
 const LS_KEYS = LS_LEAGUES.map((l) => l.key);
+const LS_ROT = LS_KEYS.filter((k) => !LS_L1.has(k));
 /**
  * 12-20: a CEV klubkupák (www-old.cev.eu, 6 lap) a C csoportból ide. A szerver 12-19 óta a kérések kb. felére 503-at ad
  * (mindenkinek, nem csak a Cloudflare-nek), ezért lapjait újrapróbáljuk; ez a C csoport 50-es keretébe nem fért.
@@ -215,13 +219,13 @@ const LS_KEYS = LS_LEAGUES.map((l) => l.key);
  * éves lekérések miatt +2–3), így 3 óránként frissülnek. Lekérés: a 9 tornás/éves liga 1 (nov–dec 2), a havi 2, a többi 1–5.
  */
 export const NEW_GENERAL: string[][] = [
-  ['espn-friendly', 'espn-asian-cup', 'espn-copa-america', 'espn-concacaf-nl', 'espn-leagues-cup', 'espn-libertadores', 'espn-brasileirao', 'espn-wnba', 'espn-ncaaf', 'eurocup'],
-  ['espn-wwc', 'espn-afcon', 'espn-gold-cup', 'espn-concacaf-cc', 'espn-aut-bl', 'espn-liga-mx', 'espn-ncaab', 'espn-golf-lpga', 'mlsz-cup'],
+  ['espn-friendly', 'espn-asian-cup', 'espn-copa-america', 'espn-concacaf-nl', 'espn-leagues-cup', 'espn-libertadores', 'espn-brasileirao', 'espn-wnba', 'espn-ncaaf', 'eurocup', 'espn-rugby-champ', 'espn-rugby-tests'],
+  ['espn-wwc', 'espn-afcon', 'espn-gold-cup', 'espn-concacaf-cc', 'espn-aut-bl', 'espn-liga-mx', 'espn-ncaab', 'espn-golf-lpga', 'mlsz-cup', 'espn-super-rugby'],
 ];
 // A tenisz csapatversenyei (3 lekérés) az L1 részbe, a CEV klubkupák mellé (L1 ≈ 22 → 25).
-const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs', 'livescore-teams'], NEW_GENERAL[1]!];
+const LS_EXTRA: string[][] = [NEW_GENERAL[0]!, ['cevclubs', 'livescore-teams', ...LS_L1], NEW_GENERAL[1]!];
 const isL = (k: string) => LS_KEYS.includes(k) || LS_EXTRA.some((g) => g.includes(k));
-export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_KEYS.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
+export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_ROT.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isL(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key) && !isL(a.key)).map((a) => a.key),
@@ -256,7 +260,7 @@ export function refreshGroup(source: string | null, group: string | null, now = 
 export const EXTRA_SOCCER_GROUP: string[] = GROUP_F.filter((k) => !CF_BLOCKED.has(k));
 
 /** Ha ugyanaz az esemény több forrásból jön, a listában előbb álló forrás nyer. */
-const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'livescore', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'touring', 'rallyraid', 'mx', 'spengler', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'cevclubs', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
+const SOURCE_PRIORITY: SourceId[] = ['jolpica', 'espn-f1', 'motogp', 'espn-atp', 'espn-wta', 'livescore', 'worldaquatics', 'worldathletics', 'ijf', 'uci', 'uipm', 'fie', 'fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'ibsf', 'worldcurling', 'fil', 'wsl', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'fei', 'sailgp', 'bwf', 'psa', 'wt', 'wrc', 'touring', 'rallyraid', 'mx', 'spengler', 'iihf', 'f2f3', 'fih', 'fis', 'ibu', 'isu', 'mlsz', 'mkosz', 'mjsz', 'mvlsz', 'europeanaquatics', 'ehf', 'mksz', 'dataproject', 'cevclubs', 'apisports', 'euroleague', 'espn', 'majors', 'porthu'];
 
 export interface RunResult {
   key: string;

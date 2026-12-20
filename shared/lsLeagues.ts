@@ -11,6 +11,11 @@ export interface LsLeague {
   main: RegExp;
   phase?: RegExp;
   minutes: number;
+  /**
+   * 12-20: csak a kategórialap (1 lekérés), szakaszlapok nélkül. A kategórialap szakaszonként a közeli meccseket adja
+   * (a következő forduló), így a sok csoportos európai kupáknál (FIBA BL: 8 csoport = 8 lap) nem lépjük túl a keretet.
+   */
+  catOnly?: boolean;
 }
 
 const L = (sport: SportId, series: string, name: string, ccd: string, main: RegExp, phase?: RegExp): LsLeague => ({
@@ -56,5 +61,12 @@ export const LS_LEAGUES: LsLeague[] = [
   L('basketball', 'lkl', 'Litván bajnokság (LKL)', 'lithuania', /^LKL$/, /^LKL: /),
   L('basketball', 'aba', 'ABA Liga (adriai)', 'adriatic', /^ABA League: Group [A-Z]$/, /^ABA League: (?!Group|Qualification)/),
   L('basketball', 'bnxt', 'BNXT Liga (belga–holland)', 'bnxt-league', /^BNXT League$/, /^BNXT League: /),
+  // 12-20 Laachi („Mehet minden”): európai kupák. A jégkorong BL alapszakasza a „champions-league”, a kieséses szakasza
+  // az „international” kategóriában áll (élő próba 12-20), ezért két lekérő ugyanarra a sorozatra.
+  { ...L('hockey', 'chl', 'Bajnokok Ligája (CHL)', 'champions-league', /^Champions League: Regular Season$/), key: 'ls-chl-rs', catOnly: true },
+  { ...L('hockey', 'chl', 'Bajnokok Ligája (CHL)', 'international', /^Champions League: Final Stage$/), catOnly: true },
+  { ...L('basketball', 'bcl', 'FIBA Bajnokok Ligája', 'champions-league', /^Group [A-L]$/, /^(Play-?offs?|Quarter|Semi|Final)/i), catOnly: true },
 ];
+/** 12-20: az új európai kupák az L1 részbe (az L0 és L2 az általános versenyekkel ≈ 40–42 lekérés). */
+export const LS_L1 = new Set(['ls-chl-rs', 'ls-chl', 'ls-bcl']);
 
