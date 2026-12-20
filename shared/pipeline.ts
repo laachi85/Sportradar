@@ -176,7 +176,9 @@ export const CF_BLOCKED = new Set<string>();
 // a B csoportból ide jön, mert a B a BL/EL/KL UEFA-fordulóival (+3) túllépné az 50-et.
 // 12-13: a válogatott Eb-k selejtezőkkel (UEFA, 3 lekérés, egy évre előre) is ide.
 // 12-13: a European Aquatics (4 lekérés: token, klubmenetrend, két naptárév) is ide (E ≈ 41).
-const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'europeanaquatics', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1'];
+// 12-20: az API-Sports röpi (2 lekérés) az A csoportból ide, a DataProject röpi mellé: az A élőben 50 fölött járt (EHF-lapozás),
+// és az API-Sports röpi 12-19 óta ötször „Too many subrequests” hibát kapott. E élőben ≈ 36 + 2.
+const GROUP_E = ['ersteliga', 'dataproject', 'mvlsz', 'europeanaquatics', 'uefa-nt', 'espn-epl', 'espn-laliga', 'espn-bundesliga', 'espn-seriea', 'espn-ligue1', 'apisports-vb'];
 const isE = (k: string) => GROUP_E.includes(k);
 /**
  * 12-13 Laachi („menjünk utána”): a TV-ben látható további foci (német 2. liga és kupa, portugál, török, szaúdi, skót bajnokság,
@@ -433,13 +435,21 @@ export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], 
  */
 export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = [], opts: { tv2play?: boolean } = {}): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
+  // 12-20: a TV-műsor lekérése indul ELSŐKÉNT. A Cloudflare egy futásban legfeljebb 50 külső lekérést enged; korábban a
+  // TV-műsor az adapterek után jött, így telt csoportban (A) ez kapta a „Too many subrequests” hibát, pedig minden adás ebből jön.
+  const tvStarted = new Date().toISOString();
+  const tvPrograms = fetchTvPrograms(ctx).then(
+    (p) => ({ ok: true as const, p }),
+    (e: unknown) => ({ ok: false as const, e }),
+  );
   const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
   let programs: TvProgram[] = [];
-  const tvStarted = new Date().toISOString();
   let tvRun: RunResult;
   try {
-    programs = await fetchTvPrograms(ctx);
+    const tv = await tvPrograms;
+    if (!tv.ok) throw tv.e;
+    programs = tv.p;
     const evs = tvEvents(programs, ctx.now);
     tvRun = { key: 'porthu', events: evs, run: { source: 'porthu', startedAt: tvStarted, ok: true, error: null, items: programs.length } };
   } catch (e) {
