@@ -241,6 +241,8 @@ export const SERIES: SeriesDef[] = [
   { id: 'hun-hockey-cup', sport: 'hockey', name: 'Jégkorong Magyar Kupa', featured: false, sources: ['mjsz'] },
   { id: 'spengler', sport: 'hockey', name: 'Spengler-kupa', featured: true, sources: ['spengler'] },
   { id: 'iihf-u20', sport: 'hockey', name: 'U20-as jégkorong-világbajnokság', featured: true, sources: ['iihf'] },
+  { id: 'iihf-women', sport: 'hockey', name: 'Női jégkorong-világbajnokság', featured: true, sources: ['majors'] },
+  { id: 'hockey-nt', sport: 'hockey', name: 'Válogatott hokitornák', featured: true, sources: ['livescore'] },
   { id: 'nhl', sport: 'hockey', name: 'NHL', featured: false, sources: ['espn'] },
   { id: 'hockey-tv', sport: 'hockey', name: 'Jégkorong (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'nfl', sport: 'americanfootball', name: 'NFL', featured: false, sources: ['espn'] },
