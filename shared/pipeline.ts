@@ -282,6 +282,52 @@ export interface PipelineResult {
   tv2playOk: boolean;
 }
 
+/**
+ * 12-20 Laachi „Igen, építsd meg”: szétosztott frissítés. A Cloudflare ingyenes csomagja hívásonként 50 külső lekérést enged,
+ * de a Worker önmagát hívva (service binding) minden hívás saját 50-es keretet kap (mérve: 8 hívás × 45 = 360 lekérés egy futásból).
+ * A frissítés ezért csomagokra bontja a csoport adaptereit, minden csomag külön hívásban tölt le; az összefésülés és a mentés marad.
+ * Egy kérés legfeljebb 32 Workert hívhat, és minden hívás a hívó 50-es keretébe is beleszámít (a gyökérben a TV-műsor ≈ 15 lekérés).
+ */
+export const CHILD_BUDGET = 40;
+export const MAX_CHILDREN = 16;
+/** Mért lekérésszám adapterenként (scripts/per-adapter-requests.ts, 12-20), ráhagyással; ami nincs itt, az 3-mal számít. */
+export const REQ_WEIGHT: Record<string, number> = {
+  uci: 22, ehf: 20, cevclubs: 18, 'livescore-tennis': 14, ersteliga: 12, ibsf: 8, cev: 8, fig: 6, 'mlsz-cup': 6,
+  worldathletics: 5, uipm: 5, europeanaquatics: 5, 'espn-cricket': 5, dataproject: 5, 'apisports-hb': 6, 'apisports-vb': 6, mksz: 6,
+};
+export const reqWeight = (k: string): number => REQ_WEIGHT[k] ?? 3;
+
+/** Az adapterkulcsok csomagokba osztása: a nehezebbek előre, mindegyik a legkevésbé terhelt csomagba (legfeljebb MAX_CHILDREN csomag). */
+export function packAdapters(keys: string[], budget = CHILD_BUDGET, maxBins = MAX_CHILDREN): string[][] {
+  const total = keys.reduce((a, k) => a + reqWeight(k), 0);
+  const n = Math.min(maxBins, keys.length, Math.max(1, Math.ceil(total / budget)));
+  const bins: { keys: string[]; w: number }[] = Array.from({ length: n }, () => ({ keys: [], w: 0 }));
+  const order = keys.map((k, i) => ({ k, i, w: reqWeight(k) })).sort((a, b) => b.w - a.w || a.i - b.i);
+  for (const { k, w } of order) {
+    const b = bins.reduce((m, x) => (x.w < m.w ? x : m));
+    b.keys.push(k);
+    b.w += w;
+  }
+  // A csomagon belül a regisztrált sorrend marad (a dedupe a források sorrendjét nem nézi, de így olvashatóbb a napló).
+  return bins.filter((b) => b.keys.length).map((b) => b.keys.sort((x, y) => keys.indexOf(x) - keys.indexOf(y)));
+}
+
+/** A megadott adapterek futtatása ebben a hívásban (a szétosztott frissítés gyerekhívása ezt végzi). */
+export async function runAdapters(ctx: FetchContext, keys: string[]): Promise<RunResult[]> {
+  return Promise.all(ADAPTERS.filter((a) => keys.includes(a.key)).map((a) => runOne(a.key, a.adapter, ctx)));
+}
+
+/** Távoli csomag futtatása; ha maga a hívás bukik el, a csomag minden adaptere hibás futásként jelenik meg (a tárolt adat marad). */
+async function runPacked(keys: string[], remote: (keys: string[]) => Promise<RunResult[]>): Promise<RunResult[]> {
+  const startedAt = new Date().toISOString();
+  try {
+    return await remote(keys);
+  } catch (e) {
+    const msg = `szétosztott hívás: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500);
+    return ADAPTERS.filter((a) => keys.includes(a.key)).map((a) => ({ key: a.key, events: [], run: { source: a.adapter.source, startedAt, ok: false, error: msg, items: 0 } }));
+  }
+}
+
 async function runOne(key: string, adapter: Adapter, ctx: FetchContext): Promise<RunResult> {
   const startedAt = new Date().toISOString();
   try {
@@ -458,7 +504,7 @@ export function pairTvWithOfficial(events: SportEvent[], context: SportEvent[], 
  * @param context a most nem futó adapterek korábban mentett eseményei: a TV-műsor ezekhez is párosít,
  *   és ezek mellett sem készül külön TV-esemény. A visszaadott eseménylistába nem kerülnek bele.
  */
-export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = [], opts: { tv2play?: boolean } = {}): Promise<PipelineResult> {
+export async function runPipeline(ctx: FetchContext, only?: string[], context: SportEvent[] = [], opts: { tv2play?: boolean; remote?: (keys: string[]) => Promise<RunResult[]> } = {}): Promise<PipelineResult> {
   const selected = only ? ADAPTERS.filter((a) => only.includes(a.key)) : ADAPTERS;
   // 12-20: a TV-műsor lekérése indul ELSŐKÉNT. A Cloudflare egy futásban legfeljebb 50 külső lekérést enged; korábban a
   // TV-műsor az adapterek után jött, így telt csoportban (A) ez kapta a „Too many subrequests” hibát, pedig minden adás ebből jön.
@@ -467,7 +513,10 @@ export async function runPipeline(ctx: FetchContext, only?: string[], context: S
     (p) => ({ ok: true as const, p }),
     (e: unknown) => ({ ok: false as const, e }),
   );
-  const runs = await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
+  const remote = opts.remote;
+  const runs = remote
+    ? (await Promise.all(packAdapters(selected.map((a) => a.key)).map((keys) => runPacked(keys, remote)))).flat()
+    : await Promise.all(selected.map((a) => runOne(a.key, a.adapter, ctx)));
 
   let programs: TvProgram[] = [];
   let tvRun: RunResult;

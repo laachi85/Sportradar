@@ -3,7 +3,7 @@ import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
 import type { ApiEventsResponse, Broadcast, LiveInfo, SourceId, SourceRun, SportEvent, SportId, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
 import { runSports } from '../shared/sourceSports';
-import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, LS_GROUPS, refreshGroup, runPipeline, type RefreshGroup } from '../shared/pipeline';
+import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, LS_GROUPS, refreshGroup, runAdapters, runPipeline, type RefreshGroup, type RunResult } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
@@ -26,6 +26,21 @@ export interface Env {
   FOOTBALL_DATA_KEY?: string;
   /** Web Push VAPID kulcspár JWK-ként (d, x, y): `wrangler secret put VAPID_PRIVATE_JWK`. Nélküle nincs értesítés. */
   VAPID_PRIVATE_JWK?: string;
+  /** Önmagára mutató service binding (wrangler.jsonc services): a szétosztott frissítés gyerekhívásai. Nélküle minden helyben fut. */
+  SELF?: Fetcher;
+}
+
+/** A gyerekhívás címe: csak a service bindingon át érhető el (kívülről a workers.dev host nem lehet „internal”). */
+const CHILD_URL = 'https://internal/__run';
+
+function remoteRunner(env: Env, now: Date): ((keys: string[]) => Promise<RunResult[]>) | undefined {
+  const self = env.SELF;
+  if (!self) return undefined;
+  return async (keys) => {
+    const r = await self.fetch(CHILD_URL, { method: 'POST', body: JSON.stringify({ keys, now: now.toISOString() }), headers: { 'content-type': 'application/json' } });
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 160)}`);
+    return ((await r.json()) as { runs: RunResult[] }).runs;
+  };
 }
 
 const UA = 'SportiCal/0.1 (personal sports calendar)';
@@ -71,7 +86,7 @@ export async function refresh(env: Env, now = new Date(), group: RefreshGroup = 
   // A friss futás azonos azonosítójú eseményei a pipeline-ban felülírják ezeket.
   const notRun = existing.filter((e) => !only?.includes(e.runKey) || e.status !== 'cancelled').map(publicEvent);
   // A Spíler X műsora (7 alkérés) csak a foci-csoportban fér a keretbe; a többi futás a tárolt sorait nem bántja.
-  const result = await runPipeline(makeCtx(now, env), only, notRun, { tv2play: group === 'F' });
+  const result = await runPipeline(makeCtx(now, env), only, notRun, { tv2play: group === 'F', remote: remoteRunner(env, now) });
   const okRunKeys = new Set(result.runs.filter((r) => r.run.ok).map((r) => r.key));
   const kept = result.events.map((event) => ({ event, runKey: result.runKeyOf.get(event.id) ?? event.source }));
   const { upserts, deletes, changes } = reconcile({ now, existing, okRunKeys, kept, rawIds: result.rawIds });
@@ -415,6 +430,11 @@ const LS_CRON = '47 * * * *';
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    // Szétosztott frissítés gyerekhívása (csak env.SELF-en át jön; saját 50-es lekérés-keret).
+    if (url.hostname === 'internal' && url.pathname === '/__run' && req.method === 'POST') {
+      const body = (await req.json()) as { keys: string[]; now: string };
+      return Response.json({ runs: await runAdapters(makeCtx(new Date(body.now), env), body.keys) });
+    }
     try {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
       if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
