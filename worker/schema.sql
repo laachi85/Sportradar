@@ -62,6 +62,23 @@ CREATE TABLE IF NOT EXISTS source_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_runs_key ON source_runs (run_key, started_at);
 
+-- 12-20: forrásonként a legutolsó futás (a source_runs teljes átnézése helyett; a D1 napi olvasási keretét kímélve).
+CREATE TABLE IF NOT EXISTS source_latest (
+  run_key TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  ok INTEGER NOT NULL,
+  error TEXT,
+  items INTEGER NOT NULL,
+  last_ok_at TEXT
+);
+
+-- 12-20: kulcs–érték sorok; data_version = az utolsó adatváltozás ideje, ehhez kötjük az /api/events gyorsítótárát.
+CREATE TABLE IF NOT EXISTS meta (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+);
+
 -- 22:47 Laachi: hivatalos csapatlogók név szerint (ESPN csapatlisták + a futások résztvevői), a TV-meccsek klubjaihoz.
 CREATE TABLE IF NOT EXISTS team_logos (
   sport TEXT NOT NULL,

@@ -153,10 +153,27 @@ export async function refresh(env: Env, now = new Date(), group: RefreshGroup = 
     if (o && o.logo === t.logo && o.seen_at >= weekAgo) continue;
     stmts.push(tl.bind(t.sport, t.name, t.logo, t.seenAt));
   }
-  stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));
+  // Eddig a pontig minden utasítás a felületen látható adatot változtatja: ehhez kötjük a gyorsítótár verzióját.
+  const dataChanged = stmts.length > 0;
+  // 12-20: a régi sorok törlése az egész táblát átnézi (nincs indexe), ezért naponta egyszer, a 3 órás (UTC) fő futásban.
+  const daily = typeof group === 'number' && now.getUTCHours() === 3;
+  if (daily) stmts.push(env.DB.prepare('DELETE FROM team_logos WHERE seen_at < ?1').bind(new Date(now.getTime() - 120 * 86400_000).toISOString()));
   const rr = env.DB.prepare('INSERT INTO source_runs (run_key, source, started_at, ok, error, items) VALUES (?1, ?2, ?3, ?4, ?5, ?6)');
-  for (const r of result.runs) stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
-  stmts.push(env.DB.prepare('DELETE FROM source_runs WHERE started_at < ?1').bind(new Date(now.getTime() - 14 * 86400_000).toISOString()));
+  const rl = env.DB.prepare(
+    `INSERT INTO source_latest (run_key, source, started_at, ok, error, items, last_ok_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+     ON CONFLICT(run_key) DO UPDATE SET source=excluded.source, started_at=excluded.started_at, ok=excluded.ok, error=excluded.error,
+       items=excluded.items, last_ok_at=COALESCE(excluded.last_ok_at, source_latest.last_ok_at)`,
+  );
+  for (const r of result.runs) {
+    stmts.push(rr.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items));
+    stmts.push(rl.bind(r.key, r.run.source, r.run.startedAt, r.run.ok ? 1 : 0, r.run.error, r.run.items, r.run.ok ? r.run.startedAt : null));
+  }
+  if (daily) stmts.push(env.DB.prepare('DELETE FROM source_runs WHERE started_at < ?1').bind(new Date(now.getTime() - 14 * 86400_000).toISOString()));
+  // Új verzió, ha változott az adat, vagy 2 óránál régebbi (így a Beállítások forrásállapota sem avul el sokáig).
+  const ver = await dataVersion(env);
+  if (dataChanged || !ver || now.getTime() - Date.parse(ver) > 2 * 3600_000) {
+    stmts.push(env.DB.prepare(`INSERT INTO meta (k, v) VALUES ('data_version', ?1) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(now.toISOString()));
+  }
 
   // A D1 egy kötegben legfeljebb néhány ezer utasítást enged; szeleteljük.
   for (let i = 0; i < stmts.length; i += 400) await env.DB.batch(stmts.slice(i, i + 400));
@@ -164,14 +181,12 @@ export async function refresh(env: Env, now = new Date(), group: RefreshGroup = 
 }
 
 
+/** 12-20: forrásonként az utolsó futás a source_latest táblából (~150 sor; a source_runs átnézése hívásonként ~8e sort olvasott). */
 async function latestRuns(env: Env): Promise<SourceRun[]> {
-  const rows = await env.DB.prepare(
-    `SELECT r.run_key, r.source, r.started_at, r.ok, r.error, r.items FROM source_runs r
-     JOIN (SELECT run_key, MAX(started_at) m FROM source_runs GROUP BY run_key) x ON x.run_key = r.run_key AND x.m = r.started_at`,
-  ).all<{ run_key: string; source: string; started_at: string; ok: number; error: string | null; items: number }>();
+  const rows = await env.DB.prepare('SELECT run_key, source, started_at, ok, error, items, last_ok_at FROM source_latest').all<{
+    run_key: string; source: string; started_at: string; ok: number; error: string | null; items: number; last_ok_at: string | null;
+  }>();
   // Az utolsó sikeres futás idejét is visszaadjuk, hogy a felület „utolsó frissítés”-t mutathasson hiba esetén is.
-  const okRows = await env.DB.prepare('SELECT run_key, MAX(started_at) m FROM source_runs WHERE ok = 1 GROUP BY run_key').all<{ run_key: string; m: string }>();
-  const lastOk = new Map(okRows.results.map((r) => [r.run_key, r.m]));
   return rows.results.map((r) => ({
     source: r.source as SourceRun['source'],
     key: r.run_key,
@@ -179,8 +194,44 @@ async function latestRuns(env: Env): Promise<SourceRun[]> {
     ok: r.ok === 1,
     error: r.error,
     items: r.items,
-    lastOkAt: lastOk.get(r.run_key) ?? null,
+    lastOkAt: r.last_ok_at,
   }));
+}
+
+/** Az utolsó adatváltozás ideje (meta.data_version); hiányzó tábla vagy sor esetén null. */
+async function dataVersion(env: Env): Promise<string | null> {
+  try {
+    return (await env.DB.prepare(`SELECT v FROM meta WHERE k = 'data_version'`).first<{ v: string }>())?.v ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 12-20: az /api/events és a naptárfeed válasza a Cache API-ban, az adatverzióhoz kötve. Változatlan adatnál a megnyitás
+ * egyetlen D1-sort olvas (a verziót) a korábbi ~26e helyett; a cron csak tényleges változáskor léptet verziót.
+ */
+async function cachedByVersion(env: Env, key: string, clientCacheControl: string, build: () => Promise<Response>): Promise<Response> {
+  const ver = await dataVersion(env);
+  if (!ver) return build();
+  const cache = (caches as unknown as { default: Cache }).default;
+  const ck = new Request(`https://d1.cache/${key}/${encodeURIComponent(ver)}`);
+  const hit = await cache.match(ck);
+  const res = hit ?? (await build());
+  if (!hit && res.ok) {
+    const stored = new Response(res.clone().body, res);
+    stored.headers.set('cache-control', 'public, max-age=86400');
+    await cache.put(ck, stored);
+  }
+  const out = new Response(res.body, res);
+  out.headers.set('cache-control', clientCacheControl);
+  return out;
+}
+
+/** Az események egy dátumablakban, kezdés szerint. NOT INDEXED: az ablak szinte az egész tábla, a dátumindexen át kétszer annyi sort olvasna. */
+async function eventsInWindow(env: Env, from: string, to: string): Promise<EventRow[]> {
+  const ev = await env.DB.prepare('SELECT * FROM events NOT INDEXED WHERE end_date >= ?1 AND start_date <= ?2').bind(from, to).all<EventRow>();
+  return ev.results.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 }
 
 async function apiEvents(env: Env, url: URL): Promise<Response> {
@@ -190,15 +241,21 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
     return Response.json({ error: 'A from és to paraméter formátuma YYYY-MM-DD.' }, { status: 400 });
   }
-  const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(from, to).all<EventRow>();
-  const bc = await env.DB.prepare(
-    `SELECT b.* FROM broadcasts b JOIN events e ON e.id = b.event_id WHERE e.end_date >= ?1 AND e.start_date <= ?2 ORDER BY b.start`,
-  ).bind(from, to).all<BroadcastRow>();
+  return cachedByVersion(env, `events/${from}/${to}`, 'public, max-age=120', () => buildEvents(env, from, to));
+}
+
+async function buildEvents(env: Env, from: string, to: string): Promise<Response> {
+  const ev = await eventsInWindow(env, from, to);
+  const ids = new Set(ev.map((r) => r.id));
+  // A közvetítés-tábla kicsi (~400 sor): egészében olvasva olcsóbb, mint az eseményekkel összekapcsolva.
+  const bc = (await env.DB.prepare('SELECT * FROM broadcasts').all<BroadcastRow>()).results
+    .filter((b) => ids.has(b.event_id))
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   const body: ApiEventsResponse = {
     generatedAt: new Date().toISOString(),
     // A TV-vel lefedett FIS-futamot a kliens vonja össze (mergeCompetitions), így a TV-adás megkapja a helyszínt és az országot.
-    events: ev.results.map((r) => publicEvent(rowToEvent(r))),
-    broadcasts: bc.results.map(
+    events: ev.map((r) => publicEvent(rowToEvent(r))),
+    broadcasts: bc.map(
       (b): Broadcast => ({
         eventId: b.event_id,
         channel: b.channel,
@@ -247,23 +304,30 @@ async function apiCalPut(req: Request, env: Env): Promise<Response> {
 async function apiFeed(env: Env, url: URL): Promise<Response> {
   const k = url.searchParams.get('k');
   let visible: ((e: SportEvent) => boolean) | undefined;
+  let followRaw = '';
   if (k !== null) {
     const row = CAL_TOKEN.test(k) ? await env.DB.prepare('SELECT follow FROM cal_feeds WHERE token = ?1').bind(k).first<{ follow: string }>() : null;
     if (!row) return new Response('Ismeretlen naptár. Add hozzá újra az app Beállítások lapjáról.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    followRaw = row.follow;
     visible = makeVisible(cleanFollow(JSON.parse(row.follow)));
   }
   const list = (k: string) => (url.searchParams.get(k) ?? '').split(',').map((x) => x.trim()).filter((x) => /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60);
   const today = budapestDate(new Date());
-  const ev = await env.DB.prepare('SELECT * FROM events WHERE end_date >= ?1 AND start_date <= ?2 ORDER BY start').bind(addDays(today, -30), addDays(today, 365)).all<EventRow>();
-  const bc = await env.DB.prepare('SELECT b.* FROM broadcasts b').all<BroadcastRow>();
-  const ics = buildIcs(
-    hideTvCoveredFisRaces(ev.results.map((r) => publicEvent(rowToEvent(r)))),
-    bc.results.map((b) => ({ eventId: b.event_id, channel: b.channel, kind: b.kind as Broadcast['kind'], start: b.start, end: b.end, live: b.live === 1, link: b.link, programTitle: b.program_title, source: 'porthu', checkedAt: b.checked_at })),
-    visible ? { visible } : { sports: list('sports'), series: list('series') },
-    new Date(),
-    url.host,
-  );
-  return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportical.ics"', 'cache-control': 'public, max-age=900' } });
+  // A feed a követéstől is függ: a kulcsba a követés (vagy a régi szűrő) lenyomata kerül, így a Követés változása azonnal látszik.
+  const sel = visible ? `k:${followRaw}` : `q:${list('sports').join(',')}|${list('series').join(',')}`;
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${sel}|${url.host}`)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return cachedByVersion(env, `feed/${today}/${digest}`, 'public, max-age=900', async () => {
+    const ev = await eventsInWindow(env, addDays(today, -30), addDays(today, 365));
+    const bc = await env.DB.prepare('SELECT b.* FROM broadcasts b').all<BroadcastRow>();
+    const ics = buildIcs(
+      hideTvCoveredFisRaces(ev.map((r) => publicEvent(rowToEvent(r)))),
+      bc.results.map((b) => ({ eventId: b.event_id, channel: b.channel, kind: b.kind as Broadcast['kind'], start: b.start, end: b.end, live: b.live === 1, link: b.link, programTitle: b.program_title, source: 'porthu', checkedAt: b.checked_at })),
+      visible ? { visible } : { sports: list('sports'), series: list('series') },
+      new Date(),
+      url.host,
+    );
+    return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sportical.ics"', 'cache-control': 'public, max-age=900' } });
+  });
 }
 
 /**
