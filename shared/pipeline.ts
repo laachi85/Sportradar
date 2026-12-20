@@ -156,7 +156,7 @@ const isC = (k: string) => (/^espn-(rugby|golf|indycar|nascar|cricket)/.test(k) 
 // 12-13 (forduló): az öt rögbiliga (ESPN 2 + rugby365 forduló-lista 1 = 3 lekérés ligánként) a C-ből (élőben 47) a B-be (25 → ≈ 40).
 const RUGBY_ROUNDS = ['espn-rugby-prem', 'espn-rugby-top14', 'espn-rugby-urc', 'espn-rugby-cc', 'espn-rugby-chc'];
 const TO_B = new Set(['apisports-hb', 'dataproject', 'mksz', ...RUGBY_ROUNDS]);
-const TO_C = new Set<string>(['cevclubs']); // 12-17: CEV klubkupák (6 lekérés)
+const TO_C = new Set<string>();
 // 12-13 11:20: az IBSF futamonként lapoz (legfeljebb 6 lekérés), ezért a D-ből az A csoportba került (élő mérés: A 24 → 30, D 47 → 41; scripts/count-requests.ts).
 const GROUP_D = ['fig', 'worldclimbing', 'cev', 'worldsbk', 'fiawec', 'uefa', 'uww', 'pdc', 'wst', 'formulae', 'worldcurling', 'fil', 'wsl', 'ijf', 'worldaquatics', 'mkksz', 'moatsz', 'mesz', 'worldarchery', 'issf', 'iwf', 'triathlon', 'bwf', 'wt', 'wrc', 'f2f3', 'motogp', 'fih', 'mlsz-futsal-women', 'majors', 'spengler', 'touring', 'rallyraid', 'mx'];  // 12-13 01:55: a FEI, a SailGP és 02:10-kor a PSA (1+1+2 lekérés) az A csoportba, mert D élőben 46 lekérés volt. 23:45: IJF és World Aquatics a meccs- és blokkidők miatt (+1–3 lekérés) az A csoportból ide
 // 12-13: a női futsal NB I (MLSZ, legfeljebb 3 lekérés) a D-be, mert tavasszal az A-ban az öt MLSZ-liga együtt kb. 16 lekérés + kosár 1.
@@ -199,8 +199,14 @@ const isF = (k: string) => GROUP_F.includes(k) || k === TENNIS_F;
  * Saját cronon (LS_CRON, óránként :47), három részre bontva, így egy liga 3 óránként frissül, egy futás ≈ 10 liga ≈ 25 lekérés.
  */
 const LS_KEYS = LS_LEAGUES.map((l) => l.key);
-const isL = (k: string) => LS_KEYS.includes(k);
-export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => LS_KEYS.filter((_, i) => i % 3 === h));
+/**
+ * 12-20: a CEV klubkupák (www-old.cev.eu, 6 lap) a C csoportból ide. A szerver 12-19 óta a kérések kb. felére 503-at ad
+ * (mindenkinek, nem csak a Cloudflare-nek), ezért lapjait újrapróbáljuk; ez a C csoport 50-es keretébe nem fért.
+ * Az L1 rész ≈ 22 lekérés, így 3 óránként fut (eddig 5).
+ */
+const LS_EXTRA: string[][] = [[], ['cevclubs'], []];
+const isL = (k: string) => LS_KEYS.includes(k) || LS_EXTRA.some((g) => g.includes(k));
+export const LS_GROUPS: string[][] = [0, 1, 2].map((h) => [...LS_KEYS.filter((_, i) => i % 3 === h), ...LS_EXTRA[h]!]);
 const ALL_GROUPS: string[][] = [
   ADAPTERS.filter((a) => (!a.key.startsWith('espn-') || OWN_ESPN.includes(a.key)) && !isF(a.key) && !isL(a.key) && !isC(a.key) && !isD(a.key) && !isE(a.key) && !TO_B.has(a.key) && !TO_C.has(a.key)).map((a) => a.key),
   ADAPTERS.filter((a) => ((a.key.startsWith('espn-') && !OWN_ESPN.includes(a.key) && !isC(a.key)) || TO_B.has(a.key)) && !isE(a.key) && !isF(a.key)).map((a) => a.key),

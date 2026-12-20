@@ -48,3 +48,11 @@ describe('lekérés-keret (Cloudflare 50 / futás)', () => {
     expect(ADAPTER_GROUPS[4]).toEqual(expect.arrayContaining(['apisports-vb', 'dataproject']));
   });
 });
+
+describe('CEV klubkupák (www-old.cev.eu 503)', () => {
+  it('a CEV klubkupák a livescore L1 részében futnak (3 óránként), nem a C csoportban', async () => {
+    const { LS_GROUPS } = await import('../shared/pipeline');
+    expect(ADAPTER_GROUPS.flat()).not.toContain('cevclubs');
+    expect(LS_GROUPS[1]).toContain('cevclubs');
+  });
+});
