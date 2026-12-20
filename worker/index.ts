@@ -31,7 +31,8 @@ export interface Env {
 }
 
 /** A gyerekhívás címe: csak a service bindingon át érhető el (kívülről a workers.dev host nem lehet „internal”). */
-const CHILD_URL = 'https://internal/__run';
+// Az /api/ alatt kell lennie: a statikus fájlok rétege (assets, run_worker_first: /api/*) minden mást elkap (12-20: 405).
+const CHILD_URL = 'https://internal/api/__run';
 
 function remoteRunner(env: Env, now: Date): ((keys: string[]) => Promise<RunResult[]>) | undefined {
   const self = env.SELF;
@@ -431,7 +432,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     // Szétosztott frissítés gyerekhívása (csak env.SELF-en át jön; saját 50-es lekérés-keret).
-    if (url.hostname === 'internal' && url.pathname === '/__run' && req.method === 'POST') {
+    if (url.hostname === 'internal' && url.pathname === '/api/__run' && req.method === 'POST') {
       const body = (await req.json()) as { keys: string[]; now: string };
       return Response.json({ runs: await runAdapters(makeCtx(new Date(body.now), env), body.keys) });
     }
