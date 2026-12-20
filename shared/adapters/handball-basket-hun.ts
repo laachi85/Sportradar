@@ -258,10 +258,11 @@ export function ehfStage(c: EhfFullMatch['comp'], club: boolean): string {
  * Válogatott tornánál a vége közel van; klubsorozatnál a döntő hónapokkal később, ott a keret (6 lekérés) előbb fogy el,
  * és a szakasz a TV-adás címéből jön.
  */
-async function ehfStages(ctx: FetchContext, compId: string, need: Set<string>, club: boolean): Promise<Map<string, string>> {
+async function ehfStages(ctx: FetchContext, compId: string, need: Set<string>, club: boolean, budget: { left: number }): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   let anchor = '';
-  for (let i = 0; i < 6 && [...need].some((id) => !out.has(id)); i++) {
+  for (let i = 0; i < 6 && budget.left > 0 && [...need].some((id) => !out.has(id)); i++) {
+    budget.left--;
     const r = await fetchJson<{ matches?: EhfFullMatch[] }>(
       ctx,
       `https://www.eurohandball.com/umbraco/api/competitionmatchesapi/GetMatches?competitionId=${encodeURIComponent(compId)}${anchor ? `&matchId=${anchor}` : ''}`,
@@ -275,6 +276,9 @@ async function ehfStages(ctx: FetchContext, compId: string, need: Set<string>, c
   }
   return out;
 }
+
+/** Az EHF szakasz-lapozás lekérés-kerete futásonként (az A csoport 50-es keretén belül). */
+export const EHF_STAGE_PAGES = 8;
 
 export const ehf: Adapter = {
   source: 'ehf',
@@ -292,9 +296,13 @@ export const ehf: Adapter = {
         byComp.set(lm.match.id, c);
       }
     const stages = new Map<string, string>();
-    for (const [cid, c] of byComp) {
+    // 12-20: a szakasz-lapozás közös kerete versenyenkénti 6 helyett összesen EHF_STAGE_PAGES. Decemberben (Eb + BL + Európa-liga
+    // + Európa-kupa, férfi és női) 19 lapozó lekérés ment el, és az A csoport átlépte a Cloudflare 50-es keretét (port.hu, API-Sports röpi
+    // hibát kapott). A válogatott tornák előbb jönnek (ott a vége közel, a szakasz megtalálható); klubsorozatnál a TV-cím is adja.
+    const budget = { left: EHF_STAGE_PAGES };
+    for (const [cid, c] of [...byComp].sort((a, b) => Number(a[1].club) - Number(b[1].club))) {
       try {
-        for (const [k, v] of await ehfStages(ctx, cid, c.ids, c.club)) stages.set(k, v);
+        for (const [k, v] of await ehfStages(ctx, cid, c.ids, c.club, budget)) stages.set(k, v);
       } catch {
         /* a szakasz nem kötelező: a meccs enélkül is megjelenik */
       }

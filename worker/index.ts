@@ -183,7 +183,10 @@ export async function refresh(env: Env, now = new Date(), group: RefreshGroup = 
 
 /** 12-20: forrásonként az utolsó futás a source_latest táblából (~150 sor; a source_runs átnézése hívásonként ~8e sort olvasott). */
 async function latestRuns(env: Env): Promise<SourceRun[]> {
-  const rows = await env.DB.prepare('SELECT run_key, source, started_at, ok, error, items, last_ok_at FROM source_latest').all<{
+  // 12-20: csak a 3 napon belül futott kulcsok. A megszűnt futáskulcsok (pl. a 12-13 előtti fis-al, fis-cc … szakágankénti FIS-lekérés,
+  // azóta egy „fis” kulcs) utolsó, hibás sora különben örökre pirosra festette a forrást a Beállításokban. Minden élő kulcs legfeljebb 5 óránként fut.
+  const since = new Date(Date.now() - 3 * 86400_000).toISOString();
+  const rows = await env.DB.prepare('SELECT run_key, source, started_at, ok, error, items, last_ok_at FROM source_latest WHERE started_at > ?1').bind(since).all<{
     run_key: string; source: string; started_at: string; ok: number; error: string | null; items: number; last_ok_at: string | null;
   }>();
   // Az utolsó sikeres futás idejét is visszaadjuk, hogy a felület „utolsó frissítés”-t mutathasson hiba esetén is.

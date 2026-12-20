@@ -165,13 +165,15 @@ describe('World Athletics', () => {
     expect(splitVenue('Valencia (ESP)')).toEqual({ venue: 'Valencia', country: 'ESP' });
     expect(splitVenue('TBC (EUR)')).toEqual({ venue: null, country: 'EUR' });
   });
-  it('a beágyazott naptáradatból valódi versenyek, kategóriánként; a hiányzó kategória hibát ad', async () => {
-    const ctx = fixtureCtx('2026-12-12T10:00:00Z', [[/worldathletics\.org\/competition\/calendar-results/, 'worldathletics_GW.html']]);
+  it('a naptár JSON-végpontjából valódi versenyek, kategóriánként; a hiba továbbmegy', async () => {
+    // Ok (12-19): a World Athletics új oldala nem ágyaz be __NEXT_DATA__-t, a találatok az /en/api/competitions végpontról jönnek.
+    const ctx = fixtureCtx('2026-12-20T10:00:00Z', [[/worldathletics\.org\/en\/api\/competitions\?.*rankingCategoryId=\d+/, 'worldathletics_GW.json']]);
     const evs = await worldAthletics.run(ctx);
-    const valencia = evs.find((e) => e.name.startsWith('Marathon Valencia'))!;
-    expect(valencia).toMatchObject({ sport: 'athletics', series: 'athletics-road', startDate: '2027-12-05', venue: 'Valencia', country: 'ESP' });
+    const valencia = evs.find((e) => e.id === 'worldathletics:7235578')!;
+    expect(valencia).toMatchObject({ sport: 'athletics', series: 'athletics-road', name: 'Maratón Valencia Trinidad Alfonso Zurich', startDate: '2026-12-06', venue: 'Valencia', country: 'ESP' });
+    expect(evs.find((e) => e.name === 'Golden Gala')).toMatchObject({ series: 'diamond-league', venue: 'Stadio Olimpico, Roma', country: 'ITA' });
     expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length); // ugyanaz a mintaválasz négyszer: nincs duplikátum
-    const bad = fixtureCtx('2026-12-12T10:00:00Z', []);
+    const bad = fixtureCtx('2026-12-20T10:00:00Z', []);
     await expect(worldAthletics.run(bad)).rejects.toThrow(/503/);
   });
 });
