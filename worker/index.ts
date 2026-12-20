@@ -1,7 +1,8 @@
 import { eaLive, hunbasketScore, lsmStageLive, lsStageLive, pdcFsLive, waLive, liveRequest, liveUpstream, pdcLive, wpLive, wstLive, type LiveReq } from '../shared/liveproxy';
 import { isLogoUrl, isUnreliableTeamLogo } from '../shared/catalog';
-import type { ApiEventsResponse, Broadcast, LiveInfo, SourceRun, SportEvent, SportId, TeamLogo } from '../shared/types';
+import type { ApiEventsResponse, Broadcast, LiveInfo, SourceId, SourceRun, SportEvent, SportId, TeamLogo } from '../shared/types';
 import { isTv2PlayChannel } from '../shared/adapters/tv2play';
+import { runSports } from '../shared/sourceSports';
 import { ADAPTER_GROUPS, EXTRA_SOCCER_GROUPS, LS_GROUPS, refreshGroup, runPipeline, type RefreshGroup } from '../shared/pipeline';
 import { buildIcs } from '../shared/ical';
 import { reconcile, type StoredEvent } from '../shared/reconcile';
@@ -198,6 +199,7 @@ async function latestRuns(env: Env): Promise<SourceRun[]> {
     error: r.error,
     items: r.items,
     lastOkAt: r.last_ok_at,
+    sports: runSports(r.run_key, r.source as SourceId),
   }));
 }
 

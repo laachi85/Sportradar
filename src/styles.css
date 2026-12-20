@@ -270,13 +270,19 @@ h1,h2,h3,p{margin:0}
 .src-g h3{font:600 12px/1 'Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 .src-g:first-of-type h3{margin-top:0}
 .src-g ul{list-style:none;margin:0;padding:0}
-.src-g li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
-.src-g li:last-child{border-bottom:0}
-.src-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:#B91C1C}
+.src-g li{display:flex;gap:12px;align-items:flex-start;padding:8px 0 7px;border-bottom:1px solid var(--line)}
+.src-g li:last-child{border-bottom:0;padding-bottom:8px}
+.src-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:#B91C1C}
 .src-dot.ok{background:var(--live)}
-.src-m{display:flex;flex-direction:column;gap:2px;min-width:0}
-.src-m b{font-weight:600}
-.src-m small{color:var(--muted);font-size:12.5px}
+.src-m{display:flex;flex-direction:column;gap:4px;min-width:0}
+.src-m b{font-weight:600;line-height:20px}
+.src-m small{color:var(--muted);font-size:12.5px;line-height:16px}
+/* 12-20: a teljes forráslista nyitógombja (a .b-past mintájára, a kártyán belül, behúzás nélkül). */
+.src-more{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;margin:4px 0;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--muted);font-size:14px;font-weight:600}
+.src-more .i{width:16px;height:16px;transition:transform .2s}
+.src-more .i.up{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.src-more .i{transition:none}}
+@media (hover:hover){.src-more:hover{color:var(--ink)}}
 
 /* Töltés és hiba */
 .skel>div{background:var(--card);border-radius:20px;margin-bottom:10px}
