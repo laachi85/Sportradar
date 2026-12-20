@@ -1,56 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { SourceId, SourceRun } from '../../shared/types';
 import { useApp } from '../lib/appContext';
 import { useSettings, type ThemePref } from '../lib/store';
-import { fmtAgo } from '../lib/format';
 import type { FollowState } from '../lib/follow';
 import { calToken, isCalSynced, syncCal } from '../lib/calfeed';
 import { Icon } from '../components/ui';
 import { NotifySettings } from '../components/NotifySettings';
+import { SourceList } from '../components/SourceList';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
-}
-
-/** Az adatforrások egy helyen, egységes kategóriákban. A felület máshol nem nevez meg forrást. */
-const GROUPS: { title: string; items: { name: string; covers: string; sources: SourceId[] }[] }[] = [
-  {
-    title: 'Szövetségek és ligák',
-    items: [
-      { name: 'FIS', covers: 'Sí és síugrás', sources: ['fis'] },
-      { name: 'IBU', covers: 'Biatlon', sources: ['ibu'] },
-      { name: 'ISU', covers: 'Műkorcsolya, gyorskorcsolya', sources: ['isu'] },
-      { name: 'World Aquatics', covers: 'Úszás, vízilabda', sources: ['worldaquatics'] },
-      { name: 'World Athletics', covers: 'Atlétika', sources: ['worldathletics'] },
-      { name: 'IJF', covers: 'Cselgáncs', sources: ['ijf'] },
-      { name: 'UCI', covers: 'Kerékpár', sources: ['uci'] },
-      { name: 'UIPM', covers: 'Öttusa', sources: ['uipm'] },
-      { name: 'FIE', covers: 'Vívás', sources: ['fie'] },
-      { name: 'MLSZ', covers: 'NB I', sources: ['mlsz'] },
-      { name: 'MKSZ', covers: 'Kézi NB I, Magyar Kupa', sources: ['mksz'] },
-      { name: 'EHF', covers: 'Kézilabda', sources: ['ehf'] },
-      { name: 'EuroLeague', covers: 'Euroliga', sources: ['euroleague'] },
-      { name: 'MotoGP', covers: 'MotoGP', sources: ['motogp'] },
-    ],
-  },
-  {
-    title: 'Sportmédia',
-    items: [
-      { name: 'ESPN', covers: 'Foci, NBA, NHL, NFL, MLB, rögbi, golf, tenisz, Forma–1, IndyCar, NASCAR, UFC', sources: ['espn', 'espn-atp', 'espn-wta', 'espn-f1'] },
-      { name: 'Jolpica', covers: 'Forma–1', sources: ['jolpica'] },
-      { name: 'LiveScore', covers: 'ATP Challenger tenisz', sources: ['livescore'] },
-    ],
-  },
-  { title: 'TV-műsor', items: [{ name: 'port.hu', covers: 'Magyar sportcsatornák műsora', sources: ['porthu'] }] },
-];
-
-function state(runs: SourceRun[], now: Date): { ok: boolean; text: string } {
-  if (!runs.length) return { ok: false, text: 'még nem futott' };
-  const bad = runs.filter((r) => !r.ok).length;
-  const last = runs.map((r) => (r.ok ? r.startedAt : r.lastOkAt ?? '')).filter(Boolean).sort().at(-1);
-  const when = last ? `frissítve ${fmtAgo(last, now)}` : 'nincs friss adat';
-  if (!bad) return { ok: true, text: when };
-  return { ok: false, text: bad === runs.length ? `most nem elérhető · ${when}` : `${bad} része most nem elérhető · ${when}` };
 }
 
 export function Settings({ follow }: { follow: FollowState }) {
@@ -164,28 +122,7 @@ export function Settings({ follow }: { follow: FollowState }) {
 
       <section className="set-s" aria-labelledby="set-src">
         <h2 id="set-src">Adatforrások</h2>
-        {GROUPS.map((g) => (
-          <div key={g.title} className="src-g">
-            <h3>{g.title}</h3>
-            <ul>
-              {g.items.map((it) => {
-                const s = state(app.sources.filter((r) => it.sources.includes(r.source)), app.now);
-                return (
-                  <li key={it.name}>
-                    <span className={`src-dot${s.ok ? ' ok' : ''}`} aria-hidden="true" />
-                    <span className="src-m">
-                      <b>{it.name}</b>
-                      <small>
-                        {it.covers} · {s.ok ? '' : <span className="sr-only">hiba: </span>}
-                        {s.text}
-                      </small>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <SourceList runs={app.sources} now={app.now} />
         <p className="set-note">Óránként frissül. Ha egy forrás nem elérhető, az utolsó letöltött adat marad látható.</p>
       </section>
     </div>

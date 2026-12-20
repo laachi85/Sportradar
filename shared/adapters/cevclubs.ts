@@ -201,19 +201,40 @@ export function cevClubEvents(c: (typeof CEV_COMPETITIONS)[number], matches: Cev
   });
 }
 
+/** Újrapróbálások száma futásonként az összes versenylapra együtt (503 esetén). */
+export const CEV_RETRIES = 8;
+
 export const cevclubs: Adapter = {
   source: 'cevclubs',
   label: 'Röplabda BL, CEV Kupa, Challenge Kupa meccsenként, férfi és női (CEV)',
   async run(ctx: FetchContext): Promise<SportEvent[]> {
     const out: SportEvent[] = [];
     let pages = 0;
+    let lastErr: unknown = null;
+    // 12-20: a www-old.cev.eu 12-19 óta a kérések kb. felére 503-at ad (gyorsan, ~0,5 mp). Lapról lapra újrapróbáljuk,
+    // összesen legfeljebb CEV_RETRIES-szer; a sikertelen verseny kimarad (a tárolt meccsei változatlanok maradnak, a hiány nem „elmarad”).
+    const retries = { left: CEV_RETRIES };
     for (const c of CEV_COMPETITIONS) {
-      const html = await ctx.fetchText(`${BASE}CompetitionView.aspx?ID=${c.id}`);
+      let html: string | null = null;
+      for (;;) {
+        try {
+          html = await ctx.fetchText(`${BASE}CompetitionView.aspx?ID=${c.id}`);
+          break;
+        } catch (e) {
+          lastErr = e;
+          if (!/HTTP 50[23]/.test(String(e instanceof Error ? e.message : e)) || retries.left <= 0) break;
+          retries.left--;
+        }
+      }
+      if (html === null) continue;
       const matches = parseCevMatches(html);
       if (matches.length) pages++;
       out.push(...cevClubEvents(c, matches, ctx.now));
     }
-    if (!pages) throw new SourceFormatError('cevclubs', 'egyik versenylapon sincs meccs');
+    if (!pages) {
+      if (lastErr) throw lastErr;
+      throw new SourceFormatError('cevclubs', 'egyik versenylapon sincs meccs');
+    }
     return out;
   },
 };

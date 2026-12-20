@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CEV_COMPETITIONS, cevClubEvents, cevStage, cevTeamName, isApiSportsCevDuplicate, isCevStageCovered, parseCevMatches, zonedLocalToUtc } from '../shared/adapters/cevclubs';
+import { CEV_COMPETITIONS, CEV_RETRIES, cevclubs, cevClubEvents, cevStage, cevTeamName, isApiSportsCevDuplicate, isCevStageCovered, parseCevMatches, zonedLocalToUtc } from '../shared/adapters/cevclubs';
 import type { SportEvent } from '../shared/types';
 import { CEV_TEAM_LOGO } from '../shared/adapters/cevTeams';
 import { existsSync } from 'node:fs';
@@ -65,5 +65,29 @@ describe('CEV klubkupák (www-old.cev.eu)', () => {
     for (const f of Object.values(CEV_TEAM_LOGO)) expect(existsSync(`public${f}`), f).toBe(true);
     const ev = cevClubEvents(CEV_COMPETITIONS[0]!, parseCevMatches(HTML), new Date('2026-12-17T07:00:00Z'));
     expect(ev.find((e) => e.name.includes('Panathinaikos'))!.participants[1]!.logo).toBe(CEV_TEAM_LOGO['14478']);
+  });
+});
+
+describe('CEV klubkupák: 503 (12-19 óta a kérések kb. fele)', () => {
+  it('a 503-as lapot újrapróbálja, a végleg sikertelen verseny kimarad, a többi megjön', async () => {
+    const html = HTML;
+    const seen = new Map<string, number>();
+    const ctx = {
+      now: new Date('2026-12-17T10:00:00Z'),
+      async fetchText(url: string) {
+        const n = (seen.get(url) ?? 0) + 1;
+        seen.set(url, n);
+        if (/ID=1948/.test(url)) throw new Error('HTTP 503: www-old.cev.eu'); // ez a verseny végig hibás
+        if (n === 1) throw new Error('HTTP 503: www-old.cev.eu'); // a többi elsőre hibás, másodikra jó
+        return html;
+      },
+      async fetchBytes(): Promise<ArrayBuffer> {
+        throw new Error('nem kell');
+      },
+    };
+    const evs = await cevclubs.run(ctx);
+    expect(evs.length).toBeGreaterThan(0);
+    const total = [...seen.values()].reduce((a, b) => a + b, 0);
+    expect(total).toBe(6 + CEV_RETRIES); // keret: 6 lap + legfeljebb CEV_RETRIES újrapróba
   });
 });

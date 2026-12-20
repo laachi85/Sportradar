@@ -189,6 +189,8 @@ export interface SourceRun {
   ok: boolean;
   error: string | null;
   items: number;
+  /** 12-20: mely sportág(ak) adatát adja ez a futáskulcs (shared/sourceSports.ts); a TV-műsornál és a kézi vb/Eb-táblánál üres. */
+  sports?: SportId[];
 }
 
 export interface ApiEventsResponse {
