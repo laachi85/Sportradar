@@ -6,7 +6,7 @@ import { liveState, sessionOn } from './ui';
  * A Ma oldal tartalma. A nagy kártyákon csak élő vagy MA kezdődő esemény lehet;
  * a holnapi esemény csak lent, a „Következő napok” alatt, dátummal (Laachi, 2026-12-12).
  */
-export function pickToday(events: SportEvent[], now: number, today: string, covered?: Map<string, Set<string>>) {
+export function pickToday(events: SportEvent[], now: number, today: string, covered?: Map<string, Set<string>>, shownStart: (e: SportEvent) => string = (e) => e.start) {
   const st = (e: SportEvent) => liveState(e, now, today);
   const timed = events.filter((e) => !e.allDay);
   const live = timed.filter((e) => st(e) === 'live');
@@ -16,7 +16,9 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   // következők, a nagy kártyákon lévők is. Korábban a kártyák eseményei kimaradtak, az 5 fölötti élők pedig sehol sem látszottak.
   // 12-19: a többnapos krikett-tesztmeccs a mai játéknapja szerint: előtte a következők, utána a lezajlottak között, a mai kezdés idejével rendezve.
   const ses = (e: SportEvent) => sessionOn(e, today);
-  const at = (e: SportEvent) => ses(e)?.[0] ?? Date.parse(e.start);
+  // 12-21 Laachi: „A listában nem rendeződik a kronológia.” A közvetítés sora az épp zajló meccs idejét írja ki (shownAs, pl. 21:15),
+  // a sorrend viszont az adás kezdetéből (20:00) számolt. A sorrend is a kiírt időből megy, mint a nagy kártyáké (App.tsx).
+  const at = (e: SportEvent) => ses(e)?.[0] ?? Date.parse(shownStart(e));
   const rest = timed
     .filter((e) => {
       const s = ses(e);
