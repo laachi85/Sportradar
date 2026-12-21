@@ -23,11 +23,36 @@ describe('versenyenkénti csoportok', () => {
 });
 
 import { pickToday } from '../src/lib/today';
+import { shownAs } from '../src/components/ui';
 // 12-19 22:08 Laachi: a „ma lezajlott események” időrendben (a legkorábbi elöl), nem fordítva.
 describe('ma lezajlottak sorrendje', () => {
   const ev = (id: string, hh: string) => ({ id, series: 'seriea', sport: 'soccer', name: `${id}: A – B`, venue: null, participants: [{ name: 'A' }, { name: 'B' }], start: `2026-12-19T${hh}:00:00Z`, startDate: '2026-12-19', endDate: '2026-12-19', allDay: false }) as never;
   it('a legkorábban lezajlott áll elöl', () => {
     const { finished } = pickToday([ev('b', '12'), ev('a', '08'), ev('c', '15')], Date.parse('2026-12-19T22:00:00Z'), '2026-12-19');
     expect(finished.map((e: { id: string }) => e.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+// 12-21 Laachi: az élő darts (adás 20:00-tól, a kiírt meccs 21:15) a 20:30-as műlesiklás fölött állt.
+describe('Ma: a sorrend a kiírt időből', () => {
+  const day = '2026-12-21';
+  const ev = (id: string, start: string) => ({ id, end: `${day}T22:00:00Z`, series: 'pdc', sport: 'darts', name: id, venue: null, participants: [], start, startDate: start.slice(0, 10), endDate: start.slice(0, 10), allDay: false }) as never;
+  const app = (matches: Map<string, never[]>, now: string) => ({ matches, now: new Date(now), today: day });
+  const run = (events: never[], matches: Map<string, never[]>, now: string) => {
+    const a = app(matches, now);
+    return pickToday(events, a.now.getTime(), day, undefined, (e) => shownAs(e, a).start);
+  };
+  const ids = (l: { id: string }[]) => l.map((e) => e.id);
+  const tv = ev('tv', `${day}T19:00:00Z`);
+  const ski = ev('ski', `${day}T19:30:00Z`);
+
+  it('a közvetítés a zajló meccse ideje szerint áll, nem az adás kezdete szerint', () => {
+    const m = new Map([['tv', [ev('m1', `${day}T19:00:00Z`), ev('m2', `${day}T20:15:00Z`)]]]);
+    const { rest } = run([tv, ski], m, `${day}T20:40:00Z`);
+    expect(ids(rest)).toEqual(['ski', 'tv']);
+  });
+  it('amíg az adás első meccse megy, a közvetítés marad elöl', () => {
+    const m = new Map([['tv', [ev('m1', `${day}T19:00:00Z`), ev('m2', `${day}T20:15:00Z`)]]]);
+    expect(ids(run([tv, ski], m, `${day}T19:40:00Z`).rest)).toEqual(['tv', 'ski']);
   });
 });

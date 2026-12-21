@@ -35,7 +35,7 @@ function DayOver({ next, done }: { next?: { d: string; list: SportEvent[] }; don
         <h2>Mára ennyi volt</h2>
         <p>
           {done ? `Ma ${done} esemény zajlott le.` : 'Ma nincs esemény a követett sportágakban.'}
-          {n.length > 0 && ` Holnap az első ${fmtTime(n[0]!.start)}-kor kezdődik.`}
+          {n.length > 0 && ` Holnap az első ${fmtTime(shownAs(n[0]!, app).start)}-kor kezdődik.`}
         </p>
         {n.length > 0 && (
           <button
@@ -176,7 +176,7 @@ function NextDays({ days }: { days: { d: string; list: SportEvent[] }[] }) {
 export function Today() {
   const app = useApp();
   const t = app.today;
-  const { heroes, rest, finished, multi, days } = pickToday(app.events, app.now.getTime(), t, app.covered);
+  const { heroes, rest, finished, multi, days } = pickToday(app.events, app.now.getTime(), t, app.covered, (e) => shownAs(e, app).start);
   const [view, setView] = useState<View>(readView);
   const [closed, setClosed] = useState<Set<string>>(readClosed);
   const pickView = (v: View) => {
