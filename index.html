@@ -15,8 +15,14 @@
     <script>
       // Téma beállítása még a kirajzolás előtt, hogy ne villanjon.
       try {
+        // Tévés mód (/tv): fix 960 px széles kép, alapból sötét téma.
+        var tv = /^\/tv\/?$/.test(location.pathname);
+        if (tv) {
+          document.documentElement.classList.add('tv');
+          document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=960');
+        }
         var p = (JSON.parse(localStorage.getItem('sr.settings.v1') || '{}').theme) || 'system';
-        var d = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var d = p === 'dark' || (p === 'system' && (tv || matchMedia('(prefers-color-scheme: dark)').matches));
         document.documentElement.dataset.theme = d ? 'dark' : 'light';
         document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#0A0B0D' : '#F4F4F1');
       } catch (e) {}

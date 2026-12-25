@@ -342,7 +342,7 @@ export function Follow({ first, follow, save, onDone, dark, teams: cat = [], eve
         <Empty art="search" title="Nincs találat" text={`A(z) „${q.trim()}” keresésre nincs sportág vagy liga. Próbáld rövidebben, pl. „foci”.`} action={{ label: 'Keresés törlése', onClick: () => setQ('') }} />
       )}
       {first ? (
-        <div className="f2-foot">
+        <div className="f2-foot" data-tv-side>
           <button type="button" className="fw-go" disabled={!n} onClick={onDone}>
             {n ? `Kezdjük · ${n} sportág` : 'Válassz legalább egyet'}
           </button>

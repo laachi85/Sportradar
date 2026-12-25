@@ -1,27 +1,31 @@
-import { enrichSides, huNations, mergeCompetitions, mergeJointTennis, tvWindowMatches } from './lib/merge';
+import { teamFavIds as teamFavIds_ } from './lib/cards';
+import { buildView } from './lib/view';
 import { Empty } from './components/Empty';
-import { isSubEvent, parentIdOf } from '../shared/catalog';
 import { useEffect, useMemo, useState } from 'react';
-import type { Broadcast, SportEvent } from '../shared/types';
+import type { SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
-import { addTvStages } from './lib/title';
-import { broadcastsByEvent, useEvents, useExtraTeams } from './lib/api';
+import { useEvents, useExtraTeams } from './lib/api';
 import { AppCtx, type AppData } from './lib/appContext';
 import { applyTheme, isDark, useFavorites, useSettings } from './lib/store';
 import { usePushSync } from './lib/push';
-import { useCalSync } from './lib/calfeed';
+import { calToken, useCalSync, type DeviceState } from './lib/calfeed';
 import { makeVisible, refreshTeams, toggleTeam, useFollow } from './lib/follow';
 import { favTeamMatcher, genderOf, sameTeam, teamCatalog, teamKey, type FavTeam } from '../shared/teams';
 import { sportById } from '../shared/catalog';
 import { fmtAgo } from './lib/format';
 import { useLive, withLive } from './lib/live';
 import { EventSheet } from './components/EventSheet';
-import { Icon, currentPair } from './components/ui';
+import { Icon } from './components/ui';
 import type { IconName } from './lib/icons';
 import { Today } from './views/Today';
 import { Day } from './views/Day';
 import { Follow } from './views/Follow';
 import { Settings } from './views/Settings';
+import { bridge, eventFromHash, IS_TV } from './tv/mode';
+import { startRemote } from './tv/remote';
+import { TvClock } from './tv/TvClock';
+import { TvWelcome } from './tv/TvConnect';
+import { TvSettings } from './tv/TvSettings';
 
 type Tab = 'ma' | 'naptar' | 'koves' | 'beallitasok';
 // 12-13 20:34 Laachi: a Beállítások saját fület kap (a Követés fejlécében alig volt megtalálható)
@@ -40,11 +44,14 @@ function tabFromHash(): Tab {
 export function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const { state, reload } = useEvents();
-  const { fav, toggle } = useFavorites();
+  const { fav, toggle, setEvents } = useFavorites();
   const [settings] = useSettings();
   const [follow, saveFollow] = useFollow();
-  useCalSync(follow);
+  useCalSync(follow, fav.events, saveFollow, setEvents);
   const [onboard, setOnboard] = useState(() => follow.items === null);
+  // Tévén előbb a telefon követését kínáljuk; aki nem kéri, ugyanazt a választót kapja, mint a telefonon.
+  const [welcome, setWelcome] = useState(IS_TV);
+  const [linked, setLinked] = useState(() => (IS_TV ? eventFromHash(window.location.hash) : null));
   const [open, setOpen] = useState<SportEvent | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [dark, setDark] = useState(() => isDark(settings.theme));
@@ -72,12 +79,33 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [tab, onboard]);
 
-  const go = (t: Tab) => {
-    window.location.hash = `/${t}`;
+  useEffect(() => {
+    if (!IS_TV) return;
+    const token = calToken(true);
+    if (token) bridge()?.setToken(token);
+    // A launcher kártyájáról futó appba érkező esemény
+    (window as unknown as { __tvOpen?: (id: string) => void }).__tvOpen = setLinked;
+    return startRemote();
+  }, []);
+  // Tévén mindig legyen kijelölt elem: indulás és első választás után az aktuális fül.
+  const ready = !onboard;
+  useEffect(() => {
+    if (IS_TV && ready && !document.querySelector('dialog[open]')) document.querySelector<HTMLElement>('.nav a[aria-current="page"]')?.focus({ preventScroll: true });
+  }, [ready]);
+  const adopt = (d: DeviceState) => {
+    saveFollow(d.follow);
+    setEvents(d.favs);
+    setOnboard(false);
   };
 
   const data = state.kind === 'ready' ? state.data : null;
   const extraTeams = useExtraTeams();
+  useEffect(() => {
+    if (!linked || !data) return;
+    const e = data.events.find((x) => x.id === linked);
+    if (e) setOpen(e);
+    setLinked(null);
+  }, [linked, data]);
   // 12-19 Laachi: kedvenc csapat. A katalógus az adatból (névváltozatok az azonos logóból); a mentett kedvencek kulcsai frissülnek.
   const teamCat = useMemo(() => (data ? teamCatalog(data.events, data.teams ?? []) : []), [data]);
   useEffect(() => {
@@ -87,9 +115,7 @@ export function App() {
   const teamOf = useMemo(() => favTeamMatcher(follow.teams), [follow.teams]);
   // Csillagos = egyenként jelölt meccs + a kedvenc csapatok meccsei. Az értesítés a jövőbeli csapatmeccseket is megkapja.
   const teamFavIds = useMemo(() => {
-    if (!data || !follow.teams?.length) return [] as string[];
-    const from = new Date(now.getTime() - 3 * 3600_000).toISOString();
-    return data.events.filter((e) => e.start >= from && teamOf(e)).sort((a, b) => a.start.localeCompare(b.start)).map((e) => e.id);
+    return data ? teamFavIds_(data.events, follow, now) : [];
     // a percenkénti óra nem számít, csak az adat és a kedvencek
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, teamOf]);
@@ -102,48 +128,9 @@ export function App() {
   const app: AppData | null = useMemo(() => {
     if (!data) return null;
     const evs = live.size ? data.events.map((e) => withLive(e, live.get(e.id))) : data.events;
-    const joint = mergeJointTennis(addTvStages(huNations(enrichSides(evs, [...(data.teams ?? []), ...extraTeams])), data.broadcasts).filter(visible));
-    const merged = mergeCompetitions(joint.events);
-    const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
-    const matches = new Map<string, SportEvent[]>();
-    for (const e of sorted) {
-      const p0 = parentIdOf(e.id);
-      const p = p0 ? (joint.alias.get(p0) ?? p0) : null;
-      if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
-    }
-    // A verseny napi TV-adása megkapja az adás idejére eső meccseket (kártya és részletlap).
-    for (const [tv, comp] of merged.tvComp) {
-      const ev = sorted.find((x) => x.id === tv);
-      const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? [], now.getTime()) : [];
-      if (list.length) matches.set(tv, list);
-    }
-    // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
-    // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
     const favAll = new Set([...fav.events, ...teamFavIds]);
-    const extraB: Broadcast[] = [];
-    const hideTv = new Set<string>();
-    const today = budapestDate(now);
-    for (const [tv, list] of matches) {
-      if (!merged.tvComp.has(tv)) continue;
-      const own = data.broadcasts.filter((b) => b.eventId === tv);
-      // 12-19: a kedvenc torna-meccs ugyanígy jár el, mint a kiemelt: megkapja a csatornát, és amíg az adás kártyája épp őt
-      // mutatná, a kártya nem jelenik meg külön (Laachi: az adás kártyája a műsor szerint frissül, ne legyen kétszer).
-      const own2 = (m: SportEvent) => m.featured || favAll.has(m.id);
-      for (const m of list) if (own2(m)) for (const b of own) extraB.push({ ...b, eventId: m.id });
-      const cur = currentPair(list, now.getTime(), today)?.m;
-      if (cur && own2(cur)) hideTv.add(tv);
-    }
     return {
-      // A közvetítés kártyája a meccs idejét mutatja, a sorrend is ahhoz igazodik (20:15-ös meccs a 20:00-s után).
-      events: sorted
-        // 12-19 Laachi: a kedvenc (csillagos vagy kedvenc játékos/csapat) torna-meccse saját sort kap, nem csak a torna kártyáján látszik.
-        .filter((e) => (!isSubEvent(e.id) || e.featured || favAll.has(e.id)) && !hideTv.has(e.id))
-        .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
-        .sort((a, b) => a.t.localeCompare(b.t))
-        .map((x) => x.e),
-      matches,
-      covered: merged.coveredDays,
-      bmap: broadcastsByEvent(extraB.length ? [...data.broadcasts, ...extraB] : data.broadcasts),
+      ...buildView({ events: evs, broadcasts: data.broadcasts, teams: [...(data.teams ?? []), ...extraTeams] }, visible, favAll, now),
       sources: data.sources,
       generatedAt: data.generatedAt,
       now,
@@ -168,6 +155,7 @@ export function App() {
   };
 
   if (onboard) {
+    if (welcome) return <TvWelcome onPaired={adopt} onSkip={() => setWelcome(false)} />;
     return (
       <main className="app">
         <Follow first dark={dark} follow={follow} save={saveFollow} onDone={() => setOnboard(false)} teams={teamCat} events={data?.events ?? []} now={now} />
@@ -198,7 +186,7 @@ export function App() {
           <AppCtx.Provider value={app}>
             {tab === 'ma' && <Today />}
             {tab === 'naptar' && <Day />}
-            {tab === 'beallitasok' && <Settings follow={follow} />}
+            {tab === 'beallitasok' && (IS_TV ? <TvSettings onPaired={adopt} /> : <Settings follow={follow} favs={fav.events} />)}
             <EventSheet
               ev={open ? withLive(open, live.get(open.id)) : null}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
@@ -220,12 +208,20 @@ export function App() {
         {TABS.map((t) => {
           const cur = tab === t.id;
           return (
-            <a key={t.id} href={`#/${t.id}`} aria-current={cur ? 'page' : undefined} aria-label={t.label}>
+            <a
+              key={t.id}
+              href={`#/${t.id}`}
+              aria-current={cur ? 'page' : undefined}
+              aria-label={t.label}
+              // Tévén a fülre lépés már vált, ahogy a Google TV appjaiban; az előzményekbe nem kerül be.
+              onFocus={IS_TV && !cur ? () => window.location.replace(`#/${t.id}`) : undefined}
+            >
               <Icon name={cur ? t.on : t.icon} />
               <span className="lbl" aria-hidden="true">{t.label}</span>
             </a>
           );
         })}
+        {IS_TV && <TvClock />}
       </nav>
     </>
   );
