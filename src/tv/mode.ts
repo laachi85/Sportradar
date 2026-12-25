@@ -2,7 +2,7 @@
  * Tévés mód: ugyanaz az app a /tv címen, távirányítóra és 960 px széles képre szabva.
  * Az Android-héj (android/) ezt a címet nyitja meg, és a `SportiCalTv` hidat adja hozzá.
  */
-export const IS_TV = typeof window !== 'undefined' && /^\/tv\/?$/.test(window.location.pathname);
+export const IS_TV = typeof window !== 'undefined' && (/^\/tv\/?$/.test(window.location.pathname) || import.meta.env?.VITE_TV === '1');
 
 /** Az Android-héj által adott műveletek; böngészőben nincsenek. */
 interface TvBridge {
