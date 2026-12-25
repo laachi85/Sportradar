@@ -938,3 +938,11 @@ h1,h2,h3,.a-row-t,.b-title,.sh-title{overflow-wrap:anywhere}
 .a-row.d-row.f-row.g-r.g-tv{grid-template-columns:56px minmax(0,1fr) 32px}
 /* 12-19 21:02 Laachi: függőlegesen a sor közepén. */
 .f-row .f-tvr{align-self:center;margin-top:0}
+
+/* 12-25 Laachi: tévé összekapcsolása a Beállításokban. Az üzenet sora fenntartott (nincs ugrás). */
+.tvp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tvp-in{width:100%;min-width:0;height:52px;border:0;border-radius:14px;background:var(--chip);color:var(--ink);text-align:center;font:700 20px/1 'Inter Tight',system-ui,sans-serif;letter-spacing:.06em}
+.tvp-in::placeholder{color:var(--muted);opacity:.7}
+.tvp .btn-main:disabled{background:var(--chip);color:var(--muted);cursor:default}
+.set-s .tvp-msg{min-height:40px;margin:8px 0 0}
+.tvp-msg.err-t{color:var(--ink);font-weight:600}

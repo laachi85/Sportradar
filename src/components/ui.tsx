@@ -9,7 +9,7 @@ import { artSvg } from '../lib/art';
 import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { rowInfo, titleParts } from '../lib/title';
 import { liveParts, shortLabel } from '../lib/live';
-import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, nextStart, matchSides } from '../lib/ui';
+import { FILL, TV_LOGO, TV_SQUARE, streamsFor, tvSquare, tv2x1, liveState, darkLogo, orgLogo, orgLogos, orgRatio, cardLogo, place, until, untilShort, nextStart, matchSides, shownAs } from '../lib/ui';
 import { fmtDayShort, fmtTime } from '../lib/format';
 import { useApp } from '../lib/appContext';
 
@@ -431,25 +431,7 @@ export function Hero({ e }: { e: SportEvent }) {
  * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítás (pl. PDC-vb esti blokk). 21:50: egy sor, a műsoridő szerint
  * frissül (az épp zajló, élő ponttal, különben a következő), hogy a kártya ne legyen nagyobb a többinél. Minden meccs a részletlapon.
  */
-/** Az adás épp zajló meccse (live), különben a következő; null, ha az adás meccsei mind lezajlottak. */
-export function currentPair(list: SportEvent[] | undefined, now: number, today: string): { m: SportEvent; live: boolean } | null {
-  if (!list?.length) return null;
-  const left = list.filter((m) => liveState(m, now, today) !== 'finished');
-  // a zajlónál újabb kezdés már a következő meccs: az előző befejeződött (a forrás eredményt nem ad azonnal)
-  const i = left.findIndex((m, k) => liveState(m, now, today) === 'live' && !(left[k + 1] && Date.parse(left[k + 1]!.start) <= now));
-  if (i >= 0) return { m: left[i]!, live: true };
-  const next = left.find((m) => liveState(m, now, today) === 'upcoming');
-  return next ? { m: next, live: false } : null;
-}
-
-/**
- * 12-14 21:54 Laachi: a közvetítés kártyája úgy nézzen ki, mint egy meccskártya. Ha az adásnak van épp zajló (vagy következő)
- * meccse, a kártya azt mutatja (két fél zászlóval, a meccs ideje); a sorozat, a csatorna és a lap az adásé marad.
- */
-export function shownAs(e: SportEvent, app: { matches: Map<string, SportEvent[]>; now: Date; today: string }): SportEvent {
-  const c = currentPair(app.matches.get(e.id), app.now.getTime(), app.today);
-  return c ? { ...e, name: c.m.name, participants: c.m.participants, start: c.m.start, live: c.m.live } : e;
-}
+export { currentPair, shownAs } from '../lib/ui';
 
 /** Lista sor: idő, sportág, név, első csatorna. */
 /** Egész napos vagy többnapos verseny chipje. */

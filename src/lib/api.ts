@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ApiEventsResponse, Broadcast, TeamLogo } from '../../shared/types';
-import { dropSimulcasts } from '../../shared/catalog';
+import type { ApiEventsResponse, TeamLogo } from '../../shared/types';
 
 const CACHE_KEY = 'sr.events.cache.v1';
 
@@ -64,16 +63,6 @@ export function useEvents() {
   }, [load]);
 
   return { state, reload: load };
-}
-
-export function broadcastsByEvent(list: Broadcast[]): Map<string, Broadcast[]> {
-  const m = new Map<string, Broadcast[]>();
-  for (const b of dropSimulcasts(list)) {
-    const arr = m.get(b.eventId);
-    if (arr) arr.push(b);
-    else m.set(b.eventId, [b]);
-  }
-  return m;
 }
 
 /**

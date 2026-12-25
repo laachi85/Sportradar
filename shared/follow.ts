@@ -451,3 +451,8 @@ export function cleanFollow(f: unknown): FollowState {
   const favOnly = Array.isArray(v.favOnly) ? v.favOnly.filter((x): x is string => typeof x === 'string' && BY_ID.has(x)) : [];
   return { items, leagues, ...(tvOff.length ? { tvOff } : {}), ...(teams.length ? { teams } : {}), ...(favOnly.length ? { favOnly } : {}) };
 }
+
+/** A csillagozott események azonosítói; az ismeretlen vagy hibás érték kiesik. */
+export function cleanFavs(v: unknown): string[] {
+  return Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 200))].slice(0, 500) : [];
+}

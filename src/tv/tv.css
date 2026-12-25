@@ -1,0 +1,74 @@
+/* Tévés mód (/tv): 960 × 540 px-es kép, 48/28 px biztonsági szegély, felső fülek, erős kijelölés. */
+html.tv{scroll-padding:148px 0 44px;scrollbar-width:none;cursor:none}
+html.tv::-webkit-scrollbar{display:none}
+html.tv body{min-height:100vh}
+html.tv .app{max-width:960px;padding:92px 48px 44px}
+html.tv :focus{outline:3px solid var(--focus);outline-offset:3px}
+html.tv :is(.f2-row,.f2-more,.g-hd,.g-rows .a-row,.sh-row,.sh-w,.sh-m,.seg button):focus{outline-offset:-3px}
+html.tv :is(.a-day.on,.a-dchip[aria-selected=true],.nav a[aria-current='page'],.btn-main,.seg button.on):focus{outline-color:var(--ink)}
+html.tv dialog:focus{outline:0}
+
+/* Fülek és óra felül */
+html.tv .nav{left:0;right:0;top:0;bottom:auto;transform:none;align-items:center;gap:8px;height:80px;padding:24px 48px 8px;border-radius:0;background:var(--bg);box-shadow:none}
+html.tv .nav a{height:44px;padding:0 16px;color:var(--ink)}
+html.tv .nav a[aria-current='page']{color:#0A0B0D}
+html.tv .nav .lbl{display:inline}
+.tv-clock{margin:0 0 0 auto!important;font-size:15px;color:var(--muted)}
+.tv-clock b{margin-left:8px;font-size:20px;font-weight:700;color:var(--ink)}
+html.tv .statusbar:not(:empty){position:fixed;right:48px;top:68px;z-index:21;min-height:0;padding:0}
+
+/* A fül neve felül már látszik, a külön oldalcím csak a felolvasónak kell */
+html.tv .a-top:not(.f2-top){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}
+
+/* Vízszintes sávok: a kijelölés kerete elférjen a levágott dobozban */
+html.tv :is(.a-rail,.a-days,.a-comps){margin-left:-48px;margin-right:-48px;padding:8px 48px;scroll-padding:0 48px;scroll-snap-type:none}
+html.tv .a-rail{margin-top:-8px;gap:16px}
+html.tv .a-hero,html.tv .a-rail .a-hero:only-child{flex:0 0 277px}
+html.tv .a-rail .a-hero:only-child{flex-basis:424px}
+html.tv .a-comps{gap:16px}
+html.tv .a-days{gap:8px}
+html.tv .a-h2row{margin-top:20px}
+
+/* Listák két oszlopban, soronként olvasva (az időrend így marad balról jobbra) */
+html.tv :is(.a-list,.g-list){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start}
+html.tv .a-list>.a-row{height:100%}
+html.tv .b-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+html.tv .b-rail>:not(.b-item){grid-column:1/-1}
+
+/* Részletlap és magyarázat: oldalsó panel */
+html.tv .sheet{inset:0 0 0 auto;margin:0;width:440px;max-width:none;height:100vh;max-height:none;border-radius:24px 0 0 24px}
+html.tv .sheet::backdrop{background:rgba(0,0,0,.7)}
+html.tv .sh-head{padding:28px 48px 20px 24px;cursor:none}
+html.tv .sh-body{padding:16px 48px 16px 24px;scroll-padding:12px 0}
+html.tv .sh-foot{padding:12px 48px 28px 24px}
+html.tv .is-head{padding:28px 48px 4px 24px}
+html.tv .is-body{padding:8px 48px 28px 24px}
+html.tv :is(.grab,.sh-x){display:none}
+@media (prefers-reduced-motion:no-preference){html.tv .sheet[open]{animation:tv-in .2s cubic-bezier(.2,.8,.2,1)}}
+@keyframes tv-in{from{transform:translateX(32px);opacity:0}}
+
+/* Követés és Beállítások: egy olvasható hasáb */
+html.tv :is(.f2,.set){max-width:640px;margin:0 auto}
+html.tv .f2.first{padding-top:0;margin:0}
+html.tv .f2-top{padding-top:0}
+html.tv .f2-q:focus-within{outline:0}
+html.tv .f2-ql{border-radius:12px}
+html.tv .f2-q input:focus{outline:0}
+html.tv .f2-q:has(input:focus){outline:3px solid var(--focus);outline-offset:3px}
+html.tv .f2-jump{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+html.tv .f2-foot{left:auto;right:48px;bottom:28px;transform:none;width:192px}
+html.tv .f2.first .f2-top{padding-top:0}
+html.tv .set-s .btn-main,html.tv .set-s .btn-sec{min-height:48px}
+.tv-act{flex-direction:row!important}
+.tv-ver{text-align:center}
+
+/* Párosító kód */
+.tv-hi{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:center;gap:48px;min-height:100vh;padding-top:28px!important}
+.tv-hi h1{font:900 52px/.95 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.tv-hi ol{margin:20px 0 28px;padding-left:24px;font-size:18px;line-height:1.7}
+.tv-skip{width:auto!important;display:inline-flex!important;padding:0 20px}
+.tv-code{padding:28px 24px;border-radius:24px;background:var(--card);text-align:center}
+.tv-code-n{font:900 88px/1 'Big Shoulders Display',sans-serif;white-space:nowrap}
+.tv-code-s{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin-top:12px;font-size:15px;color:var(--muted)}
+.tv-code-s .btn-sec{width:auto;min-height:48px;padding:0 16px;color:var(--ink)}
+.set-s .tv-code{padding:8px 0}
