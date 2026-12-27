@@ -197,14 +197,21 @@ export function back(): boolean {
 }
 
 /** Lap nyitásakor a böngésző a görgethető törzset jelölné ki; helyette az első látható elem, ha nincs, a lábléc gombja. */
+let held: HTMLElement | null = null;
 function onFocusIn(e: FocusEvent) {
   const el = e.target as HTMLElement;
+  held = el;
   const d = el.closest('dialog');
   if (!d || el.matches(FOCUSABLE)) return;
   const all = list(d);
   const floor = d.querySelector('.sh-foot')?.getBoundingClientRect().top ?? innerHeight;
   const to = all.find((x) => x.closest('.sh-body') && x.getBoundingClientRect().bottom <= floor) ?? all.find((x) => x.closest('.sh-foot')) ?? all[0];
   to?.focus({ preventScroll: true });
+}
+
+/** Az ablak visszakapott fókuszánál (billentyűzet, másik app után) a böngésző elengedheti a kijelölést: visszakerül, ahol volt. */
+function rehold() {
+  if (document.activeElement === document.body && held?.isConnected) held.focus({ preventScroll: true });
 }
 
 export function startRemote(): () => void {
@@ -215,6 +222,7 @@ export function startRemote(): () => void {
     const el = e.target as HTMLElement;
     const input = el instanceof HTMLInputElement ? el : null;
     const dir = KEYS[e.key];
+    if (dir || e.key === 'Enter') rehold();
     if (dir) {
       // Szövegmezőben oldalra a kurzor mozog, amíg van hová.
       if (input && (dir === 'left' ? (input.selectionStart ?? 0) > 0 : dir === 'right' && (input.selectionEnd ?? 0) < input.value.length)) return;
@@ -233,10 +241,13 @@ export function startRemote(): () => void {
     }
   };
   window.addEventListener('keydown', onKey);
+  if (document.activeElement !== document.body) held = document.activeElement as HTMLElement | null;
   document.addEventListener('focusin', onFocusIn);
+  window.addEventListener('focus', rehold);
   (window as unknown as { __tvBack?: () => boolean }).__tvBack = back;
   return () => {
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('focusin', onFocusIn);
+    window.removeEventListener('focus', rehold);
   };
 }
