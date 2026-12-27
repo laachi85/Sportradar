@@ -198,7 +198,8 @@ function dist(el: HTMLElement, l: Box) {
 export function back(): boolean {
   const d = dialog();
   if (d) {
-    d.close();
+    // A lap maga is visszaléphet (meccsről a tornához); ha nem teszi, bezárul.
+    if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
     return true;
   }
   const t = tab();

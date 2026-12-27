@@ -1,5 +1,5 @@
 import { usePush } from '../lib/push';
-import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import type { Broadcast, Participant, SportEvent } from '../../shared/types';
 import { addDays, budapestDate } from '../../shared/time';
 import { fmtDayLong, fmtDayShort, fmtTime, fmtWeekdayShort } from '../lib/format';
@@ -29,6 +29,8 @@ interface Props {
   /** Tornánál a meccsei (időrendben). */
   matches: SportEvent[];
   onOpen: (ev: SportEvent) => void;
+  /** Ha a meccset egy torna lapjáról nyitották: vissza oda. */
+  onBack?: () => void;
   /** 12-19 Laachi: a meccs a kedvenc csapat miatt csillagos (a gomb ilyenkor nem veszi le). */
   teamFav?: boolean;
   /** A két csapat a „Csapatok” kártyára (csak csapat- és páros meccsnél). */
@@ -44,7 +46,7 @@ function shortDay(d: string, today: string): string {
 }
 
 /** Esemény alsó lapon: a fejléc a sportág színében, a közepe görget, egy művelet a láblécben. */
-export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen, teamFav = false, teams = [], onToggleTeam }: Props) {
+export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onToggleFavorite, matches, onOpen, onBack, teamFav = false, teams = [], onToggleTeam }: Props) {
   const push = usePush();
   const notify = push.on && push.prefs.favStart;
   const ref = useRef<HTMLDialogElement>(null);
@@ -54,6 +56,24 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
     if (ev && !d.open) d.showModal();
     if (!ev && d.open) d.close();
   }, [ev]);
+  // Meccsről visszalépve a torna listája ott áll, ahol volt, a megnyitott meccsen; új lap mindig az elejéről indul.
+  const spots = useRef<{ id: string; top: number; child: string }[]>([]);
+  const id = ev?.id;
+  useLayoutEffect(() => {
+    const d = ref.current;
+    const body = d?.querySelector<HTMLElement>('.sh-body');
+    if (!id || !d || !body) {
+      spots.current = [];
+      return;
+    }
+    const s = spots.current[spots.current.length - 1];
+    const back = s?.id === id ? spots.current.pop()! : null;
+    body.scrollTop = back?.top ?? 0;
+    if (!d.open) return;
+    const row = back && [...body.querySelectorAll<HTMLElement>('.sh-m')].find((x) => x.dataset.ev === back.child);
+    const to = row || (IS_TV && (body.querySelector<HTMLElement>('button,a[href]') ?? d.querySelector<HTMLElement>('.sh-btn')));
+    if (to) to.focus({ preventScroll: true, focusVisible: IS_TV } as FocusOptions);
+  }, [id]);
 
   const today = budapestDate(now);
   const st = ev ? liveState(ev, now.getTime(), today) : 'upcoming';
@@ -115,7 +135,13 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
       ref={ref}
       className="sheet"
       aria-labelledby="sheet-title"
-      onClose={onClose}
+      // A rendszer Vissza gombja és az Esc: meccsről a tornához, onnan zárás. Lehúzás és háttérre koppintás mindent bezár.
+      onCancel={(e) => {
+        if (!onBack || e.target !== ref.current) return;
+        e.preventDefault();
+        onBack();
+      }}
+      onClose={onBack ?? onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
@@ -199,7 +225,10 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                       {list.map((m) => {
                         const st = liveState(m, now.getTime(), today);
                         return (
-                          <button key={m.id} type="button" className={`sh-m${st === 'finished' ? ' done' : ''}`} onClick={() => onOpen(m)}>
+                          <button key={m.id} type="button" className={`sh-m${st === 'finished' ? ' done' : ''}`} data-ev={m.id} onClick={() => {
+                            spots.current.push({ id: ev.id, top: ref.current?.querySelector('.sh-body')?.scrollTop ?? 0, child: m.id });
+                            onOpen(m);
+                          }}>
                             <b className="tnum sh-mt">{fmtTime(m.start)}</b>
                             <span className="sh-mn">
                               {!m.participants.length && <span className="sh-mp">{titleParts(m).title}</span>}
