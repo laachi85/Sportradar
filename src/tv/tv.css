@@ -4,6 +4,8 @@ html.tv::-webkit-scrollbar{display:none}
 html.tv body{min-height:100vh}
 html.tv .app{max-width:960px;padding:92px 48px 44px}
 html.tv :focus{outline:3px solid var(--focus);outline-offset:3px}
+/* A keret a szomszéd elem fölé rajzolódik, nem alá */
+html.tv :focus{z-index:1}
 html.tv :is(.sh-row,.sh-w,.sh-m,.seg button):focus{outline-offset:-3px}
 html.tv :is(.a-day.on,.nav a[aria-current='page'],.btn-main,.seg button.on):focus{outline-color:var(--ink)}
 html.tv dialog:focus{outline:0}
@@ -21,17 +23,22 @@ html.tv .statusbar:not(:empty){position:fixed;right:48px;top:68px;z-index:21;min
 html.tv .a-top:not(.f2-top){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}
 
 /* Ma és Naptár: teljes szélesség, vízszintes sorok és háromoszlopos rács */
-.tr{margin-bottom:24px}
+/* A szakasz a kép széléig ér: a content-visibility a saját dobozára vág, különben a szélső kártya kerete és széle eltűnne. */
+.tr{margin:0 -48px 24px;padding:0 48px}
 .tr:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 232px}
 .tr:has(.tg){content-visibility:visible}
 .tr-t{display:flex;align-items:center;gap:12px;height:32px;margin:0;font:800 28px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .tr-t small{font:500 15px/1 'Inter Tight',sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
 .tr-i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--sc);color:#fff}
 .tr-i .i{width:20px;height:20px}
-.tr-r,html.tv .a-days{display:flex;gap:24px;margin:0 -48px;padding:12px 48px;overflow:auto hidden;scroll-padding:0 48px;scrollbar-width:none}
+/* Balra csak a keretnek van hely (20 px), így az előző kártyából nem marad levágott csík; a lépés mindig egész kártyára áll be.
+   Jobbra a következő kártya széle kilátszik: arra van még tovább. */
+.tr-r,html.tv .a-days{display:flex;gap:24px;margin:0 -48px 0 -20px;padding:12px 48px 12px 20px;overflow:auto hidden;scroll-padding:0 48px 0 20px;scrollbar-width:none}
 .tr-r::-webkit-scrollbar{display:none}
 .tr-r>*,.tg>*{scroll-margin-top:52px}
-html.tv .a-days{gap:8px;margin-bottom:12px}
+/* 12 nap fér ki egészben: 12 × 64 + 11 × 8 = 856 */
+html.tv .a-days{gap:8px;margin:0 -48px 12px -8px;padding:12px 56px 12px 8px;scroll-padding:0 56px 0 8px}
+html.tv .a-day{flex-basis:64px}
 html.tv .tr-r>.a-comp{flex:0 0 272px;width:272px;min-height:184px;border-radius:20px}
 .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:12px 0}
 .tr-one{margin-bottom:16px}
@@ -89,13 +96,39 @@ html.tv .tr-r>.a-comp{flex:0 0 272px;width:272px;min-height:184px;border-radius:
 /* Részletlap és magyarázat: oldalsó panel */
 html.tv .sheet{inset:0 0 0 auto;margin:0;width:440px;max-width:none;height:100vh;max-height:none;border-radius:24px 0 0 24px}
 html.tv .sheet::backdrop{background:rgba(0,0,0,.7);backdrop-filter:none;-webkit-backdrop-filter:none}
-html.tv .sh-head{padding:28px 48px 20px 24px;cursor:none}
-html.tv .sh-body{padding:16px 48px 16px 24px;scroll-padding:12px 0}
-html.tv .sh-foot{padding:12px 48px 28px 24px}
+/* Esemény: középre nyíló nagy ablak a biztonsági szegélyen belül, bal oldalt az adatok és a csillag, jobb oldalt teljes magasságban a lista */
+html.tv .sheet:not(.info-sheet){inset:28px 48px;width:864px;height:484px;border-radius:24px;background:var(--bg)}
+html.tv .sheet:not(.info-sheet)>.sheet-in{display:grid;grid-template:minmax(0,1fr) auto/376px minmax(0,1fr)}
+html.tv .sh-head{grid-area:1/1/3/2;display:flex;flex-direction:column;padding:24px 24px 80px;cursor:none}
+html.tv .sh-org{margin:0;padding:0}
+html.tv :is(.sh-duel,.sh-when){margin:auto 0 16px}
+/* Az idő vagy az állás a két jel magasságának közepén: fölötte a nap (16 + 4 px), a jelek ezért 8 px-szel lejjebb */
+html.tv .sh-mid{gap:4px;padding-top:0}
+html.tv .sh-mid em{line-height:16px}
+html.tv .sh-team{padding-top:8px}
+html.tv .sh-duel.plain{align-items:start}
+html.tv .sh-duel.plain .sh-team{justify-content:center;height:80px;padding:0}
+html.tv .sh-duel.plain .sh-team b{-webkit-line-clamp:3;font-size:20px;line-height:24px}
+html.tv .sh-duel+h2+.sh-sub{text-align:center}
+.sh-tvp{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;line-height:20px;font-weight:600}
+.sh-duel~.sh-tvp{justify-content:center}
+.sh-tvp :is(.flag,.i){flex:none;width:20px;height:20px}
+html.tv .sh-head::after{content:'';margin-bottom:auto}
+html.tv .sh-body{grid-area:1/2/3/3;padding:24px;scroll-padding:24px 0;scrollbar-width:none}
+html.tv .sh-body h3:first-child{margin-top:0}
+html.tv .sh-foot{grid-area:2/1;z-index:1;padding:12px 24px 24px}
+html.tv .sh-btn:focus{outline-color:#fff}
+html.tv .sh-info{background:var(--card)}
+html.tv :is(.sh-ic,.sh-w-tag:not(.live)){background:var(--chip)}
+/* A keret a sor belső szélén fut, a kártya kerek sarkát követve, így semmi nem vágja le */
+html.tv .sh-day .sh-info{padding:0}
+html.tv .sh-m{padding:8px 16px}
+html.tv :is(.sh-row,.sh-w,.sh-m):focus{border-radius:20px;opacity:1}
 html.tv .is-head{padding:28px 48px 4px 24px}
 html.tv .is-body{padding:8px 48px 28px 24px}
 html.tv :is(.grab,.sh-x){display:none}
-@media (prefers-reduced-motion:no-preference){html.tv .sheet[open]{animation:tv-in .2s cubic-bezier(.2,.8,.2,1)}}
+@media (prefers-reduced-motion:no-preference){html.tv .sheet[open]{animation:tv-in .2s cubic-bezier(.2,.8,.2,1)}html.tv .sheet:not(.info-sheet)[open]{animation-name:tv-up}}
+@keyframes tv-up{from{transform:scale(.96);opacity:0}}
 @keyframes tv-in{from{transform:translateX(32px);opacity:0}}
 
 /* Beállítások: két hasáb a teljes szélességben */
@@ -141,6 +174,7 @@ html.tv .set-s .btn-main,html.tv .set-s .btn-sec{min-height:48px}
 .tf-s.more .tf-t{border-radius:16px 4px 4px 16px}
 .tf-m{justify-content:space-between;gap:4px;padding:0 8px 0 12px;border-radius:4px 16px 16px 4px;color:var(--muted)}
 .tf-m b,.tf-m small{display:block;font-size:13px;line-height:16px;white-space:nowrap}
+:is(.tf-s.more .tf-t,.tf-m):focus{outline-offset:1px!important}
 .tf-s.on .tf-m b{color:var(--ink)}
 .tf-m .i{width:16px;height:16px}
 .tf-i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--chip);color:var(--muted)}

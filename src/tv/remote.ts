@@ -11,10 +11,12 @@ const main = () => document.querySelector<HTMLElement>('main.app');
 const tab = () => document.querySelector<HTMLElement>('.nav a[aria-current="page"]');
 
 function focus(el: HTMLElement) {
-  el.focus({ preventScroll: true });
   // A kijelölt elem mindig látszik; a fejléc és a szegély helyét a scroll-padding tartja (tv.css).
   // Szándékosan animáció nélkül: gyenge tévén a finom görgetés minden lépést késleltetne.
+  // A kijelölés előtt görgetünk: a kijelölt kártya nagyobb, és a nagyobb mérethez igazítva a sor elcsúszna.
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  el.focus({ preventScroll: true });
+  if (el.matches('.a-day:not(.on)')) settle(el, () => el.click());
 }
 
 /** A tartalom első eleme; ha van kiválasztott (nap, sorrend), akkor az. */
@@ -26,9 +28,16 @@ function enter() {
   if (el) focus(el);
 }
 
-/** A tévés fülváltás: rálépve vált, de csak ha ott is marad; a fölötte átlépett fülek nem rajzolódnak ki. */
-const TAB_MS = 180;
+/**
+ * Ami csak nézetet vált (fül, nap), az rálépve vált, de csak ha ott is marad: az átlépettek nem rajzolódnak ki.
+ * Ami megnyit vagy beállítást módosít, ahhoz OK kell.
+ */
+const SETTLE_MS = 180;
 let tabTimer = 0;
+function settle(el: HTMLElement, go: () => void) {
+  window.clearTimeout(tabTimer);
+  tabTimer = window.setTimeout(() => document.activeElement === el && go(), SETTLE_MS);
+}
 const openTab = (a: HTMLElement) => {
   window.clearTimeout(tabTimer);
   // az előzményekbe nem kerül be
@@ -36,14 +45,13 @@ const openTab = (a: HTMLElement) => {
 };
 function focusTab(a: HTMLElement) {
   a.focus({ preventScroll: true });
-  window.clearTimeout(tabTimer);
-  tabTimer = window.setTimeout(() => document.activeElement === a && openTab(a), TAB_MS);
+  settle(a, () => openTab(a));
 }
 /** A fülről lefelé: ha a fül tartalma még nem jött meg, megvárja. */
 function enterTab(a: HTMLElement, tries = 60) {
   if (a.getAttribute('aria-current') === 'page') return enter();
   openTab(a);
-  if (tries) requestAnimationFrame(() => document.activeElement === a && enterTab(a, tries - 1));
+  if (tries) requestAnimationFrame(() => document.activeElement === a && byUs(() => enterTab(a, tries - 1)));
 }
 
 /** Ha a nyíl irányában nincs elem, a lap szövege görög: a részletlapon a nem kijelölhető adatok is elérhetők. */
@@ -88,6 +96,13 @@ export function move(dir: Dir): void {
   }
   const root = d ?? main();
   if (!root) return;
+  // Napról lefelé: ha a nap tartalma még nem jött meg, előbb azt nyitja meg.
+  if (dir === 'down' && cur?.matches('.a-day:not(.on)')) {
+    window.clearTimeout(tabTimer);
+    cur.click();
+    requestAnimationFrame(() => document.activeElement === cur && cur.matches('.on') && byUs(() => move('down')));
+    return;
+  }
   const inBlock = !d && !!cur?.closest(BLOCK) && root.contains(cur);
   const all = inBlock ? [] : list(root);
   // Ha a kijelölt elem közben eltűnt (véget ért meccs, bezárt lista), a helyéhez legközelebbi jön.
@@ -103,6 +118,12 @@ export function move(dir: Dir): void {
   if (pane) {
     const mine = list(pane).filter((x) => x !== cur);
     const next = mine[pick(from, mine.map((x) => x.getBoundingClientRect()), dir)];
+    // A részletlapon a messzebb lévő következő elemig görög, különben a közte lévő szöveg (közvetítések) kimaradna.
+    if (next && pane.matches('.sh-body') && (dir === 'up' || dir === 'down')) {
+      const n = next.getBoundingClientRect();
+      const b = pane.getBoundingClientRect();
+      if ((dir === 'down' ? n.top - b.bottom : b.top - n.bottom) > 0 && scroll(dir)) return;
+    }
     if (next) return focus(next);
     const side = pane.dataset.tvPane;
     if (side === 'list' && dir === 'right') {
@@ -198,8 +219,25 @@ export function back(): boolean {
 
 /** Lap nyitásakor a böngésző a görgethető törzset jelölné ki; helyette az első látható elem, ha nincs, a lábléc gombja. */
 let held: HTMLElement | null = null;
+/**
+ * Az Android WebView minden fülváltás (#-váltás) után az oldal első elemére viszi a kijelölést (requestFocus → focusFirstNode).
+ * Ezért a váltás után egy ideig csak a saját lépésünk (`own`) mozdíthatja el; ami máshonnan jön, azt visszatesszük.
+ */
+const STEAL_MS = 4000;
+let own = false;
+let switched = -Infinity;
+const byUs = <T,>(f: () => T): T => {
+  own = true;
+  try {
+    return f();
+  } finally {
+    own = false;
+  }
+};
+const onHash = () => (switched = performance.now());
 function onFocusIn(e: FocusEvent) {
   const el = e.target as HTMLElement;
+  if (!own && held && held !== el && performance.now() - switched < STEAL_MS && !dialog() && held.isConnected && visible(held)) return held.focus({ preventScroll: true });
   held = el;
   const d = el.closest('dialog');
   if (!d || el.matches(FOCUSABLE)) return;
@@ -230,24 +268,26 @@ export function startRemote(): () => void {
       if (e.repeat && busy) return;
       busy = true;
       requestAnimationFrame(() => requestAnimationFrame(() => (busy = false)));
-      move(dir);
+      byUs(() => move(dir));
     } else if (e.key === 'Enter') {
       // Nyomva tartott OK ne nyomja meg többször ugyanazt.
       if (e.repeat) e.preventDefault();
       else if (input) bridge()?.keyboard();
     } else if (e.key === 'Escape' || e.key === 'BrowserBack') {
       e.preventDefault();
-      back();
+      byUs(back);
     }
   };
   window.addEventListener('keydown', onKey);
   if (document.activeElement !== document.body) held = document.activeElement as HTMLElement | null;
   document.addEventListener('focusin', onFocusIn);
   window.addEventListener('focus', rehold);
-  (window as unknown as { __tvBack?: () => boolean }).__tvBack = back;
+  window.addEventListener('hashchange', onHash);
+  (window as unknown as { __tvBack?: () => boolean }).__tvBack = () => byUs(back);
   return () => {
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('focusin', onFocusIn);
     window.removeEventListener('focus', rehold);
+    window.removeEventListener('hashchange', onHash);
   };
 }
