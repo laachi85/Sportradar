@@ -21,9 +21,10 @@ async function open(hash, webview = false) {
     if (wv) window.addEventListener('hashchange', () => setTimeout(() => document.querySelector('main a[href],main button:not(:disabled)')?.focus(), 150));
   }, webview);
   const p = await ctx.newPage();
-  await p.goto(`${base}/tv${hash}`);
+  // hash nélkül (null) a telefonos felület
+  await p.goto(hash === null ? `${base}/` : `${base}/tv${hash}`);
   await p.waitForSelector('.nav a[aria-current]');
-  await p.waitForSelector('.tr,.tf-s,.set');
+  await p.waitForSelector(hash === null ? 'main button' : '.tr,.tf-s,.set');
   await p.waitForTimeout(500);
   return p;
 }
@@ -192,6 +193,37 @@ const jobs = {
         await press(p, 'Escape');
       }
       await press(p, i % 3 === 2 ? D : R);
+    }
+  },
+  async vissza() {
+    for (const tv of [true, false]) {
+      const p = await open(tv ? '#/naptar' : null);
+      const n = tv ? 'tévé' : 'telefon';
+      const state = () => p.evaluate(() => ({ open: !!document.querySelector('.sheet[open]'), title: document.querySelector('.sheet[open] h2')?.textContent, top: Math.round(document.querySelector('.sheet[open] .sh-body')?.scrollTop ?? -1), at: document.activeElement.dataset?.ev, ring: document.activeElement.className }));
+      // torna lapja, amelyiknek van meccslistája
+      const n0 = await p.evaluate(async () => {
+        for (const c of [...document.querySelectorAll('main .tc,main .a-comp,main [class*=a-row],main .a-card')]) {
+          c.click();
+          await new Promise((r) => setTimeout(r, 120));
+          const m = document.querySelectorAll('.sheet[open] .sh-m').length;
+          if (m > 1) return m;
+          document.querySelector('.sheet[open]')?.close();
+          await new Promise((r) => setTimeout(r, 60));
+        }
+        return 0;
+      });
+      if (!n0) { ok(false, `Vissza (${n}): van torna meccslistával`); continue; }
+      const a = await state();
+      await p.evaluate(() => { const m = [...document.querySelectorAll('.sheet[open] .sh-m')].at(-1); m.scrollIntoView({ block: 'nearest' }); m.focus({ preventScroll: true }); });
+      const b = await state();
+      await press(p, 'Enter');
+      const c = await state();
+      ok(c.open && c.title !== a.title && c.top === 0 && (!tv || /sh-|fv-/.test(c.ring)), `Vissza (${n}): a meccs lapja megnyílik, az elejéről`, JSON.stringify(c));
+      await press(p, 'Escape');
+      const d = await state();
+      ok(d.open && d.title === a.title && d.at === b.at && d.top === b.top, `Vissza (${n}): a torna lapjára, ugyanarra a meccsre visz`, JSON.stringify([b, d]));
+      await press(p, 'Escape');
+      ok(!(await state()).open, `Vissza (${n}): másodszorra bezárul`);
     }
   },
   async beallitasok() {

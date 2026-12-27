@@ -1,7 +1,7 @@
 import { teamFavIds as teamFavIds_ } from './lib/cards';
 import { prepare, viewOf } from './lib/view';
 import { Empty } from './components/Empty';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ApiEventsResponse, SportEvent } from '../shared/types';
 import { budapestDate } from '../shared/time';
 import { useEvents, useExtraTeams } from './lib/api';
@@ -70,7 +70,13 @@ export function App() {
   // Tévén a legelső képernyő a telefonnal való összekötés; aki nem kéri, a tévén választ, vagy a már meglévő választásával megy tovább.
   const [welcome, setWelcome] = useState(() => IS_TV && offerPairing() && !eventFromHash(window.location.hash));
   const [linked, setLinked] = useState(() => (IS_TV ? eventFromHash(window.location.hash) : null));
-  const [open, setOpen] = useState<SportEvent | null>(null);
+  const [open, setOpenEv] = useState<SportEvent | null>(null);
+  // 12-27 Laachi: a tornából megnyitott meccsről a Vissza a torna lapjára visz, nem a főoldalra.
+  const [trail, setTrail] = useState<SportEvent[]>([]);
+  const setOpen = useCallback((e: SportEvent | null) => {
+    setTrail([]);
+    setOpenEv(e);
+  }, []);
   const [now, setNow] = useState(() => new Date());
   const [dark, setDark] = useState(() => isDark(settings.theme));
 
@@ -244,7 +250,18 @@ export function App() {
               onClose={() => setOpen(null)}
               onToggleFavorite={(e) => toggle('events', e.id)}
               matches={open ? (app.matches.get(open.id) ?? []) : []}
-              onOpen={setOpen}
+              onOpen={(e) => {
+                if (open) setTrail([...trail, open]);
+                setOpenEv(e);
+              }}
+              onBack={
+                trail.length
+                  ? () => {
+                      setOpenEv(trail[trail.length - 1]!);
+                      setTrail(trail.slice(0, -1));
+                    }
+                  : undefined
+              }
             />
           </AppCtx.Provider>
         )}
