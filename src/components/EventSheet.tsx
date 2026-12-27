@@ -252,6 +252,36 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                 ))}
               </>
             )}
+            {/* 12-19 Laachi: kedvenc csapat. A csillag a csapat minden meccsét jelöli (csak ebben a sportágban és nemben). */}
+            {teams.length === 2 && onToggleTeam && (
+              <>
+                <h3>{sideNoun(ev.sport) === 'játékos' ? 'Játékosok' : 'Csapatok'}</h3>
+                <div className="sh-info">
+                  {teams.map((x) => (
+                    <button
+                      key={x.p.name}
+                      type="button"
+                      className={`sh-row fv-team${x.on ? ' on' : ''}`}
+                      aria-pressed={x.on}
+                      aria-label={`${x.p.name}: ${x.on ? `kedvenc ${sideNoun(ev.sport)}, koppintással leveszed` : `kedvenc ${sideNoun(ev.sport)}nak jelölöm`}`}
+                      onClick={() => onToggleTeam(x.t)}
+                    >
+                      <span className="sh-ic">
+                        {x.p.logo || x.p.country ? <Crest p={x.p} size={30} onDark={dark} /> : <SportGlyph e={ev} />}
+                      </span>
+                      <span className="fv-t">
+                        {x.p.name}
+                        <small>{x.on ? `Kedvenc ${sideNoun(ev.sport)}od` : x.sub}</small>
+                      </span>
+                      <b className={`fv-star${x.on ? ' on' : ''}`} aria-hidden="true">
+                        <Icon name={x.on ? 'starF' : 'star'} />
+                      </b>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {/* 12-27 Laachi: a „Hol nézhető?” mindenhol az utolsó (torna: a meccsek, meccs: a játékosok vagy csapatok után). */}
             <h3>Hol nézhető?</h3>
             {/* 21:55 Laachi: logó fent, saját helyen; alatta a műsor címe és az időpont; az online lehetőségek ugyanebben a listában. */}
             {broadcasts.length || streams.length ? (
@@ -313,35 +343,6 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
                   <span className="muted">Közvetítés még nem ismert</span>
                 </div>
               </div>
-            )}
-            {/* 12-19 Laachi: kedvenc csapat. A csillag a csapat minden meccsét jelöli (csak ebben a sportágban és nemben). */}
-            {teams.length === 2 && onToggleTeam && (
-              <>
-                <h3>{sideNoun(ev.sport) === 'játékos' ? 'Játékosok' : 'Csapatok'}</h3>
-                <div className="sh-info">
-                  {teams.map((x) => (
-                    <button
-                      key={x.p.name}
-                      type="button"
-                      className={`sh-row fv-team${x.on ? ' on' : ''}`}
-                      aria-pressed={x.on}
-                      aria-label={`${x.p.name}: ${x.on ? `kedvenc ${sideNoun(ev.sport)}, koppintással leveszed` : `kedvenc ${sideNoun(ev.sport)}nak jelölöm`}`}
-                      onClick={() => onToggleTeam(x.t)}
-                    >
-                      <span className="sh-ic">
-                        {x.p.logo || x.p.country ? <Crest p={x.p} size={30} onDark={dark} /> : <SportGlyph e={ev} />}
-                      </span>
-                      <span className="fv-t">
-                        {x.p.name}
-                        <small>{x.on ? `Kedvenc ${sideNoun(ev.sport)}od` : x.sub}</small>
-                      </span>
-                      <b className={`fv-star${x.on ? ' on' : ''}`} aria-hidden="true">
-                        <Icon name={x.on ? 'starF' : 'star'} />
-                      </b>
-                    </button>
-                  ))}
-                </div>
-              </>
             )}
           </div>
           <footer className="sh-foot" data-tv-pane="list">

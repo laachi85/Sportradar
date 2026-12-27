@@ -138,7 +138,8 @@ const jobs = {
     await press(p, D);
     const [from] = await day();
     await p.evaluate(() => { window.__n = 0; new MutationObserver((m) => m.forEach((x) => x.target.matches('.a-day.on') && window.__n++)).observe(document.querySelector('.a-days'), { subtree: true, attributeFilter: ['class'] }); });
-    for (let i = 0; i < 5; i++) { await p.keyboard.press(R); }
+    // a lapon belül küldve, hogy terhelt gépen se nyúljon meg két lépés közti idő
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); });
     await p.waitForTimeout(400);
     let [on, at] = await day();
     ok(on === at && on !== from, 'napra ráállva a nap kiválasztódik, a kijelölés a napon marad', `${on} / ${at}`);
@@ -185,6 +186,8 @@ const jobs = {
             return { fej: h.scrollHeight - h.clientHeight, alja: last.bottom - r('.sh-btn').top, lista: r('.sh-body').height, szel: Math.max(...[...document.querySelectorAll('.sheet[open] .sh-body *')].map((x) => x.getBoundingClientRect().right)) };
           });
           ok(o.fej <= 1 && o.alja <= -8 && o.lista === 484 && o.szel <= 889, `Részletlap (${k}): az adatok elférnek, a lista az ablakkal egyforma magas`, JSON.stringify(o));
+          const h = await p.$$eval('.sheet[open] .sh-body h3', (x) => x.map((e) => e.textContent));
+          ok(h.at(-1) === 'Hol nézhető?', `Részletlap (${k}): a „Hol nézhető?” az utolsó`, h.join(', '));
           const off = await centered(p, '.sheet[open]', ['.sh-head', '.sh-mid b', '.sh-team']);
           ok(!off.length, `Részletlap (${k}): az idő középen`, off.join(' | '));
           await press(p, L);
