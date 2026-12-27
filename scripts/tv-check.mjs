@@ -105,11 +105,13 @@ try {
     const q = d.getBoundingClientRect();
     return { l: q.left, t: q.top, r: q.right, b: q.bottom, over: [...d.querySelectorAll('.sh-body *,.sh-head h2,.sh-foot *')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflow === 'visible' && x.clientWidth).length };
   });
-  ok(box && box.r === 960 && box.b === 540 && box.t === 0 && !box.over, 'részletlap: jobb oldali panel, kilógás nélkül', JSON.stringify(box));
+  ok(box && box.l === 48 && box.r === 912 && box.t === 28 && box.b === 512 && !box.over, 'részletlap: középen nyíló ablak, kilógás nélkül', JSON.stringify(box));
   c = await cur(p);
   ok(c.tag !== 'DIALOG' && inside(c), 'a részletlapon van kijelölt elem', JSON.stringify(c));
   await press(p, 'ArrowDown', 12);
-  ok(/sh-btn/.test((await cur(p)).cls), 'le a lap aljáig: a csillag gomb', JSON.stringify(await cur(p)));
+  ok(inside(await cur(p)), 'le a lista aljáig: a kijelölés látszik', JSON.stringify(await cur(p)));
+  await press(p, 'ArrowLeft');
+  ok(/sh-btn/.test((await cur(p)).cls), 'balra: a csillag gomb', JSON.stringify(await cur(p)));
   await press(p, 'Enter');
   ok((await p.getAttribute('.sh-btn', 'aria-pressed')) === 'true', 'OK: kedvenc');
   await p.waitForTimeout(1500);

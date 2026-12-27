@@ -9,6 +9,7 @@ import { countryFromHu, countryName, flagUrl, placeInfo } from '../lib/flags';
 import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 import { sideNoun, type FavTeam } from '../../shared/teams';
+import { IS_TV } from '../tv/mode';
 
 export interface SheetTeam {
   t: FavTeam;
@@ -166,10 +167,17 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
               {duel && score && <span className="vh">{`, állás ${score[0]}–${score[1]}`}</span>}
             </h2>
             {tp.sub && <p className="sh-sub">{tp.sub}</p>}
+            {/* Tévén bal oldalt az esemény adatai, jobbra teljes magasságban a lista: a helyszín is balra kerül. */}
+            {IS_TV && (place || cityCountry) && (
+              <p className="sh-tvp">
+                {pi.country ? <Flag country={pi.country} /> : <Icon name="pin" />}
+                <span>{[place, cityCountry].filter(Boolean).join(', ')}</span>
+              </p>
+            )}
           </header>
-          <div className="sh-body">
+          <div className="sh-body" data-tv-pane="grid">
             {/* 21:10 Laachi: rendezettebb alsó rész: egységes infósorok ikonnal, egy kártyában. */}
-            {(place || cityCountry) && (
+            {!IS_TV && (place || cityCountry) && (
               <div className="sh-info">
                 <div className="sh-row">
                   <span className="sh-ic">{pi.country ? <Flag country={pi.country} /> : <Icon name="pin" />}</span>
@@ -307,7 +315,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
               </>
             )}
           </div>
-          <footer className="sh-foot">
+          <footer className="sh-foot" data-tv-pane="list">
             {teamFav ? (
               // A csapat csillaga dönt: innen nem vehető le, a gomb csak az állapotot mutatja.
               <button type="button" className="sh-btn on" aria-pressed="true" aria-disabled="true" aria-describedby="fv-why">
