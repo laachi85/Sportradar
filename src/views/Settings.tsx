@@ -5,13 +5,14 @@ import type { FollowState } from '../lib/follow';
 import { calToken, isCalSynced, syncCal } from '../lib/calfeed';
 import { Icon } from '../components/ui';
 import { NotifySettings } from '../components/NotifySettings';
+import { TvPairing } from '../components/TvPairing';
 import { SourceList } from '../components/SourceList';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
-export function Settings({ follow }: { follow: FollowState }) {
+export function Settings({ follow, favs }: { follow: FollowState; favs: string[] }) {
   const app = useApp();
   const [settings, setSettings] = useSettings();
   const [installEvt, setInstallEvt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -30,8 +31,8 @@ export function Settings({ follow }: { follow: FollowState }) {
   // 12-19: a naptár a készülék tárolt követését mutatja (makeVisible a szerveren), így a Követés változását is átveszi.
   const [token] = useState(() => calToken(true));
   useEffect(() => {
-    void syncCal(follow);
-  }, [follow]);
+    void syncCal(follow, favs);
+  }, [follow, favs]);
   const feed = `${window.location.origin}/api/feed.ics${token ? `?k=${token}` : ''}`;
   const webcal = feed.replace(/^https?:/, 'webcal:');
 
@@ -72,9 +73,9 @@ export function Settings({ follow }: { follow: FollowState }) {
             href={webcal}
             onClick={async (e) => {
               // Az első feliratkozásnál a követésnek már a szerveren kell lennie, különben a naptár üresen indulna.
-              if (isCalSynced(follow)) return;
+              if (isCalSynced(follow, favs)) return;
               e.preventDefault();
-              await syncCal(follow);
+              await syncCal(follow, favs);
               window.location.href = webcal;
             }}
           >
@@ -99,6 +100,8 @@ export function Settings({ follow }: { follow: FollowState }) {
           </button>
         </div>
       </section>
+
+      <TvPairing follow={follow} favs={favs} />
 
       <section className="set-s" aria-labelledby="set-install">
         <h2 id="set-install">Telepítés</h2>

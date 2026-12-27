@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SportiCal</string>
+    <string name="offline_title">Nem érjük el a SportiCalt</string>
+    <string name="offline_text">Nézd meg, hogy a tévé csatlakozik-e az internethez.</string>
+    <string name="retry">Újrapróbálás</string>
+    <string name="no_app">Ezen a tévén nincs app, ami ezt meg tudja nyitni.</string>
+</resources>

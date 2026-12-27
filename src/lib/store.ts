@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SportId } from '../../shared/types';
+import { IS_TV } from '../tv/mode';
 
 /** Helyben tárolt személyes beállítások. Regisztráció nincs; minden a böngészőben marad. */
 export interface Favorites {
@@ -69,7 +70,8 @@ export function useFavorites() {
     },
     [fav, setFav],
   );
-  return { fav, toggle };
+  const setEvents = useCallback((events: string[]) => setFav({ ...fav, events }), [fav, setFav]);
+  return { fav, toggle, setEvents };
 }
 
 export function useSettings() {
@@ -78,7 +80,7 @@ export function useSettings() {
 
 /** A téma a <html data-theme> attribútumon és a theme-color metán keresztül érvényesül. */
 export function isDark(pref: ThemePref): boolean {
-  return pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return pref === 'dark' || (pref === 'system' && (IS_TV || window.matchMedia('(prefers-color-scheme: dark)').matches));
 }
 
 export function applyTheme(pref: ThemePref) {

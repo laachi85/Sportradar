@@ -9,10 +9,13 @@ import { reconcile, type StoredEvent } from '../shared/reconcile';
 import { addDays, budapestDate } from '../shared/time';
 import { fetchTeamLogos, logosFromEvents } from '../shared/teamlogos';
 import { hideTvCoveredFisRaces } from '../shared/fiscover';
-import { cleanFollow, makeVisible } from '../shared/follow';
+import { cleanFavs, cleanFollow, makeVisible } from '../shared/follow';
 
 import { rowToEvent, publicEvent, type EventRow, type BroadcastRow } from './rows';
 import { apiPush, runNotify } from './push';
+import { apiCalGet, apiPair, CAL_TOKEN, extraTeams, readDevice, saveFavs } from './tv';
+import { teamFavIds, tvCards } from '../src/lib/cards';
+import { buildView } from '../src/lib/view';
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -265,15 +268,14 @@ async function apiEvents(env: Env, url: URL): Promise<Response> {
   return cachedByVersion(env, `events/${from}/${to}`, 'public, max-age=120', () => buildEvents(env, from, to));
 }
 
-async function buildEvents(env: Env, from: string, to: string): Promise<Response> {
+async function loadEvents(env: Env, from: string, to: string): Promise<{ events: SportEvent[]; broadcasts: Broadcast[]; teams: TeamLogo[] }> {
   const ev = await eventsInWindow(env, from, to);
   const ids = new Set(ev.map((r) => r.id));
   // A közvetítés-tábla kicsi (~400 sor): egészében olvasva olcsóbb, mint az eseményekkel összekapcsolva.
   const bc = (await env.DB.prepare('SELECT * FROM broadcasts').all<BroadcastRow>()).results
     .filter((b) => ids.has(b.event_id))
     .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-  const body: ApiEventsResponse = {
-    generatedAt: new Date().toISOString(),
+  return {
     // A TV-vel lefedett FIS-futamot a kliens vonja össze (mergeCompetitions), így a TV-adás megkapja a helyszínt és az országot.
     events: ev.map((r) => publicEvent(rowToEvent(r))),
     broadcasts: bc.map(
@@ -290,20 +292,20 @@ async function buildEvents(env: Env, from: string, to: string): Promise<Response
         checkedAt: b.checked_at,
       }),
     ),
-    sources: await latestRuns(env),
     teams: (await env.DB.prepare('SELECT sport, name, logo, seen_at FROM team_logos').all<{ sport: string; name: string; logo: string; seen_at: string }>()).results
       .filter((t) => !isUnreliableTeamLogo(t.logo))
       .map((t): TeamLogo => ({ sport: t.sport as TeamLogo['sport'], name: t.name, logo: t.logo, seenAt: t.seen_at })),
   };
+}
+
+async function buildEvents(env: Env, from: string, to: string): Promise<Response> {
+  const body: ApiEventsResponse = { generatedAt: new Date().toISOString(), ...(await loadEvents(env, from, to)), sources: await latestRuns(env) };
   return Response.json(body, { headers: { 'cache-control': 'public, max-age=120' } });
 }
 
-/** A készülék naptár-tokenje: 22–43 jel base64url (128–256 bit véletlen). */
-const CAL_TOKEN = /^[A-Za-z0-9_-]{22,43}$/;
-
 /** PUT /api/cal { token, follow }: a naptár követése a készülék Követése szerint (csak változáskor ír). */
 async function apiCalPut(req: Request, env: Env): Promise<Response> {
-  const b = (await req.json().catch(() => null)) as { token?: unknown; follow?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { token?: unknown; follow?: unknown; favs?: unknown } | null;
   if (!b || typeof b.token !== 'string' || !CAL_TOKEN.test(b.token)) return Response.json({ error: 'Hibás azonosító.' }, { status: 400 });
   const follow = JSON.stringify(cleanFollow(b.follow));
   const old = await env.DB.prepare('SELECT follow FROM cal_feeds WHERE token = ?1').bind(b.token).first<{ follow: string }>();
@@ -314,7 +316,29 @@ async function apiCalPut(req: Request, env: Env): Promise<Response> {
        ON CONFLICT(token) DO UPDATE SET follow=excluded.follow, updated_at=excluded.updated_at`,
     ).bind(b.token, follow, now).run();
   }
+  if (b.favs !== undefined) await saveFavs(env.DB, b.token, cleanFavs(b.favs));
   return Response.json({ ok: true });
+}
+
+/**
+ * GET /api/tv/today?k=<token>: a mai (még hátralévő és élő) események kártyái a készülék követése szerint, a launchernek.
+ * Csak a mai napot olvassa, és 5 percig a Cache API-ban marad; az élő állapotot a tévé a kezdésből és a végből számolja.
+ */
+async function apiTvToday(env: Env, url: URL): Promise<Response> {
+  const dev = await readDevice(env.DB, url.searchParams.get('k') ?? '');
+  if (!dev) return Response.json({ error: 'Ismeretlen azonosító.' }, { status: 404 });
+  const now = new Date();
+  const key = new TextEncoder().encode(`${dev.follow}|${dev.favs}|${url.host}`);
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', key))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return cachedByVersion(env, `tv/${Math.floor(now.getTime() / 300_000)}/${digest}`, 'private, max-age=60', async () => {
+    const today = budapestDate(now);
+    // A tegnap este kezdődött, még élő események miatt a tegnapi nap is kell.
+    const [{ events, broadcasts, teams }, extra] = await Promise.all([loadEvents(env, addDays(today, -1), today), extraTeams(env.ASSETS)]);
+    const follow = cleanFollow(JSON.parse(dev.follow));
+    const favs = new Set([...cleanFavs(JSON.parse(dev.favs)), ...teamFavIds(events, follow, now)]);
+    const view = buildView({ events, broadcasts, teams: [...teams, ...extra] }, makeVisible(follow), favs, now);
+    return Response.json({ generatedAt: now.toISOString(), day: today, cards: tvCards(view, favs, now, url.origin) });
+  });
 }
 
 /**
@@ -439,6 +463,9 @@ export default {
     try {
       if (url.pathname === '/api/events' && req.method === 'GET') return await apiEvents(env, url);
       if (url.pathname === '/api/feed.ics' && req.method === 'GET') return await apiFeed(env, url);
+      if (url.pathname === '/api/cal' && req.method === 'GET') return await apiCalGet(env.DB, url);
+      if (url.pathname === '/api/tv/pair') return await apiPair(req, env.DB);
+      if (url.pathname === '/api/tv/today' && req.method === 'GET') return await apiTvToday(env, url);
       if (url.pathname === '/api/cal' && req.method === 'PUT') return await apiCalPut(req, env);
       if (url.pathname === '/api/logo' && req.method === 'GET') return await apiLogo(url);
       if (url.pathname === '/api/live' && req.method === 'GET') return await apiLive(url);

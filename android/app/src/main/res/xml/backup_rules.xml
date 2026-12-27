@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A készülék azonosítója (token) nem kerül biztonsági mentésbe. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="sharedpref" path="cards.xml" /></cloud-backup>
+    <device-transfer><exclude domain="sharedpref" path="cards.xml" /></device-transfer>
+</data-extraction-rules>

@@ -115,3 +115,15 @@ CREATE TABLE IF NOT EXISTS cal_feeds (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+-- 12-25 Laachi: Google TV. A csillagozott események a követés mellé (ugyanaz a token), hogy a tévé is lássa; csak változáskor íródik.
+CREATE TABLE IF NOT EXISTS cal_favs (
+  token TEXT PRIMARY KEY,
+  favs TEXT NOT NULL
+);
+-- Tévé párosítása hatjegyű kóddal (worker/tv.ts); a sorok 10 perc után törlődnek. created_at: epoch ms.
+CREATE TABLE IF NOT EXISTS tv_pairs (
+  code TEXT PRIMARY KEY,
+  secret TEXT NOT NULL UNIQUE,
+  token TEXT,
+  created_at INTEGER NOT NULL
+);
