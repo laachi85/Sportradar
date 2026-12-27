@@ -40,3 +40,24 @@ describe('Párosítások a közvetítés kártyáján (12-14)', () => {
     expect(tvWindowMatches(tv, list).map((x) => x.id.slice(-1))).toEqual(['b', 'c', 'd']);
   });
 });
+
+describe('A tornából megnyitott meccs közvetítése (12-27)', () => {
+  const b = (eventId: string, start: string, end: string) => ({ eventId, channel: 'Sport1', kind: 'tv', start, end, live: true, link: null, programTitle: 'Darts: PDC Világbajnokság', source: 'porthu', checkedAt: '' }) as never;
+  const on = { ...match, id: 'pdc:10873:m:1', start: '2026-12-14T19:15:00.000Z' };
+  const out = { ...match, id: 'pdc:10873:m:2', start: '2026-12-15T12:45:00.000Z' };
+  const now = new Date('2026-12-14T18:00:00.000Z');
+  const teams: never[] = [];
+  it('a napi TV-esemény csatornáját az adás idejére eső, nem kiemelt meccs is megkapja, a többi nem', async () => {
+    const { buildView } = await import('../src/lib/view');
+    const v = buildView({ events: [wc, on, out, { ...tv, series: 'pdc' }], broadcasts: [b(tv.id, tv.start, tv.end!), b(wc.id, tv.start, tv.end!)], teams }, () => true, new Set(), now);
+    expect(v.bmap.get(on.id)?.map((x) => x.channel)).toEqual(['Sport1']);
+    expect(v.bmap.get(out.id)).toBeUndefined();
+    expect(v.events.some((e) => e.id === on.id)).toBe(false);
+  });
+  it('a magához a tornához kötött adást is', async () => {
+    const { buildView } = await import('../src/lib/view');
+    const v = buildView({ events: [wc, on, out], broadcasts: [b(wc.id, tv.start, tv.end!)], teams }, () => true, new Set(), now);
+    expect(v.bmap.get(on.id)?.map((x) => x.channel)).toEqual(['Sport1']);
+    expect(v.bmap.get(out.id)).toBeUndefined();
+  });
+});

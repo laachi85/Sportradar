@@ -179,7 +179,7 @@ export function mergeJointTennis(events: SportEvent[]): { events: SportEvent[]; 
  * 12-14 Laachi: a közvetítés kártyáján az aznapi párosítások. A verseny meccsei közül azok, amelyek az adás ideje alatt
  * kezdődnek (15 perccel korábbtól, mert a stúdió előbb kapcsol). Vége nélküli adásnál 4 óra.
  */
-export function tvWindowMatches(tv: SportEvent, matches: SportEvent[], now = Date.now()): SportEvent[] {
+export function tvWindowMatches(tv: { start: string; end?: string | null }, matches: SportEvent[], now = Date.now()): SportEvent[] {
   const s = Date.parse(tv.start) - 15 * 60_000;
   const end = tv.end ? Date.parse(tv.end) : Date.parse(tv.start) + 240 * 60_000;
   // 12-19 Laachi: a snooker-elődöntő 14:00-kor kezdődött, az Eurosport 14:59-kor kapcsolódott be. Az adás kezdetekor még

@@ -62,12 +62,29 @@ export function viewOf(prepared: SportEvent[], broadcasts: Broadcast[], visible:
   // 12-19: a kedvenc torna-meccs ugyanígy jár el, mint a kiemelt (Laachi: az adás kártyája a műsor szerint frissül, ne legyen kétszer).
   const own = (m: SportEvent) => m.featured || favs.has(m.id);
   const extraB: Broadcast[] = [];
+  const byEvent = new Map<string, Broadcast[]>();
+  for (const b of broadcasts) byEvent.set(b.eventId, [...(byEvent.get(b.eventId) ?? []), b]);
   const hideTv = new Set<string>();
   const today = budapestDate(now);
+  const has = new Set(broadcasts.map((b) => `${b.eventId}|${b.channel}|${b.start}`));
+  const give = (m: SportEvent, chs: Broadcast[]) => {
+    for (const b of chs) {
+      const k = `${m.id}|${b.channel}|${b.start}`;
+      if (has.has(k)) continue;
+      has.add(k);
+      extraB.push({ ...b, eventId: m.id });
+    }
+  };
   for (const [tv, list] of matches) {
-    if (!merged.tvComp.has(tv)) continue;
-    const chs = broadcasts.filter((b) => b.eventId === tv);
-    for (const m of list) if (own(m)) for (const b of chs) extraB.push({ ...b, eventId: m.id });
+    if (!merged.tvComp.has(tv)) {
+      // Magához a tornához kötött adás: az idejére eső meccseké is.
+      for (const b of byEvent.get(tv) ?? []) for (const m of tvWindowMatches(b, list, now.getTime())) give(m, [b]);
+      continue;
+    }
+    const chs = byEvent.get(tv) ?? [];
+    // 12-27 Laachi: a tornából megnyitott meccs lapján „még nem ismert” állt, pedig az adás a torna kártyáján ott volt.
+    // Ezért az adás idejére eső minden meccs megkapja a csatornát, nem csak a külön kártyás.
+    for (const m of list) give(m, chs);
     const cur = currentPair(list, now.getTime(), today)?.m;
     if (cur && own(cur)) hideTv.add(tv);
   }
