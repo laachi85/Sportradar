@@ -4,7 +4,11 @@ import { eventFromHash } from '../src/tv/mode';
 import { pick, type Box } from '../src/tv/spatial';
 import { tvCards } from '../src/lib/cards';
 import { buildView } from '../src/lib/view';
-import { cleanFavs } from '../shared/follow';
+import { BY_ID, cleanFavs } from '../shared/follow';
+import { setLeagues } from '../src/lib/follow';
+import { leagueCount } from '../src/tv/TvFollow';
+import { bySport } from '../src/tv/TvToday';
+import { partOf } from '../src/tv/TvDay';
 import type { Broadcast, SportEvent } from '../shared/types';
 
 const at = (x: number, y: number, w = 100, h = 50): Box => ({ left: x, top: y, right: x + w, bottom: y + h });
@@ -96,5 +100,39 @@ describe('Mai kártyák a launchernek', () => {
   it('elmaradt esemény jelölve', () => {
     const c = cards([ev('x', '2026-12-25T19:00:00Z', { status: 'cancelled' })]);
     expect(c.every((x) => x.off === 'cancelled')).toBe(true);
+  });
+});
+
+describe('Tévé: sportválasztó', () => {
+  const base = { items: ['baseball'], leagues: {} };
+  const hockey = BY_ID.get('hockey')!;
+  const first = hockey.lg[0]!.label;
+  it('nem követett sportágnál egy verseny bekapcsolása csak azt az egyet követi', () => {
+    const f = setLeagues(base, 'hockey', [first], true);
+    expect(f.items).toContain('hockey');
+    expect(f.leagues.hockey).toEqual([first]);
+    expect(leagueCount(f, hockey).n).toBe(1);
+  });
+  it('több lépés után minden verseny bekapcsolva: nincs szűkítés, és a többi sportág változatlan', () => {
+    let f = setLeagues(base, 'hockey', [first], true);
+    f = setLeagues(f, 'hockey', hockey.lg.slice(1).map((l) => l.label), true);
+    expect(f.leagues.hockey).toBeUndefined();
+    f = setLeagues(f, 'hockey', [first], false);
+    expect(f.leagues.hockey).toHaveLength(hockey.lg.length - 1);
+    expect(f.items).toContain('baseball');
+  });
+  it('nem követett sportág versenyét kikapcsolni nem változtat', () => {
+    expect(setLeagues(base, 'hockey', [first], false)).toBe(base);
+  });
+});
+
+describe('Tévé: Ma és Naptár', () => {
+  it('sportáganként egy sor, a legkorábbi eseményük sorrendjében, a soron belül időrend', () => {
+    const e = (id: string, sport: string) => ({ id, sport }) as unknown as SportEvent;
+    const r = bySport([e('1', 'a'), e('2', 'b'), e('3', 'a')], (x) => x.sport);
+    expect(r.map(([k, l]) => [k, l.map((x) => x.id)])).toEqual([['a', ['1', '3']], ['b', ['2']]]);
+  });
+  it('a nap szakaszai', () => {
+    expect([0, 6, 12, 18, 23].map(partOf)).toEqual(['Éjszaka', 'Délelőtt', 'Délután', 'Este', 'Este']);
   });
 });

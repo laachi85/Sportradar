@@ -30,7 +30,19 @@ export function broadcastsByEvent(list: Broadcast[]): Map<string, Broadcast[]> {
  * a tévés felületen és a Workerben (a launcher kártyái), hogy ugyanaz az esemény mindenhol ugyanúgy jelenjen meg.
  */
 export function buildView(data: { events: SportEvent[]; broadcasts: Broadcast[]; teams: TeamLogo[] }, visible: (e: SportEvent) => boolean, favs: Set<string>, now: Date): View {
-  const joint = mergeJointTennis(addTvStages(huNations(enrichSides(data.events, data.teams)), data.broadcasts).filter(visible));
+  return viewOf(prepare(data), data.broadcasts, visible, favs, now);
+}
+
+/**
+ * A nyers adat egyszeri előkészítése (logók, magyar országnevek, TV-szakaszok). Ez a drága rész, és csak az adattól függ:
+ * az app a követés, az óra és az élő állás változásakor nem számolja újra (a tévé processzorán ez másodperceket tartana).
+ */
+export function prepare(data: { events: SportEvent[]; broadcasts: Broadcast[]; teams: TeamLogo[] }): SportEvent[] {
+  return addTvStages(huNations(enrichSides(data.events, data.teams)), data.broadcasts);
+}
+
+export function viewOf(prepared: SportEvent[], broadcasts: Broadcast[], visible: (e: SportEvent) => boolean, favs: Set<string>, now: Date): View {
+  const joint = mergeJointTennis(prepared.filter(visible));
   const merged = mergeCompetitions(joint.events);
   const sorted = merged.events.sort((a, b) => a.start.localeCompare(b.start));
   const matches = new Map<string, SportEvent[]>();
@@ -54,7 +66,7 @@ export function buildView(data: { events: SportEvent[]; broadcasts: Broadcast[];
   const today = budapestDate(now);
   for (const [tv, list] of matches) {
     if (!merged.tvComp.has(tv)) continue;
-    const chs = data.broadcasts.filter((b) => b.eventId === tv);
+    const chs = broadcasts.filter((b) => b.eventId === tv);
     for (const m of list) if (own(m)) for (const b of chs) extraB.push({ ...b, eventId: m.id });
     const cur = currentPair(list, now.getTime(), today)?.m;
     if (cur && own(cur)) hideTv.add(tv);
@@ -69,6 +81,6 @@ export function buildView(data: { events: SportEvent[]; broadcasts: Broadcast[];
       .map((x) => x.e),
     matches,
     covered: merged.coveredDays,
-    bmap: broadcastsByEvent(extraB.length ? [...data.broadcasts, ...extraB] : data.broadcasts),
+    bmap: broadcastsByEvent(extraB.length ? [...broadcasts, ...extraB] : broadcasts),
   };
 }

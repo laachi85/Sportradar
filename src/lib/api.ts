@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiEventsResponse, TeamLogo } from '../../shared/types';
+import { addDays, budapestDate } from '../../shared/time';
+import { IS_TV } from '../tv/mode';
 
-const CACHE_KEY = 'sr.events.cache.v1';
+const CACHE_KEY = IS_TV ? 'sr.events.tv.v1' : 'sr.events.cache.v1';
+/** A tévé csak a Naptárban látható három hetet tölti le: harmadannyi adat, a gyenge processzor ennyivel gyorsabban végez. */
+const url = () => {
+  if (import.meta.env.VITE_EVENTS_URL) return import.meta.env.VITE_EVENTS_URL as string;
+  const today = budapestDate(new Date());
+  return IS_TV ? `/api/events?from=${addDays(today, -2)}&to=${addDays(today, 21)}` : '/api/events';
+};
 
 export type LoadState =
   | { kind: 'loading' }
@@ -27,21 +35,26 @@ export function useEvents() {
     return cached ? { kind: 'ready', data: cached, offline: false, refreshing: true } : { kind: 'loading' };
   });
 
+  const lastText = useRef('');
   const load = useCallback(async () => {
     setState((s) => (s.kind === 'ready' ? { ...s, refreshing: true } : s));
     try {
-      const r = await fetch(import.meta.env.VITE_EVENTS_URL ?? '/api/events', { headers: { accept: 'application/json' } });
+      const r = await fetch(url(), { headers: { accept: 'application/json' } });
       if (!r.ok) throw new Error(`A szerver hibát adott (${r.status}).`);
-      const data = (await r.json()) as ApiEventsResponse;
+      const text = await r.text();
+      // Változatlan válasznál (negyedórás frissítés, visszatérés az appba) nem számolunk és nem rajzolunk újra semmit.
+      if (text === lastText.current) return setState((s) => (s.kind === 'ready' ? { ...s, offline: false, refreshing: false } : s));
+      const data = JSON.parse(text) as ApiEventsResponse;
+      lastText.current = text;
       try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        localStorage.setItem(CACHE_KEY, text);
       } catch {
         /* tele a tároló: a friss adat így is látszik */
       }
       setState({ kind: 'ready', data, offline: false, refreshing: false });
     } catch (e) {
       const cached = readCache();
-      if (cached) setState({ kind: 'ready', data: cached, offline: true, refreshing: false });
+      if (cached) setState((s) => ({ kind: 'ready', data: s.kind === 'ready' ? s.data : cached, offline: true, refreshing: false }));
       else setState({ kind: 'error', message: e instanceof Error ? e.message : 'Ismeretlen hiba.' });
     }
   }, []);

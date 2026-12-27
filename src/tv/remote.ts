@@ -4,18 +4,17 @@ import { pick, type Box, type Dir } from './spatial';
 const KEYS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled)';
 
-const visible = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+const visible = (el: HTMLElement) => el.getClientRects().length > 0;
 const list = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
 const dialog = () => [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].pop() ?? null;
 const main = () => document.querySelector<HTMLElement>('main.app');
 const tab = () => document.querySelector<HTMLElement>('.nav a[aria-current="page"]');
 
-const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-
 function focus(el: HTMLElement) {
   el.focus({ preventScroll: true });
   // A kijelölt elem mindig látszik; a fejléc és a szegély helyét a scroll-padding tartja (tv.css).
-  el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: smooth() });
+  // Szándékosan animáció nélkül: gyenge tévén a finom görgetés minden lépést késleltetne.
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /** A tartalom első eleme; ha van kiválasztott (nap, sorrend), akkor az. */
@@ -23,8 +22,28 @@ function enter() {
   const m = main();
   if (!m) return;
   const all = list(m);
-  const el = all.find((x) => x.matches('.a-day[aria-pressed="true"]')) ?? all[0];
+  const el = all.find((x) => x.matches('.a-day[aria-pressed="true"],.tf-g[aria-current]')) ?? all[0];
   if (el) focus(el);
+}
+
+/** A tévés fülváltás: rálépve vált, de csak ha ott is marad; a fölötte átlépett fülek nem rajzolódnak ki. */
+const TAB_MS = 180;
+let tabTimer = 0;
+const openTab = (a: HTMLElement) => {
+  window.clearTimeout(tabTimer);
+  // az előzményekbe nem kerül be
+  if (a.getAttribute('aria-current') !== 'page') window.location.replace(a.getAttribute('href')!);
+};
+function focusTab(a: HTMLElement) {
+  a.focus({ preventScroll: true });
+  window.clearTimeout(tabTimer);
+  tabTimer = window.setTimeout(() => document.activeElement === a && openTab(a), TAB_MS);
+}
+/** A fülről lefelé: ha a fül tartalma még nem jött meg, megvárja. */
+function enterTab(a: HTMLElement, tries = 60) {
+  if (a.getAttribute('aria-current') === 'page') return enter();
+  openTab(a);
+  if (tries) requestAnimationFrame(() => document.activeElement === a && enterTab(a, tries - 1));
 }
 
 /** Ha a nyíl irányában nincs elem, a lap szövege görög: a részletlapon a nem kijelölhető adatok is elérhetők. */
@@ -35,27 +54,42 @@ function scroll(dir: Dir): boolean {
   if (!box) return false;
   const room = dir === 'down' ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
   if (room < 2) return false;
-  box.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.min(room, 160), behavior: smooth() });
+  box.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.min(room, 160) });
   return true;
 }
 
 let last: Box | null = null;
+
+/** Egy vízszintes sor vagy egy kártyarács: ezek között fel és le lépünk. */
+const BLOCK = '[data-tv-row],.tg';
+
+/** A szomszéd sor (vagy a rács közelebbi sora) eleme, amelyik a kiinduló alatt vagy fölött van; napválasztónál a kiválasztott nap. */
+function enterBlock(b: HTMLElement, from: Box, dir: Dir): HTMLElement | undefined {
+  const day = b.querySelector<HTMLElement>('.a-day.on');
+  if (day) return day;
+  const els = list(b).map((el) => ({ el, r: el.getBoundingClientRect() }));
+  const top = dir === 'down' ? Math.min(...els.map((x) => x.r.top)) : Math.max(...els.map((x) => x.r.top));
+  const mid = (from.left + from.right) / 2;
+  const off = (r: DOMRect) => Math.abs((r.left + r.right) / 2 - mid) + (r.left < 0 || r.right > innerWidth ? 1e4 : 0);
+  return els.filter((x) => Math.abs(x.r.top - top) < 8).reduce<{ el: HTMLElement; r: DOMRect } | null>((a, x) => (!a || off(x.r) < off(a.r) ? x : a), null)?.el;
+}
 
 export function move(dir: Dir): void {
   const d = dialog();
   const cur = document.activeElement as HTMLElement | null;
   const nav = document.querySelector<HTMLElement>('.nav');
   if (!d && cur && nav?.contains(cur)) {
-    if (dir === 'down') return enter();
+    if (dir === 'down') return enterTab(cur);
     if (dir === 'up') return;
     const tabs = list(nav);
     const to = tabs[tabs.indexOf(cur) + (dir === 'right' ? 1 : -1)];
-    if (to) focus(to);
+    if (to) focusTab(to);
     return;
   }
   const root = d ?? main();
   if (!root) return;
-  const all = list(root);
+  const inBlock = !d && !!cur?.closest(BLOCK) && root.contains(cur);
+  const all = inBlock ? [] : list(root);
   // Ha a kijelölt elem közben eltűnt (véget ért meccs, bezárt lista), a helyéhez legközelebbi jön.
   if (!cur || cur === d || !root.contains(cur) || !visible(cur)) {
     if (!all.length) return void scroll(dir);
@@ -64,22 +98,74 @@ export function move(dir: Dir): void {
     return focus(near);
   }
   const from = cur.getBoundingClientRect();
-  const rest = all.filter((x) => x !== cur && !x.closest('[data-tv-side]'));
+  // Kétoszlopos képernyő (sportválasztó): a bal lista és a jobb rács külön, fel és le nem ugrik át egyikből a másikba.
+  const pane = cur.closest<HTMLElement>('[data-tv-pane]');
+  if (pane) {
+    const mine = list(pane).filter((x) => x !== cur);
+    const next = mine[pick(from, mine.map((x) => x.getBoundingClientRect()), dir)];
+    if (next) return focus(next);
+    const side = pane.dataset.tvPane;
+    if (side === 'list' && dir === 'right') {
+      const grid = root.querySelector<HTMLElement>('[data-tv-pane="grid"]');
+      const first = grid && (grid.querySelector('input') ?? list(grid.querySelector('.tf-grid') ?? grid)[0] ?? list(grid)[0]);
+      if (first) focus(first);
+    } else if (side === 'grid' && dir === 'left') {
+      const l = root.querySelector<HTMLElement>('[data-tv-pane="list"]');
+      (l?.querySelector<HTMLElement>('[aria-current]') ?? (l && list(l)[0]))?.focus({ preventScroll: true });
+    } else if (dir === 'down') scroll(dir);
+    else if (dir === 'up' && !scroll(dir)) (root.querySelector<HTMLElement>('[data-tv-top]:not(:disabled)') ?? (d ? null : tab()))?.focus({ preventScroll: true });
+    return;
+  }
+  if (cur.matches('[data-tv-top]')) {
+    if (dir === 'down') root.querySelector<HTMLElement>('[data-tv-pane="list"] [aria-current]')?.focus({ preventScroll: true });
+    return;
+  }
+  // Sorokból és rácsokból álló lap (Ma, Naptár): csak az érintett sort mérjük, a többi száz kártyát nem.
+  const block = d ? null : cur.closest<HTMLElement>(BLOCK);
+  if (block) {
+    const mine = [...block.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    let to: HTMLElement | undefined;
+    if (block.matches('[data-tv-row]')) {
+      if (dir === 'left' || dir === 'right') to = mine[mine.indexOf(cur) + (dir === 'right' ? 1 : -1)];
+    } else {
+      const others = mine.filter((x) => x !== cur);
+      to = others[pick(from, others.map((x) => x.getBoundingClientRect()), dir)];
+    }
+    if (!to && (dir === 'up' || dir === 'down')) {
+      const blocks = [...root.querySelectorAll<HTMLElement>(BLOCK)];
+      const i = blocks.indexOf(block) + (dir === 'down' ? 1 : -1);
+      if (blocks[i]) to = enterBlock(blocks[i], from, dir);
+      else if (dir === 'down') return void scroll(dir);
+      else {
+        window.scrollTo({ top: 0 });
+        tab()?.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (to) {
+      focus(to);
+      if (dir === 'up' && root.querySelector(BLOCK)?.contains(to)) window.scrollTo({ top: 0 });
+      last = to.getBoundingClientRect();
+    }
+    return;
+  }
+  const rest = all.filter((x) => x !== cur);
   const to = rest[pick(from, rest.map((x) => x.getBoundingClientRect()), dir)];
   // A lap törzséből a láblécbe csak a törzs végén lépünk, különben a közte lévő szöveg kimaradna.
   const body = d && cur.closest('.sh-body');
   if (to && body && !body.contains(to) && scroll(dir)) return;
   if (to) focus(to);
-  else if (dir === 'right') {
-    const side = all.find((x) => x.closest('[data-tv-side]'));
-    if (side) focus(side);
-  } else if (dir === 'left' && cur.closest('[data-tv-side]')) {
-    const l = last;
-    const near = l && rest.length ? rest.reduce((a, b) => (dist(b, l) < dist(a, l) ? b : a)) : null;
-    if (near) focus(near);
-    return;
-  } else if (!scroll(dir) && dir === 'up' && !d) tab()?.focus({ preventScroll: true });
-  if (!cur.closest('[data-tv-side]') && to) last = to.getBoundingClientRect();
+  else if (!scroll(dir) && dir === 'up' && !d) tab()?.focus({ preventScroll: true });
+  if (to) last = to.getBoundingClientRect();
+}
+
+/** Ha a kijelölt elem magától tűnt el (véget ért a meccs, frissült az adat), a helyéhez legközelebbi kapja meg, gombnyomás nélkül. */
+export function recover(): void {
+  const m = main();
+  if (!last || !m || dialog() || document.activeElement !== document.body) return;
+  const l = last;
+  const all = list(m);
+  if (all.length) focus(all.reduce((a, b) => (dist(b, l) < dist(a, l) ? b : a)));
 }
 
 function dist(el: HTMLElement, l: Box) {
@@ -97,12 +183,14 @@ export function back(): boolean {
   const t = tab();
   const cur = document.activeElement;
   if (t && !document.querySelector('.nav')?.contains(cur)) {
-    window.scrollTo({ top: 0, behavior: smooth() });
+    window.scrollTo({ top: 0 });
     t.focus({ preventScroll: true });
     return true;
   }
   if (t && !t.getAttribute('href')?.endsWith('/ma')) {
-    document.querySelector<HTMLElement>('.nav a[href="#/ma"]')?.focus({ preventScroll: true });
+    const ma = document.querySelector<HTMLElement>('.nav a[href="#/ma"]');
+    ma?.focus({ preventScroll: true });
+    if (ma) openTab(ma);
     return true;
   }
   return false;
@@ -120,6 +208,9 @@ function onFocusIn(e: FocusEvent) {
 }
 
 export function startRemote(): () => void {
+  // Nyomva tartott nyílnál csak akkor lépünk tovább, ha az előző lépés már kirajzolódott: így lassú tévén sem gyűlnek fel
+  // a lépések, és elengedéskor azonnal megáll.
+  let busy = false;
   const onKey = (e: KeyboardEvent) => {
     const el = e.target as HTMLElement;
     const input = el instanceof HTMLInputElement ? el : null;
@@ -128,6 +219,9 @@ export function startRemote(): () => void {
       // Szövegmezőben oldalra a kurzor mozog, amíg van hová.
       if (input && (dir === 'left' ? (input.selectionStart ?? 0) > 0 : dir === 'right' && (input.selectionEnd ?? 0) < input.value.length)) return;
       e.preventDefault();
+      if (e.repeat && busy) return;
+      busy = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => (busy = false)));
       move(dir);
     } else if (e.key === 'Enter') {
       // Nyomva tartott OK ne nyomja meg többször ugyanazt.

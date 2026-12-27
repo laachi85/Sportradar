@@ -19,6 +19,11 @@ const PAIRED = 'sr.tvPaired';
 export const isPaired = () => localStorage.getItem(PAIRED) === '1';
 export const setPaired = (on: boolean) => (on ? localStorage.setItem(PAIRED, '1') : localStorage.removeItem(PAIRED));
 
+/** Az összekötést a tévé az első megnyitáskor mindig felajánlja, akkor is, ha a tévén már van választott sportág. */
+const ASKED = 'sr.tvAsked';
+export const offerPairing = () => !isPaired() && localStorage.getItem(ASKED) !== '1';
+export const setAsked = () => localStorage.setItem(ASKED, '1');
+
 /** Az eseményre mutató hivatkozás: `#/event/<azonosító>` (a launcher kártyájáról). */
 export function eventFromHash(hash: string): string | null {
   const m = /^#\/event\/(.+)$/.exec(hash);

@@ -1,7 +1,8 @@
 import { gearKey } from '../lib/gear';
 import { GLYPHS, SPORT_ICONS, sportIconKey } from '../lib/sportIcons';
 import { InfoSheet } from './InfoSheet';
-import { useState, type CSSProperties, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
+import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { IS_TV } from '../tv/mode';
 import type { SportEvent } from '../../shared/types';
 import { upsizeLogo } from '../../shared/catalog';
 import { ICONS, type IconName } from '../lib/icons';
@@ -237,7 +238,7 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
         alt=""
         loading="lazy"
         decoding="async"
-        onLoad={p.logo ? opticalSize : undefined}
+        onLoad={p.logo ? (IS_TV ? (ev) => whenIdle(ev.currentTarget) : (ev) => opticalSize(ev.currentTarget)) : undefined}
         onError={(ev) => {
           const img = ev.currentTarget;
           // Ha a tartalék kép sem tölt be, ne látszódjon a böngésző törött-kép jele; a doboz helye megmarad (nincs ugrás).
@@ -249,13 +250,15 @@ export function Crest({ p, size = 28, onDark = true }: { p: SportEvent['particip
   );
 }
 
+/** Tévén a logók mérése megvárja, amíg a processzor szabad, hogy a léptetést ne akassza meg. */
+const whenIdle = (img: HTMLImageElement) => void requestIdleCallback(() => img.isConnected && opticalSize(img));
+
 /**
  * 21:53 Laachi: a csapatlogók ne lógjanak ki és ne érjenek össze, de a méretek egyensúlya maradjon.
  * Optikai méretezés: minden logó ugyanakkora felületet kap a fix dobozban (négyzetes 84 %,
  * a széles hosszabb, de soha nem lóg ki a dobozból). A doboz mérete nem változik, így nincs ugrás.
  */
-function opticalSize(ev: SyntheticEvent<HTMLImageElement>) {
-  const img = ev.currentTarget;
+function opticalSize(img: HTMLImageElement) {
   const nw = img.naturalWidth || 1;
   const nh = img.naturalHeight || 1;
   // 12-14 Laachi: a logók egyforma méretűnek látsszanak. A kép átlátszó szélét levágjuk (a tartalom

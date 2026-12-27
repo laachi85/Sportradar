@@ -198,6 +198,24 @@ export function setAllLeagues(f: FollowState, id: string, on: boolean): FollowSt
   return withTv({ ...f, leagues }, id, on);
 }
 
+/**
+ * Több verseny egyszerre be vagy ki (egy szakasz, vagy egyetlen sor a tévén). Nem követett sportágnál a bekapcsolás a sportágat is
+ * követi, de csak a kért versenyekkel. Ha minden verseny be van kapcsolva, nincs szűkítés (alapállapot).
+ */
+export function setLeagues(f: FollowState, id: string, labels: string[], on: boolean): FollowState {
+  const it = BY_ID.get(id);
+  if (!it) return f;
+  const followed = !!f.items?.includes(id);
+  if (!followed && !on) return f;
+  const cur = new Set(followed ? (f.leagues[id] ?? it.lg.map((l) => l.label)) : []);
+  for (const l of labels) on ? cur.add(l) : cur.delete(l);
+  const next = followed ? f : withTv(toggleItem(f, id), id, false);
+  const leagues = { ...next.leagues };
+  if (it.lg.every((l) => cur.has(l.label))) delete leagues[id];
+  else leagues[id] = it.lg.filter((l) => cur.has(l.label)).map((l) => l.label);
+  return { ...next, leagues };
+}
+
 /** Az „Egyéb TV-közvetítések” sor be/ki. */
 export function toggleTv(f: FollowState, id: string): FollowState {
   return withTv(f, id, !!f.tvOff?.includes(id));

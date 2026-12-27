@@ -79,7 +79,7 @@ export function TvCode({ onPaired }: { onPaired: (d: DeviceState) => void }) {
 }
 
 /** Első indítás a tévén: a telefon követésének átvétele, vagy választás a tévén. */
-export function TvWelcome({ onPaired, onSkip }: { onPaired: (d: DeviceState) => void; onSkip: () => void }) {
+export function TvWelcome({ has, onPaired, onSkip }: { has: boolean; onPaired: (d: DeviceState) => void; onSkip: () => void }) {
   const skip = useRef<HTMLButtonElement>(null);
   useEffect(() => skip.current?.focus({ preventScroll: true }), []);
   return (
@@ -91,8 +91,9 @@ export function TvWelcome({ onPaired, onSkip }: { onPaired: (d: DeviceState) => 
           <li>Menj a Beállítások fül Tévé részéhez.</li>
           <li>Írd be ezt a kódot.</li>
         </ol>
+        <p className="tf-e">Utána a tévé és a telefon ugyanazt követi. Később a Beállításokban is összekötheted.</p>
         <button ref={skip} type="button" className="btn-sec tv-skip" onClick={onSkip}>
-          Inkább itt választok sportágakat
+          {has ? 'Most nem' : 'Inkább itt választok sportágakat'}
         </button>
       </div>
       <TvCode onPaired={onPaired} />

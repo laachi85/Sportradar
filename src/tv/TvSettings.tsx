@@ -21,6 +21,7 @@ export function TvSettings({ onPaired }: { onPaired: (d: DeviceState) => void })
   return (
     <div className="set">
       <h1 className="sr-only">Beállítások</h1>
+      <div data-tv-pane="list">
       <section className="set-s" aria-labelledby="set-ph">
         <h2 id="set-ph">Telefon</h2>
         {code ? (
@@ -69,12 +70,13 @@ export function TvSettings({ onPaired }: { onPaired: (d: DeviceState) => void })
           ))}
         </div>
       </section>
-      <section className="set-s" aria-labelledby="set-src">
+      {v && <p className="set-note tv-ver">SportiCal Google TV {v}</p>}
+      </div>
+      <section className="set-s" aria-labelledby="set-src" data-tv-pane="grid">
         <h2 id="set-src">Adatforrások</h2>
         <SourceList runs={app.sources} now={app.now} />
         <p className="set-note">Óránként frissül. Ha egy forrás nem elérhető, az utolsó letöltött adat marad látható.</p>
       </section>
-      {v && <p className="set-note tv-ver">SportiCal Google TV {v}</p>}
     </div>
   );
 }
