@@ -52,7 +52,7 @@ try {
   const seen = [];
   await press(p, 'ArrowDown');
   c = await cur(p);
-  ok(/a-hero|tc/.test(c.cls), 'le: az első kártya', JSON.stringify(c));
+  ok(/^tc/.test(c.cls), 'le: az első kártya', JSON.stringify(c));
   for (let i = 0; i < 40; i++) {
     c = await cur(p);
     seen.push(c);
@@ -64,10 +64,31 @@ try {
   ok(!out.length, `Ma: ${seen.length} lépés lefelé, a kijelölés végig a képen, kerettel`, JSON.stringify(out.slice(0, 3)));
   console.log('      ', seen.map((x) => x.cls.split(' ')[0]).join(' '));
   // a hosszú nevek is elférnek a kártyán (a túl hosszú egysoros szöveg „…”-ra vált, a kártya nem nő)
-  const uneven = () => p.$$eval('.tc', (x) => x.filter((e) => e.getBoundingClientRect().height !== 112 || [...e.children].some((k) => k.getBoundingClientRect().right > e.getBoundingClientRect().right - 15 || k.getBoundingClientRect().bottom > e.getBoundingClientRect().bottom - 11)).map((e) => e.getAttribute('aria-label')));
+  // térközök: a kártya elemei (jel, név, állás, címke, logó) között legalább 8 px, a szélen 16 px, és minden kártya egyforma magas
+  const uneven = () =>
+    p.$$eval('.tc:not(.tc-more)', (x) =>
+      x.flatMap((c) => {
+        const b = c.getBoundingClientRect();
+        const z = b.width / c.offsetWidth;
+        const leaf = [...c.querySelectorAll('.crest,.tc-st,.tc-ch,.fav,.tc-h>b,.tc-h>.i,.tc-s>.ell,.tc-s>b,.tc-f>.i,.tc-f>.ell,.tc-h>.ell,.tc-t,.tc-vn,.tc-vt,.tc-solo>*')]
+          .map((k) => ({ k: String(k.className.baseVal ?? k.className) || k.tagName, r: k.getBoundingClientRect(), t: k.textContent }))
+          .filter((q) => q.r.width > 0 && (q.t || !/ell/.test(q.k)));
+        const out = [];
+        if (Math.round(c.offsetHeight) !== (c.classList.contains('big') ? 224 : 168)) out.push('magasság');
+        for (const q of leaf) if (q.r.left < b.left + 15.5 * z || q.r.right > b.right - 15.5 * z || q.r.top < b.top + 15 * z || q.r.bottom > b.bottom - 15 * z) out.push(`szél: ${q.k}`);
+        for (let i = 0; i < leaf.length; i++)
+          for (let j = i + 1; j < leaf.length; j++) {
+            const [a, d] = [leaf[i].r, leaf[j].r];
+            const h = Math.max(a.left, d.left) - Math.min(a.right, d.right);
+            const v = Math.max(a.top, d.top) - Math.min(a.bottom, d.bottom);
+            if (h < 7.5 * z && v < 7.5 * z) out.push(`${leaf[i].k} | ${leaf[j].k}: ${h.toFixed(0)}, ${v.toFixed(0)}`);
+          }
+        return out.length ? [`${c.getAttribute('aria-label')} → ${out.join('; ')}`] : [];
+      }),
+    );
   const wide = (sel) => p.$$eval(sel, (x) => { const r = x.map((e) => e.getBoundingClientRect()).filter((r) => r.width); return [Math.min(...r.map((q) => q.left)), Math.max(...r.map((q) => q.right))]; });
   let bad1 = await uneven();
-  ok(!bad1.length, 'Ma: minden kártya egyforma és semmi nem lóg ki', JSON.stringify(bad1.slice(0, 3)));
+  ok(!bad1.length, 'Ma: a kártyákon legalább 8 px minden elem között, 16 px a szélen', JSON.stringify(bad1.slice(0, 3)));
   const side = [];
   for (let i = 0; i < 6; i++) { await press(p, 'ArrowRight'); side.push(await cur(p)); }
   ok(side.every(inside), 'jobbra a kijelölés a képen marad', JSON.stringify(side.filter((x) => !inside(x)).slice(0, 2)));
@@ -106,10 +127,12 @@ try {
   ok(/a-day on/.test((await cur(p)).cls), 'Naptár: a mai nap a kijelölt', JSON.stringify(await cur(p)));
   await press(p, 'ArrowRight', 2);
   await press(p, 'Enter');
+  const cut = await p.$$eval('.tc-s .ell,.tc-f .ell', (x) => [x.length, ...x.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent)]);
+  console.log(`       ${cut.length - 1} / ${cut[0]} felirat rövidül „…”-ra:`, cut.slice(1, 12).join(' | '));
   bad1 = await uneven();
-  ok(!bad1.length, 'Naptár: minden kártya egyforma és semmi nem lóg ki', JSON.stringify(bad1.slice(0, 3)));
+  ok(!bad1.length, 'Naptár: a kártyákon legalább 8 px minden elem között, 16 px a szélen', JSON.stringify(bad1.slice(0, 3)));
   const w1 = await wide('.tg .tc,.tr-r>*');
-  ok(w1[0] === 48 && w1[1] >= 912, 'Naptár: a teljes szélességet kitölti', w1.join());
+  ok(Math.round(w1[0]) === 48 && w1[1] >= 912, 'Naptár: a teljes szélességet kitölti', w1.join());
   const days = [];
   for (let i = 0; i < 12; i++) { await press(p, 'ArrowDown'); days.push(await cur(p)); }
   ok(days.every(inside), 'Naptár: 12 lépés lefelé a képen', JSON.stringify(days.filter((x) => !inside(x)).slice(0, 2)));

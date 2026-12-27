@@ -1,59 +1,101 @@
 import { memo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { SportEvent } from '../../shared/types';
-import { Comp, Crest, Hero, Icon, LiveLines, SportGlyph, ptCls, sc } from '../components/ui';
+import { Art, Comp, Crest, Icon, SportGlyph, ptCls, sc } from '../components/ui';
 import { useApp } from '../lib/appContext';
 import { fmtTime } from '../lib/format';
 import { rowInfo, titleParts } from '../lib/title';
-import { liveState, matchSides, shownAs, streamsFor, tv2x1 } from '../lib/ui';
+import { shortLabel } from '../lib/live';
+import { liveState, matchSides, nextStart, place, shownAs, streamsFor, tv2x1, untilShort } from '../lib/ui';
 
 /**
- * Tévés eseménykártya, három fér egymás mellé a teljes szélességben. Felül idő, állapot és csatorna, középen a két fél az
- * állással (vagy a futam neve), alul a verseny. `sport`: a sportág neve is kell, mert a sor címe nem mondja meg.
+ * Tévés eseménykártya a sportág színével és tárgyrajzával, mint a telefon nagy kártyái, de háromméteres távolságra méretezve.
+ * `big`: a két fél egymással szemben, középen az idő vagy az állás (Most és hamarosan). A kicsi kártyán a felek egymás alatt.
+ * `sport`: a sportág neve is kell, mert a sor címe nem mondja meg. A lezajlott esemény színtelen, így a hátralévők emelkednek ki.
  */
-export function TvCard({ e: tv, sport = false }: { e: SportEvent; sport?: boolean }) {
+export function TvCard({ e: tv, sport = false, big = false }: { e: SportEvent; sport?: boolean; big?: boolean }) {
   const app = useApp();
+  const now = app.now.getTime();
   const e = shownAs(tv, app);
-  const st = liveState(tv, app.now.getTime(), app.today);
+  const st = liveState(tv, now, app.today);
+  const gone = st === 'finished' || st === 'cancelled' || st === 'postponed';
+  const onDark = !gone || app.dark;
   const t = titleParts(e);
   const ri = rowInfo(e);
   const m = matchSides(e, t.sides);
   const ch = app.bmap.get(e.id)?.[0]?.channel ?? streamsFor(e.series, [])[0]?.name;
-  const logo = ch ? tv2x1(ch, app.dark) : null;
+  const logo = ch ? tv2x1(ch, onDark) : null;
   const off = st === 'cancelled' ? 'Elmarad' : st === 'postponed' ? 'Elhalasztva' : '';
   const pts = e.live?.score ?? null;
-  const state = off || (st === 'live' ? e.live?.label || 'Élő' : st === 'finished' ? (pts && e.live?.label) || 'Vége' : '');
-  const foot = [sport && ri.sport, ri.comp, ri.stage].filter(Boolean).join(' · ') || ri.sport;
-  const label = [fmtTime(e.start), state, t.title, pts ? `${pts[0]}–${pts[1]}` : '', foot, ch].filter(Boolean).join(', ');
+  const lv = st === 'live' ? e.live?.label || 'Élő' : '';
+  const state = off || lv || (st === 'finished' ? (pts && e.live?.label) || 'Vége' : '');
+  const pill = state || (big ? untilShort(nextStart(tv, now), now) : '');
+  const comp = [(sport || big) && ri.sport, ri.comp, ri.stage].filter(Boolean).join(' · ') || ri.sport;
+  const where = big ? place(e) : '';
+  const time = fmtTime(e.start);
+  const label = [time, state, t.title, pts ? `${pts[0]}–${pts[1]}` : '', comp, where, ch].filter(Boolean).join(', ');
+  const fav = app.favs.has(e.id) && <Icon name="starF" className="i fav" />;
+  const pillEl = pill && <span className={`tc-st${st === 'live' ? ' live' : ''}`}>{st === 'live' ? shortLabel(pill) : pill}</span>;
+  const chEl = ch && <span className="tc-ch">{logo ? <img src={logo} alt="" decoding="async" /> : <span>{ch}</span>}</span>;
+  const crest = (p: { name: string }, size: number) => m?.pics && <Crest p={p as SportEvent['participants'][number]} size={size} onDark={onDark} />;
   return (
-    <button type="button" className={`tc ${st}`} style={sc(e)} aria-label={label} onClick={() => app.openEvent(tv)}>
-      <span className="tc-h">
-        <b className="tnum">{fmtTime(e.start)}</b>
-        {state && (
-          <span className={`tc-st${off ? ' off' : ''}`}>
-            {st === 'live' && <i />}
-            <LiveLines label={state} />
+    <button type="button" className={`tc${big ? ' big' : ''}${gone ? ' gone' : ''}${off ? ' off' : ''}`} style={sc(e)} aria-label={label} onClick={() => app.openEvent(tv)}>
+      {!gone && <Art e={e} />}
+      {big ? (
+        <>
+          <span className="tc-h">
+            <SportGlyph e={e} />
+            <span className="ell">{comp}</span>
+            {fav}
+            {pillEl}
           </span>
-        )}
-        {app.favs.has(e.id) && <Icon name="starF" className="i fav" />}
-        {ch && <span className="tc-ch">{logo ? <img src={logo} alt="" decoding="async" /> : <span>{ch}</span>}</span>}
-      </span>
-      {m ? (
-        <span className="tc-m">
-          {m.sides.map((p, i) => (
-            <span key={p.name} className="tc-s">
-              {m.pics && <Crest p={p as SportEvent['participants'][number]} size={20} onDark={app.dark} />}
-              <span className="ell">{p.name}</span>
-              {pts && <b className={`tnum ${ptCls(pts, i, e)}`}>{pts[i]}</b>}
+          {m ? (
+            <span className={`tc-v${m.pics ? '' : ' np'}`}>
+              {m.sides.map((p) => (
+                <span key={p.name} className="tc-vs">
+                  {crest(p, 56)}
+                  <span className="tc-vn">{p.name}</span>
+                </span>
+              ))}
+              <b className="tc-vt tnum">{pts ? `${pts[0]}–${pts[1]}` : time}</b>
             </span>
-          ))}
-        </span>
+          ) : (
+            <span className="tc-solo">
+              <b className="tnum">{time}</b>
+              <span>{t.title}</span>
+            </span>
+          )}
+          <span className="tc-f">
+            <span className="ell">{[pts && m ? time : '', where].filter(Boolean).join(' · ')}</span>
+            {chEl}
+          </span>
+        </>
       ) : (
-        <span className="tc-t">{t.title}</span>
+        <>
+          <span className="tc-h">
+            <b className="tnum">{time}</b>
+            {pillEl}
+            {fav}
+            {chEl}
+          </span>
+          {m ? (
+            <span className="tc-m">
+              {m.sides.map((p, i) => (
+                <span key={p.name} className="tc-s">
+                  {crest(p, 28)}
+                  <span className="ell">{p.name}</span>
+                  {pts && <b className={`tnum ${ptCls(pts, i, e)}`}>{pts[i]}</b>}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="tc-t">{t.title}</span>
+          )}
+          <span className="tc-f">
+            {sport && <SportGlyph e={e} />}
+            <span className="ell">{comp}</span>
+          </span>
+        </>
       )}
-      <span className="tc-f">
-        {sport && <SportGlyph e={e} />}
-        <span className="ell">{foot}</span>
-      </span>
     </button>
   );
 }
@@ -80,7 +122,7 @@ export const TvRow = memo(function TvRow({ title, icon, note, list, kind = 'card
         {note && <small className="tnum">{note}</small>}
       </h2>
       <div className="tr-r" data-tv-row>
-        {shown.map((e) => (kind === 'hero' ? <Hero key={e.id} e={e} /> : kind === 'comp' ? <Comp key={e.id} e={e} day={day} /> : <TvCard key={e.id} e={e} sport={sport} />))}
+        {shown.map((e) => (kind === 'hero' ? <TvCard key={e.id} e={e} big /> : kind === 'comp' ? <Comp key={e.id} e={e} day={day} /> : <TvCard key={e.id} e={e} sport={sport} />))}
         {more && !cut && (
           <button type="button" className="tc tc-more" onClick={more.go}>
             {more.label}
