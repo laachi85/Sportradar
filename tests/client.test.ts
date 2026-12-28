@@ -99,7 +99,8 @@ describe('követés', () => {
     expect(makeVisible(f2)(ev({ sport: 'soccer', series: 'soccer-tv' }))).toBe(true);
     expect(makeVisible(f2)(ev({ sport: 'soccer', series: 'wc' }))).toBe(false);
     // ahol nincs versenylista, nincs TV sor
-    expect(tvSeriesOf(BY_ID.get('padel')!)).toEqual([]);
+    expect(tvSeriesOf(BY_ID.get('horseracing')!)).toEqual([]);
+    expect(tvSeriesOf(BY_ID.get('padel')!)).toEqual(['padel-tv']);  // 12-28: MAPASZ és Premier Padel sorok, a TV-adás külön sorban
     expect(tvSeriesOf(BY_ID.get('soccer')!)).toEqual(['soccer-tv']);
     expect(tvSeriesOf(BY_ID.get('autosport')!)).toEqual(['motorsport-tv']);
   });

@@ -89,6 +89,7 @@ export type SourceId =
   | 'psa'
   | 'wt'
   | 'wrc'
+  | 'padel'
   | 'touring'
   | 'rallyraid'
   | 'mx'
