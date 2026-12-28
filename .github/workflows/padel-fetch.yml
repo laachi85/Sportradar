@@ -1,0 +1,38 @@
+name: padel-fetch (ideiglenes)
+on:
+  push:
+    branches: [claude/project-thread-62puj0]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    if: "!contains(github.event.head_commit.message, 'letöltött')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Premier Padel 2027 naptár letöltése
+        run: |
+          mkdir -p padel-out && cd padel-out
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          get() { curl -sL --max-time 40 -A "$UA" -o "$1" -w "%{http_code} $2\n" "$2" >> log.txt || echo "ERR $2" >> log.txt; sleep 2; }
+          get pp-home.html "https://premierpadel.com/en/home-page"
+          get pp-cal.html "https://premierpadel.com/en/calendar"
+          get pp-tournaments.html "https://premierpadel.com/en/tournaments"
+          get fip-cal.html "https://www.padelfip.com/calendar-premier-padel/"
+          get fip-news.html "https://www.padelfip.com/news/"
+          get redbull.html "https://www.redbull.com/int-en/premier-padel-calendar"
+          get si.html "https://sports-insight.co.uk/news/premier-padel-announces-2027-tour-calendar/"
+          get menafn.html "https://menafn.com/1112156431/Premier-Padel-and-International-Padel-Federation-Accelerate-Global-Growth-with-Landmark-2027-Calendar-After-Record-Breaking-Season"
+          get gulf.html "https://gulfnews.com/sport/premier-padel-tour-releases-25-tournament-calendar-for-the-2027-season-1.500794532"
+          get bein.html "https://www.beinsports.com/en-us/padel-padel/articles/premier-padel-2027-abu-dhabi-gin%C3%B3bili-and-a-calendar-that-keeps-growing-2026-12-22"
+          get peninsula.html "https://thepeninsulaqatar.com/article/23/12/2026/qatar-major-confirmed-for-april-return-as-premier-padel-unveils-2027-calendar"
+          for l in en es it fr pt; do
+            for t in "Premier_Padel_2027" "2027_FIP_calendar"; do
+              get "wiki-$l-$t.txt" "https://$l.wikipedia.org/w/index.php?title=$t&action=raw"
+            done
+          done
+          cat log.txt; ls -la
+      - name: Eredmény visszaírása
+        run: |
+          git config user.name bot && git config user.email bot@example.com
+          git add padel-out && git commit -m "letöltött padel-oldalak" && git push
