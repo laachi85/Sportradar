@@ -326,6 +326,10 @@ export const SERIES: SeriesDef[] = [
   { id: 'taekwondo-tv', sport: 'taekwondo', name: 'Taekwondo (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'baseball-tv', sport: 'baseball', name: 'Baseball (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'motorsport-tv', sport: 'motorsport', name: 'Rali, Dakar és egyéb motorsport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
+  // 12-28: Premier Padel és MAPASZ 2027-es naptára (shared/adapters/padel.ts, kézi tábla).
+  { id: 'premier-padel', sport: 'padel', name: 'Premier Padel', featured: true, sources: ['padel'] },
+  { id: 'fip-padel', sport: 'padel', name: 'FIP padel-világversenyek', featured: true, sources: ['padel'] },
+  { id: 'mapasz', sport: 'padel', name: 'MAPASZ (magyar padel)', featured: false, sources: ['padel'] },
   { id: 'padel-tv', sport: 'padel', name: 'Padel (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'cricket-tv', sport: 'cricket', name: 'Krikett (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'fih-pro-league', sport: 'fieldhockey', name: 'FIH Pro League (férfi és női)', featured: false, sources: ['fih'] },
@@ -398,6 +402,7 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
   psa: 'PSA',
   wt: 'World Taekwondo',
   wrc: 'WRC',
+  padel: 'Premier Padel és MAPASZ (naptár, kézi tábla)',
   touring: 'Túraautó, GT, kamion (naptárközlemények)',
   rallyraid: 'Dakar és W2RC (naptárközlemények)',
   mx: 'MXGP és Supercross (naptárközlemények)',
