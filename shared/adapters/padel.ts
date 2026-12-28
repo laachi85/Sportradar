@@ -3,9 +3,10 @@ import { type Adapter, type FetchContext, dayEvent } from './common';
 
 /**
  * Padel 2027-es naptárai kézi táblából (0 lekérés). 12-15 Laachi: a MAPASZ-naptárt a nemzetközivel együtt rakjuk be.
- *  - Premier Padel (Qatar Airways Premier Padel Tour): 2026-12-22-én jelentették be (25 torna, 16 ország). A premierpadel.com
- *    és a padelfip.com innen nem érhető el; a forrás: PREMIER_PADEL_SRC. Csak a főtábla napjai (a hivatalos kép szerint is
- *    „main draw dates only”).
+ *  - Premier Padel (Qatar Airways Premier Padel Tour): 2026-12-22-én jelentették be. Forrás: a premierpadel.com hivatalos
+ *    naptárképe (premierpadel-prod S3, content-library 7251e692…png; GitHub Actions futón letöltve 12-28-án). 24 torna + a FIP
+ *    két világversenye (Intercontinental Cup, World Cup Pairs). Az Európa Játékok (jún. 21–27., Isztambul) a majors-táblában van.
+ *    Csak a főtábla napjai („main draw dates only”). A Mexico Major városa a képen nincs.
  *  - MAPASZ (Magyar Padel Szövetség) 2027-es versenynaptára: Laachi képe 2026-12-15-én (elnökségi döntés 2026.11.30.).
  *    A két hétvégés OB-k (téli és nyári felnőtt) két külön esemény. A MAJOR-tornák helyszíne még nincs kiírva.
  * Változáskor és 2028-hoz ezt a táblát kell frissíteni.
@@ -20,8 +21,10 @@ interface PRow {
   country: string;
   start: string;
   end: string;
+  /** A FIP saját világversenyei (a hivatalos naptárképen kék sor) külön sorozat. */
+  series?: 'fip-padel';
 }
-const PP = (id: string, name: string, city: string | null, country: string, start: string, end: string): PRow => ({ id, name, city, country, start, end });
+const PP = (id: string, name: string, city: string | null, country: string, start: string, end: string, series?: 'fip-padel'): PRow => ({ id, name, city, country, start, end, series });
 
 export const PREMIER_PADEL_2027: PRow[] = [
   PP('abudhabi', 'Abu Dhabi P1', 'Abu Dhabi', 'UAE', '2027-02-15', '2027-02-21'),
@@ -29,11 +32,27 @@ export const PREMIER_PADEL_2027: PRow[] = [
   PP('cancun', 'Cancún P2', 'Cancún', 'MEX', '2027-03-15', '2027-03-21'),
   PP('miami', 'Miami P1', 'Miami', 'USA', '2027-03-22', '2027-03-28'),
   PP('qatar', 'Qatar Major', 'Doha', 'QAT', '2027-04-05', '2027-04-10'),
+  PP('newgiza', 'NewGiza P2', 'NewGiza (Kairó)', 'EGY', '2027-04-12', '2027-04-17'),
+  PP('brussels', 'Brussels P2', 'Brüsszel', 'BEL', '2027-04-19', '2027-04-25'),
+  PP('asuncion', 'Asunción P2', 'Asunción', 'PAR', '2027-05-03', '2027-05-09'),
   PP('buenosaires', 'Buenos Aires P1', 'Buenos Aires', 'ARG', '2027-05-10', '2027-05-16'),
+  PP('fip-icc', 'FIP Intercontinental Cup', null, 'POR', '2027-05-24', '2027-05-30', 'fip-padel'),
   PP('italy', 'Italy Major', 'Róma (Foro Italico)', 'ITA', '2027-05-31', '2027-06-06'),
+  PP('bordeaux', 'Bordeaux P2', 'Bordeaux', 'FRA', '2027-06-14', '2027-06-20'),
+  PP('valladolid', 'Valladolid P2', 'Valladolid', 'ESP', '2027-06-28', '2027-07-04'),
+  PP('valencia', 'Valencia P1', 'Valencia', 'ESP', '2027-07-12', '2027-07-18'),
+  PP('munich', 'Munich P2', 'München (SAP Garden)', 'GER', '2027-07-19', '2027-07-25'),
+  PP('london', 'London P1', 'London', 'GBR', '2027-08-02', '2027-08-08'),
+  PP('madrid', 'Madrid P1', 'Madrid', 'ESP', '2027-08-30', '2027-09-05'),
   PP('paris', 'Paris Major', 'Párizs', 'FRA', '2027-09-06', '2027-09-12'),
+  PP('malaga', 'Málaga P1', 'Málaga', 'ESP', '2027-09-20', '2027-09-26'),
+  PP('rotterdam', 'Rotterdam P2', 'Rotterdam', 'NED', '2027-09-27', '2027-10-03'),
+  PP('milano', 'Milano P1', 'Milánó', 'ITA', '2027-10-04', '2027-10-10'),
+  PP('durban', 'Durban P1', 'Durban', 'RSA', '2027-10-25', '2027-10-31'),
+  PP('fip-wc-pairs', 'FIP World Cup Pairs', null, 'KUW', '2027-11-01', '2027-11-07', 'fip-padel'),
+  PP('dubai', 'Dubai P1', 'Dubai', 'UAE', '2027-11-08', '2027-11-14'),
   PP('mexico', 'Mexico Major', null, 'MEX', '2027-11-22', '2027-11-28'),
-  PP('finals', 'Barcelona Finals', 'Barcelona', 'ESP', '2027-12-06', '2027-12-12'),
+  PP('finals', 'Premier Padel Finals', 'Barcelona', 'ESP', '2027-12-06', '2027-12-12'),
 ];
 
 export type MapaszCat = 'MAJOR' | 'FINALS' | 'HPT1' | 'HPT2' | 'HPT3' | 'HPT4' | 'JUNIOR' | 'OB';
@@ -127,7 +146,7 @@ export const padel: Adapter = {
         if (r.end < from) continue;
         out.push(
           dayEvent(
-            { id: `padel:pp-${year}-${r.id}`, sport: 'padel', series: 'premier-padel', name: r.name, startDate: r.start, endDate: r.end, venue: r.city, country: r.country, featured: /Major|Finals/.test(r.name), source: 'padel', sourceUrl: PREMIER_PADEL_URL, fetchedAt },
+            { id: `padel:pp-${year}-${r.id}`, sport: 'padel', series: r.series ?? 'premier-padel', name: r.name, startDate: r.start, endDate: r.end, venue: r.city, country: r.country, featured: /Major|Finals|FIP/.test(r.name), source: 'padel', sourceUrl: PREMIER_PADEL_URL, fetchedAt },
             ctx.now,
           ),
         );

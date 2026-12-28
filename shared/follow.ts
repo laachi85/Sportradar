@@ -153,7 +153,7 @@ const RAW: FollowGroup[] = [
       },
       {
         id: 'padel', name: 'Padel', sport: 'padel', org: 'MAPASZ · Premier Padel',
-        lg: [{ ...H('MAPASZ Major és Finals', 'mapasz'), re: /MAPASZ/ }, { ...H('HPT-tornák', 'mapasz'), re: /^HPT/ }, { ...H('Junior HPT', 'mapasz'), re: /^Junior/ }, { ...H('Országos bajnokságok', 'mapasz'), re: /OB/ }, { ...P('Premier Padel', 'premier-padel'), tvRe: /Premier Padel/i }],
+        lg: [{ ...H('MAPASZ Major és Finals', 'mapasz'), re: /MAPASZ/ }, { ...H('HPT-tornák', 'mapasz'), re: /^HPT/ }, { ...H('Junior HPT', 'mapasz'), re: /^Junior/ }, { ...H('Országos bajnokságok', 'mapasz'), re: /OB/ }, W('FIP-világversenyek', 'fip-padel'), { ...P('Premier Padel', 'premier-padel'), tvRe: /Premier Padel/i }],
       },
       { id: 'squash', name: 'Squash', sport: 'squash', org: 'PSA', lg: [K('og', 'psa-champs'), K('wc', 'psa-champs'), P('PSA World Tour és döntő', 'psa-tour', 'psa-champs')] },
       { id: 'tennis', name: 'Tenisz', sport: 'tennis', org: 'ATP · WTA · ITF', lg: [KS('og', 'tennis-og'), { ...W('United Cup', 'tennis-teams'), re: /^United Cup/, tvRe: /United Cup/i }, { ...W('Davis Kupa', 'tennis-teams'), re: /^Davis Kupa/, tvRe: /Davis/i }, { ...W('Billie Jean King Kupa', 'tennis-teams'), re: /^Billie Jean King Kupa/, tvRe: /Billie Jean|BJK/i }, P('Grand Slam', 'grand-slam'), P('ATP', 'atp'), P('WTA', 'wta'), P('ATP Challenger', 'atp-challenger')] },

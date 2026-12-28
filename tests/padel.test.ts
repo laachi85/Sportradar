@@ -18,6 +18,7 @@ describe('padel kézi tábla', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const r of [...PREMIER_PADEL_2027, ...MAPASZ_2027]) expect(r.start <= r.end).toBe(true);
     expect(MAPASZ_2027).toHaveLength(57);
+    expect(PREMIER_PADEL_2027.filter((r) => !r.series)).toHaveLength(24);
   });
   it('minden esemény a saját Követés-sorába kerül', async () => {
     const it0 = ITEMS.find((i) => i.id === 'padel')!;
@@ -28,7 +29,8 @@ describe('padel kézi tábla', () => {
     expect(label('HPT 2')).toBe('HPT-tornák');
     expect(label('Junior HPT')).toBe('Junior HPT');
     expect(label('Csapat OB döntő')).toBe('Országos bajnokságok');
-    expect(label('Barcelona Finals')).toBe('Premier Padel');
+    expect(label('Premier Padel Finals')).toBe('Premier Padel');
+    expect(label('FIP World Cup Pairs')).toBe('FIP-világversenyek');
     for (const e of ev) expect(rowOf(it0, e)).toBeGreaterThanOrEqual(0);
   });
 });

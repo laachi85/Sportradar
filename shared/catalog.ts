@@ -328,6 +328,7 @@ export const SERIES: SeriesDef[] = [
   { id: 'motorsport-tv', sport: 'motorsport', name: 'Rali, Dakar és egyéb motorsport (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   // 12-28: Premier Padel és MAPASZ 2027-es naptára (shared/adapters/padel.ts, kézi tábla).
   { id: 'premier-padel', sport: 'padel', name: 'Premier Padel', featured: true, sources: ['padel'] },
+  { id: 'fip-padel', sport: 'padel', name: 'FIP padel-világversenyek', featured: true, sources: ['padel'] },
   { id: 'mapasz', sport: 'padel', name: 'MAPASZ (magyar padel)', featured: false, sources: ['padel'] },
   { id: 'padel-tv', sport: 'padel', name: 'Padel (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
   { id: 'cricket-tv', sport: 'cricket', name: 'Krikett (TV-műsorból)', featured: false, sources: ['porthu'], tvOnly: true },
