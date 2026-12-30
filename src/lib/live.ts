@@ -257,8 +257,9 @@ export function wants(e: SportEvent, info: LiveInfo | undefined, now: number): b
   if (now < s - (EARLY_MIN[e.sport] ?? 10) * 60_000) return false;
   const max = (MAX_MIN[e.sport] ?? 180) * 60_000;
   if (now <= s + max) return true;
-  // 12-18: hosszabbítás, szünet, csúszás: amíg a forrás élőnek mondja, legfeljebb 4 órával tovább kérdezünk (különben beragad)
-  if (info?.state === 'in' && now <= s + max + 4 * 3600_000) return true;
+  // 12-18: hosszabbítás, szünet, csúszás: legfeljebb 4 órával tovább kérdezünk (különben beragad).
+  // 12-31: éjfél után frissen megnyitott appban is, amikor még nincs állapotunk, vagy a csúszó meccs el sem kezdődött.
+  if (now <= s + max + 4 * 3600_000) return true;
   // ma lezajlott, de még nincs végeredményünk: egyszer lekérjük
   return !info && budapestDate(e.start) === budapestDate(new Date(now));
 }

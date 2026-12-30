@@ -239,7 +239,7 @@ export function App() {
             {tab === 'naptar' && (IS_TV ? <TvDay /> : <Day />)}
             {tab === 'beallitasok' && (IS_TV ? <TvSettings onPaired={adopt} /> : <Settings follow={follow} favs={fav.events} />)}
             <EventSheet
-              ev={open ? withLive(open, live.get(open.id)) : null}
+              ev={open ? withLive(open, live.get(open.id) ?? app.events.find((e) => e.id === open.id)?.live) : null}
               broadcasts={open ? (app.bmap.get(open.id) ?? []) : []}
               favorite={open ? app.favs.has(open.id) : false}
               teamFav={open ? !!teamOf(open) : false}

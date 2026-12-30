@@ -3,7 +3,7 @@ import { dropSimulcasts, isSubEvent, parentIdOf } from '../../shared/catalog';
 import { budapestDate } from '../../shared/time';
 import { enrichSides, huNations, mergeCompetitions, mergeJointTennis, tvWindowMatches } from './merge';
 import { addTvStages } from './title';
-import { currentPair } from './ui';
+import { currentPair, expectedEnd, liveState } from './ui';
 
 export interface View {
   /** A követés szerint látható események, a kiírt idő sorrendjében. */
@@ -52,11 +52,33 @@ export function viewOf(prepared: SportEvent[], broadcasts: Broadcast[], visible:
     if (p) matches.set(p, [...(matches.get(p) ?? []), e]);
   }
   // A verseny napi TV-adása megkapja az adás idejére eső meccseket (kártya és részletlap).
+  // 12-31 Laachi: „Ha tart még éjfél után egy esemény, az ne zárjuk le.” A darts-vb adása a műsor szerint éjfélig tartott,
+  // a kártya ezért éjfélkor lezárult, miközben a meccs ment. Amíg az élő forrás szerint van hátra meccse, az adás is élő.
+  const t = now.getTime();
+  const day = budapestDate(now);
+  const open = (m: SportEvent) => m.live?.state === 'in' || (m.live?.state === 'pre' && ['live', 'upcoming'].includes(liveState(m, t, day)));
+  const running = new Set<string>();
+  const shows = new Map<string, SportEvent[]>();
   for (const [tv, comp] of merged.tvComp) {
     const ev = sorted.find((x) => x.id === tv);
-    const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? [], now.getTime()) : [];
+    if (ev && Date.parse(ev.start) <= t) shows.set(comp, [...(shows.get(comp) ?? []), ev]);
+    const list = ev ? tvWindowMatches(ev, matches.get(comp) ?? [], t) : [];
     if (list.length) matches.set(tv, list);
   }
+  for (const [comp, evs] of shows) {
+    // Ha a versenynek épp megy egy másik adása, a zajló meccs azé: ne legyen két kártyája.
+    if (evs.some((e) => expectedEnd(e) >= t)) continue;
+    const ev = evs.reduce((a, b) => (expectedEnd(b) > expectedEnd(a) ? b : a));
+    const end = expectedEnd(ev);
+    const list = matches.get(ev.id) ?? [];
+    // Az utolsó meccs annyit is csúszhat, hogy csak az adás kiírt vége után kezdődik.
+    const late = (matches.get(comp) ?? []).filter((m) => m.participants.length === 2 && !list.includes(m) && open(m) && Date.parse(m.start) >= end && Date.parse(m.start) < end + 90 * 60_000);
+    if (![...list, ...late].some(open)) continue;
+    running.add(ev.id);
+    if (late.length) matches.set(ev.id, [...list, ...late]);
+  }
+  // A torna utolsó napján éjfél után is tartó meccs a torna kártyáját is nyitva tartja.
+  for (const e of sorted) if (e.allDay && e.endDate < day && matches.get(e.id)?.some((m) => m.live?.state === 'in')) running.add(e.id);
   // 12-14: a kiemelt (külön kártyás) meccs megkapja az adás csatornáját; amíg az adás épp őt mutatná, az adás kártyája
   // nem jelenik meg külön, hogy ugyanaz a meccs ne legyen kétszer.
   // 12-19: a kedvenc torna-meccs ugyanígy jár el, mint a kiemelt (Laachi: az adás kártyája a műsor szerint frissül, ne legyen kétszer).
@@ -95,7 +117,7 @@ export function viewOf(prepared: SportEvent[], broadcasts: Broadcast[], visible:
       .filter((e) => (!isSubEvent(e.id) || own(e)) && !hideTv.has(e.id))
       .map((e) => ({ e, t: currentPair(matches.get(e.id), now.getTime(), today)?.m.start ?? e.start }))
       .sort((a, b) => a.t.localeCompare(b.t))
-      .map((x) => x.e),
+      .map((x) => (running.has(x.e.id) ? { ...x.e, live: { state: 'in' as const, score: null, label: '' } } : x.e)),
     matches,
     covered: merged.coveredDays,
     bmap: broadcastsByEvent(extraB.length ? [...broadcasts, ...extraB] : broadcasts),
