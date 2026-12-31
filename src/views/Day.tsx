@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays } from '../../shared/time';
 import { useApp } from '../lib/appContext';
-import { liveState } from '../lib/ui';
+import { onDay } from '../lib/ui';
 import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
 import { Empty } from '../components/Empty';
 import { Comps, CompsTitle, Rail } from '../components/ui';
@@ -25,8 +25,8 @@ export function Day() {
   }, [sel]);
 
   const now = app.now.getTime();
-  const allday = app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel && !app.covered.get(e.id)?.has(sel));
-  const all = app.events.filter((e) => !e.allDay && e.startDate === sel);
+  const allday = app.events.filter((e) => e.allDay && onDay(e, sel, now, t) && !app.covered.get(e.id)?.has(sel));
+  const all = app.events.filter((e) => !e.allDay && onDay(e, sel, now, t));
   const list = all;
   const rail = useRef<HTMLDivElement>(null);
   // Mai napon a „most” vonalhoz görgetünk: a lezajlottak fölötte kiszürkítve maradnak.

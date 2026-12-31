@@ -191,6 +191,10 @@ export function streamsFor(series: string, channels: string[]): StreamOpt[] {
   return [...new Map(all.map((s) => [s.name, s])).values()];
 }
 
+/** Játéksorban, egymás után játszott meccsek: a kezdés az előző meccs hosszától függ. */
+const QUEUED = new Set<SportId>(['darts', 'snooker', 'tennis']);
+const LATE_MS = 4 * 3600_000;
+
 export type LiveState = 'upcoming' | 'live' | 'finished' | 'postponed' | 'cancelled';
 
 const DEFAULT_MIN: Partial<Record<SportId, number>> = { biathlon: 75, soccer: 115, handball: 100, basketball: 120, americanfootball: 210, rugby: 100, baseball: 190, hockey: 160, golf: 600, darts: 60, snooker: 180 };
@@ -253,8 +257,22 @@ export function liveState(e: SportEvent, now: number, today: string): LiveState 
   }
   if (e.status === 'finished') return 'finished';
   const s = Date.parse(e.start);
+  // 12-31: a játéksoros sportoknál a kiírt idő becslés; ha a forrás szerint a csúszó meccs még nem kezdődött el, ne legyen „Lezajlott”.
+  if (e.live?.state === 'pre' && QUEUED.has(e.sport) && now <= s + LATE_MS) return 'upcoming';
   const end = expectedEnd(e);
   return now < s ? 'upcoming' : now <= end ? 'live' : 'finished';
+}
+
+/**
+ * 12-31 Laachi: ami éjfél után is tart, az ne tűnjön el a napváltáskor. A naphoz tartozik, ami aznap kezdődik, a mai naphoz
+ * pedig az is, ami korábban kezdődött, de még zajlik (vagy csúszik, és a forrás szerint még el sem kezdődött).
+ */
+export function onDay(e: SportEvent, day: string, now: number, today: string): boolean {
+  if (e.allDay) return e.startDate <= day && (day <= e.endDate || (day === today && e.live?.state === 'in'));
+  if (e.startDate === day) return true;
+  if (day !== today || e.startDate > day || dailySessions(e)) return false;
+  const st = liveState(e, now, today);
+  return st === 'live' || st === 'upcoming';
 }
 
 export function until(iso: string, now: number): string {
@@ -323,6 +341,9 @@ export function orgLogos(series: string, name = ''): { light: string; dark: stri
 export function currentPair(list: SportEvent[] | undefined, now: number, today: string): { m: SportEvent; live: boolean } | null {
   if (!list?.length) return null;
   const left = list.filter((m) => liveState(m, now, today) !== 'finished');
+  // Az élő forrás a biztos: a túlnyúló meccs után kiírt következő attól még nem kezdődött el, hogy eljött az ideje.
+  const on = left.filter((m) => m.live?.state === 'in').pop();
+  if (on) return { m: on, live: true };
   // a zajlónál újabb kezdés már a következő meccs: az előző befejeződött (a forrás eredményt nem ad azonnal)
   const i = left.findIndex((m, k) => liveState(m, now, today) === 'live' && !(left[k + 1] && Date.parse(left[k + 1]!.start) <= now));
   if (i >= 0) return { m: left[i]!, live: true };

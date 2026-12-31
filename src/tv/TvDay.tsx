@@ -5,7 +5,7 @@ import { Empty } from '../components/Empty';
 import { Icon } from '../components/ui';
 import { useApp } from '../lib/appContext';
 import { fmtDayNumber, fmtDayShort, fmtWeekdayShort } from '../lib/format';
-import { hourOf, liveState, shownAs } from '../lib/ui';
+import { hourOf, liveState, onDay, shownAs } from '../lib/ui';
 import { TvCard, TvRow } from './TvCard';
 
 const PAGE = 24;
@@ -37,12 +37,12 @@ export function TvDay() {
   const { allday, list, done } = useMemo(() => {
     const now = app.now.getTime();
     const at = new Map<string, number>();
-    const day = app.events.filter((e) => !e.allDay && e.startDate === sel);
+    const day = app.events.filter((e) => !e.allDay && onDay(e, sel, now, app.today));
     for (const e of day) at.set(e.id, Date.parse(shownAs(e, app).start));
     day.sort((a, b) => at.get(a.id)! - at.get(b.id)!);
     const fin = (e: SportEvent) => liveState(e, now, app.today) === 'finished';
     return {
-      allday: app.events.filter((e) => e.allDay && e.startDate <= sel && e.endDate >= sel && !app.covered.get(e.id)?.has(sel)),
+      allday: app.events.filter((e) => e.allDay && onDay(e, sel, now, app.today) && !app.covered.get(e.id)?.has(sel)),
       list: day.filter((e) => !fin(e)),
       done: day.filter(fin),
     };

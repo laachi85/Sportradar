@@ -1,6 +1,6 @@
 import type { SportEvent } from '../../shared/types';
 import { addDays } from '../../shared/time';
-import { liveState, sessionOn } from './ui';
+import { liveState, onDay, sessionOn } from './ui';
 
 /**
  * A Ma oldal tartalma. A nagy kártyákon csak élő vagy MA kezdődő esemény lehet;
@@ -10,7 +10,7 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const st = (e: SportEvent) => liveState(e, now, today);
   const timed = events.filter((e) => !e.allDay);
   const live = timed.filter((e) => st(e) === 'live');
-  const next = timed.filter((e) => e.startDate === today && st(e) === 'upcoming').slice(0, 4);
+  const next = timed.filter((e) => onDay(e, today, now, today) && st(e) === 'upcoming').slice(0, 4);
   const heroes = [...live, ...next].slice(0, 5);
   // 12-15 Laachi: a „Ma még” a nap TELJES hátralévő listája, mint a Naptár: az élők (az éjfél előtt kezdődöttek is) és a
   // következők, a nagy kártyákon lévők is. Korábban a kártyák eseményei kimaradtak, az 5 fölötti élők pedig sehol sem látszottak.
@@ -23,7 +23,7 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
     .filter((e) => {
       const s = ses(e);
       if (s) return st(e) === 'live' || (s[0] > now && st(e) === 'upcoming');
-      return st(e) === 'live' || (e.startDate === today && ['upcoming', 'postponed', 'cancelled'].includes(st(e)));
+      return st(e) === 'live' || (onDay(e, today, now, today) && ['upcoming', 'postponed', 'cancelled'].includes(st(e)));
     })
     .sort((a, b) => at(a) - at(b));
   // A ma lezajlottak is látszanak (kiszürkítve). 12-19 22:08 Laachi: időrendben, a legkorábbi elöl, mint a lista többi része.
@@ -36,7 +36,7 @@ export function pickToday(events: SportEvent[], now: number, today: string, cove
   const done = finished.length;
   // Ma zajló egész napos esemény; az időpont nélküli meccs is ide tartozik, csak nem „Élő” (ui.ts liveState).
   // 12-15 Laachi: az elmaradt verseny is látsszon („Elmarad” jellel), ne csak a részletlapon; a Naptár is így mutatja.
-  const multi = events.filter((e) => e.allDay && e.startDate <= today && today <= e.endDate && !covered?.get(e.id)?.has(today));
+  const multi = events.filter((e) => e.allDay && onDay(e, today, now, today) && !covered?.get(e.id)?.has(today));
   const days = [1, 2, 3].map((i) => addDays(today, i)).map((d) => ({ d, list: timed.filter((e) => e.startDate === d) })).filter((x) => x.list.length);
   return { heroes, rest, done, finished, multi, days };
 }

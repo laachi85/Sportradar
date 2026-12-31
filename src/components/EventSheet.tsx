@@ -126,7 +126,8 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
   const days = new Map<string, SportEvent[]>();
   for (const m of matches) {
     const d = budapestDate(m.start);
-    if (d < today) continue;
+    // Az éjfél előtt kezdődött, még zajló meccs is a listában marad.
+    if (d < today && !['live', 'upcoming'].includes(liveState(m, now.getTime(), today))) continue;
     days.set(d, [...(days.get(d) ?? []), m]);
   }
 

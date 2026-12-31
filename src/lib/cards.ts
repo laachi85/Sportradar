@@ -64,10 +64,10 @@ export function tvCards(view: View, favs: Set<string>, now: Date, origin: string
   });
 }
 
-/** A kedvenc csapatok közelgő (vagy 3 órán belül kezdődött) meccsei időrendben; ezek a csillagos eseményekkel egyenértékűek. */
+/** A kedvenc csapatok közelgő (vagy 8 órán belül kezdődött, tehát akár még zajló) meccsei időrendben; ezek a csillagos eseményekkel egyenértékűek. */
 export function teamFavIds(events: SportEvent[], follow: Pick<FollowState, 'teams'>, now: Date): string[] {
   if (!follow.teams?.length) return [];
   const mine = favTeamMatcher(follow.teams);
-  const from = new Date(now.getTime() - 3 * 3600_000).toISOString();
+  const from = new Date(now.getTime() - 8 * 3600_000).toISOString();
   return events.filter((e) => e.start >= from && mine(e)).sort((a, b) => a.start.localeCompare(b.start)).map((e) => e.id);
 }
