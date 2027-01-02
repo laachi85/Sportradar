@@ -11,6 +11,9 @@ interface TvBridge {
   /** A kijelölt szövegmezőhöz feljön a képernyő-billentyűzet. */
   keyboard(): void;
   version(): string;
+  /** Az 1.1-es héjtól: az Otthon launcher fogadja-e a csatornanyitást, és a csatorna megnyitása ott. */
+  canWatch?(): boolean;
+  watch?(id: string): void;
 }
 
 export const bridge = (): TvBridge | undefined => (window as unknown as { SportiCalTv?: TvBridge }).SportiCalTv;

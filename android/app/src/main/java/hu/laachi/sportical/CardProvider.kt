@@ -63,7 +63,9 @@ class CardProvider : ContentProvider() {
     override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
 
     companion object {
-        private val ALLOWED = setOf("hu.laachi.launcher", "hu.laachi.sportical")
+        /** Az Otthon launcher. */
+        const val LAUNCHER = "hu.laachi.launcher"
+        private val ALLOWED = setOf(LAUNCHER, "hu.laachi.sportical")
         val COLUMNS = arrayOf("id", "title", "side1", "logo1", "side2", "logo2", "sport", "comp", "stage", "place", "start", "end", "off", "favorite", "channel", "channel_logo", "stream", "color", "link")
         private val URI: Uri = Uri.parse("content://hu.laachi.sportical.cards/today")
         private val TOKEN = Regex("[A-Za-z0-9_-]{22,43}")

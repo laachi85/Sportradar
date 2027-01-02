@@ -5,4 +5,5 @@
     <string name="offline_text">Nézd meg, hogy a tévé csatlakozik-e az internethez.</string>
     <string name="retry">Újrapróbálás</string>
     <string name="no_app">Ezen a tévén nincs app, ami ezt meg tudja nyitni.</string>
+    <string name="no_otthon">Az Otthon launcher most nem nyitja meg a csatornát.</string>
 </resources>

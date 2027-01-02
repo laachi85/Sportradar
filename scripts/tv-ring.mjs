@@ -1,6 +1,7 @@
 // Tévés mód: a kijelölő keret mind a négy oldala ténylegesen látszik-e (nem vágja le és nem takarja el semmi), balra nem lóg-e be
 // levágott kártya, és a fülön marad-e a kijelölés, amikor az Android WebView fülváltás után az első elemre viszi.
 // Futtatás: npm run build && npm run worker, majd: node scripts/tv-ring.mjs [http://localhost:8787]
+// Régebbi helyi adattal: NOW=2026-12-28T12:00:00Z node scripts/tv-ring.mjs
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 
@@ -12,7 +13,7 @@ const ok = (c, m, extra = '') => {
   console.log(`${c ? 'ok   ' : 'HIBA '} ${m}${c ? '' : ` ${extra}`}`);
 };
 
-async function open(hash, webview = false) {
+async function open(hash, webview = false, shell = false) {
   const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((wv) => {
     localStorage.setItem('sr.tvAsked', '1');
@@ -20,6 +21,12 @@ async function open(hash, webview = false) {
     // WebView.requestFocus() az onPageFinished után: AwContents.focusFirstNode, vagyis a lap első kijelölhető eleme.
     if (wv) window.addEventListener('hashchange', () => setTimeout(() => document.querySelector('main a[href],main button:not(:disabled)')?.focus(), 150));
   }, webview);
+  if (shell)
+    await ctx.addInitScript(() => {
+      window.__watched = [];
+      window.SportiCalTv = { setToken() {}, keyboard() {}, version: () => '1.1', canWatch: () => true, watch: (id) => window.__watched.push(id) };
+    });
+  if (process.env.NOW) await ctx.clock.setFixedTime(new Date(process.env.NOW));
   const p = await ctx.newPage();
   // hash nélkül (null) a telefonos felület
   await p.goto(hash === null ? `${base}/` : `${base}/tv${hash}`);
@@ -227,6 +234,43 @@ const jobs = {
       ok(d.open && d.title === a.title && d.at === b.at && d.top === b.top, `Vissza (${n}): a torna lapjára, ugyanarra a meccsre visz`, JSON.stringify([b, d]));
       await press(p, 'Escape');
       ok(!(await state()).open, `Vissza (${n}): másodszorra bezárul`);
+    }
+  },
+  async csatorna() {
+    // A „Hol nézhető?” sora: új APK + új Otthon mellett OK-ra megnyitja a csatornát, nélkülük ugyanaz a sor, mint eddig.
+    for (const shell of [true, false]) {
+      const p = await open('#/naptar', false, shell);
+      const n = shell ? 'új APK' : 'régi APK';
+      const seen = await p.evaluate(async () => {
+        for (const day of [...document.querySelectorAll('.a-day')].slice(0, 4)) {
+          day.click();
+          await new Promise((r) => setTimeout(r, 250));
+          for (const c of document.querySelectorAll('main .tc,main .a-comp,main [class*=a-row],main .a-card')) {
+            c.click();
+            await new Promise((r) => setTimeout(r, 120));
+            if ([...document.querySelectorAll('.sheet[open] .sh-w-m')].some((x) => /M4 Sport|Eurosport|Sport[12]|Arena4|Match4|Duna/.test(x.textContent))) return true;
+            document.querySelector('.sheet[open]')?.close();
+            await new Promise((r) => setTimeout(r, 60));
+          }
+        }
+        return false;
+      });
+      if (!seen) { ok(false, `Csatorna (${n}): van esemény bekötött csatornával`); continue; }
+      const rows = await p.$$eval('.sheet[open] button.sh-w', (x) => x.length);
+      if (!shell) { ok(rows === 0, `Csatorna (${n}): a sor nem választható ki`, String(rows)); continue; }
+      for (let i = 0; i < 12 && !(await p.evaluate(() => document.activeElement.matches('button.sh-w'))); i++) await press(p, i ? D : R);
+      ok(await p.evaluate(() => document.activeElement.matches('button.sh-w')), `Csatorna (${n}): a nyilakkal elérhető`);
+      const miss = await ring(p);
+      ok(!miss.length, `Csatorna (${n}): a keret négy oldala látszik`, JSON.stringify(miss));
+      const box = await p.evaluate(() => {
+        const e = document.activeElement, w = e.parentElement.getBoundingClientRect(), r = e.getBoundingClientRect();
+        return { full: Math.round(w.width - r.width), over: Math.max(...[...e.querySelectorAll('*')].map((x) => x.getBoundingClientRect().right)) - r.right, label: e.querySelector('.sh-w-open')?.textContent.trim() };
+      });
+      ok(box.full <= 2 && box.over <= 0 && box.label === 'Csatorna megnyitása', `Csatorna (${n}): teljes szélességű sor, semmi nem lóg ki`, JSON.stringify(box));
+      await press(p, 'Enter');
+      const sent = await p.evaluate(() => window.__watched);
+      ok(sent.length === 1 && /^[a-z0-9]+$/.test(sent[0]), `Csatorna (${n}): OK-ra egyszer kéri a csatornát (${sent})`, JSON.stringify(sent));
+      ok(await p.evaluate(() => document.activeElement.matches('.sheet[open] button.sh-w')), `Csatorna (${n}): a lap nyitva, a kijelölés a soron marad`);
     }
   },
   async beallitasok() {

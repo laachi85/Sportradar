@@ -6,6 +6,11 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Az Otthon launcher: a „Hol nézhető?” sorai ott nyitják meg a csatornát -->
+    <queries>
+        <package android:name="hu.laachi.launcher" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:banner="@drawable/banner"
