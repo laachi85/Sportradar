@@ -10,6 +10,7 @@ import { Art, Crest, Flag, HeadRow, Icon, SportGlyph, TvLogo, sc } from './ui';
 import { titleParts } from '../lib/title';
 import { sideNoun, type FavTeam } from '../../shared/teams';
 import { IS_TV } from '../tv/mode';
+import { canWatch, otthonId, watch } from '../tv/watch';
 
 export interface SheetTeam {
   t: FavTeam;
@@ -77,6 +78,7 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
 
   const today = budapestDate(now);
   const st = ev ? liveState(ev, now.getTime(), today) : 'upcoming';
+  const watchable = IS_TV && !!ev && canWatch();
   const streams = ev
     ? streamsFor(
         ev.series,
@@ -287,27 +289,46 @@ export function EventSheet({ ev, broadcasts, favorite, now, dark, onClose, onTog
             {/* 21:55 Laachi: logó fent, saját helyen; alatta a műsor címe és az időpont; az online lehetőségek ugyanebben a listában. */}
             {broadcasts.length || streams.length ? (
               <div className="sh-info sh-watch">
-                {broadcasts.map((b) => (
-                  <div key={`${b.channel}-${b.start}`} className="sh-w">
-                    <span className={`sh-w-logo${STREAM_ONLY[b.channel] ? ' sh-w-dual' : ''}`}>
-                      <TvLogo channel={b.channel} onDark={dark} />
-                      {/* 12-14 Laachi: a Spíler X alatt a TV2 Play jele, ahol nézhető */}
-                      {STREAM_ONLY[b.channel] && <img className="sh-w-sub" src="/logos/stream/tv2play.svg" alt="TV2 Play" />}
-                    </span>
-                    <span className="sh-w-b">
-                      <span className="sh-w-t">{b.programTitle || b.channel}</span>
-                      <span className="sh-w-m tnum">
-                        {STREAM_ONLY[b.channel] ? (
-                          <span className="sh-w-tag">Online</span>
-                        ) : (
-                          <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
-                        )}
-                        {b.channel}{STREAM_ONLY[b.channel] ? ` · ${STREAM_ONLY[b.channel]}` : ''} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
-                        {fmtTime(b.start)}
+                {broadcasts.map((b) => {
+                  // 01-02 Laachi: tévén az Otthon launcherbe bekötött csatorna a sorra nyomva megnyílik.
+                  const open = watchable && otthonId(b.channel) !== null;
+                  const key = `${b.channel}-${b.start}`;
+                  const body = (
+                    <>
+                      <span className={`sh-w-logo${STREAM_ONLY[b.channel] ? ' sh-w-dual' : ''}`}>
+                        <TvLogo channel={b.channel} onDark={dark} />
+                        {/* 12-14 Laachi: a Spíler X alatt a TV2 Play jele, ahol nézhető */}
+                        {STREAM_ONLY[b.channel] && <img className="sh-w-sub" src="/logos/stream/tv2play.svg" alt="TV2 Play" />}
                       </span>
-                    </span>
-                  </div>
-                ))}
+                      <span className="sh-w-b">
+                        <span className="sh-w-t">{b.programTitle || b.channel}</span>
+                        <span className="sh-w-m tnum">
+                          {STREAM_ONLY[b.channel] ? (
+                            <span className="sh-w-tag">Online</span>
+                          ) : (
+                            <span className={`sh-w-tag${b.live ? ' live' : ''}`}>{b.live ? 'Élő' : 'Felvétel'}</span>
+                          )}
+                          {b.channel}{STREAM_ONLY[b.channel] ? ` · ${STREAM_ONLY[b.channel]}` : ''} · {budapestDate(b.start) !== budapestDate(ev.start) ? `${fmtDayShort(budapestDate(b.start))} ` : ''}
+                          {fmtTime(b.start)}
+                          {open && (
+                            <span className="sh-w-open">
+                              <Icon name="play" /> Csatorna megnyitása
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </>
+                  );
+                  return open ? (
+                    <button key={key} className="sh-w" onClick={() => watch(b.channel)}>
+                      {body}
+                    </button>
+                  ) : (
+                    <div key={key} className="sh-w">
+                      {body}
+                    </div>
+                  );
+                })}
                 {streams.map((s) => {
                   const body = (
                     <>

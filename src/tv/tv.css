@@ -9,6 +9,9 @@ html.tv :focus{z-index:1}
 html.tv :is(.sh-row,.sh-w,.sh-m,.seg button):focus{outline-offset:-3px}
 html.tv :is(.a-day.on,.nav a[aria-current='page'],.btn-main,.seg button.on):focus{outline-color:var(--ink)}
 html.tv dialog:focus{outline:0}
+html.tv button.sh-w{width:100%}
+html.tv .sh-w-open{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:700}
+html.tv .sh-w-open .i{width:16px;height:16px}
 
 /* Fülek és óra felül */
 html.tv .nav{left:0;right:0;top:0;bottom:auto;transform:none;align-items:center;gap:8px;height:80px;padding:24px 48px 8px;border-radius:0;background:var(--bg);box-shadow:none}

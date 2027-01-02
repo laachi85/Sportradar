@@ -37,6 +37,10 @@ class MainActivity : Activity() {
     private lateinit var retry: Button
     private var failed = false
 
+    private companion object {
+        val CHANNEL = Regex("[a-z0-9]{1,20}")
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -171,6 +175,25 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): String = BuildConfig.VERSION_NAME
+
+        /** Van-e a tévén olyan Otthon launcher, amelyik megnyitja a csatornát. */
+        @JavascriptInterface
+        fun canWatch(): Boolean = packageManager.resolveActivity(channel("m4"), 0) != null
+
+        @JavascriptInterface
+        fun watch(id: String) {
+            if (!CHANNEL.matches(id)) return
+            runOnUiThread {
+                try {
+                    startActivity(channel(id))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(this@MainActivity, R.string.no_otthon, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        /** Csak az Otthon kaphatja meg; ott a Vissza gomb ide hoz vissza. */
+        private fun channel(id: String) = Intent(Intent.ACTION_VIEW, Uri.parse("otthon://live/$id")).setPackage(CardProvider.LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     private fun offlineView(): View {
